@@ -208,6 +208,12 @@ export const Q = {
     q.doel.forEach((dd, i) => { if (dd.t === 'vlag' && S.vlaggen[dd.vlag]) s.d[i] = 1; });
     if (q.doel.every((dd, i) => s.d[i] >= dd.n)) { s.st = 'klaar'; sfx('questKlaar'); stuur('quest', q, 'klaar'); ruimRapers(q); if (q.inleverOveral) setTimeout(() => Q.lever(q), 1200); }
   },
+  // een quest laten vallen: hij verdwijnt uit je lijst en je kunt hem later opnieuw aannemen (je begint dan weer op nul)
+  laatVallen(q) {
+    if (!Q.actief(q.id)) return; ruimRapers(q);
+    q.doel.forEach((dd, i) => { if (dd.t !== 'gebruik') return; for (const k of Object.keys(S.vlaggen)) if (k.startsWith('g_' + dd.id)) delete S.vlaggen[k]; for (const o of G.dingen) if (o.quest === q.id + ':' + i && o.mesh) o.mesh.visible = true; });
+    delete S.quests[q.id]; if (S.volg === q.id) S.volg = null; sfx('dicht'); stuur('melding', `${q.naam} laten vallen`); bewaar();
+  },
   lever(q, keuzeNr) {
     const s = S.quests[q.id], g = q.geef || {}; if (!s || s.st !== 'klaar') return;
     s.st = 'af'; const gekregen = [];

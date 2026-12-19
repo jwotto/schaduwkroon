@@ -3,7 +3,7 @@ import { THREE, camera } from './render.js';
 import { K, HEX, TAU, klem, stuur, op, hoekVerschil, hex } from './basis.js';
 import { hoogte, zoneOp, kerkerGebieden } from './wereld.js';
 import { ZONES, WERELD, P, WEGEN } from './plekken.js';
-import { boekRang, BOEK_TRAP, KOP_TRAP, kopRang } from './staat.js';
+import { boekRang, BOEK_TRAP, KOP_TRAP, kopRang, RIJ_EIS } from './staat.js';
 import { G, S, T, stats, bewaar, kanTalent, kiesTalent, wisTalenten, puntenInTak, trekAan, uitTas, inTas, isBeter, score, TAS_MAX, instel, bewaarInstel, telSpul } from './staat.js';
 import { VIJAND } from './data.js';
 import { KLASSEN, VAARDIG, BOOM, V_LEVELS, ULT_LEVEL, SLOTS, SLOT_NAAM, ZELDZAAM, SPUL, xpNodig, maakItem, MAX_LEVEL } from './data.js';
@@ -139,11 +139,11 @@ function boomScherm(gekozen) {
     <h2>Je krachten</h2><div class="toetsen" id="krachten"></div>`;
   toon('boom', k);
   const info = k.querySelector('#info'), boom = k.querySelector('.boom');
-  const kies = t => { gekozen = t; const r = T(t.id), kan = kanTalent(t), eis = t.rij * 3 - puntenInTak(t.tak);
+  const kies = t => { gekozen = t; const r = T(t.id), kan = kanTalent(t), eis = RIJ_EIS[t.rij] - puntenInTak(t.tak);
     info.innerHTML = `<b>${t.naam}</b> <small>rang ${r}/${t.max}</small><p>${t.tekst}</p>${eis > 0 ? `<p class="min">Nog ${eis} punt${eis > 1 ? 'en' : ''} in ${takken[t.tak]} nodig.</p>` : ''}<div class="rij"></div>`;
     if (r < t.max) { const b = el('button', 'knop mini blauw', 'Leren (1 punt)'); b.disabled = !kan; b.onclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); boomScherm(t); } }; info.querySelector('.rij').appendChild(b); } };
   takken.forEach((naam, tak) => { const d = el('div', 'tak', `<h2>${naam}<small>${puntenInTak(tak)} punten</small></h2>`);
-    for (let rij = 0; rij < 5; rij++) { const r = el('div', 'trij'); for (const t of BOOM[S.klasse].filter(x => x.tak === tak && x.rij === rij)) { const rang = T(t.id), b = el('button', 'tn ' + (rang >= t.max ? 'vol' : rang ? 'heeft' : puntenInTak(tak) < rij * 3 ? 'dicht' : '') + (kanTalent(t) ? ' kan' : ''), svg(talentIcoon(t.id)) + `<em>${rang}/${t.max}</em>`); b.title = t.naam; b.onclick = () => { boom.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); b.classList.add('gekozen'); kies(t); }; b.ondblclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); boomScherm(t); } }; r.appendChild(b); } d.appendChild(r); }
+    for (let rij = 0; rij < 5; rij++) { const r = el('div', 'trij'); for (const t of BOOM[S.klasse].filter(x => x.tak === tak && x.rij === rij)) { const rang = T(t.id), b = el('button', 'tn ' + (rang >= t.max ? 'vol' : rang ? 'heeft' : puntenInTak(tak) < RIJ_EIS[rij] ? 'dicht' : '') + (kanTalent(t) ? ' kan' : ''), svg(talentIcoon(t.id)) + `<em>${rang}/${t.max}</em>`); b.title = t.naam; b.onclick = () => { boom.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); b.classList.add('gekozen'); kies(t); }; b.ondblclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); boomScherm(t); } }; r.appendChild(b); } d.appendChild(r); }
     boom.appendChild(d); });
   const kr = k.querySelector('#krachten'), rij = (toets, naam, lvl) => { const v = VAARDIG[naam]; kr.innerHTML += `<b>${toets} · ${v.naam}${lvl && S.level < lvl ? ` (level ${lvl})` : ''}</b><span>${v.tekst}</span>`; };
   rij('Linkermuisknop', kl.basis); rij('Rechtermuisknop', kl.speciaal); kl.v.forEach((n, i) => rij('QRFC'[i], n, V_LEVELS[i])); rij('X', kl.ult, ULT_LEVEL);
@@ -152,7 +152,7 @@ function boomScherm(gekozen) {
   const jb = el('div', '', `<h2>Jagersboek</h2><p>Hoe meer je van een soort verslaat, hoe meer schade je ertegen doet (10, 25 en 50 stuks, telkens 3%). Kopschoten ${S.kop}, dat geeft ${kopRang()}% kritiek${kopRang() < KOP_TRAP.length ? ' (volgende bij ' + KOP_TRAP[kopRang()] + ')' : ''}.</p><div class="boek">${soorten.map(([s, n]) => `<span class="r${boekRang(s)}"><b>${VIJAND[s].naam}</b> ${n}${boekRang(s) < 3 ? '/' + BOEK_TRAP[boekRang(s)] : ''} · +${boekRang(s) * 3}%</span>`).join('') || '<span>Nog leeg. Ga op jacht.</span>'}</div>`);
   k.appendChild(jb);
   if (gekozen && I.soort === 'pad') setTimeout(() => (info.querySelector('.knop:not(:disabled)') || [...k.querySelectorAll('.tn')].find(b => b.title === gekozen.naam))?.focus(), 60);
-  if (gekozen) kies(gekozen); else info.innerHTML = '<p>Elk level krijg je een punt. Kies een vaardigheid om te zien wat hij doet. Een rij lager gaat open als je drie punten in die tak hebt.</p>';
+  if (gekozen) kies(gekozen); else info.innerHTML = '<p>Elk level krijg je een punt. Kies een vaardigheid om te zien wat hij doet. Elke rij lager vraagt een paar punten meer in die tak (3, 5, 7 en 9).</p>';
 }
 
 // ------------------------------------------------------------------ quests
@@ -164,6 +164,9 @@ function questScherm() {
   for (const q of l) { const s = S.quests[q.id], b = el('button', 'qkaart' + (volg === q ? ' volg' : ''));
     b.innerHTML = `<b>${q.naam}</b> <small>level ${q.lvl} · ${ZONES[zoneVanQuest(q)].naam}${s.st === 'klaar' ? ' · klaar, lever in bij ' + NPCS[q.inlever || q.gever].naam : ''}</small><ul>${q.doel.map((dd, i) => `<li class="${s.d[i] >= dd.n ? 'af' : ''}">${dd.tekst}${dd.n > 1 ? ` ${s.d[i]}/${dd.n}` : ''}</li>`).join('')}</ul>`;
     b.onclick = () => { S.volg = q.id; sfx('klik'); questScherm(); }; ql.appendChild(b); }
+  if (volg) { const rij = el('div', 'rij', ''); rij.style.marginTop = '0.6rem'; const stop = el('button', 'knop mini twee', `Stop met "${volg.naam}"`); let zeker = false;
+    stop.onclick = () => { if (!zeker) { zeker = true; stop.textContent = 'Zeker weten? Druk nog een keer'; stop.classList.remove('twee'); return; } Q.laatVallen(volg); questScherm(); };
+    rij.appendChild(stop); rij.appendChild(el('small', '', 'Je kunt hem later opnieuw aannemen bij dezelfde persoon.')); k.insertBefore(rij, k.querySelector('.padvoet')); }
 }
 const zoneVanQuest = q => +q.id.slice(1) <= 10 ? 0 : +q.id.slice(1) <= 19 ? 1 : +q.id.slice(1) <= 28 ? 2 : +q.id.slice(1) <= 38 ? 3 : 4;
 

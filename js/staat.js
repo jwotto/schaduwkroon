@@ -46,7 +46,8 @@ export const boekRang = soort => { const n = S.boek[soort] || 0; return n >= 50 
 export const kopRang = () => KOP_TRAP.filter(t => S.kop >= t).length;
 export const T = id => (S && S.talenten[id]) || 0;
 export function puntenInTak(tak) { let n = 0; for (const k of BOOM[S.klasse]) if (k.tak === tak) n += T(k.id); return n; }
-export function kanTalent(k) { return S.punten > 0 && T(k.id) < k.max && puntenInTak(k.tak) >= k.rij * 3; }
+export const RIJ_EIS = [0, 3, 5, 7, 9];   // zoveel punten in de tak heb je nodig voor rij 1 tot en met 5
+export function kanTalent(k) { return S.punten > 0 && T(k.id) < k.max && puntenInTak(k.tak) >= RIJ_EIS[k.rij]; }
 export function kiesTalent(k) { if (!kanTalent(k)) return false; S.talenten[k.id] = T(k.id) + 1; S.punten--; stuur('stats'); return true; }
 export function wisTalenten() { let n = 0; for (const v of Object.values(S.talenten)) n += v; S.talenten = {}; S.punten += n; stuur('stats'); }
 

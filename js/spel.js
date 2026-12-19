@@ -489,6 +489,7 @@ function werkSpeler(dt) {
     if (sp.vy > 0) { const pl = plafond(sp.pos.x, sp.pos.z, sp.pos.y); if (ny + 1.9 > pl) { ny = pl - 1.9; sp.vy = 0; } }
     const g = grond(sp.pos.x, sp.pos.z, sp.pos.y, wasOp ? 0.65 : 0.25, 0.3, true);
     let vloer = g.y; if (inWater) vloer = Math.max(vloer, -1.3);
+    if (wasOp && sp.vy <= 0 && ny > vloer && sp.pos.y - vloer < 0.7) ny = vloer;   // een helling af of een klein opstapje omlaag: je blijft gewoon lopen
     if (ny <= vloer) {
       if (!wasOp && sp.vy < -9) { sfx('land', { vol: 0.5 }); stoot(sp.pos, 5, K.CREAM, 3, 1, 0.7); }
       ny = vloer; sp.opGrond = true; sp.sprongen = 0; sp.doos = g.doos;

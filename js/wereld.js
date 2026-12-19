@@ -77,7 +77,8 @@ export function bouwHoogte() {
     v.h = v.h ?? basis + (v.op || 0);
     stempel(v.p, v.r + v.rand, (o, d) => { const t = glad(v.r + v.rand, v.r, d); H[o] = lerp(H[o], v.h, t); if (d < v.r + 1 && MASK[o] !== 1) MASK[o] = 2; });
   }
-  for (const v of VIJVERS) stempel(v.p, v.r, (o, d) => { H[o] = lerp(H[o], -2.2, glad(v.r, v.r * 0.45, d)); MASK[o] = 2; });
+  for (const v of VIJVERS) { const oever = H[idx(Math.round(naarRooster(v.p[0])), Math.round(naarRooster(v.p[1])))]; v.waterY = oever - 0.55;   // een ondiepe kom met eigen water, geen put tot zeeniveau
+    stempel(v.p, v.r + 4, (o, d) => { H[o] = lerp(H[o], oever, glad(v.r + 4, v.r, d)); }); stempel(v.p, v.r, (o, d) => { H[o] = lerp(H[o], oever - 1.25, glad(v.r, v.r * 0.55, d)); MASK[o] = 2; }); }
 }
 export const vlakteHoogte = p => VLAKTES.find(v => v.p === p)?.h;
 
@@ -293,6 +294,7 @@ const water = new THREE.Mesh(new THREE.PlaneGeometry(1500, 1500).rotateX(-Math.P
     }`,
 }));
 water.position.y = -0.35; scene.add(water);
+export function maakVijvers() { for (const v of VIJVERS) { const m = new THREE.Mesh(new THREE.CircleGeometry(v.r * 0.93, 22).rotateX(-Math.PI / 2), water.material); m.position.set(v.p[0], v.waterY, v.p[1]); scene.add(m); } }
 const wolken = new THREE.Group(); scene.add(wolken);
 {
   const r = zaad(77), wolk = () => samen([0, 1, 2].map(i => verf(bol(7 + r() * 5, 1, i * 9 - 9, r() * 3, r() * 4).scale(1.3, 0.55, 1), K.CREAM, true)));

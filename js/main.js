@@ -1,7 +1,7 @@
 // De Schaduwkroon: opstarten, de spellus, dingen gebruiken, neergaan en weer opstaan, bewaren.
 import { THREE, renderer, scene, camera, stuurKwaliteit, fps, uniforms } from './render.js';
 import { K, klem, rnd, stuur, op, kies } from './basis.js';
-import { bouwHoogte, hoogte, werkWereld, zoneOp, grond } from './wereld.js';
+import { bouwHoogte, hoogte, werkWereld, zoneOp, grond, maakVijvers } from './wereld.js';
 import { ZONES, P } from './plekken.js';
 import { zetVoorBewaar } from './staat.js';
 import { G, S, nieuwSpel, laad, bewaar, heeftSpel, wisSpel, T, instel, krijgXp, inTas } from './staat.js';
@@ -23,7 +23,7 @@ async function laadStap(pct, tekst) { $('laadVulling').style.width = pct + '%'; 
 let gestart = false, prompt = null, promptDoel = null, zoneNu = -1, bewaarT = 20, tipT = 0;
 async function opstarten() {
   pasInstelToe();
-  await laadStap(15, 'Bergen stapelen…'); bouwHoogte();
+  await laadStap(15, 'Bergen stapelen…'); bouwHoogte(); maakVijvers();
   await laadStap(55, 'De kaart inkleuren…'); maakKaartBeeld();
   await laadStap(80, 'Monsters wakker maken…');
   initInvoer(renderer.domElement, { typt, magVast: () => G.modus === 'spel' && !schermOpen() && !G.speler?.dood,

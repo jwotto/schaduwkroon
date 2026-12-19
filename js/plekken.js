@@ -69,4 +69,4 @@ export const VLAKTES = [
   { p: P.laatstelicht, r: 15, rand: 10 }, { p: P.burcht, r: 20, op: 16, rand: 2.5 }, { p: P.luchtbrug, r: 8, rand: 8 },
   { p: P.zegel1, r: 7, rand: 8 }, { p: P.zegel2, r: 7, rand: 8 }, { p: P.zegel3, r: 7, rand: 8 },
 ];
-export const VIJVERS = [{ p: P.vijver, r: 15 }, { p: [160, -34], r: 9 }, { p: [-122, 30], r: 10 }];
+export const VIJVERS = [{ p: P.vijver, r: 15 }, { p: [160, -34], r: 9 }, { p: [-138, 48], r: 10 }];
