@@ -229,11 +229,11 @@ function werkVijand(v, dt) {
     if (def.dier) { if (d < 5) { v.staat = 'vlucht'; v.t = 3; } }
     else if (!def.pop && !sp.dood && d < (def.baas ? 20 : 11 + def.r) - klem((S.level - v.lvl - 2) * 1.2, 0, 6) && Math.abs(sp.pos.y - v.pos.y) < 7 && (!G.kerker || zichtlijn(v.pos.x, v.pos.y + 1.2, v.pos.z, sp.pos.x, sp.pos.y + 1.2, sp.pos.z))) { waak(v); for (const w of G.vijanden) if (w !== v && w.staat === 'rust' && !w.def.dier && !w.def.pop && w.pos.distanceTo(v.pos) < (v.lvl < 4 ? 4.5 : 7)) waak(w); }
   } else if (v.staat === 'vlucht') { v.t -= dt; const h = Math.atan2(v.pos.x - sp.pos.x, v.pos.z - sp.pos.z); loopt = stap(v, v.pos.x + Math.sin(h) * 5, v.pos.z + Math.cos(h) * 5, snel, dt); if (v.t <= 0) { v.staat = 'rust'; v.thuis = [v.pos.x, v.pos.z]; } }
-  else if (v.staat === 'terug') { loopt = stap(v, v.thuis[0], v.thuis[1], snel * 1.6, dt); v.hp = Math.min(v.maxHp, v.hp + v.maxHp * 0.3 * dt); if (Math.hypot(v.thuis[0] - v.pos.x, v.thuis[1] - v.pos.z) < 1.5 || !loopt) { v.staat = 'rust'; v.fase = 0; v.spelerRaakte = false; if (def.baas) stuur('baasEind', v, false); } }
+  else if (v.staat === 'terug') { loopt = stap(v, v.thuis[0], v.thuis[1], snel * 1.6, dt); v.terugT = (v.terugT || 0) + dt; if (v.terugT > 5) v.hp = Math.min(v.maxHp, v.hp + v.maxHp * 0.08 * dt);   // eerst vijf tellen teruglopen, dan pas langzaam herstellen if (Math.hypot(v.thuis[0] - v.pos.x, v.thuis[1] - v.pos.z) < 1.5 || !loopt) { v.staat = 'rust'; v.fase = 0; v.spelerRaakte = false; if (def.baas) stuur('baasEind', v, false); } }
   else if (v.staat === 'aanval') werkAanval(v, dt);
   else if (v.staat === 'jaag') {
     const doel = doelVan(v), dd = doel === sp ? d : Math.hypot(doel.pos.x - v.pos.x, doel.pos.z - v.pos.z), thuisD = Math.hypot(v.thuis[0] - v.pos.x, v.thuis[1] - v.pos.z);
-    if (sp.dood || thuisD > (def.baas ? 60 : v.kerkerVan ? 200 : 58) || d > 75) { v.staat = 'terug'; v.doelBotto = false; tekenVijand(v, dt, false); return; }
+    if (sp.dood || thuisD > (def.baas ? 80 : v.kerkerVan ? 200 : 130) || d > 80) { v.staat = 'terug'; v.terugT = 0; v.doelBotto = false; tekenVijand(v, dt, false); return; }
     v.t += dt;
     // bazen worden bozer naarmate ze minder leven hebben
     if (def.baas) { const f = v.hp < v.maxHp * 0.3 ? 2 : v.hp < v.maxHp * 0.62 ? 1 : 0; if (f > v.fase) { v.fase = f; stuur('baasFase', v, f); sfx('baasBrul', { toon: f * 3 }); stoot(v.pos, 30, [K.KORAAL, K.ZON], 9, 9); for (const k in v.cd) v.cd[k] = Math.min(v.cd[k], 1.5); } }
