@@ -45,7 +45,8 @@ export function initInvoer(canvas, o) {
   addEventListener('gamepadconnected', () => { I.soort = 'pad'; if (o.padGevonden) o.padGevonden(); });
   initTouch(canvas);
 }
-export function vraagVast() { if (kanvas && instel.muisVast !== false && document.pointerLockElement !== kanvas) { try { const p = kanvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch {} } }
+export function vraagVast() { if (I.soort === 'pad') return;   // met de controller hoeft de muis niet vast (dan komt de melding van de browser ook niet)
+  if (kanvas && instel.muisVast !== false && document.pointerLockElement !== kanvas) { try { const p = kanvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch {} } }
 export function laatLos() { if (document.pointerLockElement) document.exitPointerLock(); }
 
 // ------------------------------------------------------------------ controller
