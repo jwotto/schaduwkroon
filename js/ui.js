@@ -49,18 +49,23 @@ export const schermOpen = () => open;
 export const typt = () => document.activeElement && (document.activeElement.tagName === 'INPUT');
 const TABS = [['instel', 'Pauze', 'tandwiel'], ['tas', 'Tas', 'tas'], ['boom', 'Krachten', 'boom'], ['quests', 'Quests', 'quest'], ['kaart', 'Kaart', 'kaart']];
 const naarTab = id => ({ instel: () => instelScherm(), tas: () => tasScherm(), boom: () => boomScherm(), quests: () => questScherm(), kaart: () => kaartScherm() })[id]();
+let padPlek = null;   // waar stond de controller het laatst (scherm, vak, hoeveelste)
+const VAKKEN = '#koop, #verkoop, #tasgrid, #aangrid, .boom, .qlijst, .lijst';
 function toon(naam, kaart, o = {}) {
-  sluit(true); open = naam;
+  const vorig = open, plek = padPlek && { ...padPlek }; sluit(true); open = naam;
   if (TABS.some(t => t[0] === naam) && G.modus === 'spel' && !o.geenTabs) {
     const balk = el('div', 'tabbalk', '<kbd class="padhint">LB</kbd>' + TABS.map(([id, tekst, ic]) => `<button class="tab${id === naam ? ' aan' : ''}" data-tab-id="${id}">${svg(ic)}<span>${tekst}</span></button>`).join('') + '<kbd class="padhint">RB</kbd>');
     balk.querySelectorAll('.tab').forEach(b => b.onclick = () => { if (b.dataset.tabId !== open) naarTab(b.dataset.tabId); });
     kaart.prepend(balk); kaart.classList.add('mettabs');
-    kaart.appendChild(el('div', 'padvoet', { tas: '<kbd>A</kbd> kiezen, nog eens <kbd>A</kbd> aandoen · <kbd>Y</kbd> meteen aandoen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug', boom: '<kbd>A</kbd> kiezen, nog eens <kbd>A</kbd> leren · <kbd>Y</kbd> meteen leren · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug', quests: '<kbd>A</kbd> deze quest volgen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug' }[naam] || '<kbd>A</kbd> kiezen · links en rechts verstelt een schuif · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug'));
+    kaart.appendChild(el('div', 'padvoet', { tas: '<kbd>X</kbd> meteen aandoen of gebruiken · <kbd>A</kbd> kiezen, nog eens <kbd>A</kbd> aandoen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug', boom: '<kbd>X</kbd> meteen leren · <kbd>A</kbd> kiezen, nog eens <kbd>A</kbd> leren · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug', quests: '<kbd>A</kbd> deze quest volgen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug' }[naam] || '<kbd>A</kbd> kiezen · links en rechts verstelt een schuif · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug'));
   }
   const s = el('div', 'scherm' + (o.vol ? ' vol' : '')); s.id = 'scherm_' + naam; s.appendChild(kaart);
   if (!o.vast) { const x = el('button', 'sluit', '✕'); x.setAttribute('aria-label', 'Sluiten'); x.onclick = () => sluit(); kaart.appendChild(x); s.addEventListener('pointerdown', e => { if (e.target === s) sluit(); }); }
   $('schermen').appendChild(s); document.body.classList.add('menu'); G.pauze = true; laatLos(); sfx('open', { vol: 0.5 });
-  setTimeout(() => { if (I.soort === 'pad') padFocus(s, naam); }, 30);
+  setTimeout(() => { if (I.soort !== 'pad') return;
+    // hetzelfde scherm opnieuw getekend (iets verkocht, aangedaan, geleerd): blijf staan waar je stond
+    if (vorig === naam && plek && plek.scherm === naam) { const vak = s.querySelector(plek.vak), l = vak ? [...vak.querySelectorAll('button:not(.leeg):not(:disabled)')] : []; if (l.length) return l[Math.max(0, Math.min(plek.idx, l.length - 1))].focus(); const ander = s.querySelector('#verkoop .ding:not(.leeg), #koop .ding, #tasgrid .ding:not(.leeg)'); if (ander) return ander.focus(); }
+    padFocus(s, naam); }, 30);
   return s;
 }
 // waar staat de controller als een scherm opent? Bij pauze meteen op de tabbladen bovenaan, anders op het eerste nuttige ding
@@ -222,6 +227,7 @@ function winkelScherm(n, gekozen) {
   const k = kaartEl('breed'), items = voorraad(n);
   k.innerHTML = `<h1>${n.def.naam.toUpperCase()}</h1><div class="rij" style="justify-content:space-between"><b>${n.def.titel}</b><span class="goud">${S.goud}</span></div><div class="winkelgrid"><div><h2>Te koop</h2><div class="tasgrid" id="koop"></div></div><div><h2>Jouw tas (tik om te verkopen)</h2><div class="tasgrid" id="verkoop"></div></div></div><div class="info" id="info"></div>`;
   toon('winkel', k); const info = k.querySelector('#info');
+  k.appendChild(el('div', 'padvoet', '<kbd>X</kbd> meteen kopen of verkopen · <kbd>A</kbd> bekijken, nog eens <kbd>A</kbd> kopen of verkopen · <kbd>B</kbd> terug'));
   const kies = (it, koop) => { gekozen = it; info.innerHTML = itemInfo(it, { prijs: koop ? koopPrijs(it) : verkoopPrijs(it) }) + '<div class="rij"></div>';
     const b = el('button', 'knop mini blauw', koop ? 'Kopen' : 'Verkopen'); if (koop) b.disabled = S.goud < koopPrijs(it);
     b.onclick = () => { if (koop) { if (S.goud < koopPrijs(it)) return; if (it.spul === 'rol') { S.punten++; S.vlaggen[it.eenmalig] = true; items.splice(items.indexOf(it), 1); sfx('vaardigheid'); } else if (!inTas(it.spul ? { spul: it.spul, n: 1 } : it)) return stuur('melding', 'Je tas is vol'); S.goud -= koopPrijs(it); if (!it.spul) items.splice(items.indexOf(it), 1); sfx('koop'); winkelScherm(n, it.spul ? it : null); }
@@ -468,7 +474,7 @@ function tekenMini() {
 // ------------------------------------------------------------------ menu's bedienen met een controller
 let padStil = 0;
 // met de controller: sta je op een voorwerp of vaardigheid, dan zie je meteen wat het is (zonder eerst op A te drukken)
-document.addEventListener('focusin', e => { const t = e.target; if (I.soort === 'pad' && t.matches && t.matches('.ding:not(.leeg), .tn') && !t.classList.contains('gekozen')) t.click(); });
+document.addEventListener('focusin', e => { const t = e.target; { const vak = t.closest && t.closest(VAKKEN); if (vak && open) padPlek = { scherm: open, vak: vak.id ? '#' + vak.id : '.' + vak.className.split(' ')[0], idx: [...vak.querySelectorAll('button:not(.leeg):not(:disabled)')].indexOf(t) }; } if (I.soort === 'pad' && t.matches && t.matches('.ding:not(.leeg), .tn') && !t.classList.contains('gekozen')) t.click(); });
 let padOpen = null, padWacht = 0;
 export function padMenu(dt) {
   const m = pad.menu; padStil -= dt;
@@ -485,9 +491,11 @@ export function padMenu(dt) {
   if (dx || dy) { const knoppen = [...wortel.querySelectorAll('button:not(:disabled):not(.leeg), input')].filter(b => b.offsetParent), nu = document.activeElement, r0 = knoppen.includes(nu) ? nu.getBoundingClientRect() : null;
     if (!r0) knoppen[0]?.focus(); else { let best = null, bs = 1e9; const cx = r0.left + r0.width / 2, cy = r0.top + r0.height / 2;
       for (const b of knoppen) { if (b === nu) continue; const r = b.getBoundingClientRect(), ex = r.left + r.width / 2 - cx, ey = r.top + r.height / 2 - cy, langs = ex * dx + ey * dy, dwars = Math.abs(ex * dy) + Math.abs(ey * dx); if (langs < 6) continue; const sc = langs + dwars * 2.5; if (sc < bs) { bs = sc; best = b; } }
+      if (!best) { let ver = -1e9;   // niets meer in die richting: omslaan naar de overkant
+        for (const b of knoppen) { if (b === nu) continue; const r = b.getBoundingClientRect(), ex = r.left + r.width / 2 - cx, ey = r.top + r.height / 2 - cy, langs = -(ex * dx + ey * dy), dwars = Math.abs(ex * dy) + Math.abs(ey * dx); const sc = langs - dwars * 4; if (langs > 6 && sc > ver) { ver = sc; best = b; } } }
       if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); sfx('klik', { vol: 0.3 }); } } }
   if (m[0]) { const nu = document.activeElement; if (nu && wortel.contains(nu)) { const wasDing = nu.classList.contains('ding') || nu.classList.contains('tn'); nu.click(); if (wasDing) setTimeout(() => (open === 'dialoog' ? $('dialoog') : $('schermen')).querySelector('.info .knop:not(:disabled)')?.focus(), 40); } else wortel.querySelector('[data-eerst]')?.click(); }   // A op een voorwerp: daarna sta je meteen op Aandoen, Kopen of Leren
-  if (m[3]) { const nu = document.activeElement; if (nu && wortel.contains(nu)) nu.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); }
+  if (m[2] || m[3]) { const nu = document.activeElement; if (nu && wortel.contains(nu) && nu.matches('.ding, .tn')) { nu.click(); const actie = wortel.querySelector('.info .knop.blauw:not(:disabled)') || wortel.querySelector('.info .knop:not(:disabled):not(.twee)'); if (actie) actie.click(); else sfx('fout', { vol: 0.4 }); } }
   if (m[1] || m[9]) { if (open !== 'start' && open !== 'klasse' && open !== 'verhaal' && open !== 'dood') { if (open === 'dialoog') $('dialoog').querySelector('.dopties .knop:last-child')?.click(); else sluit(); } }
   for (const k in m) delete m[k];
 }
