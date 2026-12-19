@@ -270,13 +270,14 @@ export function instelScherm(terug) {
   const PAD = [['Linkerstick', 'lopen'], ['Rechterstick', 'rondkijken en richten'], ['RT', 'aanvallen'], ['LT', 'richten of blokken'], ['A en B', 'springen en rollen'], ['X', 'gebruiken en praten'], ['LB, RB, Y, pijltje rechts', 'je vier krachten'], ['Pijltje omhoog', 'je ultieme kracht'], ['Pijltje omlaag', 'geneesdrankje'], ['Pijltje links', 'Botto van stand wisselen'], ['Start en Select', 'menu en kaart'], ['Linkerstick indrukken', 'paard']];
   k.innerHTML = `<h1>INSTELLINGEN</h1><div class="tabs"><button class="knop aan" data-tab="a">Spel</button><button class="knop" data-tab="b">Toetsen</button><button class="knop" data-tab="c">Controller</button></div>
   <div data-paneel="a">
+    ${terug ? '' : `<div class="hubknoppen"><button class="hub" data-hub="tas">${svg('tas')}Tas</button><button class="hub" data-hub="boom">${svg('boom')}Krachten</button><button class="hub" data-hub="quests">${svg('quest')}Quests</button><button class="hub" data-hub="kaart">${svg('kaart')}Kaart</button></div>`}
     <label class="schakel"><span>Geluidjes</span><input type="range" id="iGeluid" min="0" max="1" step="0.05" value="${instel.geluid ?? 0.8}"></label>
     <label class="schakel"><span>Muisgevoeligheid</span><input type="range" id="iGevoel" min="0.3" max="2.5" step="0.1" value="${instel.gevoel ?? 1}"></label>
     <label class="schakel"><span>Controller: rondkijken</span><input type="range" id="iPad" min="0.4" max="2.5" step="0.1" value="${instel.padGevoel ?? 1}"></label>
     <label class="schakel"><span>Omhoog en omlaag omdraaien</span><input type="checkbox" id="iOmY" ${instel.omY ? 'checked' : ''}></label>
     <label class="schakel"><span>Muis vastzetten in het spel <small>uit: rondkijken met de rechtermuisknop ingedrukt</small></span><input type="checkbox" id="iVast" ${instel.muisVast !== false ? 'checked' : ''}></label>
     <label class="schakel"><span>Botto denkt mee via de server thuis <small id="iServerTekst">${heeftServer() ? 'verbonden, Botto geeft echt antwoord' : 'niet verbonden, Botto gebruikt vaste zinnen'}</small></span><input type="text" id="iUrl" placeholder="adres van de server" value="${instel.bottoUrl || ''}"></label>
-    <div class="rij" style="margin-top:0.8rem"><button class="knop twee" id="iVol">Volledig scherm</button>${terug ? '' : '<button class="knop twee" id="iStop">Bewaren en stoppen</button>'}<button class="knop" id="iKlaar" data-eerst>${terug ? 'Terug' : 'Verder spelen'}</button></div>
+    <div class="rij" style="margin-top:0.8rem;flex-wrap:nowrap"><button class="knop twee icoonknop" id="iVol" title="Volledig scherm" aria-label="Volledig scherm">${svg('vol')}</button>${terug ? '' : '<button class="knop twee" id="iStop">Stoppen</button>'}<button class="knop" id="iKlaar" data-eerst>${terug ? 'Terug' : 'Verder spelen'}</button></div>
   </div>
   <div data-paneel="b" class="verborgen"><div class="toetsen">${TOETS.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div></div>
   <div data-paneel="c" class="verborgen"><p>${pad.actief ? 'Controller gevonden.' : 'Geen controller gevonden. Sluit er een aan en druk op een knop.'} De knoppen heten zoals op een Xbox-controller.</p><div class="toetsen">${PAD.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div></div>`;
@@ -286,6 +287,7 @@ export function instelScherm(terug) {
   k.querySelectorAll('input').forEach(i => i.oninput = pas); k.querySelector('#iUrl').onchange = () => { pas(); zoekServer().then(ok => { const t = k.querySelector('#iServerTekst'); if (t) t.textContent = ok ? 'verbonden, Botto geeft echt antwoord' : 'niet verbonden, Botto gebruikt vaste zinnen'; }); };
   k.querySelector('#iVol').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
   k.querySelector('#iKlaar').onclick = () => { if (terug) terug(); else sluit(); };
+  k.querySelectorAll('[data-hub]').forEach(b => b.onclick = () => ({ tas: () => tasScherm(), boom: () => boomScherm(), quests: questScherm, kaart: kaartScherm })[b.dataset.hub]());
   const stop = k.querySelector('#iStop'); if (stop) stop.onclick = () => { bewaar(); location.reload(); };
 }
 export function pasInstelToe() { zetVolume({ geluid: instel.geluid ?? 0.8 }); window.__gevoel = instel.gevoel ?? 1; window.__omY = !!instel.omY; }

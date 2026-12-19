@@ -60,7 +60,7 @@ function leesPad(dt) {
   let gebruikt = lx || lz || rx || ry;
   pad.x = lx; pad.z = -lz;
   const gev = (instel.padGevoel || 1) * 900 * dt;
-  I.kijkX += rx * Math.abs(rx) * gev * 2.2; I.kijkY += ry * Math.abs(ry) * gev * 1.5 * (instel.padOmY ? -1 : 1);
+  I.kijkX += rx * Math.abs(rx) * gev * 1.7; I.kijkY += ry * Math.abs(ry) * gev * 1.1 * (instel.padOmY ? -1 : 1);
   p.buttons.forEach((b, i) => {
     const aan = b.pressed || b.value > 0.45, naam = PAD[i];
     if (aan !== !!padVorig[i]) { gebruikt = true; if (naam) zet(naam, aan); if (aan) pad.menu[i] = true; }
