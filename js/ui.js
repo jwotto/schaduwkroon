@@ -344,7 +344,9 @@ function buitRegel(html) { const p = el('p', '', html); $('buitlog').appendChild
 op('buit', o => { if (o.goud) buitRegel(`<span class="goud">${o.goud}</span>`); if (o.item) buitRegel(`<b class="z${o.item.z || 0}">${o.item.naam}</b>${!o.item.rommel && isBeter(o.item) ? ' <span style="color:#6fe0a8">▲ beter</span>' : ''}`); if (o.spul) buitRegel(`${o.n}x ${SPUL[o.spul].naam}`); if (o.vol) buitRegel(`Tas vol: ${o.vol.naam} verkocht`); if (o.item && !o.item.rommel && isBeter(o.item)) $('mk_tas')?.classList.add('let'); });
 op('tas', () => { if (open === 'tas') $('mk_tas')?.classList.remove('let'); });
 let klok = null; op('klok', (n, tekst) => { klok = n == null ? null : [n, tekst]; });
-op('baasBegin', v => { G.baas = v; }); op('baasEind', v => { if (G.baas === v) G.baas = null; });
+const BAASTITEL = { goblinbaas: 'Hoofdman van de goblins', spinnenkoningin: 'Moeder van duizend spinnen', orkbaas: 'Krijgsheer van de Donderbergen', draak: 'Schrik van de bergtop', farao: 'De onsterfelijke farao', lich: 'Breker van de Zonnekroon' };
+op('baasBegin', v => { G.baas = v; if (!v.intro) { v.intro = true; banier((v.naam || v.def.naam).toUpperCase(), BAASTITEL[v.soort] || 'Baas', 3); } });
+op('baasEind', (v, dood) => { if (dood) { banier('VERSLAGEN', v.naam || v.def.naam, 3.2); sfx('levelOp', { toon: 3 }); } }); op('baasEind', v => { if (G.baas === v) G.baas = null; });
 op('baasFase', (v, f) => stuur('melding', `${v.naam || v.def.naam} wordt razend!`));
 
 // getallen die uit vijanden omhoog springen
