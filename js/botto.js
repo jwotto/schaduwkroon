@@ -1,0 +1,188 @@
+// Botto: je robotmaat. Hij loopt mee, schiet lichtflitsen, geneest, geeft een schild, en je kunt met hem praten.
+import { THREE, scene, camera, maakPlaatje, schaduwGeo, schaduwMat } from './render.js';
+import { K, TAU, klem, lerp, rnd, kies, hoekVerschil, naarHoek, stuur, op } from './basis.js';
+import { grond, botstMuur } from './wereld.js';
+import { G, S, T, telSpul, uitTas, instel } from './staat.js';
+import { projectiel, schadeVijand, genees, stoot, getal, v3 } from './spel.js';
+import { tekenBotto } from './poppetjes.js';
+import { sfx } from './geluid.js';
+
+const pl = maakPlaatje(256, 256, 2.75, 2.75, 229.6);
+const schaduw = new THREE.Mesh(schaduwGeo, schaduwMat); schaduw.scale.setScalar(0.6);
+export function maakBotto() {
+  const sp = G.speler;
+  const b = G.botto = { pos: sp.pos.clone().add(v3(1.8, 0, 1.2)), richting: 0, hp: 1, maxHp: 1, neer: false, neerT: 0, loop: 0, loopt: false, tover: 0, cd: { genees: 3, schild: 0, flits: 6, merk: 4, schot: 1, opwek: 0 }, dans: 0, praatT: 0, pijnT: 0, wijs: 0 };
+  b.maxHp = b.hp = Math.round(sp.stats.maxLeven * 0.6);
+  scene.add(pl.sp, schaduw);
+  return b;
+}
+const gevechtsDoel = () => {
+  const sp = G.speler; let best = null, bd = 26;
+  if (G.bottoDoel && !G.bottoDoel.dood && !G.bottoDoel.weg) return G.bottoDoel;
+  if (G.laatsteDoel && !G.laatsteDoel.dood && !G.laatsteDoel.weg && !G.laatsteDoel.def.pop && G.laatsteDoel.pos.distanceTo(sp.pos) < 30) return G.laatsteDoel;
+  for (const v of G.vijanden) if (!v.dood && !v.onder && (v.staat === 'jaag' || v.staat === 'aanval')) { const d = v.pos.distanceTo(sp.pos); if (d < bd) { bd = d; best = v; } }
+  return best;
+};
+export function bottoGenees(nu) {
+  const b = G.botto, sp = G.speler; if (b.neer || sp.dood) return false;
+  if (b.cd.genees > 0 && !nu) return false;
+  b.cd.genees = S.bottoStand === 'genees' ? 5 : 7; b.tover = 0.001; b.toverSoort = 'genees';
+  return true;
+}
+export function bottoSchild() { const b = G.botto, sp = G.speler; if (b.neer || b.cd.schild > 0) return false; b.cd.schild = 28; b.tover = 0.001; b.toverSoort = 'schild'; return true; }
+export function bottoMerk(v) { if (!v || v.dood) return false; v.merk = 8; G.bottoDoel = v; sfx('markeer'); stoot(v3(v.pos.x, v.pos.y + v.def.hoog, v.pos.z), 10, K.ZON, 3, 4); return true; }
+op('bottoPijn', n => { const b = G.botto; if (!b || b.neer) return; b.hp -= n * 0.6; b.pijnT = 0.3; if (b.hp <= 0) { b.hp = 0; b.neer = true; b.neerT = 14; zeg(kies(LIJN.neer)); sfx('spelerDood', { vol: 0.4, toon: 7 }); } });
+export function bottoOpstaan() { const b = G.botto; b.neer = false; b.hp = b.maxHp; stoot(v3(b.pos.x, b.pos.y + 1, b.pos.z), 14, K.ZON, 3, 5); }
+
+export function werkBotto(dt) {
+  const b = G.botto, sp = G.speler; if (!b) return;
+  for (const k in b.cd) b.cd[k] -= dt;
+  b.pijnT -= dt; b.dans -= dt; b.praatT -= dt; b.wijs -= dt;
+  b.maxHp = Math.round(sp.stats.maxLeven * 0.6);
+  const doel = b.neer ? null : gevechtsDoel(), gevecht = !!doel && !doel.def.pop || sp.gevecht > 0 && !!doel;
+  if (b.neer) { b.neerT -= dt; if (b.neerT <= 0 && !gevecht || b.neerT < -20) { bottoOpstaan(); zeg(kies(LIJN.opstaan)); } }
+  else {
+    if (!gevecht && b.hp < b.maxHp) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.1 * dt);
+    // plek naast de speler
+    const [fx, fz] = [Math.sin(G.cam.yaw), Math.cos(G.cam.yaw)];
+    let tx = sp.pos.x + fz * 2.3 - fx * 1.2, tz = sp.pos.z - fx * 2.3 - fz * 1.2;   // links achter
+    if (!S.bottoVolg && b.blijfPos) { tx = b.blijfPos.x; tz = b.blijfPos.z; }
+    const d = Math.hypot(tx - b.pos.x, tz - b.pos.z), ver = b.pos.distanceTo(sp.pos);
+    if (S.bottoVolg && (ver > 34 || Math.abs(b.pos.y - sp.pos.y) > 9)) { b.pos.set(tx, sp.pos.y, tz); stoot(v3(tx, sp.pos.y + 1, tz), 10, K.ZON, 3, 4); }
+    b.loopt = false;
+    if (d > 1.1 && b.tover <= 0 && b.dans <= 0) {
+      const s = Math.min(d, (d > 7 ? 13 : 8.5) * dt), nx = b.pos.x + (tx - b.pos.x) / d * s, nz = b.pos.z + (tz - b.pos.z) / d * s;
+      if (!botstMuur(nx, nz, b.pos.y, 0.4)) { b.pos.x = nx; b.pos.z = nz; }
+      b.richting = naarHoek(b.richting, Math.atan2(tx - b.pos.x, tz - b.pos.z), dt * 10); b.loopt = true; b.loop = (b.loop + dt * 2.4) % 1;
+    } else if (doel) b.richting = naarHoek(b.richting, Math.atan2(doel.pos.x - b.pos.x, doel.pos.z - b.pos.z), dt * 8);
+    else if (!b.loopt) b.richting = naarHoek(b.richting, Math.atan2(sp.pos.x - b.pos.x, sp.pos.z - b.pos.z) + 0.5, dt * 3);
+    const g = grond(b.pos.x, b.pos.z, Math.max(b.pos.y, sp.pos.y) + 1.5, 3).y;
+    b.pos.y = g < -40 ? sp.pos.y : lerp(b.pos.y, g, Math.min(1, dt * 12));
+    // toveren (genezen of schild)
+    if (b.tover > 0) {
+      b.tover += dt / 0.8;
+      if (b.tover >= 0.6 && !b.gedaan) { b.gedaan = true;
+        if (b.toverSoort === 'genees') { genees(sp.stats.maxLeven * 0.22 * (1 + 0.1 * T('b_genees'))); sfx('genees', { vol: 0.6 }); stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 16, [K.ZON, K.CREAM], 2.5, 6); }
+        else { sp.schild = Math.round(sp.stats.maxLeven * 0.22 * (1 + 0.25 * T('b_schild'))); sfx('schild', { vol: 0.6 }); stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 16, [K.BLAUW, K.CREAM], 3, 3); getal(sp.pos, 'schild', 'genees'); } }
+      if (b.tover >= 1) { b.tover = 0; b.gedaan = false; }
+    } else if (!sp.dood) {
+      const f = sp.hp / sp.stats.maxLeven, grens = S.bottoStand === 'genees' ? 0.8 : S.bottoStand === 'vecht' ? 0.42 : 0.64;
+      if (f < 0.36 && b.cd.schild <= 0 && sp.gevecht > 0) { bottoSchild(); zegSoms(LIJN.schild, 0.5); }
+      else if (f < grens && b.cd.genees <= 0) { bottoGenees(); zegSoms(LIJN.genees, 0.25); }
+      else if (doel && b.cd.schot <= 0 && doel.pos.distanceTo(b.pos) < 30) {
+        b.cd.schot = S.bottoStand === 'vecht' ? 1.2 : 1.8;
+        const dmg = sp.stats.aanval * 0.3 * (1 + 0.15 * T('b_schade')) * (S.bottoStand === 'vecht' ? 1.3 : S.bottoStand === 'genees' ? 0.6 : 1);
+        projectiel({ pos: v3(b.pos.x, b.pos.y + 1.9, b.pos.z), richting: v3(0, 1, 0), snel: 34, van: 'botto', soort: 'licht', r: 0.3, doel, bereik: 60, spoor: K.ZON, raak: (p, v) => schadeVijand(v, dmg, { vast: true, botto: true }) });
+        sfx('tover', { vol: 0.25, toon: 9 });
+      }
+      if (doel && T('b_merk') && b.cd.merk <= 0 && !(doel.merk > 0)) { b.cd.merk = 10; doel.merk = 6; }
+      if (gevecht && T('b_schil') && b.cd.flits <= 0) { let w = null; for (const v of G.vijanden) if (!v.dood && !v.def.baas && (v.staat === 'jaag' || v.staat === 'aanval') && v.pos.distanceTo(sp.pos) < 9 && !(v.verdoofd > 0)) { w = v; break; } if (w) { b.cd.flits = 12; w.verdoofd = 2; stoot(v3(w.pos.x, w.pos.y + 1.5, w.pos.z), 14, [K.CREAM, K.ZON], 5, 4); sfx('bliksem', { vol: 0.3, toon: 8 }); getal(w.pos, 'verblind', 'botto'); } }
+    }
+  }
+  if (G.bottoDoel && (G.bottoDoel.dood || G.bottoDoel.weg)) G.bottoDoel = null;
+  // tekenen
+  const naarCam = Math.atan2(camera.position.x - b.pos.x, camera.position.z - b.pos.z), dh = hoekVerschil(b.richting, naarCam);
+  if (b.rug === undefined) b.rug = false; if (Math.cos(dh) < -0.2) b.rug = true; else if (Math.cos(dh) > 0.2) b.rug = false;
+  const g = pl.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 256, 256); g.scale(0.8, 0.8);
+  tekenBotto(g, { loop: b.loopt ? b.loop : -1, adem: (G.tijd * 0.45) % 1, rug: b.rug, kijk: -Math.sin(dh) * 0.8, tover: b.tover, pijn: b.pijnT > 0, neer: b.neer, dans: b.dans > 0, praat: b.praatT > 0, wijs: b.wijs > 0, lw: 5.5 });
+  pl.tex.needsUpdate = true; pl.sp.position.copy(b.pos); pl.sp.material.color.setHex(b.pijnT > 0.1 ? 0xff9090 : 0xffffff);
+  schaduw.position.set(b.pos.x, b.pos.y + 0.06, b.pos.z);
+  praatjes(dt, gevecht);
+}
+
+// ------------------------------------------------------------------ praten
+const LIJN = {
+  gevecht: ['Ik sta achter je. Letterlijk.', 'Jij schiet, ik probeer je heel te houden.', 'Daar gaan we weer.', 'Volgens mij doet een schot op het hoofd meer pijn. Probeer eens?', 'Ik heb geen idee wat ik doe, maar ik doe het met overtuiging.'],
+  genees: ['Even opladen!', 'Hé, dat werkt! Ik kan je oplappen.', 'Pleistertje.', 'Daar ben je weer.'],
+  schild: ['Schild erop! Geloof ik.', 'Ho, dat ging bijna mis.', 'Achter mijn krachtveld!'],
+  neer: ['Au. Ik ga even... opnieuw opstarten.', 'Fout 404: benen niet gevonden.', 'Ga maar door, ik lig hier goed.'],
+  opstaan: ['Zo. Ik ben er weer.', 'Opnieuw opgestart. Wat heb ik gemist?', 'Dat was een kort dutje.'],
+  winst: ['Netjes!', 'Die zag hem niet aankomen.', 'Hé, we worden hier goed in.', 'Zo doen wij dat. Blijkbaar.', 'Ik heb ook geholpen. Een beetje.'],
+  baas: ['Die is groot. Ik zou blijven bewegen.', 'Zie je die rode vlekken op de grond? Volgens mij moet je daar NIET staan.', 'Die ring die hij maakt... zou je eroverheen kunnen springen?'],
+  baasDood: ['Hij ligt! Hoe hebben we dat gedaan?!', 'Dat gaat in mijn logboek. Met hoofdletters.'],
+  level: ['Je gloeide even! Volgens mij ben je sterker geworden. Zit er iets nieuws onder de K?', 'Level erbij? Ik weet niet wat het is, maar het klinkt goed.'],
+  episch: ['Oeh, die glimt anders dan de rest. Zou die beter zijn?', 'Paars! Dat moet wel iets bijzonders zijn. Kijk eens in je tas.'],
+  dood: ['Niet doen! Kom op, sta op.', 'Oké. Dat doen we de volgende keer anders. Rollen, denk ik.'],
+  val: ['Dat was naar beneden.', 'Zwaartekracht werkt hier dus ook.'],
+  stil: ['Zie je dat pijltje bovenin? Volgens mij wijst dat ergens naartoe.', 'Ik snap deze wereld nog niet helemaal. Jij?', 'Mooi hier, hè. Raar, maar mooi.', 'Zullen we iemand met zo\'n uitroepteken boven zijn hoofd aanspreken? Dat zal wel iets betekenen.', 'Als je vastloopt, vraag het mij maar (Enter). Ik weet het ook niet, maar samen komen we er wel.'],
+};
+let stilT = 0, laatsteZin = -99;
+export function zeg(tekst, lang) { const b = G.botto; if (!b) return; b.praatT = 1.4 + tekst.length * 0.03; laatsteZin = G.tijd; stuur('bottoZegt', tekst, lang); sfx('botto', { vol: 0.5, toon: rnd(-3, 5) }); }
+function zegSoms(l, kans) { if (Math.random() < kans && G.tijd - laatsteZin > 7) zeg(kies(l)); }
+let wasGevecht = false;
+function praatjes(dt, gevecht) {
+  const b = G.botto; if (b.neer) return;
+  if (gevecht && !wasGevecht) zegSoms(LIJN.gevecht, 0.3);
+  wasGevecht = gevecht;
+  stilT += dt; if (gevecht || G.speler.loopt) stilT = Math.min(stilT, 40);
+  if (stilT > 75) { stilT = 0; const h = hintNu && hintNu(); if (h && Math.random() < 0.6) zeg(gok(h)); else zeg(kies(LIJN.stil)); }
+}
+let hintNu = null, staatNu = null;
+// Botto speelt dat hij het ook niet weet: een hint klinkt als een vermoeden
+const gok = h => kies(['Ik gok maar wat hoor. ', 'Volgens mij zit het zo. ', 'Als ik het goed begrepen heb... ', 'Wild idee. ']) + h;
+export function koppelBotto(o) { hintNu = o.hint; staatNu = o.staat; }
+op('baasBegin', v => { setTimeout(() => zeg(kies(LIJN.baas)), 1800); });
+op('baasEind', (v, dood) => { if (dood) setTimeout(() => opmerking(`Jantje heeft zojuist de baas ${v.def.naam} verslagen.`, LIJN.baasDood), 1200); });
+op('level', L => setTimeout(() => { if (G.tijd - laatsteZin > 4) zeg(kies(LIJN.level)); }, 1500));
+op('buit', o => { if (o.item && o.item.z >= 3) setTimeout(() => zeg(kies(LIJN.episch)), 600); });
+op('gedood', (soort, v) => { if (!v.def.pop && !v.def.dier && !v.def.baas && !G.vijanden.some(w => !w.dood && w !== v && (w.staat === 'jaag' || w.staat === 'aanval'))) zegSoms(LIJN.winst, 0.22); });
+
+// ---- echt praten via de eigen server (een taalmodel). Is die er niet, dan antwoordt Botto met vaste zinnen.
+let api = null, apiGetest = false; const geschiedenis = [];
+export async function zoekServer() {
+  const kandidaten = [location.origin + '/api/botto']; if (instel.bottoUrl) kandidaten.unshift(instel.bottoUrl.replace(/\/+$/, '') + '/api/botto');
+  for (const k of kandidaten) { try { const r = await fetch(k + '/ping', { signal: AbortSignal.timeout(3500) }); if (r.ok && (await r.json()).ok) { api = k; break; } } catch { /* volgende */ } }
+  apiGetest = true; stuur('bottoServer', !!api); return !!api;
+}
+export const heeftServer = () => !!api;
+async function vraag(bericht, soort) {
+  if (!api) return null;
+  try {
+    const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ bericht, soort, geschiedenis: geschiedenis.slice(-10), staat: staatNu ? staatNu() : {} }), signal: AbortSignal.timeout(26000) });
+    const j = await r.json(); return j.fout ? null : j;
+  } catch { return null; }
+}
+let laatsteOpmerking = -99;
+async function opmerking(gebeurtenis, reserve) {
+  if (api && G.tijd - laatsteOpmerking > 40) { laatsteOpmerking = G.tijd; const j = await vraag(gebeurtenis, 'opmerking'); if (j && j.tekst) { zeg(j.tekst, true); geschiedenis.push({ wie: 'botto', tekst: j.tekst }); return; } }
+  zeg(kies(reserve));
+}
+export async function praat(tekst) {
+  geschiedenis.push({ wie: 'jan', tekst }); stuur('chat', 'jan', tekst);
+  let j = await vraag(tekst, 'praat');
+  if (!j) j = vast(tekst);
+  if (j.tekst) { zeg(j.tekst, true); geschiedenis.push({ wie: 'botto', tekst: j.tekst }); }
+  if (j.actie) doe(j.actie);
+}
+// zonder server: een paar woorden herkennen
+function vast(t) {
+  const s = t.toLowerCase(), h = hintNu && hintNu();
+  if (/genees|heal|help|pleister|leven/.test(s)) return { tekst: 'Komt eraan!', actie: 'genees' };
+  if (/schild/.test(s)) return { tekst: 'Schild erop.', actie: 'schild' };
+  if (/blijf|wacht|stop/.test(s)) return { tekst: 'Ik blijf hier staan.', actie: 'blijf' };
+  if (/volg|kom|mee/.test(s)) return { tekst: 'Ik loop weer met je mee.', actie: 'volg' };
+  if (/waar|heen|weg|wat nu|doen|quest|hint|tip/.test(s)) return { tekst: h ? gok(h) : 'Geen idee eigenlijk. Zie je ergens iemand met een uitroepteken boven zijn hoofd? Daar zou ik beginnen.', actie: 'wijs_de_weg' };
+  if (/dans/.test(s)) return { tekst: 'Zet je schrap.', actie: 'dans' };
+  if (/markeer|merk|doelwit/.test(s)) return { tekst: 'Die daar!', actie: 'markeer' };
+  if (/vecht|aanval|val aan/.test(s)) return { tekst: 'Ik ga er vol in.', actie: 'vechtstand' };
+  if (/rustig|voorzichtig|verdedig/.test(s)) return { tekst: 'Ik let extra op je leven.', actie: 'geneesstand' };
+  if (/hoi|hallo|hey|hee/.test(s)) return { tekst: 'Hoi Jantje! Snap jij al hoe we hier terecht zijn gekomen? Ik ook niet.' };
+  if (/dank|bedankt|top|goed zo|lekker/.test(s)) return { tekst: 'Graag gedaan. Ik doe ook maar wat.' };
+  return { tekst: kies(['Mijn verbinding met de grote denkmachine is er even niet, dus ik hou het simpel. Vraag me de weg, of zeg: genees, schild, blijf, volg, markeer of dans.', 'Daar moet ik over nadenken. Dat lukt alleen als de server thuis aan staat.', 'Hm. Zeg het nog eens met andere woorden?']) };
+}
+export function doe(actie) {
+  const b = G.botto, sp = G.speler; if (!b) return;
+  if (actie === 'volg') { S.bottoVolg = true; b.blijfPos = null; }
+  else if (actie === 'blijf') { S.bottoVolg = false; b.blijfPos = b.pos.clone(); }
+  else if (actie === 'genees') { if (!bottoGenees(b.cd.genees < 3)) getal(b.pos, 'nog even...', 'mis'); }
+  else if (actie === 'schild') { if (!bottoSchild()) getal(b.pos, 'nog even...', 'mis'); }
+  else if (actie === 'geneesstand') S.bottoStand = 'genees'; else if (actie === 'vechtstand') S.bottoStand = 'vecht';
+  else if (actie === 'val_aan' || actie === 'markeer') { const v = G.richt.vijand || gevechtsDoel(); if (v) bottoMerk(v); }
+  else if (actie === 'dans') { b.dans = 4; }
+  else if (actie === 'wijs_de_weg') { b.wijs = 3; stuur('wijs'); }
+  stuur('bottoStand');
+}
+export function wisselStand() { S.bottoStand = { gewoon: 'vecht', vecht: 'genees', genees: 'gewoon' }[S.bottoStand] || 'gewoon'; zeg({ gewoon: 'Ik doe van alles een beetje.', vecht: 'Ik ga er vol in!', genees: 'Ik let extra op je leven.' }[S.bottoStand]); stuur('bottoStand'); }
+export function wisselVolg() { doe(S.bottoVolg ? 'blijf' : 'volg'); zeg(S.bottoVolg ? 'Ik loop weer met je mee.' : 'Ik blijf hier staan.'); }
+export function geefBanaan() { const it = S.tas.find(t => t.spul === 'banaan'); if (!it) return false; uitTas(it); bottoOpstaan(); zeg('Een banaan! Daar krijg ik energie van.'); return true; }
+export const bottoLijnen = LIJN;

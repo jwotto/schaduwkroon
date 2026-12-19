@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De Schaduwkroon: geluidjes</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 14px; background: #38c789; color: #1a1a2e; font: 15px/1.35 system-ui, sans-serif; }
+  h1 { margin: 0 0 4px; font-size: 22px; }
+  h2 { margin: 16px 0 6px; font-size: 16px; }
+  p { margin: 0 0 10px; max-width: 60em; }
+  button { font: inherit; padding: 10px 12px; border: 3px solid #1a1a2e; border-radius: 10px; background: #fffefb; color: inherit; cursor: pointer; touch-action: manipulation; }
+  button:active, button.aan { background: #f2c46d; }
+  .balk { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 8px; }
+  .balk label { display: flex; gap: 6px; align-items: center; }
+  .balk input[type=range] { width: 130px; }
+  .rooster { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .rooster button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #meter { width: 220px; height: 14px; border: 3px solid #1a1a2e; border-radius: 8px; background: #fffefb; overflow: hidden; }
+  #meter i { display: block; height: 100%; width: 0; background: #1a1a2e; }
+  #stand { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<h1>De Schaduwkroon: geluidjes</h1>
+<p>Tik op een knop om een geluidje te horen. Zet er gerust je eigen muziek naast aan, daar zijn ze voor gemaakt. De eerste tik zet het geluid aan.</p>
+
+<div class="balk">
+  <label>Volume <input id="vol" type="range" min="0" max="1" step="0.05" value="0.8"> <span id="volUit">0,8</span></label>
+  <label>Toon <input id="toon" type="range" min="-12" max="12" step="1" value="0"> <span id="toonUit">0</span></label>
+  <label>Links of rechts <input id="pan" type="range" min="-1" max="1" step="0.1" value="0"> <span id="panUit">0</span></label>
+  <button id="nul">Toon en plek terug naar 0</button>
+  <button id="alles">Alles achter elkaar</button>
+</div>
+<div class="balk">
+  <div id="meter"><i></i></div>
+  <span id="stand">nog geen geluid</span>
+</div>
+
+<div id="lijst"></div>
+
+<h2>Toonstenen (steen met toon 0 tot en met 12)</h2>
+<div class="rooster" id="stenen"></div>
+
+<script type="module">
+import { startGeluid, sfx, zetVolume, SFX_NAMEN, zetMuziek, zetGevecht, muziekBeat, MUZIEK_NAMEN } from '../js/geluid.js';
+
+const GROEPEN = {
+  'Boog en pijl': ['boogSpan', 'pijl', 'pijlGeladen', 'pijlRaak', 'kopschot'],
+  'Zwaard, schild en ontwijken': ['zwaard', 'zwaardRaak', 'blok', 'schild', 'rol'],
+  'Toverkunst en gevaar': ['tover', 'vuurbal', 'ijs', 'bliksem', 'gif', 'laser', 'lading', 'explosie', 'schokgolf', 'val', 'waarschuw', 'dempen'],
+  'Treffers en vijanden': ['raak', 'krit', 'pijn', 'dood', 'spelerDood', 'baasBrul', 'roep'],
+  'Beloningen': ['genees', 'levelOp', 'questNieuw', 'questKlaar', 'buit', 'buitEpisch', 'munt', 'koop', 'vaardigheid', 'kist', 'drankje', 'kristal', 'kleur'],
+  'Bewegen': ['sprong', 'dubbelsprong', 'land', 'stap', 'plons', 'zweef', 'teleport'],
+  'Dingen in de wereld': ['deur', 'hendel', 'ontgrendel', 'bel', 'steen'],
+  'Menu en praten': ['klik', 'open', 'dicht', 'fout', 'markeer', 'botto', 'npc'],
+};
+const $ = id => document.getElementById(id);
+const opties = () => ({ toon: +$('toon').value, pan: +$('pan').value });
+const speel = (naam, o) => { startGeluid(); sfx(naam, o || opties()); };
+const komma = x => String(x).replace('.', ',');
+
+const ingedeeld = new Set(Object.values(GROEPEN).flat());
+const rest = SFX_NAMEN.filter(n => !ingedeeld.has(n));
+if (rest.length) GROEPEN['Overig'] = rest;
+const knoppen = {};
+for (const [titel, namen] of Object.entries(GROEPEN)) {
+  const h = document.createElement('h2'); h.textContent = titel; $('lijst').appendChild(h);
+  const r = document.createElement('div'); r.className = 'rooster'; $('lijst').appendChild(r);
+  for (const naam of namen.filter(n => SFX_NAMEN.includes(n))) {
+    const b = document.createElement('button'); b.textContent = naam; b.onclick = () => speel(naam); r.appendChild(b); knoppen[naam] = b;
+  }
+}
+const NOTEN = ['c', 'cis', 'd', 'dis', 'e', 'f', 'fis', 'g', 'gis', 'a', 'ais', 'b', 'c'];
+NOTEN.forEach((n, i) => { const b = document.createElement('button'); b.textContent = i + ' (' + n + ')'; b.onclick = () => speel('steen', { toon: i, pan: +$('pan').value }); $('stenen').appendChild(b); });
+
+$('vol').oninput = e => { zetVolume({ geluid: +e.target.value }); $('volUit').textContent = komma(e.target.value); };
+$('toon').oninput = e => $('toonUit').textContent = e.target.value;
+$('pan').oninput = e => $('panUit').textContent = komma(e.target.value);
+$('nul').onclick = () => { $('toon').value = 0; $('pan').value = 0; $('toonUit').textContent = $('panUit').textContent = '0'; };
+
+// alles achter elkaar: elk geluidje krijgt zijn eigen lengte plus een adempauze
+let rij = 0;
+$('alles').onclick = async () => {
+  const mijn = ++rij, bezig = $('alles').classList.toggle('aan');
+  if (!bezig) return;
+  startGeluid();
+  for (const naam of Object.values(GROEPEN).flat()) {
+    if (mijn !== rij) return;
+    const b = knoppen[naam]; if (!b) continue;
+    b.classList.add('aan'); b.scrollIntoView({ block: 'nearest' }); sfx(naam);
+    await new Promise(r => setTimeout(r, window.__geluidTest.duur(naam) * 1000 + 450));
+    b.classList.remove('aan');
+  }
+  $('alles').classList.remove('aan');
+};
+
+// meter: piek na de begrenzer, en hoeveel stemmen er klinken
+let an = null, buf = null;
+function meet() {
+  const T = window.__geluidTest, ctx = T.ctx();
+  if (ctx) {
+    if (!an) { an = ctx.createAnalyser(); an.fftSize = 2048; buf = new Float32Array(an.fftSize); T.punten().na.connect(an); }
+    an.getFloatTimeDomainData(buf);
+    let piek = 0; for (let i = 0; i < buf.length; i++) piek = Math.max(piek, Math.abs(buf[i]));
+    const t = T.tel();
+    $('meter').firstElementChild.style.width = Math.min(100, piek * 100) + '%';
+    $('stand').textContent = 'stemmen ' + t.klinkt + ' (hoogste tot nu toe ' + t.max + ' van 12), geluid ' + (ctx.state === 'running' ? 'aan' : 'uit');
+  }
+  requestAnimationFrame(meet);
+}
+meet();
+// de lege muziekfuncties bestaan nog, voor de test
+window.api = { startGeluid, sfx, zetVolume, zetMuziek, zetGevecht, muziekBeat, MUZIEK_NAMEN, SFX_NAMEN };
+window.klaar = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden}</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+</head><body><script type="module">
+import { renderer, scene, camera, THREE } from '../js/render.js';
+import { bouwHoogte, hoogte, werkWereld } from '../js/wereld.js';
+import { P } from '../js/plekken.js';
+document.body.appendChild(renderer.domElement);
+const t0 = performance.now(); bouwHoogte(); window.bouwMs = performance.now() - t0;
+window.kijk = (naam, afst = 40, hoog = 18, hoek = 0) => {
+  const [x, z] = P[naam] || naam, h = hoogte(x, z);
+  camera.position.set(x + Math.sin(hoek) * afst, h + hoog, z + Math.cos(hoek) * afst); camera.lookAt(x, h + 2, z);
+  for (let i = 0; i < 80; i++) werkWereld(camera.position, { x, z }, 0.3, i);
+  renderer.render(scene, camera); return h;
+};
+window.klaar = true;
+</script></body></html>

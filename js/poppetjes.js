@@ -1,0 +1,260 @@
+// Poppetjes: mensen (Jantje Willie met zijn uitrusting, dorpelingen) en Botto, getekend op een canvas.
+// Stijl uit Botto werkt zich omhoog (tekenDanser, tekenBotto): inktrand, effen vlakken, grote koppen.
+import { HEX, TAU, klem, tintHex } from './basis.js';
+
+export const HUID = { jan: '#f2c3a4', jaimy: '#b77a5c', licht: '#f6d2b8', tint: '#d9a077', donker: '#8f5a3c', groen: '#8fbf6a', grijs: '#c9c4d4' };
+const HAAR = { jan: '#8c6644', zwart: '#2b1d18', rood: '#c4562e', blond: '#e8c66a', grijs: '#b9b6c4', wit: '#f3f1ea', bruin: '#6b4a32' };
+
+// Ontwerpmaat 256 x 320, voeten op y = 300. o = uiterlijk, p = houding.
+// o: { huid, haar, haarStijl: 'buzz'|'kort'|'lang'|'knot'|'kaal'|'staart', snor, baard, baardKleur, ogen: 'gewoon'|'lach'|'boos',
+//      shirt, shirt2 (bies), broek, schoen, hand, cape, schouder, schouderStijl, helm, helmKleur, helmKleur2, schort, riem,
+//      wapen: 'boog'|'zwaard'|'staf'|null, wapenKleur, wapenKleur2, wapenGloed, koker, schild, breed (dikte van het lijf 0.8..1.3), lang (0.85..1.15) }
+// p: { loop (0..1 of -1), adem (0..1), rug, kijk (-1..1 opzij), spring (0..1), span (0..1 boog gespannen), zwaai (0..1 zwaardslag of stafworp),
+//      pijn, blok, zit, praat, lw }
+export function tekenMens(g, o, p) {
+  const lw = p.lw ?? 5, rug = !!p.rug, kijk = klem(p.kijk || 0, -1, 1) * (rug ? -1 : 1);
+  const loopt = p.loop >= 0, f = loopt ? p.loop * TAU : 0, adem = Math.sin((p.adem || 0) * TAU);
+  const breed = o.breed || 1, lang = o.lang || 1;
+  g.save();
+  g.lineCap = g.lineJoin = 'round';
+  if (lang !== 1) { g.translate(128, 300); g.scale(1, lang); g.translate(-128, -300); }
+  const bob = loopt ? -6 * Math.abs(Math.sin(f)) : adem * 1.5, spr = p.spring || 0;
+  const lean = kijk * 5 + (loopt ? Math.sin(f) * 2.5 : 0);
+  const romp = [128 + lean, 192 + bob - spr * 8 + (p.pijn ? 4 : 0)], kop = [128 + lean * 1.6 + kijk * 5, 110 + bob * 1.2 - spr * 8 + (p.pijn ? 7 : 0)];
+  const lijn = (a, c, b, kl, dik) => { for (const [k, w] of [[HEX.INK, dik + 2 * lw], [kl, dik]]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); g.moveTo(...a); g.quadraticCurveTo(...c, ...b); g.stroke(); } };
+  const vul = (pad, kl, dik = lw) => { g.beginPath(); pad(); g.fillStyle = kl; g.fill(); if (dik) { g.lineWidth = dik; g.strokeStyle = HEX.INK; g.stroke(); } };
+  const ovaal = (x, y, rx, ry, rot = 0) => () => g.ellipse(x, y, rx, ry, rot, 0, TAU);
+  const shirt = o.shirt || '#1f3570', shirt2 = o.shirt2 || tintHex(shirt, 0.72), broek = o.broek || '#22222c', huid = o.huid || HUID.jan;
+  const hand = o.hand || huid, schoen = o.schoen || HEX.CREAM;
+
+  // cape achter het lijf (van voren zie je alleen de randen)
+  if (o.cape && !rug) vul(() => { g.moveTo(romp[0] - 40 * breed, romp[1] - 46); g.lineTo(romp[0] - 54 * breed - kijk * 6, romp[1] + 70 + (loopt ? 6 * Math.sin(f * 2) : 0)); g.lineTo(romp[0] + 54 * breed - kijk * 6, romp[1] + 70 - (loopt ? 6 * Math.sin(f * 2) : 0)); g.lineTo(romp[0] + 40 * breed, romp[1] - 46); g.closePath(); }, o.cape);
+  // wapen op de rug, van voren gezien: steekt boven de schouder uit
+  if (!rug && o.koker) { vul(() => g.roundRect(romp[0] + 22, romp[1] - 78, 16, 44, 5), o.koker); for (let i = 0; i < 3; i++) { g.strokeStyle = HEX.INK; g.lineWidth = 3; g.beginPath(); g.moveTo(romp[0] + 26 + i * 4, romp[1] - 78); g.lineTo(romp[0] + 25 + i * 5, romp[1] - 92); g.stroke(); } }
+
+  // benen
+  const voeten = [];
+  for (let i = 0; i < 2; i++) {
+    const s = i ? 1 : -1, til = loopt ? Math.max(0, Math.sin(f + i * Math.PI)) : 0;
+    let v = [128 + s * 22 * breed + lean * 0.3 + (loopt ? kijk * Math.cos(f + i * Math.PI) * 16 : 0), 300 - til * 22 - spr * (24 + i * 8)];
+    if (p.zit) v = [128 + s * 30, 286];
+    voeten.push(v);
+    const heup = [romp[0] + s * 17 * breed, romp[1] + 40];
+    lijn(heup, [(heup[0] + v[0]) / 2 + s * (4 + til * 8 + spr * 12), (heup[1] + v[1]) / 2 - 4], [v[0], v[1] - 8], broek, 24 * breed);
+    vul(() => g.roundRect(v[0] - 17 + s * 3 + kijk * 4, v[1] - 12, 34, 18, 7), schoen);
+  }
+  // romp
+  const rb = 42 * breed;
+  vul(() => g.roundRect(romp[0] - rb, romp[1] - 52, rb * 2, 100, 26), shirt);
+  if (o.riem !== null) { g.save(); g.beginPath(); g.roundRect(romp[0] - rb, romp[1] - 52, rb * 2, 100, 26); g.clip(); g.fillStyle = o.riem || shirt2; g.fillRect(romp[0] - rb, romp[1] + 22, rb * 2, 12); g.fillStyle = HEX.INK; g.fillRect(romp[0] - rb, romp[1] + 20, rb * 2, 2.5); g.fillRect(romp[0] - rb, romp[1] + 34, rb * 2, 2.5);
+    if (!rug && o.shirt2) { g.fillStyle = shirt2; g.fillRect(romp[0] - 5 + kijk * 6, romp[1] - 52, 10, 74); }
+    if (!rug && o.embleem) { g.fillStyle = o.embleem; g.beginPath(); g.arc(romp[0] + kijk * 6, romp[1] - 14, 11, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = HEX.INK; g.stroke(); }
+    g.restore();
+    if (!rug) vul(() => g.roundRect(romp[0] - 7 + kijk * 6, romp[1] + 20, 14, 16, 3), HEX.ZON, 3);
+  }
+  if (o.schort && !rug) vul(() => g.roundRect(romp[0] - 26, romp[1] - 16, 52, 68, 8), o.schort);
+  // van achteren: cape, koker, schild of zwaard op de rug
+  if (rug) {
+    if (o.cape) vul(() => { g.moveTo(romp[0] - 38 * breed, romp[1] - 50); g.quadraticCurveTo(romp[0] - 52 * breed, romp[1] + 30, romp[0] - 46 * breed + kijk * 8, romp[1] + 74 + (loopt ? 7 * Math.sin(f * 2) : adem * 2)); g.lineTo(romp[0] + 46 * breed + kijk * 8, romp[1] + 74 - (loopt ? 7 * Math.sin(f * 2) : adem * 2)); g.quadraticCurveTo(romp[0] + 52 * breed, romp[1] + 30, romp[0] + 38 * breed, romp[1] - 50); g.closePath(); }, o.cape);
+    if (o.koker) { g.save(); g.translate(romp[0] + 4, romp[1] - 4); g.rotate(0.5); vul(() => g.roundRect(-10, -52, 20, 78, 6), o.koker); for (let i = 0; i < 3; i++) { g.strokeStyle = HEX.INK; g.lineWidth = 3; g.beginPath(); g.moveTo(-5 + i * 5, -52); g.lineTo(-7 + i * 7, -72); g.stroke(); vul(() => { g.moveTo(-7 + i * 7, -80); g.lineTo(-12 + i * 7, -68); g.lineTo(-2 + i * 7, -68); g.closePath(); }, HEX.KORAAL, 2.5); } g.restore(); }
+    if (o.schild) vul(ovaal(romp[0], romp[1] - 4, 34, 40), o.schild);
+    if (o.wapen === 'zwaard' && !(p.zwaai > 0)) { g.save(); g.translate(romp[0], romp[1]); g.rotate(-0.6); vul(() => g.roundRect(-5, -78, 10, 96, 3), o.wapenKleur || '#c9d2e3'); vul(() => g.roundRect(-16, 14, 32, 8, 3), o.wapenKleur2 || HEX.ZON, 3); g.restore(); }
+  }
+  // schouders en armen
+  const sch = [[romp[0] - 36 * breed, romp[1] - 34], [romp[0] + 36 * breed, romp[1] - 34]];
+  let handen = [[sch[0][0] - 10, sch[0][1] + 62 + (loopt ? Math.sin(f + Math.PI) * 12 : adem)], [sch[1][0] + 10, sch[1][1] + 62 + (loopt ? Math.sin(f) * 12 : adem)]];
+  if (spr) handen = [[sch[0][0] - 30, sch[0][1] + 20 - spr * 40], [sch[1][0] + 30, sch[1][1] + 20 - spr * 40]];
+  let naTekenen = null;
+  const span = p.span || 0, zwaai = p.zwaai || 0;
+  if (o.wapen === 'boog' && (span > 0 || p.boogKlaar)) {
+    // boog links (van het figuur gezien ver naar voren gehouden), rechterhand trekt de pees naar het oor
+    const bx = romp[0] - 58, by = romp[1] - 44, trek = span * 44;
+    handen = [[bx, by], [bx + 14 + trek, by - 2]];
+    naTekenen = () => tekenBoog(g, bx - 4, by, 62, trek, o, lw, span > 0);
+  } else if (o.wapen === 'boog' && !rug) {
+    naTekenen = () => { g.save(); g.translate(handen[0][0] - 4, handen[0][1] - 10); g.rotate(0.25); tekenBoog(g, 0, 0, 46, 0, o, lw, false); g.restore(); };
+  } else if (o.wapen === 'zwaard' && (zwaai > 0 || !rug)) {
+    const a = zwaai > 0 ? -2.3 + zwaai * 3.4 : -0.5;   // zwaai van rechtsboven naar linksonder
+    const hx = sch[1][0] + 26 * Math.cos(a * 0.6 - 0.3) + (zwaai > 0 ? 10 : 6), hy = sch[1][1] + 30 + 34 * Math.sin(a * 0.7);
+    handen[1] = [hx, hy];
+    naTekenen = () => { g.save(); g.translate(hx, hy); g.rotate(a); const L = o.wapenLang || 84;
+      if (o.wapenGloed) { g.strokeStyle = o.wapenGloed; g.lineWidth = 22; g.beginPath(); g.moveTo(0, -12); g.lineTo(0, -L); g.stroke(); }
+      vul(() => { g.moveTo(-7, -8); g.lineTo(-7, -L + 12); g.lineTo(0, -L); g.lineTo(7, -L + 12); g.lineTo(7, -8); g.closePath(); }, o.wapenKleur || '#c9d2e3');
+      vul(() => g.roundRect(-18, -12, 36, 9, 3), o.wapenKleur2 || HEX.ZON, 3); vul(() => g.roundRect(-4, -4, 8, 18, 3), '#6b4a32', 3); g.restore(); };
+    if (o.schild && !rug) handen[0] = [sch[0][0] - 16, sch[0][1] + 34 - (p.blok ? 26 : 0)];
+  } else if (o.wapen === 'staf') {
+    const hx = sch[1][0] + 22, hy = sch[1][1] + 30 - zwaai * 30 * (zwaai < 0.5 ? 2 * zwaai : 2 - 2 * zwaai) - (zwaai > 0 ? 24 : 0);
+    handen[1] = [hx, hy];
+    naTekenen = () => { g.save(); g.translate(hx, hy); g.rotate(0.12 - (zwaai > 0 ? 0.5 * Math.sin(zwaai * Math.PI) : 0));
+      vul(() => g.roundRect(-4, -92, 8, 150, 3), o.wapenKleur || '#8a5a3c');
+      if (o.wapenGloed || zwaai > 0) { g.fillStyle = o.wapenGloed || HEX.ZON; g.beginPath(); g.arc(0, -100, 20 + (zwaai > 0 ? 8 * Math.sin(zwaai * Math.PI) : 0), 0, TAU); g.fill(); }
+      vul(ovaal(0, -100, 12, 12), o.wapenKleur2 || HEX.BLAUW); g.restore(); };
+  }
+  if (p.blok && o.schild && !rug) handen[0] = [sch[0][0] + 20, sch[0][1] + 20];
+  if (p.wijs) handen[1] = [sch[1][0] + 52, sch[1][1] - 26];
+  if (p.juich) handen = [[sch[0][0] - 34, sch[0][1] - 62 + 8 * Math.sin((p.adem || 0) * TAU * 3)], [sch[1][0] + 34, sch[1][1] - 62 - 8 * Math.sin((p.adem || 0) * TAU * 3)]];
+  for (let i = 0; i < 2; i++) {
+    const s = i ? 1 : -1, h = handen[i];
+    lijn(sch[i], [(sch[i][0] + h[0]) / 2 + s * 10, (sch[i][1] + h[1]) / 2 + 6], h, shirt, 16 * Math.min(1.15, breed));
+    vul(ovaal(h[0], h[1], 11, 11), hand);
+    if (o.schouder) {
+      vul(ovaal(sch[i][0] + s * 3, sch[i][1] - 8, 20, 15, s * 0.3), o.schouder);
+      if (o.schouderStijl === 'stekel') vul(() => { g.moveTo(sch[i][0] + s * 2 - 7, sch[i][1] - 18); g.lineTo(sch[i][0] + s * 12, sch[i][1] - 42); g.lineTo(sch[i][0] + s * 2 + 9, sch[i][1] - 18); g.closePath(); }, o.schouder2 || HEX.CREAM, 3.5);
+      else if (o.schouderStijl === 'rand') { g.strokeStyle = o.schouder2 || HEX.ZON; g.lineWidth = 3.5; g.beginPath(); g.ellipse(sch[i][0] + s * 3, sch[i][1] - 8, 13, 9, s * 0.3, 0, TAU); g.stroke(); }
+    }
+  }
+  if (o.schild && !rug) vul(ovaal(handen[0][0] - 6, handen[0][1], 26, 32), o.schild), (g.fillStyle = o.schild2 || HEX.ZON, g.beginPath(), g.arc(handen[0][0] - 6, handen[0][1], 8, 0, TAU), g.fill(), g.lineWidth = 3, g.stroke());
+  if (naTekenen) naTekenen();
+
+  // hoofd
+  const [kx, ky] = kop, helm = o.helm, hk = o.helmKleur || '#8d93a6', hk2 = o.helmKleur2 || HEX.ZON;
+  if (helm === 'kap' && !rug) vul(ovaal(kx, ky - 2, 52, 57), hk);                              // kap achter het gezicht
+  vul(ovaal(kx - 44, ky + 4, 9, 12), huid); vul(ovaal(kx + 44, ky + 4, 9, 12), huid);          // oren
+  if (o.oren === 'punt') for (const s of [-1, 1]) vul(() => { g.moveTo(kx + s * 40, ky - 6); g.lineTo(kx + s * 66, ky - 22); g.lineTo(kx + s * 44, ky + 12); g.closePath(); }, huid);
+  vul(ovaal(kx, ky, 44, 50), huid);
+  const haar = o.haar || HAAR.jan, stijl = o.haarStijl || 'buzz';
+  g.save(); g.beginPath(); g.ellipse(kx, ky, 42, 48, 0, 0, TAU); g.clip();
+  if (stijl === 'buzz') {   // gemillimeterd: stippeltjes
+    g.fillStyle = haar;
+    for (let yy = -50; yy < (rug ? 44 : 0); yy += 5.5) for (let xx = -44; xx <= 44; xx += 5.5) {
+      if (!rug && yy > -6 - 22 * Math.cos(xx / 44 * Math.PI / 2)) continue;
+      if (rug && yy > 26 - 6 * Math.cos(xx / 44 * Math.PI / 2)) continue;
+      g.beginPath(); g.arc(kx + xx + (Math.round(yy / 5.5) % 2 ? 2.7 : 0), ky + yy, 2.3, 0, TAU); g.fill();
+    }
+  } else if (stijl !== 'kaal') {
+    g.fillStyle = haar;
+    if (rug) g.fillRect(kx - 50, ky - 56, 100, stijl === 'lang' ? 120 : 92);
+    else { g.beginPath(); g.moveTo(kx - 46, ky - 2); g.quadraticCurveTo(kx - 50, ky - 58, kx, ky - 56); g.quadraticCurveTo(kx + 50, ky - 58, kx + 46, ky - 2); g.quadraticCurveTo(kx + 30 + kijk * 6, ky - 30, kx + kijk * 8, ky - 30); g.quadraticCurveTo(kx - 30 + kijk * 6, ky - 30, kx - 46, ky - 2); g.fill(); }
+  }
+  g.restore();
+  if (stijl !== 'kaal' && stijl !== 'buzz') { g.lineWidth = lw; g.strokeStyle = HEX.INK; g.beginPath(); g.ellipse(kx, ky, 44, 50, 0, Math.PI, TAU); g.stroke(); }
+  if (stijl === 'knot') vul(ovaal(kx + 2, ky - 60, 17, 15), haar);
+  if (stijl === 'lang') for (const s of [-1, 1]) vul(() => { g.moveTo(kx + s * 40, ky - 20); g.quadraticCurveTo(kx + s * 58, ky + 30, kx + s * 44, ky + 62); g.quadraticCurveTo(kx + s * 30, ky + 40, kx + s * 38, ky + 6); g.closePath(); }, haar);
+  if (stijl === 'staart' && rug) vul(() => { g.moveTo(kx - 8, ky + 30); g.quadraticCurveTo(kx - 20, ky + 80, kx + 4, ky + 96); g.quadraticCurveTo(kx + 18, ky + 70, kx + 8, ky + 30); g.closePath(); }, haar);
+  if (!rug) {
+    const ox = kijk * 9;
+    g.strokeStyle = HEX.INK; g.fillStyle = HEX.INK; g.lineWidth = 5;
+    if (p.pijn) { for (const s of [-1, 1]) { g.beginPath(); g.moveTo(kx + s * 16 + ox - 6, ky - 10); g.lineTo(kx + s * 16 + ox + 6, ky - 2); g.moveTo(kx + s * 16 + ox + 6, ky - 10); g.lineTo(kx + s * 16 + ox - 6, ky - 2); g.stroke(); } }
+    else if (o.ogen === 'lach') for (const s of [-16, 16]) { g.beginPath(); g.arc(kx + s + ox, ky - 2, 8, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
+    else for (const s of [-16, 16]) { g.beginPath(); if ((p.adem || 0) > 0.96) g.fillRect(kx + s + ox - 6, ky - 6, 12, 3); else g.ellipse(kx + s + ox, ky - 6, 4.5, 5.5, 0, 0, TAU); g.fill();
+      if (o.ogen === 'boos') { g.lineWidth = 4; g.beginPath(); g.moveTo(kx + s + ox - Math.sign(s) * 9, ky - 20); g.lineTo(kx + s + ox + Math.sign(s) * 7, ky - 14); g.stroke(); } }
+    // mond
+    const open = p.praat ? 4 + 5 * Math.abs(Math.sin((p.adem || 0) * TAU * 6)) : 0;
+    g.beginPath(); g.moveTo(kx - 18 + ox, ky + 20); g.quadraticCurveTo(kx + ox, ky + 36 + open + (o.ogen === 'boos' ? -22 : 0), kx + 18 + ox, ky + 20); g.closePath(); g.fillStyle = HEX.CREAM; g.fill(); g.lineWidth = 4; g.strokeStyle = HEX.INK; g.stroke();
+    if (o.baard) vul(() => { g.moveTo(kx - 38, ky + 10); g.quadraticCurveTo(kx - 36, ky + 64, kx + ox, ky + (o.baard === 'lang' ? 96 : 66)); g.quadraticCurveTo(kx + 36, ky + 64, kx + 38, ky + 10); g.quadraticCurveTo(kx + 20 + ox, ky + 30, kx + ox, ky + 16); g.quadraticCurveTo(kx - 20 + ox, ky + 30, kx - 38, ky + 10); }, o.baardKleur || haar);
+    if (o.snor) vul(() => { g.moveTo(kx + ox, ky + 12); g.quadraticCurveTo(kx - 18 + ox, ky + 4, kx - 28 + ox, ky + 20); g.quadraticCurveTo(kx - 14 + ox, ky + 16, kx + ox, ky + 18); g.quadraticCurveTo(kx + 14 + ox, ky + 16, kx + 28 + ox, ky + 20); g.quadraticCurveTo(kx + 18 + ox, ky + 4, kx + ox, ky + 12); }, o.snorKleur || '#d9ae6c');
+  }
+  // hoofddeksels
+  if (helm === 'kap') {
+    if (rug) vul(ovaal(kx, ky - 2, 50, 55), hk);
+    else { vul(() => { g.moveTo(kx - 50, ky + 16); g.quadraticCurveTo(kx - 58, ky - 62, kx, ky - 60); g.quadraticCurveTo(kx + 58, ky - 62, kx + 50, ky + 16); g.quadraticCurveTo(kx + 40, ky - 34, kx + kijk * 6, ky - 38); g.quadraticCurveTo(kx - 40, ky - 34, kx - 50, ky + 16); }, hk); }
+    vul(() => { g.moveTo(kx - 10, ky - 58); g.quadraticCurveTo(kx + 6, ky - 74, kx + 22, ky - 56); g.closePath(); }, hk);
+  } else if (helm === 'veer') {   // jagershoed met veer
+    vul(() => { g.moveTo(kx - 54, ky - 22); g.quadraticCurveTo(kx - 20, ky - 84, kx + 30, ky - 56); g.lineTo(kx + 62, ky - 26); g.quadraticCurveTo(kx, ky - 40, kx - 54, ky - 22); }, hk);
+    vul(() => { g.moveTo(kx + 14, ky - 54); g.quadraticCurveTo(kx + 44, ky - 110, kx + 64, ky - 92); g.quadraticCurveTo(kx + 46, ky - 78, kx + 30, ky - 50); g.closePath(); }, hk2, 4);
+  } else if (helm === 'leer' || helm === 'helm' || helm === 'hoorn' || helm === 'vleugel') {
+    vul(() => { g.moveTo(kx - 48, ky - 4); g.quadraticCurveTo(kx - 52, ky - 62, kx, ky - 60); g.quadraticCurveTo(kx + 52, ky - 62, kx + 48, ky - 4); if (rug) { g.quadraticCurveTo(kx + 44, ky + 34, kx, ky + 36); g.quadraticCurveTo(kx - 44, ky + 34, kx - 48, ky - 4); } else { g.lineTo(kx + 34, ky - 14); g.lineTo(kx + 8 + kijk * 6, ky - 18); g.lineTo(kx + 6 + kijk * 6, ky + 6); g.lineTo(kx - 6 + kijk * 6, ky + 6); g.lineTo(kx - 8 + kijk * 6, ky - 18); g.lineTo(kx - 34, ky - 14); } g.closePath(); }, hk);
+    g.strokeStyle = hk2; g.lineWidth = 5; g.beginPath(); g.moveTo(kx, ky - 58); g.lineTo(kx, ky - (rug ? -30 : 22)); g.stroke();
+    if (helm === 'hoorn') for (const s of [-1, 1]) vul(() => { g.moveTo(kx + s * 40, ky - 38); g.quadraticCurveTo(kx + s * 72, ky - 44, kx + s * 66, ky - 82); g.quadraticCurveTo(kx + s * 52, ky - 56, kx + s * 34, ky - 50); g.closePath(); }, HEX.CREAM);
+    if (helm === 'vleugel') for (const s of [-1, 1]) vul(() => { g.moveTo(kx + s * 42, ky - 30); g.lineTo(kx + s * 78, ky - 70); g.lineTo(kx + s * 66, ky - 40); g.lineTo(kx + s * 80, ky - 34); g.lineTo(kx + s * 46, ky - 14); g.closePath(); }, HEX.CREAM);
+    if (helm === 'helm') vul(() => { g.moveTo(kx - 8, ky - 60); g.quadraticCurveTo(kx, ky - 92, kx + 26, ky - 78); g.quadraticCurveTo(kx + 8, ky - 70, kx + 8, ky - 60); g.closePath(); }, hk2, 4);
+  } else if (helm === 'kroon') {
+    vul(() => { g.moveTo(kx - 38, ky - 36); g.lineTo(kx - 42, ky - 78); g.lineTo(kx - 20, ky - 58); g.lineTo(kx, ky - 86); g.lineTo(kx + 20, ky - 58); g.lineTo(kx + 42, ky - 78); g.lineTo(kx + 38, ky - 36); g.closePath(); }, hk);
+    vul(ovaal(kx, ky - 50, 6, 6), hk2, 3);
+  } else if (helm === 'punthoed') {
+    vul(() => { g.moveTo(kx - 40, ky - 34); g.quadraticCurveTo(kx - 6, ky - 120, kx + 30 + kijk * 10, ky - 128); g.quadraticCurveTo(kx + 16, ky - 90, kx + 40, ky - 34); g.closePath(); }, hk);
+    vul(ovaal(kx, ky - 32, 62, 13), hk); g.strokeStyle = hk2; g.lineWidth = 6; g.beginPath(); g.moveTo(kx - 36, ky - 44); g.lineTo(kx + 36, ky - 44); g.stroke();
+  } else if (helm === 'band') { g.strokeStyle = HEX.INK; g.lineWidth = 12 + lw; g.beginPath(); g.arc(kx, ky, 45, Math.PI * 1.12, Math.PI * 1.88); g.stroke(); g.strokeStyle = hk; g.lineWidth = 11; g.stroke(); }
+  if (p.uitroep) { g.font = '700 64px Fredoka, sans-serif'; g.textAlign = 'center'; g.lineWidth = 10; g.strokeStyle = HEX.INK; g.fillStyle = p.uitroep === '?' ? HEX.ZON : HEX.ZON; g.strokeText(p.uitroep, 128, 44); g.fillText(p.uitroep, 128, 44); }
+  g.restore();
+}
+function tekenBoog(g, x, y, r, trek, o, lw, pijl) {
+  const kl = o.wapenKleur || '#8a5a3c';
+  if (o.wapenGloed) { g.strokeStyle = o.wapenGloed; g.lineWidth = 20; g.beginPath(); g.arc(x + r * 0.55, y, r, Math.PI * 0.68, Math.PI * 1.32); g.stroke(); }
+  for (const [k, w] of [[HEX.INK, 9 + 2 * lw * 0.8], [kl, 9]]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); g.arc(x + r * 0.55, y, r, Math.PI * 0.68, Math.PI * 1.32); g.stroke(); }
+  const top = [x + r * 0.55 + r * Math.cos(Math.PI * 0.68), y + r * Math.sin(Math.PI * 0.68)], bot = [top[0], y - r * Math.sin(Math.PI * 0.68)];
+  g.strokeStyle = o.wapenKleur2 || HEX.CREAM; g.lineWidth = 3; g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(x + 16 + trek, y); g.lineTo(bot[0], bot[1]); g.stroke();
+  if (pijl) { g.strokeStyle = HEX.INK; g.lineWidth = 5; g.beginPath(); g.moveTo(x + 16 + trek, y); g.lineTo(x - 30, y); g.stroke(); g.fillStyle = HEX.KORAAL; g.beginPath(); g.moveTo(x - 44, y); g.lineTo(x - 28, y - 8); g.lineTo(x - 28, y + 8); g.closePath(); g.fill(); g.lineWidth = 3; g.stroke(); }
+}
+
+// ------------------------------------------------------------------ Botto: een robotje met zijn eigen gezicht, als priester
+// Ontwerpmaat 320 x 320, voeten op y = 287.
+// s: { loop (0..1 of -1), adem, rug, kijk (-1..1), tover (0..1), pijn, neer, dans, blij, praat, lucht, lw, hoed }
+export function tekenBotto(g, s) {
+  const lw = s.lw ?? 5, loopt = s.loop >= 0, f = loopt ? s.loop * TAU : 0, adem = Math.sin((s.adem || 0) * TAU), rug = !!s.rug;
+  const kijk = klem(s.kijk || 0, -1, 1) * (rug ? -1 : 1), tv = s.tover || 0, dans = s.dans ? (s.adem || 0) * TAU * 4 : 0;
+  g.save(); g.lineCap = g.lineJoin = 'round';
+  if (s.neer) { g.translate(160, 287); g.rotate(1.5); g.translate(-190, -262); }
+  const bob = (loopt ? -5 * Math.abs(Math.sin(f)) : adem * 2) - (s.dans ? 10 * Math.abs(Math.sin(dans)) : 0) - tv * 6 * Math.sin(tv * Math.PI);
+  const cx = 160 + kijk * 4 + (s.dans ? Math.sin(dans) * 8 : 0), ly = 206 + bob, ky = 112 + bob * 1.2 + (s.pijn ? 6 : 0);
+  const vul = (pad, kl, dik = lw) => { g.beginPath(); pad(); g.fillStyle = kl; g.fill(); if (dik) { g.lineWidth = dik; g.strokeStyle = HEX.INK; g.stroke(); } };
+  const lid = (pts, kl = HEX.KORAAL, dik = 11) => { for (const [k, w] of [[HEX.INK, dik + 2 * lw], [kl, dik]]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); } };
+  if (tv > 0) { g.strokeStyle = HEX.ZON; g.lineWidth = 9; g.beginPath(); g.ellipse(cx, ky - 78, 46, 12, 0, 0, TAU); g.stroke(); g.strokeStyle = HEX.INK; g.lineWidth = 2.5; g.beginPath(); g.ellipse(cx, ky - 78, 51, 16, 0, 0, TAU); g.stroke(); }
+  // benen en voeten
+  for (let i = 0; i < 2; i++) {
+    const k = i ? 1 : -1, til = loopt ? Math.max(0, Math.sin(f + i * Math.PI)) * 16 : s.dans ? Math.max(0, Math.sin(dans + i * Math.PI)) * 18 : s.lucht ? 12 + i * 6 : 0;
+    const v = [cx + k * 22, 278 - til];
+    lid([[cx + k * 16, ly + 30], [cx + k * 20, (ly + 30 + v[1]) / 2 + 2], v]);
+    vul(() => g.roundRect(v[0] - 14 + k * 3, v[1] - 9, 28, 18, 6), HEX.CREAM);
+  }
+  // armen (de rechter houdt de staf vast)
+  const sch = [[cx - 38, ly - 22], [cx + 38, ly - 22]];
+  let handen = [[sch[0][0] - 20, sch[0][1] + 44 + (loopt ? Math.sin(f) * 10 : adem * 2)], [sch[1][0] + 24, sch[1][1] + 30]];
+  if (tv > 0) handen = [[sch[0][0] - 30, sch[0][1] - 40 * Math.sin(tv * Math.PI)], [sch[1][0] + 26, sch[1][1] - 10 - 34 * Math.sin(tv * Math.PI)]];
+  if (s.dans) handen = [[sch[0][0] - 34, sch[0][1] - 30 + 30 * Math.sin(dans)], [sch[1][0] + 34, sch[1][1] - 30 - 30 * Math.sin(dans)]];
+  if (s.wijs) handen[0] = [sch[0][0] - 50, sch[0][1] - 20];
+  const staf = () => { if (s.neer) return; const [hx, hy] = handen[1];
+    for (const [k, w] of [[HEX.INK, 8 + 2 * lw * 0.8], ['#8a5a3c', 8]]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); g.moveTo(hx + 3, hy + 64); g.lineTo(hx - 3, hy - 96); g.stroke(); }
+    const gx = hx - 4, gy = hy - 108;
+    if (tv > 0) { g.fillStyle = HEX.ZON; g.beginPath(); g.arc(gx, gy, 24 + 12 * Math.sin(tv * Math.PI), 0, TAU); g.fill(); }
+    vul(() => { for (let i = 0; i < 8; i++) { const a = i * TAU / 8, r = i % 2 ? 11 : 19; i ? g.lineTo(gx + Math.cos(a) * r, gy + Math.sin(a) * r) : g.moveTo(gx + Math.cos(a) * r, gy + Math.sin(a) * r); } g.closePath(); }, tv > 0 ? HEX.CREAM : HEX.ZON, 4); };
+  if (rug) staf();
+  lid([sch[0], [(sch[0][0] + handen[0][0]) / 2 - 6, (sch[0][1] + handen[0][1]) / 2 + 4], handen[0]]); vul(() => g.roundRect(handen[0][0] - 12, handen[0][1] - 12, 24, 24, 6), HEX.CREAM);
+  // lijf
+  vul(() => g.roundRect(cx - 38, ly - 40, 76, 76, 20), HEX.CREAM);
+  if (rug) { vul(() => g.roundRect(cx - 20, ly - 26, 40, 46, 8), HEX.KORAAL, 4); g.strokeStyle = HEX.INK; g.lineWidth = 3; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(cx - 11, ly - 14 + i * 11); g.lineTo(cx + 11, ly - 14 + i * 11); g.stroke(); } }
+  else {   // priesterstola met een zonnetje
+    g.save(); g.beginPath(); g.roundRect(cx - 38, ly - 40, 76, 76, 20); g.clip(); g.fillStyle = HEX.BLAUW; g.fillRect(cx - 15 + kijk * 5, ly - 40, 30, 76); g.restore();
+    g.lineWidth = 3; g.strokeStyle = HEX.INK; g.beginPath(); g.moveTo(cx - 15 + kijk * 5, ly - 38); g.lineTo(cx - 15 + kijk * 5, ly + 34); g.moveTo(cx + 15 + kijk * 5, ly - 38); g.lineTo(cx + 15 + kijk * 5, ly + 34); g.stroke();
+    vul(() => g.arc(cx + kijk * 5, ly - 4, 9, 0, TAU), HEX.ZON, 3);
+  }
+  lid([sch[1], [(sch[1][0] + handen[1][0]) / 2 + 6, (sch[1][1] + handen[1][1]) / 2 + 4], handen[1]]);
+  if (!rug) staf();
+  vul(() => g.roundRect(handen[1][0] - 12, handen[1][1] - 12, 24, 24, 6), HEX.CREAM);
+  // hoofd: antenne, boutjes, scherm met zijn gezicht
+  const hx = cx + kijk * 6, knik = s.pijn ? 0.12 : s.dans ? Math.sin(dans) * 0.12 : kijk * 0.04;
+  g.save(); g.translate(hx, ky); g.rotate(knik);
+  g.strokeStyle = HEX.INK; g.lineWidth = 6 + lw; g.beginPath(); g.moveTo(0, -56); g.lineTo(4, -78); g.stroke(); g.strokeStyle = HEX.CREAM; g.lineWidth = 5; g.stroke();
+  vul(() => g.arc(5, -84, 9 + (tv > 0 ? 4 : 0), 0, TAU), tv > 0 ? HEX.CREAM : HEX.ZON, 4);
+  for (const k of [-1, 1]) vul(() => g.roundRect(k * 62 - 9, -14, 18, 30, 6), HEX.BLAUW, 4);
+  vul(() => g.roundRect(-60, -56, 120, 106, 30), HEX.CREAM);
+  if (rug) { g.strokeStyle = HEX.INK; g.lineWidth = 3.5; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(-26, -22 + i * 16); g.lineTo(26, -22 + i * 16); g.stroke(); } vul(() => g.arc(34, 30, 6, 0, TAU), HEX.KORAAL, 3); }
+  else {
+    const ox = kijk * 7;
+    vul(() => g.roundRect(-50 + ox * 0.4, -46, 100, 86, 22), HEX.KORAAL, 3.5);
+    g.strokeStyle = g.fillStyle = HEX.CREAM; g.lineWidth = 4; g.lineJoin = 'round';
+    for (const k of [-1, 1]) {
+      const ex = k * 22 + ox, ey = -18;
+      if (s.pijn || s.neer) { g.beginPath(); g.moveTo(ex - 9, ey - 9); g.lineTo(ex + 9, ey + 9); g.moveTo(ex + 9, ey - 9); g.lineTo(ex - 9, ey + 9); g.stroke(); continue; }
+      if ((s.adem || 0) > 0.95) { g.fillRect(ex - 13, ey - 2, 26, 4); continue; }
+      g.strokeRect(ex - 13, ey - 13, 26, 26);
+      if (s.blij || tv > 0 || s.dans) { g.beginPath(); g.moveTo(ex - 7, ey + 3); g.lineTo(ex, ey - 5); g.lineTo(ex + 7, ey + 3); g.stroke(); }
+      else g.fillRect(ex - 4.5 + kijk * 4, ey - 4.5, 9, 9);
+    }
+    // mond: een blokgolf
+    g.lineWidth = 4; g.beginPath();
+    const open = s.praat ? 5 + 5 * Math.sin((s.adem || 0) * TAU * 7) : 0, y0 = 14, y1 = 28 + open, mx = [-32, -19, -19, -6, -6, 7, 7, 20, 20, 33];
+    if (s.blij || tv > 0 || s.dans) { g.moveTo(-28 + ox, 12); g.lineTo(-16 + ox, 26); g.lineTo(16 + ox, 26); g.lineTo(28 + ox, 12); }
+    else mx.forEach((x, i) => { const y = [y0, y0, y1, y1][i % 4]; i ? g.lineTo(x + ox, y) : g.moveTo(x + ox, y); });
+    g.stroke();
+  }
+  g.restore();
+  if (s.hoed) { /* (hoedjes komen later) */ }
+  g.restore();
+}
+export const bottoHouding = s => s;
+
+// ------------------------------------------------------------------ vaste uiterlijken
+export const JAN = { huid: HUID.jan, haar: HAAR.jan, haarStijl: 'buzz', snor: true, shirt: '#1f3570', broek: '#22222c' };
+export const JAIMY = { huid: HUID.jaimy, haar: HAAR.zwart, haarStijl: 'knot', ogen: 'lach', baard: 'kort', baardKleur: HAAR.zwart, shirt: '#7a4fc4', broek: HEX.INK };
+export { HAAR };

@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#38c789;display:flex;flex-wrap:wrap;gap:4px;padding:6px}canvas{background:#33b97f;width:150px;height:187px}canvas.b{width:187px}</style></head><body><script type="module">
+import { tekenMens, tekenBotto, bottoHouding, JAN, JAIMY } from '../js/poppetjes.js';
+const mens = (o, p) => { const c = document.createElement('canvas'); c.width = 256; c.height = 320; tekenMens(c.getContext('2d'), o, { loop: -1, adem: 0.2, ...p }); document.body.appendChild(c); };
+const bot = s => { const c = document.createElement('canvas'); c.className = 'b'; c.width = 320; c.height = 320; tekenBotto(c.getContext('2d'), bottoHouding({ loop: -1, adem: 0.2, ...s })); document.body.appendChild(c); };
+const jager = { ...JAN, wapen: 'boog', koker: '#8a5a3c', helm: 'kap', helmKleur: '#2f6b4f', cape: '#2f6b4f', shirt: '#3d8a5f', shirt2: '#e8c66a' };
+const held = { ...JAN, wapen: 'boog', koker: '#5b3797', helm: 'veer', helmKleur: '#0061e0', helmKleur2: '#ff5757', cape: '#ff5757', shirt: '#0061e0', shirt2: '#fff069', schouder: '#fff069', schouderStijl: 'stekel', hand: '#8a5a3c', schoen: '#8a5a3c', wapenGloed: '#fff069', embleem: '#fff069' };
+const ridder = { ...JAN, wapen: 'zwaard', schild: '#0061e0', helm: 'hoorn', helmKleur: '#8d93a6', shirt: '#8d93a6', shirt2: '#c9d2e3', schouder: '#c9d2e3', schouderStijl: 'rand', broek: '#4a4f7a', schoen: '#8d93a6' };
+const mage = { ...JAN, wapen: 'staf', helm: 'punthoed', helmKleur: '#5b3797', shirt: '#5b3797', shirt2: '#f9b3d5', broek: '#5b3797', cape: '#7a4fc4', wapenGloed: '#f9b3d5' };
+mens(JAN, {}); mens(JAN, { rug: true }); mens(jager, {}); mens(jager, { rug: true }); mens(jager, { loop: 0.25 }); mens(jager, { loop: 0.25, rug: true, kijk: 0.6 });
+mens(jager, { rug: true, span: 0.2 }); mens(jager, { rug: true, span: 1 }); mens(jager, { span: 1 }); mens(jager, { spring: 1, rug: true });
+mens(held, {}); mens(held, { rug: true }); mens(held, { rug: true, span: 0.8 }); mens(ridder, {}); mens(ridder, { rug: true }); mens(ridder, { zwaai: 0.2 }); mens(ridder, { zwaai: 0.6, rug: true }); mens(ridder, { blok: true });
+mens(mage, {}); mens(mage, { rug: true }); mens(mage, { zwaai: 0.5 }); mens(JAIMY, {}); mens(JAIMY, { praat: true, adem: 0.3, wijs: true });
+mens({ huid: '#f6d2b8', haar: '#b9b6c4', haarStijl: 'knot', shirt: '#f9b3d5', schort: '#fffefb', broek: '#7a4fc4' }, {}); mens({ huid: '#d9a077', haarStijl: 'kaal', baard: 'lang', baardKleur: '#c4562e', shirt: '#8a5a3c', schort: '#3a3550', helm: 'band', helmKleur: '#ff5757', breed: 1.25, lang: 0.9 }, {});
+mens({ huid: '#f6d2b8', haar: '#e8c66a', haarStijl: 'lang', helm: 'kroon', helmKleur: '#fff069', helmKleur2: '#ff5757', shirt: '#0061e0', cape: '#ff5757' }, { uitroep: '!' }); mens({ huid: '#8fbf6a', haarStijl: 'kaal', oren: 'punt', ogen: 'boos', shirt: '#6b4a32' }, {}); mens(jager, { pijn: 1 }); mens(jager, { juich: 1 });
+bot({}); bot({ rug: true }); bot({ loop: 0.25 }); bot({ tover: 0.5 }); bot({ neer: 1 }); bot({ dans: 1, adem: 0.33 }); bot({ pijn: 1 }); bot({ kijk: 1 });
+document.fonts.ready.then(() => window.klaar = true);
+</script></body></html>

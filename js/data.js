@@ -1,0 +1,308 @@
+// Spelgegevens: klassen, vaardigheden, de vaardighedenboom, voorwerpen, vijanden en waar ze rondlopen.
+import { K, HEX, rnd, rndInt, kies, klem } from './basis.js';
+import { P } from './plekken.js';
+
+export const MAX_LEVEL = 20;
+export const xpNodig = L => Math.round((13 + 2.3 * L) * (12 + 5 * L));
+export const xpVijand = L => 12 + 5 * L;
+export const xpQuest = L => 8 * (12 + 5 * L);
+export const vijandLeven = L => (60 + 50 * L + 1.2 * L * L) * 1.5;
+export const vijandSchade = L => (6 + 4.2 * L) * 0.9;
+
+// ------------------------------------------------------------------ klassen
+// knoppen: basis = linkermuisknop, speciaal = rechtermuisknop, v1..v4 = Q R F C, ult = X
+export const KLASSEN = {
+  jager: {
+    naam: 'Boogschutter', kort: 'Span je boog, richt zelf en schiet van ver. Kopschoten doen extra pijn.', wapen: 'boog', bron: 'Focus', bronKleur: HEX.ZON, levenF: 1, pantserF: 1,
+    basis: 'schot', speciaal: 'richten', v: ['splijtpijl', 'pijlenregen', 'explosiefpijl', 'vriespijl'], ult: 'stormsalvo',
+    takken: ['Scherpschutter', 'Stormschutter', 'Woudloper'],
+  },
+  krijger: {
+    naam: 'Zwaardvechter', kort: 'Midden in het gevecht. Hakken, blokken met je schild en door vijanden heen stormen.', wapen: 'zwaard', bron: 'Woede', bronKleur: HEX.KORAAL, levenF: 1.3, pantserF: 1.35,
+    basis: 'houw', speciaal: 'blok', v: ['stormloop', 'wervelwind', 'grondklap', 'strijdkreet'], ult: 'titanenwoede',
+    takken: ['Wapenmeester', 'Schildwacht', 'Berserker'],
+  },
+  magier: {
+    naam: 'Magiër', kort: 'Vuurballen, ijs en bliksem. Breekbaar, maar met de grootste knallen.', wapen: 'staf', bron: 'Mana', bronKleur: '#6aa8ff', levenF: 0.88, pantserF: 0.8,
+    basis: 'vuurbal', speciaal: 'ijsstraal', v: ['flits', 'vorstnova', 'kettingbliksem', 'meteoor'], ult: 'arcanestorm',
+    takken: ['Vuur', 'Vorst', 'Arcaan'],
+  },
+};
+export const V_LEVELS = [2, 4, 7, 10], ULT_LEVEL = 13;
+
+// vaardigheden: kost = bron, cd = seconden wachten
+export const VAARDIG = {
+  // boogschutter
+  schot: { naam: 'Schot', icoon: 'pijl', tekst: 'Houd ingedrukt om je boog te spannen. Helemaal gespannen doet een pijl ruim drie keer zoveel schade. Raak het hoofd voor een kopschot.' },
+  richten: { naam: 'Richten', icoon: 'oog', tekst: 'Houd ingedrukt om in te zoomen. Je loopt langzamer, maar je mikt preciezer.' },
+  splijtpijl: { naam: 'Splijtpijl', icoon: 'waaier', kost: 20, cd: 6, tekst: 'Schiet drie pijlen tegelijk in een waaier.' },
+  pijlenregen: { naam: 'Pijlenregen', icoon: 'regen', kost: 30, cd: 14, tekst: 'Een regen van pijlen op de plek waar je richt. Raakt alles in de cirkel, 3 seconden lang.' },
+  explosiefpijl: { naam: 'Explosieve pijl', icoon: 'bom', kost: 25, cd: 10, tekst: 'Een pijl die ontploft waar hij inslaat en alles eromheen raakt.' },
+  vriespijl: { naam: 'Vriespijl', icoon: 'ijs', kost: 20, cd: 15, tekst: 'Bevriest de vijand die je raakt 3 seconden. Bevroren vijanden krijgen meer schade.' },
+  stormsalvo: { naam: 'Stormsalvo', icoon: 'storm', kost: 40, cd: 45, tekst: 'Je vuurt 3 seconden lang razendsnel pijlen af op waar je richt.' },
+  // zwaardvechter
+  houw: { naam: 'Houw', icoon: 'zwaard', tekst: 'Hak naar alles wat voor je staat. Elke derde klap is een zware slag.' },
+  blok: { naam: 'Blokken', icoon: 'schild', tekst: 'Houd ingedrukt om je schild te heffen. Schade van voren wordt bijna helemaal tegengehouden, zolang je Woede hebt.' },
+  stormloop: { naam: 'Stormloop', icoon: 'storm', kost: 15, cd: 9, tekst: 'Storm vooruit door je vijanden heen. Wie je raakt is even versuft.' },
+  wervelwind: { naam: 'Wervelwind', icoon: 'draai', kost: 25, cd: 11, tekst: 'Draai anderhalve seconde rond en raak alles om je heen.' },
+  grondklap: { naam: 'Grondklap', icoon: 'bom', kost: 25, cd: 13, tekst: 'Spring naar de plek waar je richt en sla een krater. Vijanden daar zijn versuft.' },
+  strijdkreet: { naam: 'Strijdkreet', icoon: 'roep', kost: 0, cd: 30, tekst: '10 seconden lang doe je 30% meer schade. Je geneest meteen een stuk.' },
+  titanenwoede: { naam: 'Titanenwoede', icoon: 'kroon', kost: 0, cd: 60, tekst: '12 seconden lang: 50% meer schade, je klappen genezen je en niets houdt je tegen.' },
+  // magiër
+  vuurbal: { naam: 'Vuurbal', icoon: 'vuur', tekst: 'Een vuurbal die ontploft waar hij inslaat.' },
+  ijsstraal: { naam: 'IJsstraal', icoon: 'ijs', tekst: 'Houd ingedrukt voor een straal van ijs die schade doet en vertraagt. Kost Mana.' },
+  flits: { naam: 'Flits', icoon: 'flits', kost: 15, cd: 9, tekst: 'Teleporteer een stuk in de richting waarin je loopt.' },
+  vorstnova: { naam: 'Vorstnova', icoon: 'ijs', kost: 25, cd: 14, tekst: 'Bevriest alle vijanden om je heen 3 seconden.' },
+  kettingbliksem: { naam: 'Kettingbliksem', icoon: 'bliksem', kost: 25, cd: 8, tekst: 'Bliksem die van vijand naar vijand springt, tot vier keer.' },
+  meteoor: { naam: 'Meteoor', icoon: 'bom', kost: 35, cd: 18, tekst: 'Roep een meteoor op waar je richt. Slaat na een tel in met een enorme klap.' },
+  arcanestorm: { naam: 'Arcane storm', icoon: 'storm', kost: 40, cd: 50, tekst: '6 seconden lang slaan arcane schichten in op alle vijanden in je buurt.' },
+};
+
+// ------------------------------------------------------------------ vaardighedenboom
+// rij r kun je kiezen als je 3 x r punten in die tak hebt. tak 0..2 = je klasse, tak 3 = Botto
+const t = (id, tak, rij, max, naam, tekst) => ({ id, tak, rij, max, naam, tekst });
+const BOTTO_TAK = [
+  t('b_genees', 3, 0, 3, 'Extra kalium', 'Botto geneest 10% meer per rang.'),
+  t('b_schade', 3, 0, 3, 'Rijpe stralen', 'Botto\'s bananenstralen doen 15% meer schade per rang.'),
+  t('b_schild', 3, 1, 2, 'Dikke schil', 'Botto\'s schild vangt 25% meer op per rang.'),
+  t('b_schil', 3, 2, 1, 'Bananenschil', 'Botto gooit af en toe een schil voor een vijand. Die glijdt uit en is 2 seconden versuft.'),
+  t('b_merk', 3, 3, 1, 'Jachtmaatje', 'Botto markeert een vijand. Jouw treffers op die vijand doen 20% meer schade.'),
+  t('b_opwek', 3, 4, 1, 'Tweede schil', 'Ga je neer, dan wekt Botto je één keer per 3 minuten meteen weer op.'),
+];
+export const BOOM = {
+  jager: [
+    t('j_geladen', 0, 0, 3, 'Vaste hand', 'Volledig gespannen schoten doen 6% meer schade per rang.'),
+    t('j_krit', 0, 0, 3, 'Arendsoog', '4% meer kans op een kritieke treffer per rang.'),
+    t('j_kop', 0, 1, 2, 'Koppensneller', 'Kopschoten doen 20% extra schade per rang.'),
+    t('j_door', 0, 2, 1, 'Doorboren', 'Volledig gespannen pijlen vliegen door vijanden heen en raken ook wie erachter staat.'),
+    t('j_zoom', 0, 3, 2, 'Sluipschutter', 'Tijdens richten span je je boog 20% sneller per rang.'),
+    t('j_executie', 0, 4, 1, 'Genadeschot', 'Een volledig gespannen schot op een vijand met minder dan een kwart leven doet dubbele schade.'),
+    t('j_snel', 1, 0, 3, 'Snelle vingers', 'Je spant je boog 7% sneller per rang.'),
+    t('j_dubbel', 1, 0, 3, 'Dubbel geluk', '8% kans per rang dat een schot een tweede pijl gratis meestuurt.'),
+    t('j_waaier', 1, 1, 1, 'Brede waaier', 'Splijtpijl schiet vijf pijlen in plaats van drie.'),
+    t('j_wolk', 1, 2, 2, 'Zwarte wolk', 'Pijlenregen is 20% groter en duurt een seconde langer per rang.'),
+    t('j_brand', 1, 3, 1, 'Brandpijl', 'Explosieve pijl laat 4 seconden brandende grond achter.'),
+    t('j_salvo', 1, 4, 1, 'Eindeloos salvo', 'Stormsalvo duurt 2 seconden langer en elke treffer geeft Focus terug.'),
+    t('j_leven', 2, 0, 3, 'Taai leer', '5% meer leven per rang.'),
+    t('j_voet', 2, 0, 3, 'Lichtvoetig', 'Je loopt 3% sneller per rang.'),
+    t('j_rol', 2, 1, 2, 'Rolmeester', 'Je kunt 0,3 seconden eerder opnieuw rollen per rang.'),
+    t('j_klem', 2, 2, 1, 'Valstrik', 'Je koprol laat een klem achter. De eerste vijand die erin stapt zit 3 seconden vast.'),
+    t('j_adem', 2, 3, 2, 'Tweede adem', 'Een vijand verslaan geneest je voor 3% van je leven per rang.'),
+    t('j_schaduw', 2, 4, 1, 'Schaduwsprong', 'Na een koprol is je eerstvolgende schot altijd kritiek.'),
+    ...BOTTO_TAK],
+  krijger: [
+    t('k_schade', 0, 0, 3, 'Scherp staal', '5% meer schade per rang.'),
+    t('k_krit', 0, 0, 3, 'Zwakke plek', '4% meer kans op een kritieke treffer per rang.'),
+    t('k_combo', 0, 1, 2, 'Zware slag', 'Je derde klap doet 25% extra schade per rang.'),
+    t('k_bloed', 0, 2, 1, 'Diepe wonden', 'Je zware slag laat vijanden 4 seconden bloeden.'),
+    t('k_bereik', 0, 3, 2, 'Lange armen', 'Je zwaard reikt 12% verder per rang.'),
+    t('k_executie', 0, 4, 1, 'Genadeslag', 'Dubbele schade op vijanden met minder dan een kwart leven.'),
+    t('k_leven', 1, 0, 3, 'IJzeren gestel', '6% meer leven per rang.'),
+    t('k_pantser', 1, 0, 3, 'Dik pantser', '8% meer pantser per rang.'),
+    t('k_blok', 1, 1, 2, 'Schildmeester', 'Blokken kost 25% minder Woede per rang.'),
+    t('k_kaats', 1, 2, 1, 'Terugkaatsen', 'Projectielen die je blokt, vliegen terug naar de schutter.'),
+    t('k_doorn', 1, 3, 2, 'Doornen', 'Wie jou van dichtbij raakt, krijgt 15% van die schade terug per rang.'),
+    t('k_laatste', 1, 4, 1, 'Laatste verzet', 'Zakt je leven onder de 30%, dan krijg je 6 seconden lang de helft minder schade. Eén keer per minuut.'),
+    t('k_woede', 2, 0, 3, 'Opgekropte woede', 'Je krijgt 10% meer Woede per rang.'),
+    t('k_voet', 2, 0, 3, 'Stormpas', 'Je loopt 3% sneller per rang.'),
+    t('k_storm', 2, 1, 1, 'Doorstormen', 'Versla je iemand met Stormloop, dan kun je meteen opnieuw.'),
+    t('k_wervel', 2, 2, 2, 'Orkaan', 'Wervelwind is 20% groter en duurt een halve seconde langer per rang.'),
+    t('k_roof', 2, 3, 2, 'Bloeddorst', 'Je klappen genezen je voor 2% van de schade per rang.'),
+    t('k_titaan', 2, 4, 1, 'Onstuitbaar', 'Titanenwoede duurt 5 seconden langer.'),
+    ...BOTTO_TAK],
+  magier: [
+    t('m_vuur', 0, 0, 3, 'Heter vuur', 'Vuurballen doen 6% meer schade per rang.'),
+    t('m_krit', 0, 0, 3, 'Vonkenregen', '4% meer kans op een kritieke treffer per rang.'),
+    t('m_brand', 0, 1, 2, 'Nabranden', 'Vuurballen laten vijanden 3 seconden branden, voor 15% extra schade per rang.'),
+    t('m_groot', 0, 2, 1, 'Grote knal', 'Vuurballen ontploffen twee keer zo groot.'),
+    t('m_meteoor', 0, 3, 2, 'Sterrenregen', 'Meteoor slaat met één extra kleinere meteoor in per rang.'),
+    t('m_fenix', 0, 4, 1, 'Fenixvuur', 'Een kritieke vuurbal maakt je volgende vuurbal gratis en dubbel zo sterk.'),
+    t('m_leven', 1, 0, 3, 'IJspantser', '6% meer leven per rang.'),
+    t('m_traag', 1, 0, 3, 'Bittere kou', 'IJs vertraagt 10% sterker per rang.'),
+    t('m_breek', 1, 1, 2, 'Versplinteren', 'Bevroren vijanden krijgen 15% meer schade per rang.'),
+    t('m_nova', 1, 2, 1, 'Diepvries', 'Vorstnova bevriest 2 seconden langer en is groter.'),
+    t('m_spoor', 1, 3, 1, 'IJsspoor', 'Flits laat een ijsexplosie achter op de plek waar je vertrok.'),
+    t('m_schild', 1, 4, 1, 'IJsblok', 'Zakt je leven onder de 30%, dan bevries je alles om je heen. Eén keer per minuut.'),
+    t('m_mana', 2, 0, 3, 'Diepe bron', 'Mana vult 10% sneller per rang.'),
+    t('m_voet', 2, 0, 3, 'Zweefpas', 'Je loopt 3% sneller per rang.'),
+    t('m_ketting', 2, 1, 2, 'Geleiding', 'Kettingbliksem springt één keer vaker per rang.'),
+    t('m_flits', 2, 2, 1, 'Dubbele flits', 'Je kunt Flits twee keer achter elkaar gebruiken.'),
+    t('m_echo', 2, 3, 2, 'Echo', '10% kans per rang dat een vuurbal een tweede meekrijgt.'),
+    t('m_storm', 2, 4, 1, 'Oog van de storm', 'Arcane storm duurt 3 seconden langer en geneest je per schicht.'),
+    ...BOTTO_TAK],
+};
+
+// ------------------------------------------------------------------ voorwerpen
+export const SLOTS = ['wapen', 'hoofd', 'schouders', 'borst', 'handen', 'benen', 'voeten', 'ring'];
+export const SLOT_NAAM = { wapen: 'Wapen', hoofd: 'Hoofd', schouders: 'Schouders', borst: 'Borst', handen: 'Handen', benen: 'Benen', voeten: 'Voeten', ring: 'Ring' };
+const SLOT_GEWICHT = { wapen: 0, hoofd: 0.8, schouders: 0.7, borst: 1, handen: 0.6, benen: 0.9, voeten: 0.6, ring: 0.6 };
+export const ZELDZAAM = [
+  { naam: 'Gewoon', kleur: '#fffefb', f: 1 }, { naam: 'Bijzonder', kleur: '#38c789', f: 1.25 }, { naam: 'Zeldzaam', kleur: '#3f8cf0', f: 1.55 },
+  { naam: 'Episch', kleur: '#b98bff', f: 1.9 }, { naam: 'Legendarisch', kleur: '#ff9a3c', f: 2.4 }];
+// per gebied een materiaal: [bijvoeglijk, kleur, tweede kleur]
+const STOF = [['Leren', '#8a5a3c', '#e8c66a'], ['Mosgroene', '#2f6b4f', '#e8c66a'], ['IJzeren', '#8d93a6', '#c9d2e3'], ['Zonnegouden', '#e8b84a', '#ff5757'], ['Schaduwstalen', '#5b3797', '#f9b3d5']];
+const NAAM = {
+  jager: { wapen: ['Jachtboog', 'Langboog', 'Hoornboog', 'Zonneboog', 'Schaduwboog'], hoofd: 'Kap', schouders: 'Schouderlappen', borst: 'Wambuis', handen: 'Handschoenen', benen: 'Broek', voeten: 'Laarzen', ring: 'Ring' },
+  krijger: { wapen: ['Kortzwaard', 'Slagzwaard', 'Strijdzwaard', 'Zonnekling', 'Schaduwkling'], hoofd: 'Helm', schouders: 'Schouderplaten', borst: 'Kuras', handen: 'Handschoenen', benen: 'Beenplaten', voeten: 'Laarzen', ring: 'Ring' },
+  magier: { wapen: ['Wandelstaf', 'Eikenstaf', 'Runenstaf', 'Zonnestaf', 'Schaduwstaf'], hoofd: 'Punthoed', schouders: 'Mantelkraag', borst: 'Gewaad', handen: 'Handschoenen', benen: 'Rok', voeten: 'Sloffen', ring: 'Ring' },
+};
+const ACHTER = [['van de Beer', 'leven'], ['van de Valk', 'krit'], ['van de Wolf', 'aanval'], ['van de Haas', 'haast'], ['van de Schildpad', 'pantser']];
+let itemNr = 1;
+export const zetItemNr = n => { itemNr = Math.max(itemNr, n); };
+export function maakItem(slot, ilvl, zeldzaam, klasse, o = {}) {
+  const r = ZELDZAAM[zeldzaam].f, tier = klem(o.tier ?? Math.floor((ilvl - 1) / 4), 0, 4), w = SLOT_GEWICHT[slot], stof = STOF[tier];
+  const it = { id: itemNr++, slot, ilvl, z: zeldzaam, tier, st: {}, kl: stof[1], kl2: stof[2] };
+  if (slot === 'wapen') { it.st.aanval = Math.round(3 * ilvl * r + 3); it.naam = NAAM[klasse].wapen[tier]; }
+  else {
+    if (slot !== 'ring') it.st.pantser = Math.round(0.9 * w * ilvl * r + 1);
+    it.st.leven = Math.round(3.8 * w * ilvl * r + 2);
+    it.naam = (slot === 'ring' ? ['Koperen', 'Zilveren', 'Stalen', 'Gouden', 'Obsidiaan'][tier] : stof[0]) + ' ' + NAAM[klasse][slot].toLowerCase();
+  }
+  // bijzonder of beter: een bonus
+  if (zeldzaam >= 1 || slot === 'ring') {
+    const [achter, stat] = o.bonus ? ACHTER.find(a => a[1] === o.bonus) : kies(ACHTER);
+    const sterkte = (slot === 'wapen' ? 1 : Math.max(w, 0.6)) * ilvl * r;
+    if (stat === 'leven') it.st.leven = (it.st.leven || 0) + Math.round(3 * sterkte);
+    if (stat === 'aanval') it.st.aanval = (it.st.aanval || 0) + Math.round(0.45 * sterkte + 1);
+    if (stat === 'pantser') it.st.pantser = (it.st.pantser || 0) + Math.round(0.9 * sterkte + 1);
+    if (stat === 'krit') it.st.krit = Math.round((1 + sterkte * 0.09) * 10) / 10;
+    if (stat === 'haast') it.st.haast = Math.round((1 + sterkte * 0.11) * 10) / 10;
+    it.naam += ' ' + achter;
+  }
+  it.prijs = Math.round((6 + ilvl * 5) * r * r * (slot === 'wapen' ? 1.5 : 0.7 + w));
+  if (o.naam) it.naam = o.naam;
+  if (o.kl) it.kl = o.kl; if (o.kl2) it.kl2 = o.kl2;
+  if (o.effect) it.effect = o.effect;
+  if (o.tekst) it.tekst = o.tekst;
+  if (o.stijl) it.stijl = o.stijl;
+  if (o.gloed) it.gloed = o.gloed;
+  return it;
+}
+// unieke voorwerpen (bazen en quests): [slot, ilvl, zeldzaamheid, opties]
+export const UNIEK = {
+  snaggaboog: ['wapen', 5, 2, { naam: { jager: 'Snagga\'s Scheve Boog', krijger: 'Snagga\'s Hakmes', magier: 'Snagga\'s Stinkstok' }, bonus: 'krit', kl: '#6b8f3a', kl2: '#e8c66a' }],
+  wolvenkap: ['hoofd', 4, 2, { naam: 'Kap van de Roedelleider', bonus: 'haast', kl: '#8d93a6', stijl: 'kap' }],
+  springlaarzen: ['voeten', 4, 2, { naam: 'Springveerlaarzen', bonus: 'haast', kl: '#38c789', effect: 'driesprong', tekst: 'Je kunt drie keer springen.' }],
+  zijdemantel: ['borst', 9, 3, { naam: 'Mantel van Spinnenzijde', bonus: 'leven', kl: '#f3f1ea', kl2: '#b98bff', effect: 'web', tekst: 'Wie jou van dichtbij raakt, wordt 20% trager.' }],
+  gifboog: ['wapen', 9, 3, { naam: { jager: 'Gifklier-boog', krijger: 'Gifklier-kling', magier: 'Gifklier-staf' }, bonus: 'aanval', kl: '#6fd13f', gloed: '#6fd13f', effect: 'gif', tekst: 'Je treffers vergiftigen: 20% extra schade over 4 seconden.' }],
+  gorrukhelm: ['hoofd', 12, 3, { naam: 'IJzerkaak', bonus: 'pantser', kl: '#8d93a6', kl2: '#ff5757', stijl: 'hoorn' }],
+  drakenboog: ['wapen', 13, 4, { naam: { jager: 'Vuurtands Adem', krijger: 'Vuurtands Tand', magier: 'Vuurtands Oog' }, bonus: 'krit', kl: '#ff5757', kl2: '#fff069', gloed: '#ff9a3c', effect: 'brand', tekst: 'Je treffers zetten vijanden in brand: 30% extra schade over 4 seconden.' }],
+  drakenschubben: ['schouders', 13, 3, { naam: 'Drakenschubben', bonus: 'leven', kl: '#ff5757', kl2: '#fff069', stijl: 'stekel' }],
+  faraomasker: ['hoofd', 16, 3, { naam: 'Masker van Khepra', bonus: 'krit', kl: '#e8b84a', kl2: '#0061e0', stijl: 'kroon' }],
+  zonnering: ['ring', 16, 4, { naam: 'Ring van de Eeuwige Zon', bonus: 'aanval', effect: 'roof', tekst: '4% van je schade geneest jou.' }],
+  schaduwmantel: ['borst', 19, 4, { naam: 'Mantel van de Laatste Nacht', bonus: 'leven', kl: '#2a1f3d', kl2: '#b98bff' }],
+  kroonboog: ['wapen', 20, 4, { naam: { jager: 'Dageraad', krijger: 'Dageraad', magier: 'Dageraad' }, bonus: 'krit', kl: '#fff069', kl2: '#fffefb', gloed: '#fff069', effect: 'licht', tekst: 'Elke vijfde treffer slaat in als een lichtflits op alle vijanden vlakbij.' }],
+  ruiterring: ['ring', 10, 2, { naam: 'Ring van de Bergpas', bonus: 'haast' }],
+  arenagordel: ['handen', 15, 3, { naam: 'Vuisten van de Kampioen', bonus: 'aanval', kl: '#ff5757', kl2: '#fff069' }],
+  imkerhoed: ['hoofd', 3, 1, { naam: 'Strohoed van boer Barend', bonus: 'leven', kl: '#e8c66a', kl2: '#ff5757', stijl: 'veer' }],
+};
+export function maakUniek(sleutel, klasse) {
+  const [slot, ilvl, z, o] = UNIEK[sleutel];
+  return maakItem(slot, ilvl, z, klasse, { ...o, naam: typeof o.naam === 'object' ? o.naam[klasse] : o.naam, uniek: sleutel });
+}
+// toevallige buit van een vijand
+export function rolBuit(ilvl, klasse, geluk = 0) {
+  const x = Math.random() - geluk * 0.02;
+  const z = x < 0.015 ? 3 : x < 0.1 ? 2 : x < 0.42 ? 1 : 0;
+  return maakItem(kies(SLOTS), Math.max(1, ilvl + rndInt(-1, 1)), z, klasse);
+}
+// spullen die je gebruikt
+export const SPUL = {
+  drank1: { naam: 'Geneesdrankje', tekst: 'Geneest 40% van je leven.', prijs: 12, genees: 0.4, icoon: 'drank', kl: '#ff5757' },
+  drank2: { naam: 'Sterk geneesdrankje', tekst: 'Geneest 60% van je leven.', prijs: 40, genees: 0.6, icoon: 'drank', kl: '#ff5757' },
+  drank3: { naam: 'Reuzen-geneesdrank', tekst: 'Geneest 85% van je leven.', prijs: 110, genees: 0.85, icoon: 'drank', kl: '#ff5757' },
+  vuurolie: { naam: 'Vuurolie', tekst: '5 minuten lang 15% meer schade.', prijs: 45, buff: { schade: 0.15 }, duur: 300, icoon: 'fles', kl: '#ff9a3c' },
+  steenhuid: { naam: 'Steenhuid-elixer', tekst: '5 minuten lang 20% minder schade.', prijs: 45, buff: { taai: 0.2 }, duur: 300, icoon: 'fles', kl: '#8d93a6' },
+  snelsap: { naam: 'Hazensap', tekst: '5 minuten lang 15% sneller lopen.', prijs: 35, buff: { snel: 0.15 }, duur: 300, icoon: 'fles', kl: '#38c789' },
+  banaan: { naam: 'Verse banaan', tekst: 'Voor Botto. Hij staat meteen weer op en geneest helemaal.', prijs: 20, botto: true, icoon: 'banaan', kl: '#fff069' },
+  rol: { naam: 'Rol der Wijsheid', tekst: 'Geeft één extra vaardigheidspunt.', prijs: 0, punt: true, icoon: 'rol', kl: '#f9b3d5' },
+};
+
+// ------------------------------------------------------------------ vijanden
+// hp/dmg = factor, snel = m/s, r = straal, hoog = hoogte (voor kopschoten), aanvallen: zie gevecht.js
+// aanval: { t: soort, cd, bereik: [min, max], ... }
+const mep = (o = {}) => ({ t: 'mep', cd: 1.9, bereik: [0, 2.6], wind: 0.55, r: 2.3, ...o });
+const sprong = (o = {}) => ({ t: 'sprong', cd: 6, bereik: [5, 13], wind: 0.7, r: 2.6, f: 1.3, ...o });
+const storm = (o = {}) => ({ t: 'storm', cd: 7, bereik: [6, 16], wind: 0.85, lang: 15, breed: 2.6, f: 1.5, ...o });
+const schot = (o = {}) => ({ t: 'schot', cd: 2.6, bereik: [5, 22], wind: 0.6, snel: 17, f: 0.8, ...o });
+const bom = (o = {}) => ({ t: 'bom', cd: 5, bereik: [5, 20], wind: 0.5, r: 3, vlucht: 1.2, f: 1.1, ...o });
+const cirkel = (o = {}) => ({ t: 'cirkel', cd: 6, bereik: [0, 22], wind: 1.15, r: 3.2, n: 1, f: 1.2, ...o });
+const golf = (o = {}) => ({ t: 'golf', cd: 9, bereik: [0, 14], wind: 0.9, max: 15, f: 1.2, ...o });
+const kegel = (o = {}) => ({ t: 'kegel', cd: 8, bereik: [0, 13], wind: 1.0, lang: 13, hoek: 0.5, duur: 1.4, f: 0.5, ...o });
+const roep = (o = {}) => ({ t: 'roep', cd: 18, bereik: [0, 30], wind: 1, n: 2, ...o });
+export const VIJAND = {
+  // De Groene Marken
+  wolf: { naam: 'Grijze wolf', hp: 0.85, dmg: 0.9, snel: 5.6, r: 0.8, hoog: 1.5, aanval: [mep({ cd: 1.6, wind: 0.45 }), sprong({ cd: 7 })], buit: 'dier' },
+  everzwijn: { naam: 'Everzwijn', hp: 1.15, dmg: 1, snel: 4.6, r: 0.9, hoog: 1.5, aanval: [mep(), storm({ cd: 6 })], buit: 'dier' },
+  goblin: { naam: 'Goblin-rover', hp: 0.8, dmg: 0.9, snel: 5, r: 0.6, hoog: 1.5, aanval: [mep({ cd: 1.4, wind: 0.4, r: 2 })], buit: 'goblin' },
+  goblinboog: { naam: 'Goblin-schutter', hp: 0.7, dmg: 0.9, snel: 4.4, r: 0.6, hoog: 1.5, afstand: 13, aanval: [schot()], buit: 'goblin' },
+  bandiet: { naam: 'Struikrover', hp: 1.1, dmg: 1.05, snel: 4.8, r: 0.7, hoog: 2.1, aanval: [mep(), bom({ cd: 8, naam: 'rookbom' })], buit: 'mens' },
+  goblinbaas: { naam: 'Snagga Scheeftand', baas: true, hp: 7.5, dmg: 1.1, snel: 4.4, r: 1.6, hoog: 3.8, aanval: [mep({ r: 4, wind: 0.75, f: 1.3 }), golf({ cd: 10 }), roep({ wat: 'goblin', n: 2, cd: 26 }), sprong({ r: 4.5, cd: 9, f: 1.5 })], buit: 'baas' },
+  // Het Schemerwoud
+  spin: { naam: 'Woudspin', hp: 1, dmg: 1, snel: 5.2, r: 0.9, hoog: 1.5, aanval: [mep({ cd: 1.7 }), schot({ cd: 7, soort: 'web', f: 0.3, snel: 15, bereik: [6, 18] })], buit: 'spin' },
+  gifspin: { naam: 'Gifspinnetje', hp: 0.5, dmg: 0.8, snel: 6.2, r: 0.55, hoog: 1, aanval: [mep({ cd: 1.3, wind: 0.35, r: 1.9, gif: true })], buit: 'spin' },
+  schemerwolf: { naam: 'Schemerwolf', hp: 1.1, dmg: 1.1, snel: 6, r: 0.9, hoog: 1.7, aanval: [mep({ cd: 1.6, wind: 0.45 }), sprong({ cd: 5.5 })], buit: 'dier' },
+  boomgeest: { naam: 'Boosaardige ent', hp: 1.8, dmg: 1.2, snel: 3, r: 1.1, hoog: 2.7, aanval: [mep({ r: 3.2, wind: 0.8, f: 1.3 }), cirkel({ naam: 'wortels', n: 3, cd: 9, vast: 1.5 })], buit: 'plant' },
+  heks: { naam: 'Moerasheks', hp: 0.9, dmg: 1.1, snel: 3.8, r: 0.7, hoog: 2.1, afstand: 14, aanval: [schot({ soort: 'gif', snel: 14 }), cirkel({ n: 2, cd: 8, naam: 'gifplas', plas: 4 }), roep({ wat: 'gifspin', n: 2, cd: 22 })], buit: 'mens' },
+  spinnenkoningin: { naam: 'Zijdekoningin Yssa', baas: true, hp: 11, dmg: 1.1, snel: 4.6, r: 2, hoog: 3.6, aanval: [mep({ r: 4.5, wind: 0.7, f: 1.3 }), schot({ soort: 'web', n: 5, spreid: 0.25, cd: 7, f: 0.4 }), cirkel({ n: 4, cd: 9, naam: 'gifplas', plas: 5 }), roep({ wat: 'gifspin', n: 3, cd: 26 }), sprong({ r: 5, cd: 11, f: 1.6 })], buit: 'baas' },
+  // De Donderbergen
+  ork: { naam: 'Ork-plunderaar', hp: 1.25, dmg: 1.15, snel: 4.8, r: 0.9, hoog: 2.3, aanval: [mep({ r: 2.8, f: 1.1 }), storm({ cd: 8 })], buit: 'ork' },
+  orksjamaan: { naam: 'Ork-sjamaan', hp: 0.95, dmg: 1.1, snel: 4, r: 0.8, hoog: 2.2, afstand: 14, aanval: [schot({ soort: 'bliksem', snel: 20 }), cirkel({ n: 2, cd: 7, naam: 'bliksem' }), { t: 'genees', cd: 9, bereik: [0, 20], wind: 1, f: 0.25 }], buit: 'ork' },
+  harpij: { naam: 'Harpij', hp: 0.8, dmg: 1, snel: 6, r: 0.8, hoog: 1.8, vlieg: 2.2, afstand: 11, aanval: [schot({ soort: 'veer', n: 3, spreid: 0.18, cd: 3.2 }), sprong({ cd: 8, r: 2.4, naam: 'duik' })], buit: 'dier' },
+  steengolem: { naam: 'Steengolem', hp: 2.2, dmg: 1.35, snel: 2.8, r: 1.3, hoog: 2.8, aanval: [mep({ r: 3.4, wind: 0.9, f: 1.4 }), golf({ cd: 8 }), bom({ cd: 7, naam: 'rotsblok', r: 3.4 })], buit: 'steen' },
+  trol: { naam: 'Bergtrol', elite: true, hp: 4.5, dmg: 1.5, snel: 4, r: 1.5, hoog: 3.4, aanval: [mep({ r: 4, wind: 0.85, f: 1.4 }), bom({ cd: 6, naam: 'rotsblok', r: 3.6 }), golf({ cd: 11 })], buit: 'elite' },
+  orkbaas: { naam: 'Gorruk IJzerkaak', baas: true, hp: 10, dmg: 1.15, snel: 4.8, r: 1.7, hoog: 4, aanval: [mep({ r: 4.6, wind: 0.75, f: 1.3 }), storm({ cd: 7, lang: 22, breed: 3.6, f: 1.7 }), golf({ cd: 9, n: 2 }), roep({ wat: 'ork', n: 2, cd: 32 }), kegel({ naam: 'bijlworp', cd: 10, hoek: 0.35, lang: 18 })], buit: 'baas' },
+  draak: { naam: 'Vuurtand de Rode', baas: true, hp: 14, dmg: 1.15, snel: 4.2, r: 2.6, hoog: 5, aanval: [mep({ r: 5.5, wind: 0.8, f: 1.3, naam: 'staartzwiep' }), kegel({ naam: 'vuuradem', cd: 7, lang: 20, hoek: 0.45, duur: 2, f: 0.4 }), cirkel({ naam: 'vuurbal', n: 5, cd: 8, r: 3.6, plas: 4 }), golf({ cd: 10, n: 2 }), sprong({ naam: 'duikvlucht', r: 6.5, cd: 13, f: 1.8, bereik: [8, 40] })], buit: 'baas' },
+  // De Gloeiende Zanden
+  schorpioen: { naam: 'Zandschorpioen', hp: 1.2, dmg: 1.15, snel: 5, r: 1, hoog: 1.6, aanval: [mep({ cd: 1.6, gif: true }), sprong({ cd: 7 })], buit: 'dier' },
+  mummie: { naam: 'Mummie', hp: 1.6, dmg: 1.2, snel: 3.2, r: 0.8, hoog: 2.2, aanval: [mep({ r: 2.8, wind: 0.7, f: 1.3 }), schot({ soort: 'zwachtel', cd: 6, f: 0.4, vast: 1.2 })], buit: 'ondood' },
+  skelet: { naam: 'Skeletkrijger', hp: 1, dmg: 1.15, snel: 5, r: 0.7, hoog: 2.1, aanval: [mep({ cd: 1.5, wind: 0.45 }), storm({ cd: 9, lang: 11 })], buit: 'ondood' },
+  zandworm: { naam: 'Zandworm', hp: 1.9, dmg: 1.35, snel: 0, r: 1.2, hoog: 2.6, aanval: [{ t: 'graaf', cd: 5, bereik: [0, 40], wind: 1.1, r: 3.2, f: 1.4 }, schot({ soort: 'zand', n: 3, spreid: 0.2, cd: 4 })], buit: 'dier' },
+  djinn: { naam: 'Djinn', hp: 1.2, dmg: 1.25, snel: 4.6, r: 0.9, hoog: 2.4, vlieg: 0.8, afstand: 13, aanval: [schot({ soort: 'vuur', snel: 18 }), cirkel({ n: 3, cd: 7, naam: 'zandhoos' }), { t: 'teleport', cd: 8, bereik: [0, 30], wind: 0.5 }], buit: 'magie' },
+  farao: { naam: 'Farao Khepra', baas: true, hp: 12, dmg: 1.15, snel: 4.4, r: 1.7, hoog: 4.4, aanval: [mep({ r: 4.6, wind: 0.75, f: 1.3 }), schot({ soort: 'vloek', n: 7, spreid: 0.3, cd: 7, snel: 14, f: 0.5 }), cirkel({ n: 6, cd: 8, naam: 'zandhoos', r: 3.4 }), roep({ wat: 'skelet', n: 2, cd: 30 }), kegel({ naam: 'zonnestraal', cd: 11, lang: 24, hoek: 0.22, duur: 2.4, draai: 0.55, f: 0.45 }), { t: 'teleport', cd: 12, bereik: [0, 40], wind: 0.5 }], buit: 'baas' },
+  // De Schaduwlanden
+  doodsridder: { naam: 'Doodsridder', hp: 1.6, dmg: 1.3, snel: 4.6, r: 0.9, hoog: 2.4, aanval: [mep({ r: 3, f: 1.2 }), storm({ cd: 7, lang: 16 }), golf({ cd: 12 })], buit: 'ondood' },
+  schim: { naam: 'Schim', hp: 0.9, dmg: 1.2, snel: 5.2, r: 0.8, hoog: 2.2, vlieg: 0.6, aanval: [mep({ cd: 1.6, wind: 0.5 }), { t: 'teleport', cd: 6, bereik: [5, 30], wind: 0.45 }], buit: 'magie' },
+  imp: { naam: 'Vuurduiveltje', hp: 0.55, dmg: 1, snel: 6, r: 0.6, hoog: 1.2, vlieg: 1.8, afstand: 12, aanval: [schot({ soort: 'vuur', cd: 2.2, snel: 19 }), bom({ cd: 7, naam: 'vuurbal', plas: 3 })], buit: 'magie' },
+  botmagier: { naam: 'Beendermagiër', hp: 1, dmg: 1.3, snel: 3.8, r: 0.7, hoog: 2.2, afstand: 15, aanval: [schot({ soort: 'schaduw', snel: 17 }), cirkel({ n: 3, cd: 6, naam: 'schaduwkolk' }), roep({ wat: 'skelet', n: 1, cd: 16 })], buit: 'ondood' },
+  demon: { naam: 'Afgronddemon', elite: true, hp: 5, dmg: 1.55, snel: 4.6, r: 1.6, hoog: 3.4, aanval: [mep({ r: 4.2, wind: 0.8, f: 1.4 }), kegel({ naam: 'hellevuur', cd: 8, lang: 15, hoek: 0.5 }), sprong({ r: 5, cd: 9, f: 1.6 }), cirkel({ n: 4, cd: 9, naam: 'vuurbal', plas: 4 })], buit: 'elite' },
+  lich: { naam: 'Morvath de Schaduwkoning', baas: true, hp: 17, dmg: 1.2, snel: 4.4, r: 1.8, hoog: 4.8, vlieg: 0.3, aanval: [schot({ soort: 'schaduw', n: 5, spreid: 0.22, cd: 4.5, snel: 15, f: 0.5 }), cirkel({ n: 6, cd: 7, naam: 'schaduwkolk', r: 3.6 }), kegel({ naam: 'doodsstraal', cd: 10, lang: 26, hoek: 0.2, duur: 3, draai: 0.65, f: 0.45 }), golf({ cd: 9, n: 3 }), roep({ wat: 'skelet', n: 2, cd: 30 }), { t: 'teleport', cd: 9, bereik: [0, 50], wind: 0.5 }, mep({ r: 5, wind: 0.7, f: 1.4 })], buit: 'baas' },
+  // kerkers en overig
+  rat: { naam: 'Reuzenrat', hp: 0.5, dmg: 0.8, snel: 6, r: 0.5, hoog: 0.9, aanval: [mep({ cd: 1.2, wind: 0.35, r: 1.8 })], buit: 'dier' },
+  vleermuis: { naam: 'Grotvleermuis', hp: 0.5, dmg: 0.8, snel: 6.5, r: 0.6, hoog: 1.2, vlieg: 1.8, aanval: [sprong({ cd: 3.5, r: 2, wind: 0.5, naam: 'duik', bereik: [3, 12] })], buit: 'dier' },
+  slijm: { naam: 'Groen slijm', hp: 1.1, dmg: 0.9, snel: 3.4, r: 0.8, hoog: 1.3, aanval: [sprong({ cd: 3, bereik: [2, 9], r: 2.4, plas: 3 })], buit: 'slijm', splits: 'slijmpje' },
+  slijmpje: { naam: 'Slijmpje', hp: 0.4, dmg: 0.7, snel: 4.4, r: 0.5, hoog: 0.8, plaatje: 'slijm', schaal: 0.6, aanval: [sprong({ cd: 2.6, bereik: [2, 8], r: 1.8 })], buit: 'niets' },
+  mimic: { naam: 'Mimic', elite: true, hp: 3, dmg: 1.4, snel: 5, r: 0.9, hoog: 1.6, aanval: [mep({ cd: 1.5, r: 2.8, f: 1.3 }), sprong({ cd: 5 })], buit: 'elite' },
+  oefenpop: { naam: 'Oefenpop', hp: 0.6, dmg: 0, snel: 0, r: 0.8, hoog: 2.1, pop: true, aanval: [], buit: 'niets' },
+  kip: { naam: 'Kip', hp: 0.05, dmg: 0, snel: 4, r: 0.4, hoog: 0.8, dier: true, aanval: [], buit: 'niets' },
+  konijn: { naam: 'Konijn', hp: 0.05, dmg: 0, snel: 5, r: 0.4, hoog: 0.8, dier: true, aanval: [], buit: 'niets' },
+  hert: { naam: 'Hert', hp: 0.3, dmg: 0, snel: 6, r: 0.8, hoog: 1.9, dier: true, aanval: [], buit: 'dier' },
+};
+// rommel die vijanden laten vallen (alleen om te verkopen)
+export const ROMMEL = {
+  dier: ['Wolventand', 'Ruige pels', 'Stuk gewei', 'Scherpe klauw'], goblin: ['Goblin-oorbel', 'Gestolen lepel', 'Roestig mes', 'Stinkende buidel'], mens: ['Vals muntje', 'Dobbelsteen', 'Gestolen ring'],
+  spin: ['Spinnenpoot', 'Kluwen zijde', 'Gifklier'], plant: ['Knoestige tak', 'Hars', 'Eikel'], ork: ['Orkentand', 'Oorlogstrommeltje', 'Botte bijl'], steen: ['Glimmende kiezel', 'Brok erts'],
+  ondood: ['Oud bot', 'Stoffig zwachtel', 'Gebarsten schedel'], magie: ['Gloeiende as', 'Schimmenstof', 'Vonkje in een fles'], slijm: ['Klodder slijm'], elite: ['Zware goudklomp'], baas: ['Trofee'],
+};
+
+// ------------------------------------------------------------------ waar lopen ze rond? [soort, plek, straal, aantal, level]
+export const KAMPEN = [
+  // De Groene Marken
+  ['oefenpop', P.oefenveld, 5, 4, 1], ['kip', P.boerderij, 9, 7, 1], ['konijn', P.bloemenwei, 24, 6, 1], ['hert', [-30, 170], 20, 3, 1],
+  ['wolf', P.wolvenveld, 26, 9, 1], ['wolf', [-20, 118], 18, 5, 2], ['everzwijn', P.zwijnenbos, 24, 8, 2], ['everzwijn', [88, 160], 16, 4, 3],
+  ['goblin', P.goblinveld, 16, 7, 3], ['goblinboog', P.goblinveld, 16, 3, 3], ['bandiet', P.molen, 12, 6, 3], ['goblin', P.wachttoren, 12, 4, 3],
+  ['goblin', P.goblinkamp, 16, 5, 4], ['goblinboog', P.goblinkamp, 16, 4, 4], ['wolf', P.runestenen, 16, 4, 2], ['everzwijn', [40, 252], 14, 3, 2],
+  // Het Schemerwoud
+  ['spin', P.spinnenbos, 28, 10, 5], ['gifspin', P.spinnenbos, 28, 6, 5], ['schemerwolf', P.wolvenbos, 28, 9, 6], ['boomgeest', P.entenbos, 22, 6, 7], ['boomgeest', P.oudeboom, 22, 4, 7],
+  ['heks', P.moeras, 20, 5, 7], ['gifspin', P.moeras, 20, 5, 6], ['spin', P.cocon, 18, 6, 6], ['spin', P.zwammenbos, 24, 6, 6], ['schemerwolf', [-200, 148], 18, 5, 6], ['spin', [-244, 52], 14, 5, 8],
+  ['hert', [-140, 120], 16, 3, 5],
+  // De Donderbergen
+  ['ork', P.orkenkamp, 20, 8, 9], ['orksjamaan', P.orkenkamp, 16, 3, 9], ['harpij', P.harpijnest, 24, 8, 10], ['steengolem', P.golemveld, 24, 6, 11], ['trol', P.trollenrots, 4, 1, 11],
+  ['ork', P.pas, 18, 6, 10], ['orksjamaan', P.pas, 14, 2, 10], ['ork', [-72, -140], 14, 5, 11], ['harpij', [-40, -104], 14, 4, 11], ['steengolem', [-6, -112], 12, 3, 12], ['ork', P.klimroute, 10, 3, 9],
+  // De Gloeiende Zanden
+  ['schorpioen', P.schorpioenduin, 28, 10, 13], ['skelet', P.ruines, 24, 8, 14], ['mummie', P.ruines, 20, 5, 14], ['zandworm', P.wormveld, 24, 5, 15], ['djinn', P.tempel, 14, 5, 15],
+  ['schorpioen', P.karavaan, 30, 7, 13], ['skelet', P.piramide, 26, 7, 15], ['mummie', P.sfinx, 14, 4, 14], ['djinn', [240, 46], 14, 3, 15], ['schorpioen', [140, 60], 20, 5, 13], ['zandworm', [206, -88], 12, 2, 15],
+  // De Schaduwlanden
+  ['skelet', P.kerkhof, 22, 8, 17], ['botmagier', P.kerkhof, 20, 4, 17], ['doodsridder', P.wachtpost, 22, 7, 18], ['imp', P.impveld, 22, 9, 18], ['schim', P.schimmenveld, 22, 8, 19],
+  ['demon', P.zegel2, 5, 1, 19], ['doodsridder', P.zegel1, 9, 3, 18], ['botmagier', P.zegel3, 9, 3, 19], ['schim', P.luchtbrug, 14, 4, 19], ['imp', [110, -226], 12, 4, 18],
+];

@@ -1,0 +1,91 @@
+// De spelstand: wat bewaard wordt (S) en wat er nu in de wereld gebeurt (G).
+import { KLASSEN, BOOM, SLOTS, xpNodig, zetItemNr, maakItem, MAX_LEVEL } from './data.js';
+import { stuur } from './basis.js';
+
+const SLEUTEL = 'schaduwkroon-spel-1';
+export const G = {
+  tijd: 0, modus: 'start', pauze: false, speler: null, botto: null, vijanden: [], npcs: [], dingen: [],
+  cam: { yaw: 0, pitch: 0.28, afstand: 7.5, zoom: 0 }, richt: { punt: null, vijand: null, grond: null }, kerker: null, baas: null,
+};
+export let S = null;
+export function nieuwSpel(klasse) {
+  S = {
+    v: 1, klasse, level: 1, xp: 0, goud: 15, tas: [], aan: {}, talenten: {}, punten: 0, quests: {}, vlaggen: {}, scherven: 0,
+    pos: null, rust: 'dorp', bottoStand: 'gewoon', bottoVolg: true, speeltijd: 0, paard: false, gedood: 0, kisten: {}, winkel: {},
+  };
+  S.aan.wapen = maakItem('wapen', 1, 0, klasse);
+  S.aan.borst = maakItem('borst', 1, 0, klasse);
+  S.tas.push({ spul: 'drank1', n: 3 });
+  return S;
+}
+export function bewaar() {
+  if (!S) return;
+  try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch { /* vol of geblokkeerd: dan maar niet */ }
+}
+export function laad() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SLEUTEL));
+    if (!d || d.v !== 1 || !KLASSEN[d.klasse]) return null;
+    S = d;
+    let hoogste = 0; for (const it of [...S.tas, ...Object.values(S.aan)]) if (it && it.id) hoogste = Math.max(hoogste, it.id);
+    zetItemNr(hoogste + 1);
+    return S;
+  } catch { return null; }
+}
+export const heeftSpel = () => { try { return !!localStorage.getItem(SLEUTEL); } catch { return false; } };
+export function wisSpel() { try { localStorage.removeItem(SLEUTEL); } catch {} S = null; }
+export const instel = (() => { try { return JSON.parse(localStorage.getItem('schaduwkroon-instel')) || {}; } catch { return {}; } })();
+export function bewaarInstel() { try { localStorage.setItem('schaduwkroon-instel', JSON.stringify(instel)); } catch {} }
+
+// rang van een vaardigheid uit de boom
+export const T = id => (S && S.talenten[id]) || 0;
+export function puntenInTak(tak) { let n = 0; for (const k of BOOM[S.klasse]) if (k.tak === tak) n += T(k.id); return n; }
+export function kanTalent(k) { return S.punten > 0 && T(k.id) < k.max && puntenInTak(k.tak) >= k.rij * 3; }
+export function kiesTalent(k) { if (!kanTalent(k)) return false; S.talenten[k.id] = T(k.id) + 1; S.punten--; stuur('stats'); return true; }
+export function wisTalenten() { let n = 0; for (const v of Object.values(S.talenten)) n += v; S.talenten = {}; S.punten += n; stuur('stats'); }
+
+// wat je uitrusting en talenten samen opleveren
+export function stats() {
+  const kl = KLASSEN[S.klasse], L = S.level, g = { aanval: 0, leven: 0, pantser: 0, krit: 0, haast: 0 }, effecten = {};
+  for (const s of SLOTS) { const it = S.aan[s]; if (!it) continue; for (const [k, v] of Object.entries(it.st)) g[k] += v; if (it.effect) effecten[it.effect] = true; }
+  const levenT = 1 + 0.05 * T('j_leven') + 0.06 * T('k_leven') + 0.06 * T('m_leven');
+  return {
+    maxLeven: Math.round(((90 + 22 * L) * kl.levenF + g.leven) * levenT),
+    aanval: 10 + 4 * L + g.aanval,
+    pantser: Math.round(g.pantser * kl.pantserF * (1 + 0.08 * T('k_pantser'))),
+    krit: 5 + g.krit + 4 * (T('j_krit') + T('k_krit') + T('m_krit')),
+    haast: g.haast / 100,
+    snelheid: 1 + 0.03 * (T('j_voet') + T('k_voet') + T('m_voet')) + (effecten.snel ? 0.08 : 0),
+    schade: 1 + 0.05 * T('k_schade'),
+    effecten,
+  };
+}
+export function krijgXp(n) {
+  if (S.level >= MAX_LEVEL) return;
+  S.xp += Math.round(n);
+  while (S.level < MAX_LEVEL && S.xp >= xpNodig(S.level)) { S.xp -= xpNodig(S.level); S.level++; S.punten++; stuur('level', S.level); }
+  if (S.level >= MAX_LEVEL) S.xp = 0;
+  stuur('xp');
+}
+export const TAS_MAX = 30;
+export function tasVol() { return S.tas.length >= TAS_MAX; }
+export function inTas(it) {   // voorwerp of { spul, n }
+  if (it.spul) { const al = S.tas.find(t => t.spul === it.spul); if (al) { al.n += it.n || 1; stuur('tas'); return true; } }
+  if (tasVol()) return false;
+  S.tas.push(it.spul ? { spul: it.spul, n: it.n || 1 } : it); stuur('tas'); return true;
+}
+export function uitTas(it, n = 1) {
+  const i = S.tas.indexOf(it); if (i < 0) return;
+  if (it.spul && it.n > n) it.n -= n; else S.tas.splice(i, 1);
+  stuur('tas');
+}
+export const telSpul = naam => S.tas.find(t => t.spul === naam)?.n || 0;
+export function trekAan(it) {
+  const i = S.tas.indexOf(it); if (i < 0 || !it.slot) return;
+  const oud = S.aan[it.slot]; S.aan[it.slot] = it;
+  if (oud) S.tas[i] = oud; else S.tas.splice(i, 1);
+  stuur('tas'); stuur('stats'); stuur('uiterlijk');
+}
+// is dit voorwerp beter dan wat je aan hebt? (ruwe score)
+export const score = it => it ? (it.st.aanval || 0) * 3 + (it.st.leven || 0) * 0.35 + (it.st.pantser || 0) * 1.1 + (it.st.krit || 0) * 9 + (it.st.haast || 0) * 8 + (it.effect ? it.ilvl * 2 : 0) : 0;
+export const isBeter = it => it.slot && score(it) > score(S.aan[it.slot]) * 1.02;

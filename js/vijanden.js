@@ -1,0 +1,327 @@
+// Vijanden: plaatjes (uit monsters.js, vooraf getekend per stand), waar ze opduiken, hoe ze denken en aanvallen, en wat ze laten vallen.
+import { THREE, scene, MAT, vorm, bol, cil, schaduwGeo, schaduwMat } from './render.js';
+import { K, TAU, klem, lerp, rnd, rndInt, kies, hoekVerschil, naarHoek, stuur, op, zaad, HEX } from './basis.js';
+import { hoogte, grond, botstMuur, steilheid, masker, zichtlijn } from './wereld.js';
+import { G, S, T, krijgXp, inTas, tasVol } from './staat.js';
+import { VIJAND, KAMPEN, ROMMEL, vijandLeven, vijandSchade, xpVijand, rolBuit, maakItem, maakUniek, ZELDZAAM } from './data.js';
+import { MONSTERS } from './monsters.js';
+import { gevaar, golf, inGevaar, projectiel, schadeSpeler, schadeVijand, stoot, getal, v3, alleVijandenBij } from './spel.js';
+import { sfx } from './geluid.js';
+
+// ------------------------------------------------------------------ plaatjes: per soort en stand één keer getekend
+const cache = new Map();
+function beeld(soort, rug, stand, fase, groot) {
+  const sleutel = `${soort}|${rug ? 1 : 0}|${stand}|${fase}`; let tex = cache.get(sleutel);
+  if (tex) return tex;
+  const maat = groot ? 320 : 192, cv = document.createElement('canvas'); cv.width = cv.height = maat;
+  const g = cv.getContext('2d'); g.scale(maat / 256, maat / 256);
+  const p = { loop: 0, adem: 0.2, aanval: 0, pijn: 0, rug, lw: groot ? 5 : 6, fase };
+  const [soortStand, nr] = stand.split(':');
+  if (soortStand === 'adem') p.adem = [0.2, 0.7][+nr]; if (soortStand === 'loop') p.loop = [0.01, 0.25, 0.5, 0.75][+nr];
+  if (soortStand === 'aanval') p.aanval = [0.2, 0.5, 0.8][+nr]; if (soortStand === 'pijn') p.pijn = 1;
+  const m = MONSTERS[soort];
+  try { if (m) m.teken(g, p); else nood(g, soort); } catch (e) { nood(g, soort); }
+  tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+  cache.set(sleutel, tex); return tex;
+}
+function nood(g, soort) {   // staat het plaatje er nog niet: een bolletje met ogen
+  g.fillStyle = HEX.INK; g.beginPath(); g.ellipse(128, 170, 78, 76, 0, 0, TAU); g.fill(); g.fillStyle = '#9a6bff'; g.beginPath(); g.ellipse(128, 170, 70, 68, 0, 0, TAU); g.fill();
+  g.fillStyle = HEX.CREAM; for (const x of [100, 156]) { g.beginPath(); g.arc(x, 156, 14, 0, TAU); g.fill(); } g.fillStyle = HEX.INK; for (const x of [102, 158]) { g.beginPath(); g.arc(x, 158, 6, 0, TAU); g.fill(); }
+}
+
+// ------------------------------------------------------------------ een vijand maken en weghalen
+export function maakVijand(soort, x, z, lvl, o = {}) {
+  const def = VIJAND[soort], m = MONSTERS[def.plaatje || soort] || { b: def.hoog * 1.1, h: def.hoog * 1.1 }, schaal = o.schaal || def.schaal || 1;
+  const v = { soort, plaatje: def.plaatje || soort, def, lvl, schaal, pos: v3(x, 0, z), thuis: [x, z], richting: rnd(TAU), staat: 'rust', t: rnd(3), cd: {}, pijnT: 0, bevroren: 0, verdoofd: 0, traag: 0, merk: 0,
+    loop: rnd(1), duwX: 0, duwZ: 0, fase: 0, ...o };
+  v.maxHp = v.hp = Math.round(vijandLeven(lvl) * def.hp * (o.hpF || 1));
+  v.pos.y = grond(x, z, o.y ?? 500, 999).y + (def.vlieg || 0);
+  const mat = new THREE.SpriteMaterial({ map: beeld(v.plaatje, false, 'adem:0', 0, def.baas || def.elite), alphaTest: 0.4, side: THREE.DoubleSide });
+  v.sp = new THREE.Sprite(mat); v.b = m.b * schaal; v.h = m.h * schaal; v.sp.center.set(0.5, 1 - 240 / 256); v.sp.scale.set(v.b, v.h, 1); v.sp.position.copy(v.pos);
+  v.schaduw = new THREE.Mesh(schaduwGeo, schaduwMat); v.schaduw.scale.setScalar(def.r * schaal * 1.1);
+  scene.add(v.sp, v.schaduw); G.vijanden.push(v);
+  for (const a of def.aanval) v.cd[a.t + (a.naam || '')] = rnd(0.3, 1) * a.cd * (a.t === 'mep' ? 0.3 : 0.6);
+  return v;
+}
+function haalWeg(v) { v.weg = true; scene.remove(v.sp, v.schaduw); v.sp.material.dispose(); const i = G.vijanden.indexOf(v); if (i >= 0) G.vijanden.splice(i, 1); if (v.plek) v.plek.v = null; for (const g of v.gevaren || []) g.weg = true; }
+export function wisVijanden(filter) { for (const v of [...G.vijanden]) if (!filter || filter(v)) haalWeg(v); }
+
+// ------------------------------------------------------------------ plekken waar vijanden opduiken
+export const plekken = [];
+export function initPlekken() {
+  const r = zaad(4242);
+  KAMPEN.forEach(([soort, p, straal, n, lvl], k) => {
+    for (let i = 0; i < n; i++) {
+      let x = p[0], z = p[1];
+      for (let poging = 0; poging < 10; poging++) { const a = r() * TAU, d = Math.sqrt(r()) * straal; x = p[0] + Math.cos(a) * d; z = p[1] + Math.sin(a) * d; if (hoogte(x, z) > 1 && steilheid(x, z) < 0.8) break; }
+      plekken.push({ soort, x, z, lvl: Math.min(20, lvl + (r() < 0.3 ? 1 : 0)), v: null, terug: 0, kamp: k });
+    }
+  });
+}
+export function plek(soort, x, z, lvl, o = {}) { const p = { soort, x, z, lvl, v: null, terug: 0, ...o }; plekken.push(p); return p; }
+let plekT = 0;
+function werkPlekken(dt) {
+  plekT -= dt; if (plekT > 0) return; plekT = 0.4;
+  const sp = G.speler;
+  for (const p of plekken) {
+    if ((p.kerker || null) !== (G.kerker || null)) { if (p.v) haalWeg(p.v); continue; }
+    if (p.uit && p.uit()) { if (p.v && p.v.staat === 'rust') haalWeg(p.v); continue; }
+    const d = Math.hypot(p.x - sp.pos.x, p.z - sp.pos.z);
+    if (!p.v && d < (p.kerker ? 400 : 72) && G.tijd >= p.terug && !p.eenmalig?.gedaan) { p.v = maakVijand(p.soort, p.x, p.z, p.lvl, { plek: p, y: p.y, ...(p.extra || {}) }); if (p.eenmalig) p.eenmalig.gedaan = true; }
+    else if (p.v && !p.kerker && d > 100 && p.v.staat !== 'jaag' && p.v.staat !== 'aanval') haalWeg(p.v);
+  }
+}
+export function herstelKerker(naam) { for (const p of plekken) if (p.kerker === naam) { if (p.v) haalWeg(p.v); if (!p.blijftDood || !S.vlaggen[p.blijftDood]) { p.terug = 0; if (p.eenmalig) p.eenmalig.gedaan = false; } } }
+
+// ------------------------------------------------------------------ lopen
+function stap(v, tx, tz, snel, dt) {
+  const dx = tx - v.pos.x, dz = tz - v.pos.z, d = Math.hypot(dx, dz); if (d < 0.05) return false;
+  const s = Math.min(d, snel * dt), nx = v.pos.x + dx / d * s, nz = v.pos.z + dz / d * s;
+  v.richting = naarHoek(v.richting, Math.atan2(dx, dz), dt * 9);
+  return zetOp(v, nx, nz);
+}
+function zetOp(v, nx, nz) {
+  const basisY = v.pos.y - (v.def.vlieg || 0), r = v.def.r * v.schaal * 0.6;
+  let ok = false;
+  for (const [x, z] of [[nx, nz], [nx, v.pos.z], [v.pos.x, nz]]) {
+    if (botstMuur(x, z, basisY, r)) continue;
+    const g = grond(x, z, basisY + 1.3, 1.3).y;
+    if (g < basisY - 3.5 || g > basisY + 1.7 || g < -0.6 && !G.kerker) continue;
+    v.pos.x = x; v.pos.z = z; v.grondY = g; ok = true; break;
+  }
+  return ok;
+}
+const doelVan = v => (v.doelBotto && G.botto && !G.botto.neer) ? G.botto : G.speler;
+const naarDoel = v => { const d = doelVan(v); return Math.atan2(d.pos.x - v.pos.x, d.pos.z - v.pos.z); };
+const schadeVan = (v, a) => vijandSchade(v.lvl) * v.def.dmg * (a.f || 1) * (v.fase ? 1 + 0.12 * v.fase : 1);
+// raak de speler (en Botto) als die in het gevaar staat
+function raakIn(g, v, a, f = 1) {
+  const sp = G.speler, b = G.botto; let raak = false;
+  if (inGevaar(g, sp.pos.x, sp.pos.z, 0.25) && Math.abs(sp.pos.y - (g.y0 ?? v.pos.y - (v.def.vlieg || 0))) < 3.2) {
+    raak = schadeSpeler(schadeVan(v, a) * f, { van: v, lvl: v.lvl });
+    if (raak) { if (a.gif) { sp.gifT = 4; sp.gifDps = schadeVan(v, a) * 0.12; } if (a.vast) sp.vast = a.vast; }
+  }
+  if (b && !b.neer && inGevaar(g, b.pos.x, b.pos.z)) stuur('bottoPijn', schadeVan(v, a) * f * 0.5);
+  return raak;
+}
+const leeft = v => !v.dood && !v.weg && v.verdoofd <= 0 && v.bevroren <= 0;
+
+// ------------------------------------------------------------------ aanvallen
+function begin(v, a) {
+  const doel = doelVan(v), sp = doel.pos, h = naarDoel(v), eigenY = v.pos.y - (v.def.vlieg || 0);
+  v.staat = 'aanval'; v.aanval = { a, t: 0, klaar: a.wind + 0.45 }; v.richting = h; v.cd[a.t + (a.naam || '')] = a.cd * rnd(0.85, 1.15) * (v.fase ? 0.8 : 1); v.gevaren = [];
+  const G_ = o => { const g = gevaar({ van: 'vijand', y0: eigenY, ...o }); v.gevaren.push(g); return g; };
+  const plas = (g, soort) => { if (!a.plas) return {}; return { blijf: a.plas, plas: soort, tik: gg => { if (inGevaar(gg, G.speler.pos.x, G.speler.pos.z) && Math.abs(G.speler.pos.y - gg.rand.position.y) < 2.5) schadeSpeler(schadeVan(v, a) * 0.22, { lvl: v.lvl, ver: true }); } }; };
+  const plasSoort = { gifplas: 'gif', vuurbal: 'vuur', hellevuur: 'vuur', schaduwkolk: 'schaduw' }[a.naam] || (v.soort === 'slijm' ? 'gif' : 'vuur');
+  switch (a.t) {
+    case 'mep': { const af = a.r * 0.55; G_({ vorm: 'cirkel', x: v.pos.x + Math.sin(h) * af, z: v.pos.z + Math.cos(h) * af, y: eigenY, r: a.r, wind: a.wind, raak: g => { if (!leeft(v)) return; raakIn(g, v, a); sfx('zwaard', { vol: 0.4, toon: -6 }); } }); break; }
+    case 'sprong': {
+      const A = v.aanval; A.van = v.pos.clone(); A.naar = v3(sp.x, grond(sp.x, sp.z, sp.y + 1, 2).y + (v.def.vlieg || 0), sp.z); A.klaar = a.wind + 0.3 + 0.45;
+      G_({ vorm: 'cirkel', x: sp.x, z: sp.z, y: sp.y, r: a.r, wind: a.wind + 0.3, ...plas(null, plasSoort), raak: g => { if (v.dood || v.weg) return; raakIn(g, v, a); stoot(v.pos, 8, K.CREAM, 5, 2); sfx('land'); } }); break;
+    }
+    case 'storm': { v.aanval.klaar = a.wind + 0.45 + 0.6; v.aanval.geraakt = false; G_({ vorm: 'lijn', x: v.pos.x, z: v.pos.z, y: eigenY, richting: h, lang: a.lang, breed: a.breed, wind: a.wind }); sfx('lading', { vol: 0.4 }); break; }
+    case 'schot': v.aanval.klaar = a.wind + 0.4; break;
+    case 'bom': { const x = sp.x + rnd(-1, 1), z = sp.z + rnd(-1, 1); v.aanval.klaar = a.wind + 0.4;
+      G_({ vorm: 'cirkel', x, z, y: sp.y, r: a.r, wind: a.wind + a.vlucht, ...plas(null, plasSoort), raak: g => { raakIn(g, v, a); stoot(v3(g.x, g.rand.position.y + 0.5, g.z), 16, a.naam === 'rotsblok' ? [0x8d93a6, K.CREAM] : [0xff9a3c, K.ZON], 6, 5); sfx('explosie', { vol: 0.5 }); } });
+      v.aanval.bom = { x, z, y: sp.y }; break; }
+    case 'cirkel': {
+      for (let i = 0; i < a.n; i++) { const ang = rnd(TAU), d = i ? rnd(2.5, v.def.baas ? 10 : 6.5) : 0, x = sp.x + Math.cos(ang) * d, z = sp.z + Math.sin(ang) * d;
+        G_({ vorm: 'cirkel', x, z, y: sp.y, r: a.r, wind: a.wind + i * 0.2, ...plas(null, plasSoort), raak: g => { raakIn(g, v, a); stoot(v3(g.x, g.rand.position.y + 0.4, g.z), 10, { gif: 0x6fd13f, schaduw: 0x9a6bff, vuur: 0xff9a3c }[plasSoort] || K.ZON, 4, 6); sfx(a.naam === 'bliksem' ? 'bliksem' : 'vuurbal', { vol: 0.35 }); } }); }
+      v.aanval.klaar = a.wind + 0.5; break;
+    }
+    case 'golf': G_({ vorm: 'cirkel', x: v.pos.x, z: v.pos.z, y: eigenY, r: 3, wind: a.wind }); sfx('lading', { vol: 0.5 }); v.aanval.klaar = a.wind + 0.5 + ((a.n || 1) - 1) * 0.7; break;
+    case 'kegel': {
+      const g = G_({ vorm: 'kegel', x: v.pos.x, z: v.pos.z, y: eigenY, richting: h, hoek: a.hoek, lang: a.lang, wind: a.wind, blijf: a.duur, plas: plasSoort === 'vuur' ? 'vuur' : plasSoort, volg: v,
+        tik: gg => { if (!leeft(v)) { gg.weg = true; return; } raakIn(gg, v, a); } });
+      v.aanval.kegel = g; v.aanval.klaar = a.wind + a.duur + 0.4; sfx('lading', { vol: 0.5 }); break;
+    }
+    case 'graaf': { v.onder = true; v.sp.visible = false; v.schaduw.visible = false; v.aanval.klaar = a.wind + 0.6; stoot(v.pos, 10, 0xe8b84a, 4, 4);
+      const x = sp.x, z = sp.z; v.aanval.naar = [x, z, grond(x, z, sp.y + 1, 2).y];
+      G_({ vorm: 'cirkel', x, z, y: sp.y, r: a.r, wind: a.wind, raak: g => { if (v.dood || v.weg) return; v.pos.set(x, v.aanval.naar[2], z); v.onder = false; v.sp.visible = v.schaduw.visible = true; raakIn(g, v, a); stoot(v.pos, 18, [0xe8b84a, K.CREAM], 6, 7); sfx('explosie', { vol: 0.4, toon: 5 }); } }); break; }
+    case 'roep': case 'teleport': case 'genees': v.aanval.klaar = a.wind + 0.4; if (a.t === 'roep') sfx('roep', { vol: 0.6 }); break;
+  }
+}
+function vuur(v, a) {   // het moment van de klap (na de aanloop)
+  const doel = doelVan(v), sp = doel.pos, hoogY = v.pos.y + v.def.hoog * v.schaal * 0.6;
+  switch (a.t) {
+    case 'schot': {
+      const n = a.n || 1, snel = a.snel, van = v3(v.pos.x, hoogY, v.pos.z), d = van.distanceTo(sp), vooruit = d / snel * 0.55;
+      const naar = v3(sp.x + (G.speler.vx || 0) * vooruit, sp.y + 1.2, sp.z + (G.speler.vz || 0) * vooruit).sub(van).normalize();
+      for (let i = 0; i < n; i++) {
+        const r = naar.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP, (i - (n - 1) / 2) * (a.spreid || 0));
+        projectiel({ pos: van, richting: r, snel, van: 'vijand', soort: a.soort || 'steen', r: 0.42, bereik: 45, spoor: a.soort === 'vuur' ? 0xff9a3c : null,
+          raak: () => { const raak = schadeSpeler(schadeVan(v, a), { van: v, lvl: v.lvl, ver: true }); if (raak) { const s = G.speler; if (a.soort === 'web' || a.vast) { s.vast = a.vast || 1.6; getal(s.pos, 'vast!', 'mis'); } if (a.soort === 'gif') { s.gifT = 4; s.gifDps = schadeVan(v, a) * 0.15; } } } });
+      }
+      sfx(a.soort === 'veer' || a.soort === 'steen' ? 'pijl' : 'tover', { vol: 0.4, toon: -5 }); break;
+    }
+    case 'golf': for (let k = 0; k < (a.n || 1); k++) setTimeout(() => { if (v.dood || v.weg) return; sfx('schokgolf', { vol: 0.6 }); stuur('schud', 0.2);
+      golf(v.pos.x, v.pos.z, v.pos.y - (v.def.vlieg || 0), { max: a.max, raak: (w, oud) => { const s = G.speler, d = Math.hypot(s.pos.x - w.x, s.pos.z - w.z); if (d > oud && d <= w.r && s.pos.y - grond(s.pos.x, s.pos.z, s.pos.y + 0.3, 0.5).y < 0.75 && Math.abs(s.pos.y - w.y) < 4) schadeSpeler(schadeVan(v, a), { van: v, lvl: v.lvl, ver: true }); } }); }, k * 700); break;
+    case 'roep': { let n = 0; for (const w of G.vijanden) if (w.baasVan === v && !w.dood) n++;
+      for (let i = 0; i < a.n && n + i < 6; i++) { const ang = rnd(TAU), x = v.pos.x + Math.cos(ang) * 4, z = v.pos.z + Math.sin(ang) * 4; const w = maakVijand(a.wat, x, z, Math.max(1, v.lvl - 1), { baasVan: v, hulpje: true, hpF: 0.5, y: v.pos.y + 2, kerkerVan: v.kerkerVan }); w.staat = 'jaag'; stoot(w.pos, 10, 0x9a6bff, 4, 5); } break; }
+    case 'teleport': {
+      stoot(v.pos, 12, 0x9a6bff, 4, 5);
+      const ang = v.def.afstand ? rnd(TAU) : Math.atan2(sp.x - v.pos.x, sp.z - v.pos.z) + rnd(-0.6, 0.6), d = v.def.afstand ? v.def.afstand * 0.8 : 2.6;   // dichtbij-vechters duiken achter je op
+      const x = sp.x + Math.sin(ang) * d, z = sp.z + Math.cos(ang) * d, g = grond(x, z, sp.y + 1.5, 2).y;
+      if (g > -40 && Math.abs(g - sp.y) < 4 && !botstMuur(x, z, g, v.def.r)) { v.pos.set(x, g + (v.def.vlieg || 0), z); stoot(v.pos, 12, 0x9a6bff, 4, 5); sfx('teleport', { vol: 0.5 }); } break; }
+    case 'genees': { let best = null; for (const w of G.vijanden) if (!w.dood && w !== v && w.hp < w.maxHp && w.pos.distanceTo(v.pos) < 18 && (!best || w.hp / w.maxHp < best.hp / best.maxHp)) best = w; best ||= v;
+      best.hp = Math.min(best.maxHp, best.hp + best.maxHp * a.f); stoot(v3(best.pos.x, best.pos.y + 1.5, best.pos.z), 12, K.MINT, 3, 5); getal(best.pos, 'geneest', 'genees'); sfx('genees', { vol: 0.4 }); break; }
+  }
+}
+function werkAanval(v, dt) {
+  const A = v.aanval, a = A.a; A.t += dt;
+  if (!A.gevuurd && A.t >= a.wind) { A.gevuurd = true; vuur(v, a); }
+  if (a.t === 'sprong' && A.t > a.wind) { const u = Math.min(1, (A.t - a.wind) / 0.3); v.pos.lerpVectors(A.van, A.naar, u); v.pos.y += Math.sin(u * Math.PI) * 3; }
+  if (a.t === 'storm' && A.t > a.wind && A.t < a.wind + 0.45) {
+    const s = a.lang / 0.45 * dt; if (!zetOp(v, v.pos.x + Math.sin(v.richting) * s, v.pos.z + Math.cos(v.richting) * s)) A.t = a.wind + 0.45;
+    const sp = G.speler; if (!A.geraakt && Math.hypot(sp.pos.x - v.pos.x, sp.pos.z - v.pos.z) < a.breed / 2 + 0.6 && Math.abs(sp.pos.y - v.pos.y) < 3) { A.geraakt = schadeSpeler(schadeVan(v, a), { van: v, lvl: v.lvl }); }
+    stoot(v.pos, 1, K.CREAM, 2, 1, 0.7);
+  }
+  if (a.t === 'bom' && A.bom && A.t > a.wind) {   // het ding dat door de lucht vliegt
+    const u = (A.t - a.wind) / a.vlucht;
+    if (u < 1) { if (!A.mesh) { A.mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5, 0), new THREE.MeshBasicMaterial({ color: a.naam === 'rotsblok' ? 0x8d93a6 : 0xff9a3c })); scene.add(A.mesh); A.van = v3(v.pos.x, v.pos.y + v.def.hoog * 0.8, v.pos.z); bommen.push(A); A.a2 = a; A.t0 = G.tijd; } }
+  }
+  if (a.t === 'kegel' && A.kegel && a.draai && A.t > a.wind) { A.kegel.richting = naarHoek(A.kegel.richting, naarDoel(v), a.draai * dt); v.richting = A.kegel.richting; }
+  if (a.t === 'kegel' && A.t > a.wind && A.t < a.wind + a.duur) { const kl = { gif: 0x6fd13f, schaduw: 0x9a6bff }[A.kegel.plas] || 0xff9a3c, d = rnd(2, a.lang), h = A.kegel.richting + rnd(-a.hoek, a.hoek); stoot(v3(v.pos.x + Math.sin(h) * d, v.pos.y + 1.2 - (v.def.vlieg || 0), v.pos.z + Math.cos(h) * d), 2, [kl, K.ZON], 2, 3); }
+  if (A.t >= A.klaar) { v.staat = 'jaag'; v.aanval = null; v.t = 0; }
+}
+const bommen = [];
+function werkBommen() {
+  for (let i = bommen.length - 1; i >= 0; i--) { const A = bommen[i], u = (G.tijd - A.t0) / A.a2.vlucht;
+    if (u >= 1) { scene.remove(A.mesh); A.mesh.geometry.dispose(); bommen.splice(i, 1); continue; }
+    A.mesh.position.set(lerp(A.van.x, A.bom.x, u), lerp(A.van.y, A.bom.y, u) + Math.sin(u * Math.PI) * 7, lerp(A.van.z, A.bom.z, u)); A.mesh.rotation.x += 0.2; }
+}
+
+// ------------------------------------------------------------------ denken
+function waak(v) { if (v.staat === 'rust' || v.staat === 'terug') { v.staat = 'jaag'; v.t = 0; if (v.def.baas) { sfx('baasBrul'); stuur('baasBegin', v); } } }
+op('vijandGeraakt', v => { if (v.def.dier) { v.staat = 'vlucht'; v.t = 4; return; } if (v.def.pop) return; waak(v); v.doelBotto = v.geraaktDoor === 'botto' && !v.spelerRaakte; if (v.geraaktDoor === 'speler') v.spelerRaakte = true;
+  for (const w of G.vijanden) if (w !== v && !w.dood && w.staat === 'rust' && !w.def.dier && !w.def.pop && w.pos.distanceTo(v.pos) < 11) waak(w); });
+function werkVijand(v, dt) {
+  const sp = G.speler, def = v.def;
+  if (v.dood) { v.doodT += dt; v.sp.scale.set(v.b * (1 + v.doodT), v.h * Math.max(0.05, 1 - v.doodT * 2.2), 1); if (v.doodT > 0.45) haalWeg(v); return; }
+  for (const k in v.cd) v.cd[k] -= dt;
+  v.pijnT -= dt; v.merk -= dt; v.traag -= dt;
+  for (const soort of ['brand', 'gif']) { const e = v[soort]; if (e && e.t > 0) { e.t -= dt; e.som = (e.som || 0) + e.dps * dt; if (e.som >= 1 && (e.tik = (e.tik || 0) + dt) >= 0.5) { e.tik = 0; schadeVijand(v, e.som, { vast: true, dot: true }); e.som = 0; if (v.dood) return; } } }
+  if (v.duwX || v.duwZ) { zetOp(v, v.pos.x + v.duwX * dt, v.pos.z + v.duwZ * dt); v.duwX *= 0.85; v.duwZ *= 0.85; if (Math.abs(v.duwX) + Math.abs(v.duwZ) < 0.3) v.duwX = v.duwZ = 0; }
+  const d = Math.hypot(sp.pos.x - v.pos.x, sp.pos.z - v.pos.z), vast = v.bevroren > 0 || v.verdoofd > 0;
+  if (v.bevroren > 0) v.bevroren -= dt; if (v.verdoofd > 0) v.verdoofd -= dt;
+  if (vast) { if (v.aanval && v.staat === 'aanval' && !v.aanval.gevuurd) { for (const g of v.gevaren || []) g.weg = true; v.staat = 'jaag'; v.aanval = null; if (v.onder) { v.onder = false; v.sp.visible = v.schaduw.visible = true; } } tekenVijand(v, dt, false); return; }
+  let loopt = false;
+  const snel = def.snel * (v.traag > 0 ? 1 - (v.traagF || 0.4) : 1) * (v.fase ? 1.12 : 1);
+  if (v.staat === 'rust') {
+    v.t -= dt;
+    if (!def.pop && def.snel) { if (v.t <= 0) { v.t = rnd(3, 8); const a = rnd(TAU), r = rnd(1, 6); v.zwerf = [v.thuis[0] + Math.cos(a) * r, v.thuis[1] + Math.sin(a) * r]; } if (v.zwerf) { loopt = stap(v, v.zwerf[0], v.zwerf[1], snel * 0.3, dt); if (Math.hypot(v.zwerf[0] - v.pos.x, v.zwerf[1] - v.pos.z) < 0.4 || !loopt) v.zwerf = null; } }
+    if (def.dier) { if (d < 5) { v.staat = 'vlucht'; v.t = 3; } }
+    else if (!def.pop && !sp.dood && d < (def.baas ? 20 : 11 + def.r) - klem((S.level - v.lvl - 2) * 1.2, 0, 6) && Math.abs(sp.pos.y - v.pos.y) < 7 && (!G.kerker || zichtlijn(v.pos.x, v.pos.y + 1.2, v.pos.z, sp.pos.x, sp.pos.y + 1.2, sp.pos.z))) { waak(v); for (const w of G.vijanden) if (w !== v && w.staat === 'rust' && !w.def.dier && !w.def.pop && w.pos.distanceTo(v.pos) < 8) waak(w); }
+  } else if (v.staat === 'vlucht') { v.t -= dt; const h = Math.atan2(v.pos.x - sp.pos.x, v.pos.z - sp.pos.z); loopt = stap(v, v.pos.x + Math.sin(h) * 5, v.pos.z + Math.cos(h) * 5, snel, dt); if (v.t <= 0) { v.staat = 'rust'; v.thuis = [v.pos.x, v.pos.z]; } }
+  else if (v.staat === 'terug') { loopt = stap(v, v.thuis[0], v.thuis[1], snel * 1.6, dt); v.hp = Math.min(v.maxHp, v.hp + v.maxHp * 0.3 * dt); if (Math.hypot(v.thuis[0] - v.pos.x, v.thuis[1] - v.pos.z) < 1.5 || !loopt) { v.staat = 'rust'; v.fase = 0; v.spelerRaakte = false; if (def.baas) stuur('baasEind', v, false); } }
+  else if (v.staat === 'aanval') werkAanval(v, dt);
+  else if (v.staat === 'jaag') {
+    const doel = doelVan(v), dd = doel === sp ? d : Math.hypot(doel.pos.x - v.pos.x, doel.pos.z - v.pos.z), thuisD = Math.hypot(v.thuis[0] - v.pos.x, v.thuis[1] - v.pos.z);
+    if (sp.dood || thuisD > (def.baas ? 60 : v.kerkerVan ? 200 : 58) || d > 75) { v.staat = 'terug'; v.doelBotto = false; tekenVijand(v, dt, false); return; }
+    v.t += dt;
+    // bazen worden bozer naarmate ze minder leven hebben
+    if (def.baas) { const f = v.hp < v.maxHp * 0.3 ? 2 : v.hp < v.maxHp * 0.62 ? 1 : 0; if (f > v.fase) { v.fase = f; stuur('baasFase', v, f); sfx('baasBrul', { toon: f * 3 }); stoot(v.pos, 30, [K.KORAAL, K.ZON], 9, 9); for (const k in v.cd) v.cd[k] = Math.min(v.cd[k], 1.5); } }
+    let gekozen = null;
+    if (v.t > 0.35) for (const a of def.aanval) { if (v.cd[a.t + (a.naam || '')] > 0 || dd < a.bereik[0] || dd > a.bereik[1]) continue; if (a.t === 'roep' && v.hp > v.maxHp * 0.85) continue; if (a.t === 'genees' && !G.vijanden.some(w => !w.dood && w.hp < w.maxHp * 0.7 && w.pos.distanceTo(v.pos) < 18)) continue; if (!gekozen || a.t !== 'mep' && Math.random() < 0.6) gekozen = a; }
+    if (gekozen && Math.abs(doel.pos.y - v.pos.y) < 6 + (def.vlieg || 0)) begin(v, gekozen);
+    else if (def.snel) {
+      const h = Math.atan2(doel.pos.x - v.pos.x, doel.pos.z - v.pos.z);
+      if (def.afstand) {
+        if (dd > def.afstand) loopt = stap(v, doel.pos.x, doel.pos.z, snel, dt);
+        else if (dd < def.afstand * 0.5) loopt = stap(v, v.pos.x - Math.sin(h) * 4, v.pos.z - Math.cos(h) * 4, snel * 0.8, dt);
+        else { v.zij = v.zij || (Math.random() < 0.5 ? 1 : -1); if (Math.random() < dt * 0.4) v.zij *= -1; loopt = stap(v, v.pos.x + Math.cos(h) * v.zij * 3, v.pos.z - Math.sin(h) * v.zij * 3, snel * 0.45, dt); v.richting = naarHoek(v.richting, h, dt * 9); }
+      } else if (dd > 1.5 + def.r) loopt = stap(v, doel.pos.x, doel.pos.z, snel, dt);
+      else v.richting = naarHoek(v.richting, h, dt * 8);
+    } else v.richting = naarHoek(v.richting, naarDoel(v), dt * 5);
+  }
+  // uit elkaar blijven
+  if (loopt) for (const w of G.vijanden) { if (w === v || w.dood) continue; const dx = v.pos.x - w.pos.x, dz = v.pos.z - w.pos.z, m = (def.r + w.def.r) * 0.8, q = dx * dx + dz * dz; if (q < m * m && q > 0.001) { const l = Math.sqrt(q); zetOp(v, v.pos.x + dx / l * dt * 2.5, v.pos.z + dz / l * dt * 2.5); } }
+  // hoogte
+  if (!(v.staat === 'aanval' && v.aanval?.a.t === 'sprong' && v.aanval.t > v.aanval.a.wind)) {
+    const g = v.grondY ?? grond(v.pos.x, v.pos.z, v.pos.y - (def.vlieg || 0) + 1.3, 1.3).y; v.grondY = undefined;
+    const doelY = g + (def.vlieg ? def.vlieg + Math.sin(G.tijd * 2.2 + v.loop * 9) * 0.25 : 0); v.pos.y = lerp(v.pos.y, doelY, Math.min(1, dt * 10));
+    if (v.pos.y < -30) { if (v.plek) v.plek.terug = G.tijd + 5; haalWeg(v); return; }
+  }
+  tekenVijand(v, dt, loopt);
+}
+function tekenVijand(v, dt, loopt) {
+  const cam = G.camPos, def = v.def;
+  if (loopt) v.loop = (v.loop + dt * Math.max(1.2, def.snel * 0.33)) % 1;
+  const naarCam = Math.atan2(cam.x - v.pos.x, cam.z - v.pos.z), dh = hoekVerschil(v.richting, naarCam), rug = Math.cos(dh) < -0.25;
+  let stand = 'adem:' + (Math.floor(G.tijd * 1.6 + v.loop * 7) % 2);
+  if (v.pijnT > 0) stand = 'pijn:0';
+  else if (v.staat === 'aanval' && v.aanval) { const u = v.aanval.t / (v.aanval.a.wind + 0.3); stand = 'aanval:' + (u < 0.75 ? 0 : u < 1.05 ? 1 : 2); }
+  else if (loopt) stand = 'loop:' + Math.floor(v.loop * 4);
+  const tex = beeld(v.plaatje, rug, stand, def.baas ? v.fase : 0, def.baas || def.elite);
+  if (v.sp.material.map !== tex) v.sp.material.map = tex;
+  const kant = -Math.sin(dh) * (rug ? -1 : 1) >= 0 ? 1 : -1;
+  if (!v.dood) v.sp.scale.set(v.b * kant, v.h, 1);
+  v.sp.position.copy(v.pos);
+  v.sp.material.color.setHex(v.pijnT > 0.1 ? 0xff9090 : v.bevroren > 0 ? 0x9fd0ff : v.verdoofd > 0 ? 0xfff7a8 : v.merk > 0 ? 0xfff069 : v.gif?.t > 0 ? 0xc4f0a8 : v.brand?.t > 0 ? 0xffc890 : 0xffffff);
+  const gy = def.vlieg ? grond(v.pos.x, v.pos.z, v.pos.y + 0.5, 1).y : v.pos.y; v.schaduw.position.set(v.pos.x, gy + 0.07, v.pos.z);
+}
+
+// ------------------------------------------------------------------ verslagen: ervaring en buit
+const buitGeo = vorm([[bol(0.42, 0, 0, 0.38, 0).scale(1, 0.85, 1), 0x8a5a3c], [cil(0.16, 0.24, 0.24, 6, 0, 0.66, 0), 0xe8c66a]]);
+export const buit = [];
+export function laatVallen(pos, o) {   // o: { goud, items: [], spul: [[naam, n]] }
+  const kleur = Math.max(0, ...o.items?.map(i => i.z) || [0]);
+  const mesh = new THREE.Mesh(buitGeo, MAT); mesh.position.copy(pos); scene.add(mesh);
+  buit.push({ pos: pos.clone(), mesh, t: 0, ...o, kleur });
+  if (kleur >= 2) stoot(v3(pos.x, pos.y + 1, pos.z), 12, parseInt(ZELDZAAM[kleur].kleur.slice(1), 16), 3, 7);
+}
+op('vijandDood', (v, o) => {
+  if (v.dood) return; v.dood = true; v.doodT = 0; for (const g of v.gevaren || []) if (!g.gedaan) g.weg = true;
+  if (v.onder) { v.onder = false; v.sp.visible = true; }
+  const def = v.def, sp = G.speler;
+  sfx('dood', { vol: 0.6 }); stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), def.baas ? 50 : 14, [K.CREAM, 0x9a6bff, K.ZON], def.baas ? 10 : 5, def.baas ? 10 : 5);
+  if (v.plek) v.plek.terug = G.tijd + (def.baas ? 1e9 : def.elite ? 150 : 50);
+  if (def.pop) { if (v.plek) v.plek.terug = G.tijd + 4; stuur('gedood', v.soort, v); return; }
+  S.gedood++;
+  let xp = xpVijand(v.lvl) * (def.baas ? 10 : def.elite ? 3.5 : v.hulpje ? 0.25 : def.dier ? 0.1 : 1);
+  const verschil = S.level - v.lvl; if (verschil > 4) xp *= 0.15; else if (verschil > 2) xp *= 0.6;
+  krijgXp(xp); if (xp >= 1) getal(v3(sp.pos.x, sp.pos.y + 2.8, sp.pos.z), '+' + Math.round(xp) + ' xp', 'xp');
+  stuur('gedood', v.soort, v);
+  if (def.splits && !v.hulpje) for (let i = 0; i < 2; i++) { const w = maakVijand(def.splits, v.pos.x + rnd(-1, 1), v.pos.z + rnd(-1, 1), v.lvl, { hulpje: true, y: v.pos.y + 1, kerkerVan: v.kerkerVan }); w.staat = 'jaag'; }
+  if (def.baas) stuur('baasEind', v, true);
+  if (v.hulpje || def.dier && def.buit === 'niets' || def.buit === 'niets') return;
+  const items = [], spul = [], kl = S.klasse;
+  let goud = Math.round((2 + v.lvl * 1.3) * rnd(0.6, 1.5) * (def.baas ? 14 : def.elite ? 5 : 1) * (S.aan.ring?.effect === 'goud' ? 1.3 : 1));
+  if (def.baas) { items.push(maakItem(kies(['borst', 'benen', 'hoofd', 'schouders']), v.lvl + 1, 3, kl)); spul.push(['drank' + klem(Math.ceil(v.lvl / 7), 1, 3), 2]); }
+  else if (def.elite) { items.push(maakItem(kies(['wapen', 'borst', 'ring', 'handen', 'voeten']), v.lvl + 1, Math.random() < 0.3 ? 3 : 2, kl)); }
+  else if (Math.random() < 0.2) items.push(rolBuit(v.lvl, kl));
+  if (Math.random() < 0.07) spul.push(['drank' + klem(Math.ceil(v.lvl / 7), 1, 3), 1]);
+  if (Math.random() < 0.3 && ROMMEL[def.buit]) { const naam = kies(ROMMEL[def.buit]); items.push({ id: 0, rommel: true, naam, z: 0, prijs: Math.round(2 + v.lvl * rnd(1, 2.4)), st: {} }); }
+  if (v.extraBuit) for (const u of v.extraBuit) items.push(maakUniek(u, kl));
+  laatVallen(v.pos, { goud, items, spul });
+});
+function werkBuit(dt) {
+  const sp = G.speler;
+  for (let i = buit.length - 1; i >= 0; i--) {
+    const b = buit[i]; b.t += dt; const d = b.pos.distanceTo(sp.pos);
+    if (b.t > 0.5 && d < 8 && !sp.dood) { b.pos.lerp(sp.pos, Math.min(1, dt * (d < 3 ? 12 : 4))); }
+    b.mesh.position.set(b.pos.x, b.pos.y + 0.2 + Math.abs(Math.sin(b.t * 5)) * 0.25, b.pos.z); b.mesh.rotation.y += dt * 2;
+    if (b.kleur >= 1 && Math.random() < dt * 6) stoot(v3(b.pos.x, b.pos.y + 0.8, b.pos.z), 1, parseInt(ZELDZAAM[b.kleur].kleur.slice(1), 16), 0.5, 3, 0.6, 0.2);
+    if (d < 1.6 && b.t > 0.5 && !sp.dood) {
+      if (b.goud) { S.goud += b.goud; stuur('buit', { goud: b.goud }); }
+      for (const it of b.items || []) { if (inTas(it)) stuur('buit', { item: it }); else { S.goud += Math.max(1, Math.round((it.prijs || 4) * 0.25)); stuur('buit', { vol: it }); } }
+      for (const [naam, n] of b.spul || []) { inTas({ spul: naam, n }); stuur('buit', { spul: naam, n }); }
+      sfx(b.kleur >= 3 ? 'buitEpisch' : b.items?.length ? 'buit' : 'munt', { vol: 0.6 }); scene.remove(b.mesh); buit.splice(i, 1);
+    } else if (b.t > 180) { scene.remove(b.mesh); buit.splice(i, 1); }
+  }
+}
+// valstrik van de boogschutter
+const klemmen = [];
+op('klem', pos => { const g = gevaar({ van: 'speler', vorm: 'cirkel', x: pos.x, z: pos.z, y: pos.y, r: 1.6, wind: 0.3, blijf: 12 }); klemmen.push(g); });
+function werkKlemmen() { for (let i = klemmen.length - 1; i >= 0; i--) { const g = klemmen[i]; if (g.weg || g.t > g.wind + g.blijf) { klemmen.splice(i, 1); continue; } if (!g.gedaan) continue;
+  for (const v of G.vijanden) if (!v.dood && !v.def.dier && !v.def.pop && inGevaar(g, v.pos.x, v.pos.z, v.def.r)) { if (v.def.baas) v.traag = 3; else v.verdoofd = 3; schadeVijand(v, G.speler.stats.aanval * 0.8); sfx('val'); g.weg = true; klemmen.splice(i, 1); break; } } }
+
+let vorigePos = null;
+export function werkVijanden(dt) {
+  const sp = G.speler;
+  if (vorigePos && dt > 0) { sp.vx = lerp(sp.vx || 0, (sp.pos.x - vorigePos.x) / dt, 0.3); sp.vz = lerp(sp.vz || 0, (sp.pos.z - vorigePos.z) / dt, 0.3); } vorigePos = (vorigePos || v3()).copy(sp.pos);
+  werkPlekken(dt);
+  for (const v of [...G.vijanden]) if (!v.weg) werkVijand(v, dt);
+  werkBommen(); werkBuit(dt); werkKlemmen();
+}
+export const inGevecht = () => G.vijanden.some(v => !v.dood && (v.staat === 'jaag' || v.staat === 'aanval'));
