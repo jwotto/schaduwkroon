@@ -6,6 +6,7 @@ import { G, S, T, telSpul, uitTas, instel } from './staat.js';
 import { projectiel, schadeVijand, genees, stoot, getal, v3 } from './spel.js';
 import { tekenBotto } from './poppetjes.js';
 import { sfx } from './geluid.js';
+import { I } from './invoer.js';
 
 const pl = maakPlaatje(256, 256, 2.75, 2.75, 229.6);
 const schaduw = new THREE.Mesh(schaduwGeo, schaduwMat); schaduw.scale.setScalar(0.6);
@@ -129,7 +130,8 @@ const LIJN = {
   stil: ['Zie je dat pijltje bovenin? Volgens mij wijst dat ergens naartoe.', 'Ik snap deze wereld nog niet helemaal. Jij?', 'Mooi hier, hè. Raar, maar mooi.', 'Zullen we iemand met zo\'n uitroepteken boven zijn hoofd aanspreken? Dat zal wel iets betekenen.', 'Als je vastloopt, vraag het mij maar (Enter). Ik weet het ook niet, maar samen komen we er wel.'],
 };
 let stilT = 0, laatsteZin = -99;
-export function zeg(tekst, lang) { const b = G.botto; if (!b) return; b.praatT = 1.4 + tekst.length * 0.03; laatsteZin = G.tijd; stuur('bottoZegt', tekst, lang); sfx('botto', { vol: 0.5, toon: rnd(-3, 5) }); }
+const PADTAAL = [[/\(K\)/g, '(Start, dan Krachten)'], [/onder de K\b/g, 'bij Krachten in het menu'], [/\(Tab\)/g, '(Start, dan Tas)'], [/\(M\)/g, '(Start, dan Kaart)'], [/\(Enter\)/g, '(View-knop vasthouden)'], [/\(H\)/g, '(linkerstick indrukken)'], [/met shift/gi, 'met B'], [/\bshift\b/gi, 'B']];
+export function zeg(tekst, lang) { const b = G.botto; if (!b) return; if (I.soort === 'pad' && !lang) for (const [re, nieuw] of PADTAAL) tekst = tekst.replace(re, nieuw); b.praatT = 1.4 + tekst.length * 0.03; laatsteZin = G.tijd; stuur('bottoZegt', tekst, lang); sfx('botto', { vol: 0.5, toon: rnd(-3, 5) }); }
 function zegSoms(l, kans) { if (Math.random() < kans && G.tijd - laatsteZin > 7) zeg(kies(l)); }
 let wasGevecht = false;
 function praatjes(dt, gevecht) {

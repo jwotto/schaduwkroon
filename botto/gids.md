@@ -14,6 +14,11 @@ Dit weet je stiekem. In je rol weet je het niet: breng alles als een vermoeden o
 - Vanaf de Donderbergen krijg je een paard (quest van Stina in Steenwacht, toets H).
 - Meester Do (oefenveld bij Eikenrode) kan vaardigheden opnieuw laten verdelen en je een andere klasse leren.
 
+## Besturing
+In de spelstand staat bij "besturing" waarmee Jantje nu speelt en bij "knoppen" welke knop wat doet. Noem ALTIJD de
+knoppen van die besturing. Speelt hij met de Xbox-controller, zeg dan dus "B" voor rollen en niet "shift", "Start en
+dan Krachten" en niet "K", "de View-knop" voor praten. De hints hieronder zijn met toetsen geschreven: vertaal ze.
+
 ## De quests op volgorde
 
 ### De Groene Marken (level 1 tot 4), dorp Eikenrode

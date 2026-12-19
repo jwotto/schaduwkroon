@@ -10,6 +10,7 @@ import { ding, dingWeg, werkers, MODEL, kampvuren } from './kaart.js';
 import { plek, maakVijand } from './vijanden.js';
 import { stoot, v3, genees } from './spel.js';
 import { sfx } from './geluid.js';
+import { I } from './invoer.js';
 
 const bij = (p, dx = 0, dz = 0) => [p[0] + dx, p[1] + dz];
 // ------------------------------------------------------------------ dorpelingen
@@ -373,6 +374,8 @@ const ringMat = new THREE.MeshBasicMaterial({ color: K.ZON });
 export function spelStaat() {
   const sp = G.speler, st = sp.stats, zone = G.kerker ? null : ZONES[Math.min(4, zoneNr())];
   return {
+    besturing: I.soort === 'pad' ? 'Xbox-controller' : I.soort === 'touch' ? 'aanraakscherm' : 'toetsenbord en muis',
+    knoppen: I.soort === 'pad' ? 'RT aanvallen (boog: vasthouden is spannen), LT richten, A springen, B rollen, X praten en pakken, LB RB Y pijltje-rechts de vier krachten, pijltje-omhoog ultieme kracht, pijltje-omlaag drankje, pijltje-links Botto stand, linkerstick indrukken paard, rechterstick indrukken markeren, View-knop vasthouden praten met Botto, Start pauze met tabbladen Tas Krachten Quests Kaart (LB en RB wisselen)' : 'linkermuisknop aanvallen, rechtermuisknop richten, spatie springen, shift rollen, E praten en pakken, Q R F C krachten, X ultieme kracht, Z drankje, H paard, T vasthouden of Enter praten met Botto, Tab tas, K krachten, L quests, M kaart, Esc pauze',
     plek: G.kerker ? 'kerker ' + G.kerker : zone.naam, klasse: KLASSEN[S.klasse].naam, level: S.level, leven: Math.round(sp.hp / st.maxLeven * 100) + '%', goud: S.goud, scherven: S.scherven + ' van 5', vaardigheidspunten_over: S.punten,
     botto_stand: S.bottoStand, botto_volgt: S.bottoVolg, paard: S.paard, drankjes: S.tas.filter(t => t.spul && SPUL[t.spul].genees).reduce((n, t) => n + t.n, 0),
     gevolgde_quest: Q.gevolgd()?.naam || null,
