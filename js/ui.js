@@ -351,10 +351,10 @@ const chatlog = $('chatlog');
 function regel(wie, tekst) { const p = el('p', wie === 'jan' ? 'jan' : ''); p.innerHTML = `<b>${wie === 'jan' ? 'Jij' : 'Botto'}</b> `; p.appendChild(document.createTextNode(tekst)); chatlog.appendChild(p); while (chatlog.children.length > 5) chatlog.firstChild.remove(); setTimeout(() => { p.classList.add('oud'); setTimeout(() => p.remove(), 700); }, 9000 + tekst.length * 40); }
 op('chat', regel);
 let belT = 0; op('bottoZegt', (tekst, lang) => { regel('botto', tekst); if (lang) spreek(tekst); /* alleen echte antwoorden hardop, de korte kreten blijven tekst */ const b = $('bottoBel'); b.textContent = tekst; b.classList.remove('verborgen'); belT = G.tijd + 2.5 + tekst.length * 0.05; });
-export function chatOpen() { if (open) return; const f = $('chatvorm'); f.classList.remove('verborgen'); laatLos(); G.pauze = false; setTimeout(() => $('chatin').focus(), 20); }
+export function chatOpen() { if (open) return; const f = $('chatvorm'); f.classList.remove('verborgen'); laatLos(); G.pauze = true; setTimeout(() => $('chatin').focus(), 20); }   // tijdens het typen staat het spel stil
 $('chatvorm').addEventListener('submit', e => { e.preventDefault(); const t = $('chatin').value.trim(); $('chatin').value = ''; chatDicht(); if (t) praat(t); });
 $('chatin').addEventListener('keydown', e => { e.stopPropagation(); if (e.code === 'Escape') chatDicht(); });
-function chatDicht() { $('chatvorm').classList.add('verborgen'); $('chatin').blur(); if (G.modus === 'spel' && !heeftTouch && !open) vraagVast(); }
+function chatDicht() { $('chatvorm').classList.add('verborgen'); $('chatin').blur(); if (!open) G.pauze = false; if (G.modus === 'spel' && !heeftTouch && !open) vraagVast(); }
 
 // ------------------------------------------------------------------ praten met je stem (spraakherkenning van de browser, alleen Chrome en Edge)
 const stem = { rec: null, aan: false, tekst: '', klaar: false };

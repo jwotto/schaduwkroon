@@ -111,7 +111,7 @@ function lus() {
   // toetsen voor de schermen (ook als het spel stilstaat)
   if (!typt()) {
     for (const k of ['tas', 'quests', 'kaart', 'boom']) if (nam(k)) openScherm(k);
-    if (nam('menu')) { if (!$('chatvorm').classList.contains('verborgen')) { $('chatvorm').classList.add('verborgen'); } else openScherm('menu'); }
+    if (nam('menu')) { if (!$('chatvorm').classList.contains('verborgen')) { $('chatvorm').classList.add('verborgen'); if (!schermOpen()) G.pauze = false; } else openScherm('menu'); }
     if (nam('praat') && !schermOpen()) chatOpen();
   }
   if (!schermOpen()) { padMenu(0); }
