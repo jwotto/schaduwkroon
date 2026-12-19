@@ -127,7 +127,7 @@ export const QUESTS = [
   { id: 'q33', naam: 'Botten en zwachtels', gever: 'abel', lvl: 14, na: ['q29'], tekst: 'Ik wilde de ruïnes opgraven. De ruïnes groeven terug. Skeletten, mummies, het hele gezelschap. Ruim acht skeletten en vijf mummies op, dan kan ik verder met mijn kwastje.',
     bezig: 'De ruïnes liggen ten oosten van de oase.', klaar: 'Wetenschappelijk gezien waren die al dood. Dus het telt niet. Kies iets uit mijn vondsten.', hint: 'De ruïnes liggen ten oosten van Zandhaven. Mummies zijn traag maar slaan hard, en hun zwachtels houden je vast.', doel: [d.dood('skelet', 8, 'Skeletkrijgers verslagen', P.ruines), d.dood('mummie', 5, 'Mummies verslagen', P.ruines)], geef: { keuze: ['hoofd', 'benen', 'handen'] } },
   { id: 'q34', naam: 'Het raadsel van de Sfinx', gever: 'abel', inlever: 'sfinx', lvl: 14, na: ['q33'], tekst: 'In het zuidoosten zit de Sfinx. Ze weet alles over de tombe van Khepra, maar ze vertelt het alleen aan wie haar raadsels oplost. Ik had er nul goed. Probeer jij het eens.',
-    klaar: 'Drie goed. Het is lang geleden dat iemand dat lukte. De farao kan niet tegen zijn eigen zonnestraal, onthoud dat je erachter moet blijven lopen. En neem deze rol.', hint: 'De Sfinx zit in het zuidoosten van de woestijn. Denk rustig na over haar raadsels. Een fout antwoord maakt mummies wakker.', doel: [d.vlag('sfinx', 'Drie raadsels opgelost', P.sfinx)], geef: { rol: 1 } },
+    klaar: 'Drie goed. Het is lang geleden dat iemand dat lukte. Luister goed. De zonnestraal van de farao draait langzaam met je mee. Blijf er dus voor uit lopen, dan haalt hij je nooit in. En neem deze rol.', hint: 'De Sfinx zit in het zuidoosten van de woestijn. Denk rustig na over haar raadsels. Een fout antwoord maakt mummies wakker.', doel: [d.vlag('sfinx', 'Drie raadsels opgelost', P.sfinx)], geef: { rol: 1 } },
   { id: 'q35', naam: 'Kampioen van de arena', gever: 'zafira', lvl: 14, na: ['q30'], tekst: 'Jij wilt een scherf van de farao halen? Bewijs eerst dat je kunt vechten. Vier rondes in mijn arena. Sla op de gong als je klaar bent. Of als je moe bent van het leven.',
     bezig: 'Sla op de gong in het midden van de arena.', klaar: 'KAMPIOEN! Het publiek gaat uit zijn dak. Nou ja, ik. Deze zijn van de vorige kampioen. Hij heeft ze niet meer nodig.', hint: 'Sla op de gong in de arena ten zuiden van Zandhaven. Vier rondes, de laatste is een trol. Drink tussendoor.', doel: [d.vlag('arena', 'Vier rondes overleefd', P.arena)], geef: { uniek: ['arenagordel'], goud: 150 } },
   { id: 'q36', naam: 'Wormenjacht', gever: 'noor', lvl: 15, na: ['q30'], tekst: 'In het zuiden zitten zandwormen. Je ziet ze niet tot de grond onder je rood kleurt. Dan moet je daar niet meer staan. Versla er vier.',
@@ -135,7 +135,7 @@ export const QUESTS = [
   { id: 'q37', naam: 'De geest in de tempel', gever: 'layla', lvl: 15, na: ['q30'], tekst: 'In de oude tempel in het oosten zweven djinns. Ze bewaken een lamp. Geen wenslamp, helaas, maar ik kan er wel een heel goed drankje mee maken. Versla vijf djinns en breng me de lamp.',
     bezig: 'De tempel staat helemaal in het oosten.', klaar: 'De lamp! Ik wens... nee, hij doet het echt niet. Jammer. Hier, zoals beloofd.', hint: 'De tempel staat in het uiterste oosten van de woestijn. Djinns teleporteren, dus draai je vaak om.', doel: [d.dood('djinn', 5, 'Djinns verslagen', P.tempel), d.gebruik('lamp', 1, 'De lamp gevonden', P.tempel)], geef: { spul: [['drank3', 4], ['vuurolie', 2]], item: ['ring', 3] } },
   { id: 'q38', naam: 'De Tombe van Khepra', gever: 'noor', lvl: 15, na: ['q30', 'q33'], baas: true, tekst: 'De Scherf van de Zon ligt bij Farao Khepra, in zijn tombe naast de grote piramide. Hij is al duizend jaar dood en daar is hij chagrijnig van. De tombe zit vol vallen. Kijk waar je loopt.',
-    bezig: 'De ingang van de tombe ligt naast de piramide, in het oosten.', klaar: 'De vierde scherf. Nog één. Die ligt bij Morvath zelf, in de Schaduwlanden, ten noorden van de bergen. Daar gaat niemand vrijwillig heen. Behalve jullie dus.', hint: 'De ingang van de tombe ligt naast de piramide in het oosten. In de gang met stekels: wacht, kijk, ren. Bij de farao: loop met de zonnestraal mee.', doel: [d.vlag('baas_farao', 'Farao Khepra verslagen', P.piramide)], geef: { uniek: ['zonnering'], scherf: 4, goud: 160 } },
+    bezig: 'De ingang van de tombe ligt naast de piramide, in het oosten.', klaar: 'De vierde scherf. Nog één. Die ligt bij Morvath zelf, in de Schaduwlanden, ten noorden van de bergen. Daar gaat niemand vrijwillig heen. Behalve jullie dus.', hint: 'De ingang van de tombe ligt naast de piramide in het oosten. In de gang met stekels: wacht, kijk, ren. Bij de farao: blijf voor de draaiende zonnestraal uit lopen.', doel: [d.vlag('baas_farao', 'Farao Khepra verslagen', P.piramide)], geef: { uniek: ['zonnering'], scherf: 4, goud: 160 } },
   // ---------------- De Schaduwlanden
   { id: 'q39', naam: 'Laatste Licht', gever: 'noor', inlever: 'vera', lvl: 16, na: ['q38'], tekst: 'Ten noorden van de Donderbergen liggen de Schaduwlanden. Aan de rand houdt Kapitein Vera stand met het laatste kamp, Laatste Licht. Neem de weg door de bergen en dan naar het noorden. Reis snel via een kampvuur.',
     klaar: 'Vier scherven. Dan zijn de verhalen waar. Welkom bij het laatste kampvuur van Aldoria.', hint: 'Laatste Licht ligt ten noorden van de Donderbergen. Vanaf de weg tussen Steenwacht en de woestijn gaat een weg naar het noorden.', doel: [d.praat('vera', 'Praat met Kapitein Vera in Laatste Licht')], geef: { spul: [['drank3', 3]] } },
@@ -170,7 +170,7 @@ export const Q = {
   staat: id => S.quests[id], actief: id => S.quests[id]?.st === 'bezig' || S.quests[id]?.st === 'klaar', bezig: id => S.quests[id]?.st === 'bezig', af: id => S.quests[id]?.st === 'af', def: id => QM[id],
   kan(q) { return !S.quests[q.id] && (q.na || []).every(n => Q.af(n)) && S.level >= q.lvl - 3; },
   lijst: () => QUESTS.filter(q => Q.actief(q.id)),
-  gevolgd() { const l = Q.lijst(); return l.find(q => q.id === S.volg) || l.sort((a, b) => (b.baas ? 0 : 1) - (a.baas ? 0 : 1))[l.length - 1] || null; },
+  gevolgd() { const l = Q.lijst(); return l.find(q => q.id === S.volg) || l[0] || null; },
   // waar moet je heen voor de gevolgde quest?
   doelPlek() {
     const q = Q.gevolgd();
@@ -268,7 +268,7 @@ export function praatMet(n) {
 function praatNa(n) { setTimeout(() => { if (QUESTS.some(q => q.gever === n.id && Q.kan(q))) praatMet(n); }, 500); }
 function raadsel(n, nr) {
   if (nr >= 3) { S.vlaggen.sfinx = true; stuur('vlag', 'sfinx'); sfx('questKlaar'); return praatMet(n); }
-  const start = (S.level + nr) % RAADSELS.length, [vraag, antw, goed] = RAADSELS[(start + nr) % RAADSELS.length];
+  const [vraag, antw, goed] = RAADSELS[(S.level + nr) % RAADSELS.length];
   stuur('dialoog', { n, tekst: (nr ? 'Goed. Volgende. ' : 'Drie raadsels. Drie keer goed, of mijn mummies komen kijken. ') + vraag, opties: antw.map((a, i) => ({ t: a, f: () => { if (i === goed) raadsel(n, nr + 1); else { sfx('fout'); stuur('melding', 'Fout! De mummies worden wakker'); for (let k = 0; k < 2; k++) { const v = maakVijand('mummie', n.x + rnd(-6, 6), n.z + 8 + rnd(0, 4), 14); v.staat = 'jaag'; } } } })) });
 }
 
@@ -330,7 +330,7 @@ export function richtQuestsIn() {
 
   // ---- runestenen: doe de volgorde na
   { const [cx, cz] = P.runestenen, kleuren = [K.KORAAL, K.BLAUW, K.MINT, K.ZON, K.BUBBLEGUM], tonen = [0, 2, 4, 7, 9], stenen = [];
-    const R = { reeks: [], stap: 0, ronde: 0, toon: -1, t: 0, fase: 'rust' };
+    const R = { reeks: [], stap: 0, ronde: 0, toon: -1, t: 0, fase: 'rust' }; P.testRunen = R;
     const flits = i => { const s = stenen[i]; s.flitsT = 0.5; sfx('steen', { toon: tonen[i] }); stoot(v3(s.x, s.pos.y + 2.6, s.z), 8, kleuren[i], 2, 4); };
     const nieuweRonde = () => { R.reeks = Array.from({ length: 3 + R.ronde }, () => Math.floor(Math.random() * 5)); R.fase = 'toon'; R.toon = -1; R.t = 0.9; R.stap = 0; };
     for (let i = 0; i < 5; i++) { const a = i * TAU / 5, x = cx + Math.sin(a) * 8, z = cz + Math.cos(a) * 8;
@@ -344,7 +344,7 @@ export function richtQuestsIn() {
 
   // ---- de klimroute van Kai: door alle ringen binnen de tijd
   { const pts = P.klimPunten, ringen = pts.map(([x, y, z]) => { const m = new THREE.Mesh(MODEL.ring, MAT); m.geometry = MODEL.ring; m.material = ringMat; m.position.set(x, y + 2.2, z); m.rotation.y = Math.PI / 2; m.visible = false; scene.add(m); return m; });
-    const Rc = { aan: false, nr: 0, t: 0 };
+    const Rc = { aan: false, nr: 0, t: 0 }; P.testRace = Rc;
     ding({ id: 'racevlag', x: P.klimroute[0] + 1, z: P.klimroute[1], model: MODEL.bord, tekst: 'Pak de vlag: start de klimroute', r: 3, als: () => Q.bezig('q24') && !S.vlaggen.race && !Rc.aan, doe: () => { Rc.aan = true; Rc.nr = 0; Rc.t = 50; ringen.forEach(m => m.visible = true); sfx('bel'); stuur('melding', 'Start! Door alle ringen'); } });
     werkers.push(dt => { if (!Rc.aan) return; Rc.t -= dt; stuur('klok', Math.ceil(Rc.t), `Ring ${Rc.nr}/${ringen.length}`); const sp = G.speler, m = ringen[Rc.nr];
       for (const [i, r] of ringen.entries()) { r.rotation.z += dt * 2; r.scale.setScalar(i === Rc.nr ? 1.25 : 0.8); }
@@ -352,7 +352,7 @@ export function richtQuestsIn() {
       if (Rc.t <= 0) { Rc.aan = false; ringen.forEach(r => r.visible = false); stuur('klok', null); stuur('melding', 'Te laat! Pak de vlag opnieuw'); sfx('fout'); } }); }
 
   // ---- de arena: vier rondes
-  { const [cx, cz] = P.arena, golven = [[['skelet', 4]], [['schorpioen', 3], ['skelet', 2]], [['mummie', 2], ['djinn', 2]], [['trol', 1], ['skelet', 2]]], Ar = { aan: false, ronde: 0, wacht: 0, levend: [] };
+  { const [cx, cz] = P.arena, golven = [[['skelet', 4]], [['schorpioen', 3], ['skelet', 2]], [['mummie', 2], ['djinn', 2]], [['trol', 1], ['skelet', 2]]], Ar = { aan: false, ronde: 0, wacht: 0, levend: [] }; P.testArena = Ar;
     ding({ id: 'gong', x: cx, z: cz, model: MODEL.gong, tekst: 'Sla op de gong', r: 3.2, als: () => Q.bezig('q35') && !S.vlaggen.arena && !Ar.aan, doe: () => { Ar.aan = true; Ar.ronde = 0; Ar.wacht = 1.5; Ar.levend = []; sfx('bel'); } });
     werkers.push(dt => { if (!Ar.aan) return; const sp = G.speler;
       if (sp.dood || Math.hypot(sp.pos.x - cx, sp.pos.z - cz) > 26) { Ar.aan = false; for (const v of Ar.levend) if (!v.dood && !v.weg) v.hp = 0, stuur('vijandDood', v, {}); stuur('klok', null); stuur('melding', 'De arena wacht op een nieuwe poging'); return; }

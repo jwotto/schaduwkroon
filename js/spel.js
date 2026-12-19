@@ -224,7 +224,7 @@ export function schadeVijand(v, basis, o = {}) {
     d *= st.schade * (1 + heeftBuff('schade')) * (1 + heeftBuff('woede')) * rnd(0.93, 1.07);
     krit = o.krit ?? (Math.random() * 100 < st.krit || sp.kritNu); if (sp.kritNu && !o.dot) sp.kritNu = false;
     if (o.kop) { krit = true; d *= 1 + 0.2 * T('j_kop'); }
-    if (krit) d *= 1.75;
+    if (krit) d *= st.effecten.krit ? 1.95 : 1.75;
     if (v.bevroren > 0) d *= 1.25 + 0.15 * T('m_breek');
     if (v.merk > 0) d *= 1.2;
     if (o.geladen && T('j_executie') && v.hp < v.maxHp * 0.25 || S.klasse === 'krijger' && T('k_executie') && v.hp < v.maxHp * 0.25) d *= v.def.baas ? 1.4 : 2;
@@ -259,6 +259,7 @@ export function schadeSpeler(n, o = {}) {
   if (S.klasse === 'krijger') sp.bron = Math.min(100, sp.bron + 5);
   if (o.van && T('k_doorn') && !o.ver) schadeVijand(o.van, d * 0.15 * T('k_doorn'), { vast: true, dot: true });
   if (o.van && st.effecten.web && !o.ver) o.van.traag = 3;
+  if (o.van && st.effecten.doorn && !o.ver) schadeVijand(o.van, d * 0.25, { vast: true, dot: true });
   if (sp.hp < st.maxLeven * 0.3 && sp.hp > 0) {
     if (T('k_laatste') && !(sp.cd.laatste > 0)) { sp.cd.laatste = 60; buff('laatste', 6); getal(sp.pos, 'Laatste verzet!', 'krit'); }
     if (T('m_schild') && !(sp.cd.ijsblok > 0)) { sp.cd.ijsblok = 60; nova(sp.pos, 7, 0.6, 3); }

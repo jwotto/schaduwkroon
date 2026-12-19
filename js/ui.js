@@ -378,7 +378,7 @@ export function werkHud(dt, prompt) {
   const ban = $('banier'); if (banT && G.tijd > banT) { ban.classList.remove('aan'); banT = 0; G.banPauze = G.tijd + 0.4; }
   if (!banT && banRij.length && G.tijd > (G.banPauze || 0)) { const [gr, kl, duur] = banRij.shift(); ban.firstElementChild.textContent = gr; ban.lastElementChild.textContent = kl; ban.classList.add('aan'); banT = G.tijd + duur; }
   // Botto's tekstballon
-  const bel = $('bottoBel'); if (!bel.classList.contains('verborgen')) { if (G.tijd > belT) bel.classList.add('verborgen'); else { const s = opScherm(b.pos, 3); if (s) { bel.style.left = klem(s[0], 90, innerWidth - 90) + 'px'; bel.style.top = klem(s[1], 60, innerHeight - 120) + 'px'; } else { bel.style.left = '50%'; bel.style.top = '30%'; } } }
+  const bel = $('bottoBel'); if (!bel.classList.contains('verborgen')) { if (G.tijd > belT) bel.classList.add('verborgen'); else { const s = opScherm(b.pos, 3); if (s) { const hb = bel.offsetWidth / 2 + 8; bel.style.left = klem(s[0], hb, innerWidth - hb) + 'px'; bel.style.top = klem(s[1], bel.offsetHeight + 70, innerHeight - 120) + 'px'; } else { bel.style.left = '50%'; bel.style.top = '30%'; } } }
   // naamplaatjes
   const gezien = new Set();
   const plaat = (sleutel, pos, dy, html, cls) => { const s = opScherm(pos, dy); if (!s) return null; gezien.add(sleutel); let p = plaatjes.get(sleutel); if (!p) { p = el('div', 'np ' + (cls || ''), html); plaatjesEl.appendChild(p); plaatjes.set(sleutel, p); } p.style.left = s[0] + 'px'; p.style.top = s[1] + 'px'; return p; };

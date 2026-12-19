@@ -280,6 +280,7 @@ op('vijandDood', (v, o) => {
   S.gedood++;
   let xp = xpVijand(v.lvl) * (def.baas ? 10 : def.elite ? 3.5 : v.hulpje ? 0.25 : def.dier ? 0.1 : 1);
   const verschil = S.level - v.lvl; if (verschil > 4) xp *= 0.15; else if (verschil > 2) xp *= 0.6;
+  if (S.aan.hoofd?.effect === 'wijs') xp *= 1.1;
   krijgXp(xp); if (xp >= 1) getal(v3(sp.pos.x, sp.pos.y + 2.8, sp.pos.z), '+' + Math.round(xp) + ' xp', 'xp');
   stuur('gedood', v.soort, v);
   if (def.splits && !v.hulpje) for (let i = 0; i < 2; i++) { const w = maakVijand(def.splits, v.pos.x + rnd(-1, 1), v.pos.z + rnd(-1, 1), v.lvl, { hulpje: true, y: v.pos.y + 1, kerkerVan: v.kerkerVan }); w.staat = 'jaag'; }

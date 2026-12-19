@@ -60,7 +60,7 @@ Dit weet je stiekem. In je rol weet je het niet: breng alles als een vermoeden o
 - **Kampioen van de arena** (level 14; van Zafira (Arenameester)): Sla op de gong in de arena ten zuiden van Zandhaven. Vier rondes, de laatste is een trol. Drink tussendoor.
 - **Wormenjacht** (level 15; van Noor (Karavaanleider)): De zandwormen zitten in het zuiden van de woestijn. Blijf lopen: ze komen omhoog waar je net stond.
 - **De geest in de tempel** (level 15; van Layla (Kruiden en dranken)): De tempel staat in het uiterste oosten van de woestijn. Djinns teleporteren, dus draai je vaak om.
-- **De Tombe van Khepra** (level 15; van Noor (Karavaanleider)): De ingang van de tombe ligt naast de piramide in het oosten. In de gang met stekels: wacht, kijk, ren. Bij de farao: loop met de zonnestraal mee.
+- **De Tombe van Khepra** (level 15; van Noor (Karavaanleider)): De ingang van de tombe ligt naast de piramide in het oosten. In de gang met stekels: wacht, kijk, ren. Bij de farao: blijf voor de draaiende zonnestraal uit lopen.
 
 ### De Schaduwlanden (level 17 tot 20), kamp Laatste Licht
 - **Laatste Licht** (level 16; van Noor (Karavaanleider), inleveren bij Kapitein Vera (Leider van het verzet)): Laatste Licht ligt ten noorden van de Donderbergen. Vanaf de weg tussen Steenwacht en de woestijn gaat een weg naar het noorden.

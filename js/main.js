@@ -103,7 +103,7 @@ function lus() {
     if (nam('menu')) { if (!$('chatvorm').classList.contains('verborgen')) { $('chatvorm').classList.add('verborgen'); } else openScherm('menu'); }
     if (nam('praat') && !schermOpen()) chatOpen();
   }
-  if (schermOpen()) padMenu(dt);
+  if (schermOpen()) { padMenu(dt); for (const k of ['spring', 'rol', 'gebruik', 'v1', 'v2', 'v3', 'v4', 'ult', 'drank', 'paard', 'markeer', 'bottoStand', 'bottoVolg']) I.druk[k] = false; }
   if (!G.pauze) tik(dt);
   else werkEffecten(0);
   for (let i = schichten.length - 1; i >= 0; i--) { schichten[i][1] -= dt; if (schichten[i][1] <= 0) { scene.remove(schichten[i][0]); schichten[i][0].geometry.dispose(); schichten.splice(i, 1); } }
@@ -155,7 +155,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && ges
 window.__spel = {
   G, get S() { return S; }, Q, QUESTS, kerkers, P, camera, I, renderer, scene,
   naar(x, z, y) { zetSpeler(x, z, y); G.botto.pos.copy(G.speler.pos); }, plek(naam) { this.naar(P[naam][0] + 3, P[naam][1] + 3); },
-  level(n) { while (S.level < Math.min(n, MAX_LEVEL)) krijgXp(99999); herreken(); G.speler.hp = G.speler.stats.maxLeven; },
+  level(n) { S.level = Math.min(n, MAX_LEVEL); S.xp = 0; herreken(); G.speler.hp = G.speler.stats.maxLeven; },
   uitrusten(z = 1) { for (const s of ['wapen', 'hoofd', 'schouders', 'borst', 'handen', 'benen', 'voeten', 'ring']) S.aan[s] = maakItem(s, S.level, z, S.klasse); stuur('stats'); stuur('uiterlijk'); },
   goud(n) { S.goud += n; }, scherven(n) { S.scherven = n; zetGrijs(); }, onsterfelijk(aan = true) { G.speler.onkwetsbaar = aan ? 1e9 : 0; },
   quest(id) { const q = Q.def(id); if (!S.quests[id]) Q.neem(q); const s = S.quests[id]; q.doel.forEach((d, i) => { s.d[i] = d.n; if (d.t === 'vlag') S.vlaggen[d.vlag] = true; }); Q.check(q); if (S.quests[id].st === 'klaar') Q.lever(q, 0); },

@@ -147,6 +147,15 @@ const NAAM = {
   magier: { wapen: ['Wandelstaf', 'Eikenstaf', 'Runenstaf', 'Zonnestaf', 'Schaduwstaf'], hoofd: 'Punthoed', schouders: 'Mantelkraag', borst: 'Gewaad', handen: 'Handschoenen', benen: 'Rok', voeten: 'Sloffen', ring: 'Ring' },
 };
 const ACHTER = [['van de Beer', 'leven'], ['van de Valk', 'krit'], ['van de Wolf', 'aanval'], ['van de Haas', 'haast'], ['van de Schildpad', 'pantser']];
+// eigen krachten per soort voorwerp: [effect, voorvoegsel, uitleg, gloed]
+const KRACHTEN = {
+  wapen: [['brand', 'Vlammende', 'Je treffers zetten vijanden in brand: 30% extra schade over 4 seconden.', '#ff9a3c'], ['gif', 'Giftige', 'Je treffers vergiftigen: 20% extra schade over 4 seconden.', '#6fd13f'], ['licht', 'Stralende', 'Elke vijfde treffer slaat in als een lichtflits op alle vijanden vlakbij.', '#fff069'], ['roof', 'Dorstige', '4% van je schade geneest jou.', '#ff5757']],
+  ring: [['roof', 'Bloedrode', '4% van je schade geneest jou.'], ['goud', 'Gouden geluks-', 'Vijanden laten 30% meer goud vallen.'], ['snel', 'Rappe', 'Je loopt 8% sneller.']],
+  voeten: [['snel', 'Rappe', 'Je loopt 8% sneller.'], ['driesprong', 'Verende', 'Je kunt drie keer springen.']],
+  borst: [['web', 'Kleverige', 'Wie jou van dichtbij raakt, wordt trager.'], ['doorn', 'Stekelige', 'Wie jou van dichtbij raakt, krijgt een kwart van die schade terug.']],
+  handen: [['krit', 'Trefzekere', 'Kritieke treffers doen nog eens 20% extra schade.']],
+  hoofd: [['wijs', 'Wijze', 'Je krijgt 10% meer ervaring.']],
+};
 let itemNr = 1;
 export const zetItemNr = n => { itemNr = Math.max(itemNr, n); };
 export function maakItem(slot, ilvl, zeldzaam, klasse, o = {}) {
@@ -169,7 +178,10 @@ export function maakItem(slot, ilvl, zeldzaam, klasse, o = {}) {
     if (stat === 'haast') it.st.haast = Math.round((1 + sterkte * 0.11) * 10) / 10;
     it.naam += ' ' + achter;
   }
-  it.prijs = Math.round((6 + ilvl * 5) * r * r * (slot === 'wapen' ? 1.5 : 0.7 + w));
+  // zeldzaam of beter: kans op een eigen kracht (episch en legendarisch altijd)
+  const kr = KRACHTEN[slot];
+  if (kr && !o.effect && !o.naam && zeldzaam >= 2 && Math.random() < (zeldzaam >= 3 ? 1 : 0.4)) { const [eff, voor, tekst, gloed] = kies(kr); it.effect = eff; it.tekst = tekst; it.naam = voor + ' ' + it.naam.charAt(0).toLowerCase() + it.naam.slice(1); if (gloed) it.gloed = gloed; }
+  it.prijs = Math.round((6 + ilvl * 5) * r * r * (slot === 'wapen' ? 1.5 : 0.7 + w) * (it.effect ? 1.5 : 1));
   if (o.naam) it.naam = o.naam;
   if (o.kl) it.kl = o.kl; if (o.kl2) it.kl2 = o.kl2;
   if (o.effect) it.effect = o.effect;
