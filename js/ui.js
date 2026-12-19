@@ -12,7 +12,7 @@ import { tekenMens, tekenBotto, JAN } from './poppetjes.js';
 import { uiterlijk, vaardigheidKlaar, buff, genees } from './spel.js';
 import { Q, QUESTS, NPCS } from './quests.js';
 import { kampvuren, kerkers } from './kaart.js';
-import { praat, heeftServer, geefBanaan, wisselStand, zoekServer } from './botto.js';
+import { praat, heeftServer, geefBanaan, wisselStand, zoekServer, spraakUrl } from './botto.js';
 import { sfx, zetVolume } from './geluid.js';
 
 const $ = id => document.getElementById(id);
@@ -306,6 +306,7 @@ export function instelScherm(terug) {
     <label class="schakel"><span>Tekstgrootte</span><input type="range" id="iTekst" min="0.8" max="1.5" step="0.05" value="${instel.tekst ?? 1}"></label>
     <label class="schakel"><span>Richthulp <small>trekt je schot naar een vijand vlak bij het kruisje. Helemaal links is uit</small></span><input type="range" id="iHulp" min="0" max="2" step="0.1" value="${instel.hulp ?? 1}"></label>
     <div class="schakel"><span>Microfoon <small>De browser kiest zelf welke microfoon hij gebruikt. Een andere kiezen doe je via het microfoontje of slotje links in de adresbalk, of op chrome://settings/content/microphone</small></span></div>
+    <label class="schakel"><span>Beter verstaan via de server <small>trager dan de browser (een paar tellen), maar veel beter in Nederlands. Werkt alleen als de server verbonden is</small></span><input type="checkbox" id="iStemServer" ${instel.stemServer !== false ? 'checked' : ''}></label>
     <label class="schakel"><span>Botto praat hardop <small>met de stem van de browser</small></span><input type="checkbox" id="iStem" ${instel.bottoStem ? 'checked' : ''}></label>
     <label class="schakel"><span>Controller trilt</span><input type="checkbox" id="iTril" ${instel.tril !== false ? 'checked' : ''}></label>
     <label class="schakel"><span>Omhoog en omlaag omdraaien</span><input type="checkbox" id="iOmY" ${instel.omY ? 'checked' : ''}></label>
@@ -317,7 +318,7 @@ export function instelScherm(terug) {
   <div data-paneel="c" class="verborgen"><p>${pad.actief ? 'Controller gevonden.' : 'Geen controller gevonden. Sluit er een aan en druk op een knop.'} De knoppen heten zoals op een Xbox-controller.</p><div class="toetsen">${PAD.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div></div>`;
   toon('instel', k, { vast: !!terug, geenTabs: !!terug });
   k.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { k.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('aan', x === b)); k.querySelectorAll('[data-paneel]').forEach(p => p.classList.toggle('verborgen', p.dataset.paneel !== b.dataset.tab)); });
-  const pas = () => { instel.geluid = +k.querySelector('#iGeluid').value; instel.gevoel = +k.querySelector('#iGevoel').value; instel.padGevoel = +k.querySelector('#iPad').value; instel.omY = k.querySelector('#iOmY').checked; instel.hulp = +k.querySelector('#iHulp').value; instel.tekst = +k.querySelector('#iTekst').value; instel.tril = k.querySelector('#iTril').checked; instel.bottoStem = k.querySelector('#iStem').checked; instel.padOmY = instel.omY; instel.muisVast = k.querySelector('#iVast').checked; instel.bottoUrl = k.querySelector('#iUrl').value.trim(); pasInstelToe(); bewaarInstel(); };
+  const pas = () => { instel.geluid = +k.querySelector('#iGeluid').value; instel.gevoel = +k.querySelector('#iGevoel').value; instel.padGevoel = +k.querySelector('#iPad').value; instel.omY = k.querySelector('#iOmY').checked; instel.hulp = +k.querySelector('#iHulp').value; instel.tekst = +k.querySelector('#iTekst').value; instel.tril = k.querySelector('#iTril').checked; instel.stemServer = k.querySelector('#iStemServer').checked; instel.bottoStem = k.querySelector('#iStem').checked; instel.padOmY = instel.omY; instel.muisVast = k.querySelector('#iVast').checked; instel.bottoUrl = k.querySelector('#iUrl').value.trim(); pasInstelToe(); bewaarInstel(); };
   k.querySelectorAll('input').forEach(i => i.oninput = pas); k.querySelector('#iUrl').onchange = () => { pas(); zoekServer().then(ok => { const t = k.querySelector('#iServerTekst'); if (t) t.textContent = ok ? 'verbonden, Botto geeft echt antwoord' : 'niet verbonden, Botto gebruikt vaste zinnen'; }); };
   k.querySelector('#iVol').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
   k.querySelector('#iKlaar').onclick = () => { if (terug) terug(); else sluit(); };
@@ -357,7 +358,28 @@ function chatDicht() { $('chatvorm').classList.add('verborgen'); $('chatin').blu
 
 // ------------------------------------------------------------------ praten met je stem (spraakherkenning van de browser, alleen Chrome en Edge)
 const stem = { rec: null, aan: false, tekst: '', klaar: false };
+// beter verstaan: de opname gaat naar de eigen server, die hem met een groot spraakmodel omzet (alleen als die server er is)
+const opname = { stream: null, rec: null, stukken: [], losT: 0 };
+async function opnameStart() {
+  stem.aan = true; $('stemTekst').textContent = 'Ik luister…'; $('stem').classList.remove('verborgen'); sfx('klik');
+  try {
+    opname.stream ||= await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch { stem.aan = false; stem.klaar = true; $('stem').classList.add('verborgen'); return stuur('melding', 'Geef de browser toestemming voor de microfoon'); }
+  clearTimeout(opname.losT); opname.stukken = [];
+  const r = opname.rec = new MediaRecorder(opname.stream); r.ondataavailable = e => { if (e.data.size) opname.stukken.push(e.data); };
+  r.onstop = async () => {
+    opname.losT = setTimeout(() => { opname.stream?.getTracks().forEach(t => t.stop()); opname.stream = null; }, 90000);   // microfoon na anderhalve minuut stilte weer vrijgeven
+    const blob = new Blob(opname.stukken, { type: r.mimeType }); $('stemTekst').textContent = 'Even verstaan…';
+    let tekst = '';
+    try { const a = await fetch(spraakUrl(), { method: 'POST', body: blob, signal: AbortSignal.timeout(30000) }); tekst = (await a.json()).tekst || ''; } catch {}
+    stem.aan = false; stem.klaar = true; $('stem').classList.add('verborgen');
+    if (tekst) praat(tekst); else stuur('melding', 'Ik heb je niet verstaan');
+  };
+  r.start(); if (!I.houd.stem) opnameStop();   // al losgelaten terwijl de microfoon nog opstartte
+}
+function opnameStop() { const r = opname.rec; if (r && r.state === 'recording') setTimeout(() => { try { r.stop(); } catch {} }, 250); }   // een kwart seconde uitloop, anders valt je laatste woord weg
 function stemStart() {
+  if (spraakUrl() && instel.stemServer !== false && navigator.mediaDevices && window.MediaRecorder) return opnameStart();
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { stem.klaar = true; return stuur('melding', 'Praten met je stem werkt alleen in Chrome of Edge'); }
   const r = stem.rec = new SR(); r.lang = 'nl-NL'; r.interimResults = true; r.continuous = true; stem.tekst = ''; stem.aan = true;
@@ -369,7 +391,7 @@ function stemStart() {
 }
 function werkStem() {
   if (I.houd.stem && !stem.aan && !stem.klaar && !open) stemStart();
-  if (!I.houd.stem) { if (stem.aan) { try { stem.rec.stop(); } catch {} } stem.klaar = false; }
+  if (!I.houd.stem) { if (stem.aan) { if (opname.rec && opname.rec.state === 'recording') opnameStop(); else { try { stem.rec?.stop(); } catch {} } } if (!stem.aan) stem.klaar = false; }
 }
 // Botto hardop laten praten (instelling)
 function spreek(tekst) {
