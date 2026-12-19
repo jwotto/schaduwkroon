@@ -3,7 +3,7 @@ import { THREE, camera } from './render.js';
 import { K, HEX, TAU, klem, stuur, op, hoekVerschil, hex } from './basis.js';
 import { hoogte, zoneOp, kerkerGebieden } from './wereld.js';
 import { ZONES, WERELD, P, WEGEN } from './plekken.js';
-import { boekRang, BOEK_TRAP, KOP_TRAP, kopRang, RIJ_EIS } from './staat.js';
+import { boekRang, BOEK_TRAP, KOP_TRAP, kopRang, RIJ_EIS, heeftVorige, haalVorigeTerug } from './staat.js';
 import { G, S, T, stats, bewaar, kanTalent, kiesTalent, wisTalenten, puntenInTak, trekAan, uitTas, inTas, isBeter, score, TAS_MAX, instel, bewaarInstel, telSpul } from './staat.js';
 import { VIJAND } from './data.js';
 import { KLASSEN, VAARDIG, BOOM, V_LEVELS, ULT_LEVEL, SLOTS, SLOT_NAAM, ZELDZAAM, SPUL, xpNodig, maakItem, MAX_LEVEL } from './data.js';
@@ -277,7 +277,8 @@ export function startScherm(heeft, f) {
   tekenPop(k.querySelector('#sJan'), LOOKS.jager, { juich: 1, adem: 0.1 }); { const g = k.querySelector('#sBotto').getContext('2d'); tekenBotto(g, { loop: -1, adem: 0.3, blij: true, tover: 0.5, lw: 6 }); }
   const rij = k.querySelector('.rij');
   if (heeft) { const b = el('button', 'knop groot', 'Verder spelen'); b.dataset.eerst = 1; b.onclick = () => f('verder'); rij.appendChild(b); }
-  const nw = el('button', 'knop ' + (heeft ? 'twee' : 'groot'), 'Nieuw avontuur'); if (!heeft) nw.dataset.eerst = 1; nw.onclick = () => { if (heeft && !confirm('Je bewaarde avontuur wordt gewist. Zeker weten?')) return; f('nieuw'); }; rij.appendChild(nw);
+  const nw = el('button', 'knop ' + (heeft ? 'twee' : 'groot'), 'Nieuw avontuur'); if (!heeft) nw.dataset.eerst = 1; let nwZeker = !heeft; nw.onclick = () => { if (!nwZeker) { nwZeker = true; nw.textContent = 'Echt opnieuw beginnen?'; nw.style.background = 'var(--koraal)'; nw.style.color = 'var(--cream)'; setTimeout(() => { nwZeker = false; nw.textContent = 'Nieuw avontuur'; nw.style.background = ''; nw.style.color = ''; }, 4000); return; } f('nieuw'); }; rij.appendChild(nw);   // twee keer drukken, zodat je niet per ongeluk je avontuur wist (er blijft ook een reservekopie)
+  { const v = heeftVorige(); if (v) { const b = el('button', 'knop twee', `Vorige terug (level ${v.level})`); b.title = 'Het avontuur dat je het laatst hebt gewist terughalen'; b.onclick = () => { if (heeft && !confirm('Je huidige avontuur wordt vervangen door het vorige. Zeker weten?')) return; if (haalVorigeTerug()) f('verder'); }; rij.appendChild(b); } }
   const inst = el('button', 'knop twee icoonknop', svg('tandwiel')); inst.title = 'Besturing en instellingen'; inst.setAttribute('aria-label', 'Besturing en instellingen'); inst.onclick = () => instelScherm(() => startScherm(heeft, f)); rij.appendChild(inst);
 }
 export function klasseScherm(wissel, f) {

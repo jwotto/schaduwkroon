@@ -35,7 +35,10 @@ export function laad() {
   } catch { return null; }
 }
 export const heeftSpel = () => { try { return !!localStorage.getItem(SLEUTEL); } catch { return false; } };
-export function wisSpel() { try { localStorage.removeItem(SLEUTEL); } catch {} S = null; }
+// wissen bewaart eerst een reservekopie, zodat een vergissing terug te draaien is
+export function wisSpel() { try { const oud = localStorage.getItem(SLEUTEL); if (oud && JSON.parse(oud).level > 1) localStorage.setItem(SLEUTEL + '-vorige', oud); localStorage.removeItem(SLEUTEL); } catch {} S = null; }
+export function heeftVorige() { try { const d = JSON.parse(localStorage.getItem(SLEUTEL + '-vorige')); return d && d.level ? d : null; } catch { return null; } }
+export function haalVorigeTerug() { try { const oud = localStorage.getItem(SLEUTEL + '-vorige'); if (!oud) return false; localStorage.setItem(SLEUTEL, oud); return true; } catch { return false; } }
 export const instel = (() => { try { return JSON.parse(localStorage.getItem('schaduwkroon-instel')) || {}; } catch { return {}; } })();
 export function bewaarInstel() { try { localStorage.setItem('schaduwkroon-instel', JSON.stringify(instel)); } catch {} }
 

@@ -3,7 +3,7 @@ import { THREE, renderer, scene, camera, stuurKwaliteit, fps, uniforms } from '.
 import { K, klem, rnd, stuur, op, kies } from './basis.js';
 import { bouwHoogte, hoogte, werkWereld, zoneOp, grond, maakVijvers } from './wereld.js';
 import { ZONES, P } from './plekken.js';
-import { zetVoorBewaar } from './staat.js';
+import { zetVoorBewaar, score, trekAan } from './staat.js';
 import { G, S, nieuwSpel, laad, bewaar, heeftSpel, wisSpel, T, instel, krijgXp, inTas } from './staat.js';
 import { initInvoer, leesInvoer, wisKijk, nam, I, vraagVast, laatLos, heeftTouch, tril } from './invoer.js';
 import { maakSpeler, zetSpeler, werkSpel, werkEffecten, stoot, v3, wisGevaren, wisProjectielen, herreken, genees } from './spel.js';
@@ -36,6 +36,16 @@ async function opstarten() {
   // net vanzelf ververst na een update: meteen verder waar je was, zonder startscherm
   let verder = false; try { verder = sessionStorage.getItem('schaduwkroon-verder') === '1'; sessionStorage.removeItem('schaduwkroon-verder'); } catch {}
   if (verder && heeftSpel() && laad()) { begin(false); setTimeout(() => stuur('melding', 'Bijgewerkt naar de nieuwste versie'), 1500); return lus(); }
+  // herstellen na een gewist avontuur: ?herstel=klasse,level,quest zet een nieuw spel op dat punt (quests tot daar gedaan, met de beloningen)
+  const herstel = new URLSearchParams(location.search).get('herstel');
+  if (herstel) { const [klasse, lvl, qnr] = herstel.split(','); if (['jager', 'krijger', 'magier'].includes(klasse)) {
+    wisSpel(); nieuwSpel(klasse); begin(false); G.pauze = false;
+    const api = window.__spel; api.totQuest(Math.min(48, (+qnr || 0) + 1));
+    if (+lvl > S.level) { S.punten += +lvl - S.level; api.level(+lvl); }
+    for (const it of [...S.tas]) if (it.slot && (!S.aan[it.slot] || score(it) > score(S.aan[it.slot]))) trekAan(it);   // het beste van de beloningen aantrekken
+    const zone = Math.min(4, S.scherven), stad = ['dorp', 'mosbrug', 'steenwacht', 'zandhaven', 'laatstelicht'][zone]; for (const k of ['dorp', 'mosbrug', 'steenwacht', 'zandhaven', 'laatstelicht'].slice(0, zone + 1)) S.vlaggen['vuur_' + k] = true;
+    S.rust = stad; const kv = kampvuren.find(v => v.id === stad); zetSpeler(kv.x + 2, kv.z + 2); G.botto.pos.copy(G.speler.pos); S.goud += 100 * (zone + 1); herreken(); G.speler.hp = G.speler.stats.maxLeven;
+    history.replaceState(null, '', location.pathname); bewaar(); setTimeout(() => banier('HERSTELD', `Level ${S.level}, ${S.scherven} van de 5 scherven`, 4), 800); return lus(); } }
   startScherm(heeftSpel(), keuze => {
     if (keuze === 'verder' && laad()) return begin(false);
     wisSpel(); klasseScherm(false, klasse => { nieuwSpel(klasse); verhaalScherm(() => begin(true)); });
