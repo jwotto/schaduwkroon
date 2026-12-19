@@ -201,6 +201,14 @@ op('vijandGeraakt', v => { if (v.def.dier) { v.staat = 'vlucht'; v.t = 4; return
   for (const w of G.vijanden) if (w !== v && !w.dood && w.staat === 'rust' && !w.def.dier && !w.def.pop && w.pos.distanceTo(v.pos) < (v.lvl < 4 ? 6 : 9)) waak(w); });
 function werkVijand(v, dt) {
   const sp = G.speler, def = v.def;
+  if (v.schat && !v.dood) {   // de schatgoblin rent weg met zijn zak goud
+    v.schatT -= dt; v.pijnT -= dt; const h = Math.atan2(v.pos.x - sp.pos.x, v.pos.z - sp.pos.z) + Math.sin(G.tijd * 1.3) * 0.7;
+    const loopt = v.verdoofd > 0 || v.bevroren > 0 ? false : stap(v, v.pos.x + Math.sin(h) * 6, v.pos.z + Math.cos(h) * 6, 6.6 * (v.traag > 0 ? 0.6 : 1), dt);
+    v.verdoofd -= dt; v.bevroren -= dt; v.traag -= dt; v.pos.y = v.grondY ?? v.pos.y; v.grondY = undefined;
+    if (Math.random() < dt * 5) stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), 1, K.ZON, 1, 3, 0.7);
+    if (v.schatT <= 0 || v.pos.distanceTo(sp.pos) > 70) { stoot(v.pos, 14, K.ZON, 4, 5); stuur('melding', 'De schatgoblin is ontsnapt'); haalWeg(v); return; }
+    tekenVijand(v, dt, loopt); return;
+  }
   if (v.dood) { v.doodT += dt; v.sp.scale.set(v.b * (1 + v.doodT), v.h * Math.max(0.05, 1 - v.doodT * 2.2), 1); if (v.doodT > 0.45) haalWeg(v); return; }
   for (const k in v.cd) v.cd[k] -= dt;
   v.pijnT -= dt; v.merk -= dt; v.traag -= dt;
@@ -299,6 +307,7 @@ op('vijandDood', (v, o) => {
   const items = [], spul = [], kl = S.klasse;
   let goud = Math.round((2 + v.lvl * 1.3) * rnd(0.6, 1.5) * (def.baas ? 14 : def.elite ? 5 : 1) * (S.aan.ring?.effect === 'goud' ? 1.3 : 1));
   if (def.baas) { items.push(maakItem(kies(['borst', 'benen', 'hoofd', 'schouders']), v.lvl + 1, 3, kl)); spul.push(['drank' + klem(Math.ceil(v.lvl / 7), 1, 3), 2]); }
+  else if (v.schat) { items.push(maakItem(kies(['wapen', 'ring', 'borst', 'hoofd']), v.lvl + 1, Math.random() < 0.4 ? 2 : 1, kl)); goud = Math.round(40 + v.lvl * 14); spul.push(['drank' + klem(Math.ceil(v.lvl / 7), 1, 3), 1]); }
   else if (v.kampioen) { items.push(maakItem(kies(['wapen', 'borst', 'hoofd', 'schouders', 'benen', 'handen', 'voeten', 'ring']), v.lvl + 1, Math.random() < 0.35 ? 2 : 1, kl)); goud *= 4; }
   else if (def.elite) { items.push(maakItem(kies(['wapen', 'borst', 'ring', 'handen', 'voeten']), v.lvl + 1, Math.random() < 0.3 ? 3 : 2, kl)); }
   else if (Math.random() < 0.2) items.push(rolBuit(v.lvl, kl));
@@ -328,11 +337,19 @@ op('klem', pos => { const g = gevaar({ van: 'speler', vorm: 'cirkel', x: pos.x, 
 function werkKlemmen() { for (let i = klemmen.length - 1; i >= 0; i--) { const g = klemmen[i]; if (g.weg || g.t > g.wind + g.blijf) { klemmen.splice(i, 1); continue; } if (!g.gedaan) continue;
   for (const v of G.vijanden) if (!v.dood && !v.def.dier && !v.def.pop && inGevaar(g, v.pos.x, v.pos.z, v.def.r)) { if (v.def.baas) v.traag = 3; else v.verdoofd = 3; schadeVijand(v, G.speler.stats.aanval * 0.8); sfx('val'); g.weg = true; klemmen.splice(i, 1); break; } } }
 
-let vorigePos = null;
+let vorigePos = null, schatT = 150;
+function werkSchat(dt) {   // af en toe duikt er een schatgoblin op
+  const sp = G.speler; if (G.kerker || sp.dood || sp.gevecht > 0 || S.level < 2) return;
+  schatT -= dt; if (schatT > 0) return; schatT = rnd(200, 330);
+  const a = G.cam.yaw + rnd(-0.6, 0.6), x = sp.pos.x + Math.sin(a) * 16, z = sp.pos.z + Math.cos(a) * 16;
+  if (hoogte(x, z) < 1 || steilheid(x, z) > 0.8) { schatT = 20; return; }
+  const v = maakVijand('goblin', x, z, S.level, { schat: true, schatT: 26, naam: 'Schatgoblin', elite: true, hpF: 1.6, schaal: 1.15 }); v.staat = 'jaag';
+  stoot(v3(x, v.pos.y + 1, z), 20, K.ZON, 5, 6); sfx('munt', { toon: 7 }); stuur('schatgoblin', v);
+}
 export function werkVijanden(dt) {
   const sp = G.speler;
   if (vorigePos && dt > 0) { sp.vx = lerp(sp.vx || 0, (sp.pos.x - vorigePos.x) / dt, 0.3); sp.vz = lerp(sp.vz || 0, (sp.pos.z - vorigePos.z) / dt, 0.3); } vorigePos = (vorigePos || v3()).copy(sp.pos);
-  werkPlekken(dt);
+  werkPlekken(dt); werkSchat(dt);
   for (const v of [...G.vijanden]) if (!v.weg) werkVijand(v, dt);
   werkBommen(); werkBuit(dt); werkKlemmen();
 }

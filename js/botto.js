@@ -121,6 +121,7 @@ let hintNu = null, staatNu = null;
 // Botto speelt dat hij het ook niet weet: een hint klinkt als een vermoeden
 const gok = h => kies(['Ik gok maar wat hoor. ', 'Volgens mij zit het zo. ', 'Als ik het goed begrepen heb... ', 'Wild idee. ']) + h;
 export function koppelBotto(o) { hintNu = o.hint; staatNu = o.staat; }
+op('schatgoblin', () => zeg(kies(['Die goblin heeft een zak goud! Pak hem voor hij weg is!', 'Een schatgoblin! Schieten, schieten!', 'Zag je dat? Die rent weg met een zak vol goud.'])));
 op('kampioen', v => { if (G.tijd - laatsteZin > 5) zeg(kies(['Die is groter dan de rest. En hij heeft een naam. Dat is nooit goed.', `Een ${v.naam}! Zou die betere spullen laten vallen?`, 'Oei, een kampioen. Rustig aan, blijven bewegen.'])); });
 op('reeks', n => { if (n === 4) zegSoms(['Je bent op dreef!', 'Vier op een rij. Ik tel mee.', 'Niet stoppen nu!'], 0.8); });
 op('mijlpaal', () => setTimeout(() => zegSoms(['Je wordt hier echt beter in. Dat zie ik zelfs.', 'Hé, dat blijft voor altijd. Handig!', 'Ik schrijf het op in mijn logboek.'], 0.7), 2500));

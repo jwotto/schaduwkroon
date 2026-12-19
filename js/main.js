@@ -77,6 +77,11 @@ function opstaan() {
   else { wisVijanden(); const k = kampvuren.find(v => v.id === S.rust) || kampvuren[0]; zetSpeler(k.x + 2, k.z + 2); G.botto.pos.copy(sp.pos); }
   if (G.botto.neer) { G.botto.neer = false; G.botto.hp = G.botto.maxHp; }
 }
+const tip = (id, groot, klein) => { if (S.vlaggen['tip_' + id]) return; S.vlaggen['tip_' + id] = true; banier(groot, klein, 4.5); };
+op('spelerPijn', () => { if (S.level <= 3) tip('rol', 'AU!', I.soort === 'pad' ? 'Kleurt de grond rood? Rol weg met B.' : 'Kleurt de grond rood? Rol weg met Shift.'); });
+op('buit', o => { if (o.item && !o.item.rommel && o.item.slot) setTimeout(() => tip('tas', 'NIEUWE UITRUSTING', I.soort === 'pad' ? 'Open je tas via Start en trek het aan.' : 'Druk op Tab en trek het aan. Een groen pijltje is beter.'), 1500); });
+op('level', L => { if (L === 2) setTimeout(() => tip('boom', 'VAARDIGHEIDSPUNT', I.soort === 'pad' ? 'Kies een vaardigheid via Start, Krachten.' : 'Druk op K en kies een vaardigheid.'), 4500); });
+op('gedood', (soort, v) => { if (!v.def.pop && !v.def.dier) setTimeout(() => tip('kop', 'TIP', 'Een schot op het hoofd doet veel meer schade.'), 2500); });
 op('reis', v => { zetSpeler(v.x + 2, v.z + 2); G.botto.pos.copy(G.speler.pos); S.rust = v.id; sfx('teleport'); stoot(G.speler.pos, 20, [K.ZON, K.CREAM], 5, 6); wisVijanden(); banier(v.naam, ZONES[zoneOp(v.x, v.z)].naam, 2.2); });
 op('kerkerUit', () => { zoneNu = -1; });
 
