@@ -91,6 +91,18 @@ Geen bouwstap: `index.html` laadt de modules uit `js/` rechtstreeks (three.js 0.
   ring) voordat ze raken.
 - **Verstomd land:** elk gebied heeft een grijswaarde in de shader die naar nul schuift als de scherf terug is.
 
+## Verversen bij een update
+
+`versie.txt` krijgt bij elke commit een nieuw nummer (een `pre-commit`-haakje in `.git/hooks`, dat staat niet in de repo:
+na een verse clone opnieuw aanmaken, zie de inhoud hieronder). De game kijkt elke 45 seconden naar dat bestand. Is het
+veranderd, dan bewaart hij en laadt hij zichzelf opnieuw, zodra je niet in een gevecht, kerker of gesprek zit.
+
+```sh
+#!/bin/sh
+date +%Y%m%d-%H%M%S > versie.txt
+git add versie.txt
+```
+
 ## Testen
 
 `window.__spel` heeft haakjes: `naar(x, z)`, `plek('mosbrug')`, `level(n)`, `uitrusten(zeldzaamheid)`, `quest('q5')`

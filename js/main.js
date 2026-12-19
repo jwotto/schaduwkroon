@@ -33,6 +33,9 @@ async function opstarten() {
   $('laad').classList.add('klaar'); setTimeout(() => $('laad').remove(), 500);
   // camera alvast boven het dorp
   camera.position.set(40, hoogte(40, 250) + 26, 262); camera.lookAt(0, 6, 200);
+  // net vanzelf ververst na een update: meteen verder waar je was, zonder startscherm
+  let verder = false; try { verder = sessionStorage.getItem('schaduwkroon-verder') === '1'; sessionStorage.removeItem('schaduwkroon-verder'); } catch {}
+  if (verder && heeftSpel() && laad()) { begin(false); setTimeout(() => stuur('melding', 'Bijgewerkt naar de nieuwste versie'), 1500); return lus(); }
   startScherm(heeftSpel(), keuze => {
     if (keuze === 'verder' && laad()) return begin(false);
     wisSpel(); klasseScherm(false, klasse => { nieuwSpel(klasse); verhaalScherm(() => begin(true)); });
@@ -175,4 +178,18 @@ window.__spel = {
 };
 import { gevaren, golven, inGevaar } from './spel.js';
 window.__gevaren = () => gevaren; window.__golven = () => golven; window.__inGevaar = inGevaar;
+// ------------------------------------------------------------------ zichzelf verversen bij een nieuwe versie
+// versie.txt verandert bij elke commit. Staat er een nieuwe, dan bewaart het spel en laadt het opnieuw, maar nooit midden in een gevecht of kerker.
+let versie = null, nieuweVersie = false, versieGemeld = false;
+async function kijkVersie() {
+  try { const r = await fetch('versie.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const v = (await r.text()).trim(); if (versie === null) versie = v; else if (v && v !== versie) nieuweVersie = true; } catch {}
+}
+kijkVersie(); setInterval(kijkVersie, 45000);
+setInterval(() => {
+  if (!nieuweVersie) return;
+  if (!gestart) return location.reload();
+  const sp = G.speler, rustig = !sp.dood && !G.kerker && sp.gevecht <= 0 && !G.baas && $('dialoog').classList.contains('verborgen') && !typt();
+  if (!versieGemeld) { versieGemeld = true; banier('NIEUWE VERSIE', rustig ? 'Het spel ververst zo vanzelf. Je voortgang is bewaard.' : 'Het spel ververst zodra het rustig is.', 4); }
+  if (rustig && (versieGemeld === true ? (versieGemeld = Date.now()) : Date.now() - versieGemeld > 4500)) { S.pos = [sp.veilig.x, sp.veilig.y, sp.veilig.z]; bewaar(); try { sessionStorage.setItem('schaduwkroon-verder', '1'); } catch {} location.reload(); }
+}, 1000);
 opstarten();
