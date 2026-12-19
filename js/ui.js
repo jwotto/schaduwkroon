@@ -272,14 +272,17 @@ op('einde', () => { const u = Math.floor(S.speeltijd / 3600), m = Math.floor(S.s
   const k = kaartEl('smal', `<h1>ALDORIA IS GERED</h1><p>De Zonnekroon is heel, de schaduw is weg en in Eikenrode wordt tot diep in de nacht gedanst. Botto ook. Vooral Botto.</p><p><b>Speeltijd</b> ${u} uur en ${m} minuten · <b>level</b> ${S.level} · <b>vijanden verslagen</b> ${S.gedood}</p><p>Een game van Studio Wotto, met Jantje Willie, Botto en Jaimy. Je kunt gewoon verder spelen. Er liggen vast nog schatkisten die je niet hebt gevonden.</p><div class="rij"><button class="knop" data-eerst>Verder spelen</button></div>`);
   toon('einde', k, { vast: true }); k.querySelector('.knop').onclick = () => sluit(); sfx('levelOp'); });
 export function instelScherm(terug) {
-  const k = kaartEl(), TOETS = [['W A S D', 'lopen'], ['Muis', 'rondkijken en richten (klik in het spel om de muis te pakken, Esc laat hem los)'], ['Linkermuisknop', 'aanvallen. Boog: ingedrukt houden is spannen, loslaten is schieten'], ['Rechtermuisknop', 'richten, blokken of ijsstraal'], ['Spatie', 'springen, in de lucht nog een keer'], ['Shift', 'koprol (even onkwetsbaar)'], ['Q R F C en X', 'je krachten'], ['Z', 'geneesdrankje'], ['E', 'praten, oppakken, gebruiken'], ['H', 'op je paard'], ['Enter', 'praten met Botto'], ['B en V', 'Botto: stand wisselen, volgen of blijven'], ['G', 'Botto markeert de vijand waar je op richt'], ['Tab, K, L, M', 'tas, vaardigheden, quests, kaart']];
-  const PAD = [['Linkerstick', 'lopen'], ['Rechterstick', 'rondkijken en richten'], ['RT', 'aanvallen'], ['LT', 'richten of blokken'], ['A en B', 'springen en rollen'], ['X', 'gebruiken en praten'], ['LB, RB, Y, pijltje rechts', 'je vier krachten'], ['Pijltje omhoog', 'je ultieme kracht'], ['Pijltje omlaag', 'geneesdrankje'], ['Pijltje links', 'Botto van stand wisselen'], ['Start en Select', 'menu en kaart'], ['Linkerstick indrukken', 'paard']];
+  const k = kaartEl(), TOETS = [['W A S D', 'lopen'], ['Muis', 'rondkijken en richten (klik in het spel om de muis te pakken, Esc laat hem los)'], ['Linkermuisknop', 'aanvallen. Boog: ingedrukt houden is spannen, loslaten is schieten'], ['Rechtermuisknop', 'richten, blokken of ijsstraal'], ['Spatie', 'springen, in de lucht nog een keer'], ['Shift', 'koprol (even onkwetsbaar)'], ['Q R F C en X', 'je krachten'], ['Z', 'geneesdrankje'], ['E', 'praten, oppakken, gebruiken'], ['H', 'op je paard'], ['T ingedrukt houden', 'tegen Botto praten met je stem (Chrome)'], ['Enter', 'typen tegen Botto'], ['B en V', 'Botto: stand wisselen, volgen of blijven'], ['G', 'Botto markeert de vijand waar je op richt'], ['Tab, K, L, M', 'tas, vaardigheden, quests, kaart']];
+  const PAD = [['Linkerstick', 'lopen'], ['Rechterstick', 'rondkijken en richten'], ['RT', 'aanvallen'], ['LT', 'richten of blokken'], ['A en B', 'springen en rollen'], ['X', 'gebruiken en praten'], ['LB, RB, Y, pijltje rechts', 'je vier krachten'], ['Pijltje omhoog', 'je ultieme kracht'], ['Pijltje omlaag', 'geneesdrankje'], ['Pijltje links', 'Botto van stand wisselen'], ['Start en Select', 'menu en kaart'], ['Linkerstick indrukken', 'paard'], ['Rechterstick indrukken en vasthouden', 'tegen Botto praten met je stem']];
   k.innerHTML = `<h1>INSTELLINGEN</h1><div class="tabs"><button class="knop aan" data-tab="a">Spel</button><button class="knop" data-tab="b">Toetsen</button><button class="knop" data-tab="c">Controller</button></div>
   <div data-paneel="a">
     ${terug ? '' : `<div class="hubknoppen"><button class="hub" data-hub="tas">${svg('tas')}Tas</button><button class="hub" data-hub="boom">${svg('boom')}Krachten</button><button class="hub" data-hub="quests">${svg('quest')}Quests</button><button class="hub" data-hub="kaart">${svg('kaart')}Kaart</button></div>`}
     <label class="schakel"><span>Geluidjes</span><input type="range" id="iGeluid" min="0" max="1" step="0.05" value="${instel.geluid ?? 0.8}"></label>
     <label class="schakel"><span>Muisgevoeligheid</span><input type="range" id="iGevoel" min="0.3" max="2.5" step="0.1" value="${instel.gevoel ?? 1}"></label>
     <label class="schakel"><span>Controller: rondkijken</span><input type="range" id="iPad" min="0.4" max="2.5" step="0.1" value="${instel.padGevoel ?? 1}"></label>
+    <label class="schakel"><span>Richthulp <small>trekt je schot naar een vijand vlak bij het kruisje. Helemaal links is uit</small></span><input type="range" id="iHulp" min="0" max="2" step="0.1" value="${instel.hulp ?? 1}"></label>
+    <label class="schakel"><span>Botto praat hardop <small>met de stem van de browser</small></span><input type="checkbox" id="iStem" ${instel.bottoStem ? 'checked' : ''}></label>
+    <label class="schakel"><span>Controller trilt</span><input type="checkbox" id="iTril" ${instel.tril !== false ? 'checked' : ''}></label>
     <label class="schakel"><span>Omhoog en omlaag omdraaien</span><input type="checkbox" id="iOmY" ${instel.omY ? 'checked' : ''}></label>
     <label class="schakel"><span>Muis vastzetten in het spel <small>uit: rondkijken met de rechtermuisknop ingedrukt</small></span><input type="checkbox" id="iVast" ${instel.muisVast !== false ? 'checked' : ''}></label>
     <label class="schakel"><span>Botto denkt mee via de server thuis <small id="iServerTekst">${heeftServer() ? 'verbonden, Botto geeft echt antwoord' : 'niet verbonden, Botto gebruikt vaste zinnen'}</small></span><input type="text" id="iUrl" placeholder="adres van de server" value="${instel.bottoUrl || ''}"></label>
@@ -289,7 +292,7 @@ export function instelScherm(terug) {
   <div data-paneel="c" class="verborgen"><p>${pad.actief ? 'Controller gevonden.' : 'Geen controller gevonden. Sluit er een aan en druk op een knop.'} De knoppen heten zoals op een Xbox-controller.</p><div class="toetsen">${PAD.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div></div>`;
   toon('instel', k, { vast: !!terug });
   k.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { k.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('aan', x === b)); k.querySelectorAll('[data-paneel]').forEach(p => p.classList.toggle('verborgen', p.dataset.paneel !== b.dataset.tab)); });
-  const pas = () => { instel.geluid = +k.querySelector('#iGeluid').value; instel.gevoel = +k.querySelector('#iGevoel').value; instel.padGevoel = +k.querySelector('#iPad').value; instel.omY = k.querySelector('#iOmY').checked; instel.padOmY = instel.omY; instel.muisVast = k.querySelector('#iVast').checked; instel.bottoUrl = k.querySelector('#iUrl').value.trim(); pasInstelToe(); bewaarInstel(); };
+  const pas = () => { instel.geluid = +k.querySelector('#iGeluid').value; instel.gevoel = +k.querySelector('#iGevoel').value; instel.padGevoel = +k.querySelector('#iPad').value; instel.omY = k.querySelector('#iOmY').checked; instel.hulp = +k.querySelector('#iHulp').value; instel.tril = k.querySelector('#iTril').checked; instel.bottoStem = k.querySelector('#iStem').checked; instel.padOmY = instel.omY; instel.muisVast = k.querySelector('#iVast').checked; instel.bottoUrl = k.querySelector('#iUrl').value.trim(); pasInstelToe(); bewaarInstel(); };
   k.querySelectorAll('input').forEach(i => i.oninput = pas); k.querySelector('#iUrl').onchange = () => { pas(); zoekServer().then(ok => { const t = k.querySelector('#iServerTekst'); if (t) t.textContent = ok ? 'verbonden, Botto geeft echt antwoord' : 'niet verbonden, Botto gebruikt vaste zinnen'; }); };
   k.querySelector('#iVol').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
   k.querySelector('#iKlaar').onclick = () => { if (terug) terug(); else sluit(); };
@@ -302,9 +305,9 @@ export function pasInstelToe() { zetVolume({ geluid: instel.geluid ?? 0.8 }); wi
 const slots = [];
 export function bouwHud() {
   const kl = KLASSEN[S.klasse], balk = $('balk'); balk.innerHTML = ''; slots.length = 0;
-  const maak = (naam, toets, knop, slotNr, extra = '') => { const v = VAARDIG[naam], d = el('div', 'slot ' + extra, `${svg(v.icoon)}<kbd>${toets}</kbd><div class="cd"></div>`); d.title = v.naam + '. ' + v.tekst; balk.appendChild(d); slots.push({ el: d, naam, knop, slotNr, cd: d.querySelector('.cd') }); };
+  const maak = (naam, toets, knop, slotNr, extra = '') => { const v = VAARDIG[naam], d = el('div', 'slot ' + extra, `${svg(v.icoon)}<kbd data-t="${toets}" data-p="${{ vuur: 'RT', speciaal: 'LT', v1: 'LB', v2: 'RB', v3: 'Y', v4: '→', ult: '↑' }[knop]}">${toets}</kbd><div class="cd"></div>`); d.title = v.naam + '. ' + v.tekst; balk.appendChild(d); slots.push({ el: d, naam, knop, slotNr, cd: d.querySelector('.cd') }); };
   maak(kl.basis, 'LM', 'vuur', -1); maak(kl.speciaal, 'RM', 'speciaal', -1); kl.v.forEach((n, i) => maak(n, 'QRFC'[i], 'v' + (i + 1), i)); maak(kl.ult, 'X', 'ult', 4, 'ult');
-  const dr = el('div', 'slot', `${svg('drank', HEX.KORAAL)}<kbd>Z</kbd><em id="drankN"></em><div class="cd"></div>`); dr.title = 'Geneesdrankje'; balk.appendChild(dr); slots.push({ el: dr, drank: true, cd: dr.querySelector('.cd') });
+  const dr = el('div', 'slot', `${svg('drank', HEX.KORAAL)}<kbd data-t="Z" data-p="↓">Z</kbd><em id="drankN"></em><div class="cd"></div>`); dr.title = 'Geneesdrankje'; balk.appendChild(dr); slots.push({ el: dr, drank: true, cd: dr.querySelector('.cd') });
   // aanraakknoppen
   const tk = (knop, icoon, naam) => { for (const d of document.querySelectorAll(`.tk[data-knop="${knop}"]`)) { d.innerHTML = svg(icoon) + '<div class="cd"></div>' + (knop === 'drank' ? '<em id="drankN2"></em>' : ''); if (naam) slots.push({ el: d, naam, knop, slotNr: knop === 'ult' ? 4 : knop[0] === 'v' && knop.length === 2 ? +knop[1] - 1 : -1, cd: d.querySelector('.cd'), touch: true }); else if (knop === 'drank') slots.push({ el: d, drank: true, cd: d.querySelector('.cd'), touch: true }); } };
   tk('vuur', VAARDIG[kl.basis].icoon); tk('speciaal', VAARDIG[kl.speciaal].icoon); tk('spring', 'spring'); tk('rol', 'rolI'); tk('drank', 'drank'); kl.v.forEach((n, i) => tk('v' + (i + 1), VAARDIG[n].icoon, n)); tk('ult', VAARDIG[kl.ult].icoon, kl.ult);
@@ -321,12 +324,35 @@ export function openScherm(naam) { if (open === naam) return sluit(); if (open =
 const chatlog = $('chatlog');
 function regel(wie, tekst) { const p = el('p', wie === 'jan' ? 'jan' : ''); p.innerHTML = `<b>${wie === 'jan' ? 'Jij' : 'Botto'}</b> `; p.appendChild(document.createTextNode(tekst)); chatlog.appendChild(p); while (chatlog.children.length > 5) chatlog.firstChild.remove(); setTimeout(() => { p.classList.add('oud'); setTimeout(() => p.remove(), 700); }, 9000 + tekst.length * 40); }
 op('chat', regel);
-let belT = 0; op('bottoZegt', (tekst, lang) => { regel('botto', tekst); const b = $('bottoBel'); b.textContent = tekst; b.classList.remove('verborgen'); belT = G.tijd + 2.5 + tekst.length * 0.05; });
+let belT = 0; op('bottoZegt', (tekst, lang) => { regel('botto', tekst); spreek(tekst); const b = $('bottoBel'); b.textContent = tekst; b.classList.remove('verborgen'); belT = G.tijd + 2.5 + tekst.length * 0.05; });
 export function chatOpen() { if (open) return; const f = $('chatvorm'); f.classList.remove('verborgen'); laatLos(); G.pauze = false; setTimeout(() => $('chatin').focus(), 20); }
 $('chatvorm').addEventListener('submit', e => { e.preventDefault(); const t = $('chatin').value.trim(); $('chatin').value = ''; chatDicht(); if (t) praat(t); });
 $('chatin').addEventListener('keydown', e => { e.stopPropagation(); if (e.code === 'Escape') chatDicht(); });
 function chatDicht() { $('chatvorm').classList.add('verborgen'); $('chatin').blur(); if (G.modus === 'spel' && !heeftTouch && !open) vraagVast(); }
 
+// ------------------------------------------------------------------ praten met je stem (spraakherkenning van de browser, alleen Chrome en Edge)
+const stem = { rec: null, aan: false, tekst: '', klaar: false };
+function stemStart() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { stem.klaar = true; return stuur('melding', 'Praten met je stem werkt alleen in Chrome of Edge'); }
+  const r = stem.rec = new SR(); r.lang = 'nl-NL'; r.interimResults = true; r.continuous = true; stem.tekst = ''; stem.aan = true;
+  r.onresult = e => { stem.tekst = [...e.results].map(x => x[0].transcript).join(' ').trim(); $('stemTekst').textContent = stem.tekst || 'Ik luister…'; };
+  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') stuur('melding', 'Geef de browser toestemming voor de microfoon'); else if (e.error === 'audio-capture') stuur('melding', 'Geen microfoon gevonden'); };
+  r.onend = () => { stem.aan = false; stem.klaar = true; $('stem').classList.add('verborgen'); if (stem.tekst) praat(stem.tekst); };
+  try { r.start(); } catch { stem.aan = false; stem.klaar = true; return; }
+  $('stemTekst').textContent = 'Ik luister…'; $('stem').classList.remove('verborgen'); sfx('klik');
+}
+function werkStem() {
+  if (I.houd.stem && !stem.aan && !stem.klaar && !open) stemStart();
+  if (!I.houd.stem) { if (stem.aan) { try { stem.rec.stop(); } catch {} } stem.klaar = false; }
+}
+// Botto hardop laten praten (instelling)
+function spreek(tekst) {
+  if (!instel.bottoStem || !window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(tekst); u.lang = 'nl-NL'; u.pitch = 1.5; u.rate = 1.12; u.volume = instel.geluid ?? 0.8;
+  const v = speechSynthesis.getVoices().find(x => x.lang.startsWith('nl')); if (v) u.voice = v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
 // ------------------------------------------------------------------ meldingen
 let meldT = 0; op('melding', t => { const m = $('melding'); m.textContent = t; m.classList.add('aan'); meldT = G.tijd + 2 + t.length * 0.03; });
 let banT = 0; const banRij = [];
@@ -358,6 +384,8 @@ op('getal', (pos, tekst, soort) => { if (getallen.children.length > 28) getallen
 const plaatjes = new Map(), plaatjesEl = $('plaatjes'); let trackT = 0, mini = null, hudT = 0;
 export function werkHud(dt, prompt) {
   const sp = G.speler, st = sp.stats, b = G.botto;
+  werkStem();
+  if (I.soort !== werkHud.soort) { werkHud.soort = I.soort; for (const k of document.querySelectorAll('#balk kbd')) k.textContent = I.soort === 'pad' ? k.dataset.p : k.dataset.t; }
   // balken
   const hp = klem(sp.hp / st.maxLeven, 0, 1) * 100 + '%'; $('hpBalk').style.width = $('hpBalk2').style.width = hp; $('bronBalk').style.width = $('bronBalk2').style.width = sp.bron + '%';
   hudT -= dt; if (hudT <= 0) { hudT = 0.2;

@@ -229,3 +229,6 @@ button:focus-visible, .ding:focus-visible { outline:4px solid var(--blauw); outl
 @keyframes tref { 0% { opacity:1; transform:scale(1.5) rotate(0deg); } 100% { opacity:0; transform:scale(0.9); } }
 .boek { display:flex; flex-wrap:wrap; gap:0.3rem; } .boek span { font-size:0.8rem; font-weight:600; background:#f2efe2; border:2px solid var(--ink); border-radius:0.6rem; padding:0.1rem 0.5rem; }
 .boek .r1 { background:#c9f0dc; } .boek .r2 { background:#cfe1fb; } .boek .r3 { background:#ffdcb8; }
+
+#stem { position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom) + 13.5rem); transform:translateX(-50%); display:flex; align-items:center; gap:0.5rem; background:var(--koraal); color:var(--cream); border:3px solid var(--ink); border-radius:1rem; box-shadow:3px 3px 0 var(--ink); padding:0.3rem 0.9rem; font-weight:700; max-width:min(34rem, 90vw); }
+#stem svg { width:1.5rem; height:1.5rem; flex:none; animation:stem 0.9s infinite alternate; } @keyframes stem { to { transform:scale(1.25); } }

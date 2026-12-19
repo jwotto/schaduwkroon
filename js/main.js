@@ -4,7 +4,7 @@ import { K, klem, rnd, stuur, op, kies } from './basis.js';
 import { bouwHoogte, hoogte, werkWereld, zoneOp, grond } from './wereld.js';
 import { ZONES, P } from './plekken.js';
 import { G, S, nieuwSpel, laad, bewaar, heeftSpel, wisSpel, T, instel, krijgXp, inTas } from './staat.js';
-import { initInvoer, leesInvoer, wisKijk, nam, I, vraagVast, laatLos, heeftTouch } from './invoer.js';
+import { initInvoer, leesInvoer, wisKijk, nam, I, vraagVast, laatLos, heeftTouch, tril } from './invoer.js';
 import { maakSpeler, zetSpeler, werkSpel, werkEffecten, stoot, v3, wisGevaren, wisProjectielen, herreken, genees } from './spel.js';
 import { initPlekken, werkVijanden, wisVijanden, maakVijand } from './vijanden.js';
 import { maakBotto, werkBotto, koppelBotto, zoekServer, zeg, wisselStand, wisselVolg, bottoMerk, bottoLijnen } from './botto.js';
@@ -77,6 +77,7 @@ function opstaan() {
   else { wisVijanden(); const k = kampvuren.find(v => v.id === S.rust) || kampvuren[0]; zetSpeler(k.x + 2, k.z + 2); G.botto.pos.copy(sp.pos); }
   if (G.botto.neer) { G.botto.neer = false; G.botto.hp = G.botto.maxHp; }
 }
+op('spelerPijn', () => tril(0.7, 160)); op('trefmerk', s => { if (s) tril(s === 2 ? 0.6 : 0.35, 90); }); op('level', () => tril(1, 400)); op('schud', s => tril(Math.min(1, s * 3), 140));
 const tip = (id, groot, klein) => { if (S.vlaggen['tip_' + id]) return; S.vlaggen['tip_' + id] = true; banier(groot, klein, 4.5); };
 op('spelerPijn', () => { if (S.level <= 3) tip('rol', 'AU!', I.soort === 'pad' ? 'Kleurt de grond rood? Rol weg met B.' : 'Kleurt de grond rood? Rol weg met Shift.'); });
 op('buit', o => { if (o.item && !o.item.rommel && o.item.slot) setTimeout(() => tip('tas', 'NIEUWE UITRUSTING', I.soort === 'pad' ? 'Open je tas via Start en trek het aan.' : 'Druk op Tab en trek het aan. Een groen pijltje is beter.'), 1500); });

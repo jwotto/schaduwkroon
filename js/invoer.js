@@ -13,7 +13,7 @@ const TOETS = {
   KeyW: 'op', ArrowUp: 'op', KeyS: 'neer', ArrowDown: 'neer', KeyA: 'links', ArrowLeft: 'links', KeyD: 'rechts', ArrowRight: 'rechts',
   Space: 'spring', ShiftLeft: 'rol', ShiftRight: 'rol', KeyE: 'gebruik', KeyQ: 'v1', Digit1: 'v1', KeyR: 'v2', Digit2: 'v2', KeyF: 'v3', Digit3: 'v3',
   KeyC: 'v4', Digit4: 'v4', KeyX: 'ult', Digit5: 'ult', KeyZ: 'drank', Digit6: 'drank', KeyH: 'paard', KeyB: 'bottoStand', KeyV: 'bottoVolg',
-  Tab: 'tas', KeyI: 'tas', KeyL: 'quests', KeyJ: 'quests', KeyM: 'kaart', KeyK: 'boom', KeyN: 'boom', Enter: 'praat', KeyT: 'praat', Escape: 'menu', KeyG: 'markeer',
+  Tab: 'tas', KeyI: 'tas', KeyL: 'quests', KeyJ: 'quests', KeyM: 'kaart', KeyK: 'boom', KeyN: 'boom', Enter: 'praat', KeyT: 'stem', Escape: 'menu', KeyG: 'markeer',
 };
 let typt = () => false, kanvas = null, magVast = () => false;
 export function initInvoer(canvas, o) {
@@ -50,7 +50,7 @@ export function laatLos() { if (document.pointerLockElement) document.exitPointe
 
 // ------------------------------------------------------------------ controller
 const padVorig = {};
-const PAD = { 0: 'spring', 1: 'rol', 2: 'gebruik', 3: 'v3', 4: 'v1', 5: 'v2', 6: 'speciaal', 7: 'vuur', 8: 'kaart', 9: 'menu', 10: 'paard', 11: 'markeer', 12: 'ult', 13: 'drank', 14: 'bottoStand', 15: 'v4' };
+const PAD = { 0: 'spring', 1: 'rol', 2: 'gebruik', 3: 'v3', 4: 'v1', 5: 'v2', 6: 'speciaal', 7: 'vuur', 8: 'kaart', 9: 'menu', 10: 'paard', 11: 'stem', 12: 'ult', 13: 'drank', 14: 'bottoStand', 15: 'v4' };
 const dood = (v, d = 0.16) => Math.abs(v) < d ? 0 : (v - Math.sign(v) * d) / (1 - d);
 export const pad = { x: 0, z: 0, actief: false, menu: {} };
 function leesPad(dt) {
@@ -69,6 +69,12 @@ function leesPad(dt) {
   if (gebruikt) I.soort = 'pad';
 }
 
+// de controller laten trillen (Xbox en andere controllers die dat kunnen)
+export function tril(sterk = 0.5, ms = 120) {
+  if (I.soort !== 'pad' || instel.tril === false) return;
+  const p = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(g => g && g.connected && g.vibrationActuator);
+  try { p?.vibrationActuator.playEffect('dual-rumble', { duration: ms, strongMagnitude: sterk, weakMagnitude: Math.min(1, sterk * 1.4) }); } catch {}
+}
 // ------------------------------------------------------------------ aanraakscherm
 const touch = { stick: null, kijk: null, x: 0, z: 0 };
 export const heeftTouch = matchMedia('(pointer:coarse)').matches;
@@ -118,6 +124,6 @@ export function leesInvoer(dt) {
   x += pad.x + touch.x; z += pad.z + touch.z;
   const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; }
   I.x = x; I.z = z;
-  I.hulp = I.soort === 'toetsen' ? 0.035 : 0.16;   // richthulp: bijna niets met de muis, flink met controller en aanraken
+  I.hulp = (I.soort === 'toetsen' ? 0.035 : 0.16) * (instel.hulp ?? 1);   // richthulp: bijna niets met de muis, flink met controller en aanraken
 }
 export function wisKijk() { I.kijkX = I.kijkY = 0; I.wiel = 0; }
