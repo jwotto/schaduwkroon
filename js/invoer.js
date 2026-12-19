@@ -50,7 +50,7 @@ export function laatLos() { if (document.pointerLockElement) document.exitPointe
 
 // ------------------------------------------------------------------ controller
 const padVorig = {};
-const PAD = { 0: 'spring', 1: 'rol', 2: 'gebruik', 3: 'v3', 4: 'v1', 5: 'v2', 6: 'speciaal', 7: 'vuur', 8: 'kaart', 9: 'menu', 10: 'paard', 11: 'stem', 12: 'ult', 13: 'drank', 14: 'bottoStand', 15: 'v4' };
+const PAD = { 0: 'spring', 1: 'rol', 2: 'gebruik', 3: 'v3', 4: 'v1', 5: 'v2', 6: 'speciaal', 7: 'vuur', 8: 'stem', 9: 'menu', 10: 'paard', 11: 'markeer', 16: 'stem', 17: 'stem', 12: 'ult', 13: 'drank', 14: 'bottoStand', 15: 'v4' };
 const dood = (v, d = 0.16) => Math.abs(v) < d ? 0 : (v - Math.sign(v) * d) / (1 - d);
 export const pad = { x: 0, z: 0, actief: false, menu: {} };
 function leesPad(dt) {

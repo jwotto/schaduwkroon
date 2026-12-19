@@ -47,13 +47,25 @@ const talentIcoon = id => TALENT_ICOON[id.split('_')[1]] || 'ster';
 let open = null;
 export const schermOpen = () => open;
 export const typt = () => document.activeElement && (document.activeElement.tagName === 'INPUT');
+const TABS = [['instel', 'Pauze', 'tandwiel'], ['tas', 'Tas', 'tas'], ['boom', 'Krachten', 'boom'], ['quests', 'Quests', 'quest'], ['kaart', 'Kaart', 'kaart']];
+const naarTab = id => ({ instel: () => instelScherm(), tas: () => tasScherm(), boom: () => boomScherm(), quests: () => questScherm(), kaart: () => kaartScherm() })[id]();
 function toon(naam, kaart, o = {}) {
   sluit(true); open = naam;
+  if (TABS.some(t => t[0] === naam) && G.modus === 'spel' && !o.geenTabs) {
+    const balk = el('div', 'tabbalk', '<kbd class="padhint">LB</kbd>' + TABS.map(([id, tekst, ic]) => `<button class="tab${id === naam ? ' aan' : ''}" data-tab-id="${id}">${svg(ic)}<span>${tekst}</span></button>`).join('') + '<kbd class="padhint">RB</kbd>');
+    balk.querySelectorAll('.tab').forEach(b => b.onclick = () => { if (b.dataset.tabId !== open) naarTab(b.dataset.tabId); });
+    kaart.prepend(balk); kaart.classList.add('mettabs');
+  }
   const s = el('div', 'scherm' + (o.vol ? ' vol' : '')); s.id = 'scherm_' + naam; s.appendChild(kaart);
   if (!o.vast) { const x = el('button', 'sluit', '✕'); x.setAttribute('aria-label', 'Sluiten'); x.onclick = () => sluit(); kaart.appendChild(x); s.addEventListener('pointerdown', e => { if (e.target === s) sluit(); }); }
   $('schermen').appendChild(s); document.body.classList.add('menu'); G.pauze = true; laatLos(); sfx('open', { vol: 0.5 });
-  setTimeout(() => { const f = s.querySelector('[data-eerst]') || s.querySelector('.knop:not(.sluit)'); if (f && I.soort === 'pad') f.focus(); }, 30);
+  setTimeout(() => { if (I.soort === 'pad') padFocus(s, naam); }, 30);
   return s;
+}
+// waar staat de controller als een scherm opent? Bij pauze meteen op de tabbladen bovenaan, anders op het eerste nuttige ding
+function padFocus(s, naam) {
+  const f = naam === 'instel' ? s.querySelector('.tab:not(.aan)') : s.querySelector('#tasgrid .ding:not(.leeg), .tn.kan, .tn, .qkaart, #koop .ding, [data-eerst]') || s.querySelector('.knop:not(.sluit)') || s.querySelector('.tab.aan');
+  if (f) f.focus();
 }
 export function sluit(stil) {
   $('schermen').innerHTML = ''; $('dialoog').classList.add('verborgen'); $('dialoog').innerHTML = '';
@@ -273,10 +285,10 @@ op('einde', () => { const u = Math.floor(S.speeltijd / 3600), m = Math.floor(S.s
   toon('einde', k, { vast: true }); k.querySelector('.knop').onclick = () => sluit(); sfx('levelOp'); });
 export function instelScherm(terug) {
   const k = kaartEl(), TOETS = [['W A S D', 'lopen'], ['Muis', 'rondkijken en richten (klik in het spel om de muis te pakken, Esc laat hem los)'], ['Linkermuisknop', 'aanvallen. Boog: ingedrukt houden is spannen, loslaten is schieten'], ['Rechtermuisknop', 'richten, blokken of ijsstraal'], ['Spatie', 'springen, in de lucht nog een keer'], ['Shift', 'koprol (even onkwetsbaar)'], ['Q R F C en X', 'je krachten'], ['Z', 'geneesdrankje'], ['E', 'praten, oppakken, gebruiken'], ['H', 'op je paard'], ['T ingedrukt houden', 'tegen Botto praten met je stem (Chrome)'], ['Enter', 'typen tegen Botto'], ['B en V', 'Botto: stand wisselen, volgen of blijven'], ['G', 'Botto markeert de vijand waar je op richt'], ['Tab, K, L, M', 'tas, vaardigheden, quests, kaart']];
-  const PAD = [['Linkerstick', 'lopen'], ['Rechterstick', 'rondkijken en richten'], ['RT', 'aanvallen'], ['LT', 'richten of blokken'], ['A en B', 'springen en rollen'], ['X', 'gebruiken en praten'], ['LB, RB, Y, pijltje rechts', 'je vier krachten'], ['Pijltje omhoog', 'je ultieme kracht'], ['Pijltje omlaag', 'geneesdrankje'], ['Pijltje links', 'Botto van stand wisselen'], ['Start en Select', 'menu en kaart'], ['Linkerstick indrukken', 'paard'], ['Rechterstick indrukken en vasthouden', 'tegen Botto praten met je stem']];
+  const PAD = [['Linkerstick', 'lopen'], ['Rechterstick', 'rondkijken en richten'], ['RT', 'aanvallen'], ['LT', 'richten of blokken'], ['A en B', 'springen en rollen'], ['X', 'gebruiken en praten'], ['LB, RB, Y, pijltje rechts', 'je vier krachten'], ['Pijltje omhoog', 'je ultieme kracht'], ['Pijltje omlaag', 'geneesdrankje'], ['Pijltje links', 'Botto van stand wisselen'], ['Start', 'pauze, met tabbladen voor tas, krachten, quests en kaart (wisselen met LB en RB)'], ['View (het knopje links onder de Xbox-knop) vasthouden', 'tegen Botto praten met je stem'], ['Linkerstick indrukken', 'paard'], ['Rechterstick indrukken', 'Botto markeert de vijand waar je op richt']];
   k.innerHTML = `<h1>${terug ? 'INSTELLINGEN' : 'PAUZE'}</h1><div class="tabs"><button class="knop aan" data-tab="a">Spel</button><button class="knop" data-tab="b">Toetsen</button><button class="knop" data-tab="c">Controller</button></div>
   <div data-paneel="a">
-    ${terug ? '' : `<div class="hubknoppen"><button class="hub" data-hub="tas">${svg('tas')}Tas</button><button class="hub" data-hub="boom">${svg('boom')}Krachten</button><button class="hub" data-hub="quests">${svg('quest')}Quests</button><button class="hub" data-hub="kaart">${svg('kaart')}Kaart</button></div>`}
+    ${true ? '' : `<div class="hubknoppen"><button class="hub" data-hub="tas">${svg('tas')}Tas</button><button class="hub" data-hub="boom">${svg('boom')}Krachten</button><button class="hub" data-hub="quests">${svg('quest')}Quests</button><button class="hub" data-hub="kaart">${svg('kaart')}Kaart</button></div>`}
     <label class="schakel"><span>Geluidjes</span><input type="range" id="iGeluid" min="0" max="1" step="0.05" value="${instel.geluid ?? 0.8}"></label>
     <label class="schakel"><span>Muisgevoeligheid</span><input type="range" id="iGevoel" min="0.3" max="2.5" step="0.1" value="${instel.gevoel ?? 1}"></label>
     <label class="schakel"><span>Controller: rondkijken</span><input type="range" id="iPad" min="0.4" max="2.5" step="0.1" value="${instel.padGevoel ?? 1}"></label>
@@ -290,7 +302,7 @@ export function instelScherm(terug) {
   </div>
   <div data-paneel="b" class="verborgen"><div class="toetsen">${TOETS.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div></div>
   <div data-paneel="c" class="verborgen"><p>${pad.actief ? 'Controller gevonden.' : 'Geen controller gevonden. Sluit er een aan en druk op een knop.'} De knoppen heten zoals op een Xbox-controller.</p><div class="toetsen">${PAD.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div></div>`;
-  toon('instel', k, { vast: !!terug });
+  toon('instel', k, { vast: !!terug, geenTabs: !!terug });
   k.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { k.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('aan', x === b)); k.querySelectorAll('[data-paneel]').forEach(p => p.classList.toggle('verborgen', p.dataset.paneel !== b.dataset.tab)); });
   const pas = () => { instel.geluid = +k.querySelector('#iGeluid').value; instel.gevoel = +k.querySelector('#iGevoel').value; instel.padGevoel = +k.querySelector('#iPad').value; instel.omY = k.querySelector('#iOmY').checked; instel.hulp = +k.querySelector('#iHulp').value; instel.tril = k.querySelector('#iTril').checked; instel.bottoStem = k.querySelector('#iStem').checked; instel.padOmY = instel.omY; instel.muisVast = k.querySelector('#iVast').checked; instel.bottoUrl = k.querySelector('#iUrl').value.trim(); pasInstelToe(); bewaarInstel(); };
   k.querySelectorAll('input').forEach(i => i.oninput = pas); k.querySelector('#iUrl').onchange = () => { pas(); zoekServer().then(ok => { const t = k.querySelector('#iServerTekst'); if (t) t.textContent = ok ? 'verbonden, Botto geeft echt antwoord' : 'niet verbonden, Botto gebruikt vaste zinnen'; }); };
@@ -385,7 +397,7 @@ const plaatjes = new Map(), plaatjesEl = $('plaatjes'); let trackT = 0, mini = n
 export function werkHud(dt, prompt) {
   const sp = G.speler, st = sp.stats, b = G.botto;
   werkStem();
-  if (I.soort !== werkHud.soort) { werkHud.soort = I.soort; for (const k of document.querySelectorAll('#balk kbd')) k.textContent = I.soort === 'pad' ? k.dataset.p : k.dataset.t; }
+  if (I.soort !== werkHud.soort) { werkHud.soort = I.soort; document.body.classList.toggle('pad', I.soort === 'pad'); for (const k of document.querySelectorAll('#balk kbd')) k.textContent = I.soort === 'pad' ? k.dataset.p : k.dataset.t; }
   // balken
   const hp = klem(sp.hp / st.maxLeven, 0, 1) * 100 + '%'; $('hpBalk').style.width = $('hpBalk2').style.width = hp; $('bronBalk').style.width = $('bronBalk2').style.width = sp.bron + '%';
   hudT -= dt; if (hudT <= 0) { hudT = 0.2;
@@ -437,23 +449,28 @@ function tekenMini() {
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = G.kerker ? '#120a1c' : '#0061e0'; g.fillRect(0, 0, n, n);
   g.translate(n / 2, n / 2); g.rotate(yaw + Math.PI);   // vooruit is omhoog
   if (G.kerker) { const k = kerkers[G.kerker], geb = k.gebied, ox = geb.minX + 20, oz = geb.minZ + 20; g.fillStyle = '#6d6788';
-    k.kaart.forEach((rij, j) => { for (let i = 0; i < rij.length; i++) if (rij[i] !== '#' && rij[i] !== ' ') g.fillRect((ox + i * 4 - sp.pos.x) * sch * -1 - 4 * sch, (oz + j * 4 - sp.pos.z) * sch, 4 * sch + 0.5, 4 * sch + 0.5); }); }
-  else { const pps = 360 / (2 * WERELD), maat = 360 * sch / pps; g.imageSmoothingEnabled = false; g.save(); g.scale(-1, 1); g.drawImage(kaartBeeld, -(sp.pos.x + WERELD) * sch, -(sp.pos.z + WERELD) * sch, maat, maat); g.restore(); }
-  const stip = (x, z, kl, r = 5, rand = true) => { const px = -(x - sp.pos.x) * sch, pz = (z - sp.pos.z) * sch; if (Math.hypot(px, pz) > n / 2 + 8) return false; g.beginPath(); g.arc(px, pz, r, 0, TAU); g.fillStyle = kl; g.fill(); if (rand) { g.lineWidth = 2; g.strokeStyle = HEX.INK; g.stroke(); } return true; };
+    k.kaart.forEach((rij, j) => { for (let i = 0; i < rij.length; i++) if (rij[i] !== '#' && rij[i] !== ' ') g.fillRect((ox + i * 4 - sp.pos.x) * sch, (oz + j * 4 - sp.pos.z) * sch, 4 * sch + 0.5, 4 * sch + 0.5); }); }
+  else { const pps = 360 / (2 * WERELD), maat = 360 * sch / pps; g.imageSmoothingEnabled = false; g.save(); g.drawImage(kaartBeeld, -(sp.pos.x + WERELD) * sch, -(sp.pos.z + WERELD) * sch, maat, maat); g.restore(); }
+  const stip = (x, z, kl, r = 5, rand = true) => { const px = (x - sp.pos.x) * sch, pz = (z - sp.pos.z) * sch; if (Math.hypot(px, pz) > n / 2 + 8) return false; g.beginPath(); g.arc(px, pz, r, 0, TAU); g.fillStyle = kl; g.fill(); if (rand) { g.lineWidth = 2; g.strokeStyle = HEX.INK; g.stroke(); } return true; };
   for (const v of G.vijanden) if (!v.dood && !v.def.dier && !v.def.pop && !v.onder) stip(v.pos.x, v.pos.z, v.def.baas ? '#9a6bff' : HEX.KORAAL, v.def.baas ? 7 : 4, false);
   if (!G.kerker) { for (const k of kampvuren) stip(k.x, k.z, '#ff9a3c', 4); for (const np of G.npcs) if (np.zichtbaar) stip(np.x, np.z, np.teken ? HEX.ZON : HEX.CREAM, np.teken ? 6 : 3.5); }
   for (const d of G.dingen) if (d.quest && (!d.als || d.als())) stip(d.x, d.z, HEX.ZON, 4);
   stip(G.botto.pos.x, G.botto.pos.z, HEX.ZON, 4);
-  if (G.doelPlek) { const dx = -(G.doelPlek[0] - sp.pos.x) * sch, dz = (G.doelPlek[1] - sp.pos.z) * sch, l = Math.hypot(dx, dz), m = n / 2 - 12, f = l > m ? m / l : 1; g.beginPath(); g.arc(dx * f, dz * f, 8, 0, TAU); g.strokeStyle = HEX.ZON; g.lineWidth = 4; g.stroke(); g.strokeStyle = HEX.INK; g.lineWidth = 1.5; g.beginPath(); g.arc(dx * f, dz * f, 10.5, 0, TAU); g.stroke(); }
+  if (G.doelPlek) { const dx = (G.doelPlek[0] - sp.pos.x) * sch, dz = (G.doelPlek[1] - sp.pos.z) * sch, l = Math.hypot(dx, dz), m = n / 2 - 12, f = l > m ? m / l : 1; g.beginPath(); g.arc(dx * f, dz * f, 8, 0, TAU); g.strokeStyle = HEX.ZON; g.lineWidth = 4; g.stroke(); g.strokeStyle = HEX.INK; g.lineWidth = 1.5; g.beginPath(); g.arc(dx * f, dz * f, 10.5, 0, TAU); g.stroke(); }
   g.setTransform(1, 0, 0, 1, n / 2, n / 2); g.rotate(hoekVerschil(yaw, sp.richting) * -1);
   g.beginPath(); g.moveTo(0, -11); g.lineTo(8, 8); g.lineTo(0, 4); g.lineTo(-8, 8); g.closePath(); g.fillStyle = HEX.MINT; g.fill(); g.lineWidth = 2.5; g.strokeStyle = HEX.INK; g.stroke();
 }
 
 // ------------------------------------------------------------------ menu's bedienen met een controller
 let padStil = 0;
+let padOpen = null, padWacht = 0;
 export function padMenu(dt) {
   const m = pad.menu; padStil -= dt;
+  if (open !== padOpen) { padOpen = open; padWacht = open === 'dialoog' ? 0.4 : 0.1; }   // net geopend: eerst even niets aannemen, zodat je de tekst kunt lezen
+  if (padWacht > 0) { padWacht -= dt; for (const k in m) delete m[k]; return; }
   const wortel = open === 'dialoog' ? $('dialoog') : $('schermen').lastElementChild; if (!wortel) { for (const k in m) delete m[k]; return; }
+  if ((m[4] || m[5]) && TABS.some(t => t[0] === open) && wortel.querySelector('.tabbalk')) { const i = TABS.findIndex(t => t[0] === open); sfx('klik', { vol: 0.4 }); naarTab(TABS[(i + (m[5] ? 1 : TABS.length - 1)) % TABS.length][0]); for (const k in m) delete m[k]; return; }
+  if (I.soort === 'pad' && !wortel.contains(document.activeElement)) (wortel.querySelector('[data-eerst]') || wortel.querySelector('button:not(.sluit):not(:disabled)'))?.focus();
   let dx = 0, dy = 0; if (m[12]) dy = -1; if (m[13]) dy = 1; if (m[14]) dx = -1; if (m[15]) dx = 1;
   if (padStil <= 0 && (Math.abs(pad.x) > 0.6 || Math.abs(pad.z) > 0.6)) { if (Math.abs(pad.x) > Math.abs(pad.z)) dx = Math.sign(pad.x); else dy = -Math.sign(pad.z); padStil = 0.22; }
   { const nu = document.activeElement;   // een schuif verstel je met links en rechts

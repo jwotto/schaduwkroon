@@ -43,8 +43,8 @@ alles wilt vinden.
 | Geneesdrankje | Z | pijltje omlaag | rode knop |
 | Praten, pakken, gebruiken | E | X | tik op de melding |
 | Paard | H | linkerstick indrukken | |
-| Botto | T vasthouden en praten (Chrome), Enter typen, B stand, V volgen of wachten, G markeren | rechterstick indrukken en praten, pijltje links: stand | praatknop bovenin |
-| Schermen | Tab tas, K vaardigheden, L quests, M kaart, Esc instellingen | Start, Select | knoppen bovenin |
+| Botto | T vasthouden en praten (Chrome), Enter typen, B stand, V volgen of wachten, G markeren | View-knop vasthouden en praten, rechterstick indrukken: markeren, pijltje links: stand | praatknop bovenin |
+| Schermen | Tab tas, K vaardigheden, L quests, M kaart, Esc pauze | Start: pauze met tabbladen (LB en RB wisselen), A kiezen, B terug | knoppen bovenin |
 
 Met een controller of op een aanraakscherm helpt het spel een beetje met richten. Hoe sterk (of helemaal uit) stel je in
 bij Instellingen, net als of Botto hardop terugpraat.

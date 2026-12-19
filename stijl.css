@@ -232,3 +232,10 @@ button:focus-visible, .ding:focus-visible { outline:4px solid var(--blauw); outl
 
 #stem { position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom) + 13.5rem); transform:translateX(-50%); display:flex; align-items:center; gap:0.5rem; background:var(--koraal); color:var(--cream); border:3px solid var(--ink); border-radius:1rem; box-shadow:3px 3px 0 var(--ink); padding:0.3rem 0.9rem; font-weight:700; max-width:min(34rem, 90vw); }
 #stem svg { width:1.5rem; height:1.5rem; flex:none; animation:stem 0.9s infinite alternate; } @keyframes stem { to { transform:scale(1.25); } }
+
+/* tabbladen bovenaan de hoofdschermen */
+.tabbalk { display:flex; align-items:center; gap:0.35rem; margin:-0.3rem 2.8rem 0.6rem 0; }
+.tab { display:flex; flex-direction:column; align-items:center; gap:0.1rem; flex:1; min-width:0; font-weight:700; font-size:0.78rem; background:var(--cream); border:3px solid var(--ink); border-radius:0.8rem; box-shadow:2px 2px 0 var(--ink); padding:0.3rem 0.2rem; cursor:pointer; }
+.tab svg { width:1.4rem; height:1.4rem; } .tab.aan { background:var(--blauw); color:var(--cream); } .tab.aan svg { color:var(--cream) !important; } .tab span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+.padhint { display:none; flex:none; } body.pad .padhint { display:inline-block; }
+button:focus-visible, .ding:focus-visible, .tab:focus-visible { outline:5px solid var(--koraal); outline-offset:2px; }

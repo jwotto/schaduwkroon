@@ -109,6 +109,7 @@ function lus() {
     if (nam('menu')) { if (!$('chatvorm').classList.contains('verborgen')) { $('chatvorm').classList.add('verborgen'); } else openScherm('menu'); }
     if (nam('praat') && !schermOpen()) chatOpen();
   }
+  if (!schermOpen()) { padMenu(0); }
   if (schermOpen()) { padMenu(dt); for (const k of ['spring', 'rol', 'gebruik', 'v1', 'v2', 'v3', 'v4', 'ult', 'drank', 'paard', 'markeer', 'bottoStand', 'bottoVolg']) I.druk[k] = false; }
   if (!G.pauze) tik(dt);
   else werkEffecten(0);
