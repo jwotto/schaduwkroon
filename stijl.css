@@ -256,3 +256,6 @@ body.pad .ding:focus, body.pad .tn:focus { transform:scale(1.12); }
 .padvoet { display:none; margin-top:0.7rem; font-size:0.9rem; font-weight:600; text-align:center; } body.pad .padvoet { display:block; }
 
 .verg { margin:0.15rem 0 !important; font-weight:700 !important; } .verg.plus { color:#1f9a63; } .verg.min { color:var(--koraal); } .info { font-size:1rem; } .tn.gekozen { outline:4px solid var(--blauw); outline-offset:1px; }
+
+.qnr { display:inline-block; min-width:1.25em; text-align:center; font-style:normal; font-weight:700; background:var(--zon); color:var(--ink); border:2px solid var(--ink); border-radius:50%; line-height:1.15; }
+.kaartquests { display:flex; flex-direction:column; gap:0.2rem; margin-top:0.5rem; font-size:0.95rem; font-weight:500; }

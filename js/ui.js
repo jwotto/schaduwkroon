@@ -197,7 +197,9 @@ function kaartScherm() {
   for (const [id, naam] of [['dorp', 'Eikenrode'], ['mosbrug', 'Mosbrug'], ['steenwacht', 'Steenwacht'], ['zandhaven', 'Zandhaven'], ['laatstelicht', 'Laatste Licht']]) { const [px, pz] = stip(P[id][0], P[id][1], HEX.CREAM, 11); tekst(naam, px, pz + 30, HEX.CREAM, 20); }
   for (const v of kampvuren) if (S.vlaggen['vuur_' + v.id]) stip(v.x, v.z, HEX.KORAAL, 7);
   for (const [id, p] of [['spinnengrot', P.spinnengrot], ['orkenmijn', P.mijn], ['tombe', P.piramide], ['burcht', P.burcht]]) { const [px, pz] = stip(p[0], p[1], '#9a6bff', 9); tekst(kerkers[id].naam.replace('De ', ''), px, pz - 14, '#d9c4ff', 16); }
-  for (const q of Q.lijst()) { const s = S.quests[q.id]; q.doel.forEach((dd, i) => { if (s.d[i] < dd.n && dd.waar) stip(dd.waar[0], dd.waar[1], HEX.ZON, 8); }); if (s.st === 'klaar') stip(...NPCS[q.inlever || q.gever].p, HEX.ZON, 8); }
+  const qd = Q.doelen();
+  for (const d of qd.slice().reverse()) { const [x, y] = stip(d.p[0], d.p[1], d.klaar ? HEX.MINT : HEX.ZON, d.volg ? 19 : 15); g.fillStyle = HEX.INK; g.font = `700 ${d.volg ? 24 : 19}px Fredoka, sans-serif`; g.textBaseline = 'middle'; g.fillText(d.nr, x, y + 1); g.textBaseline = 'alphabetic'; }
+  k.querySelector('.legenda').insertAdjacentHTML('afterend', `<div class="kaartquests">${qd.map(d => `<span><em class="qnr">${d.nr}</em> <b>${d.q.naam}</b> ${d.tekst}</span>`).join('') || '<span>Geen lopende quests.</span>'}</div>`);
   if (Q.bezig('q32')) for (const o of ['obelisk1', 'obelisk2', 'obelisk3', 'obelisk4']) stip(P[o][0], P[o][1], HEX.ZON, 8);
   if (Q.bezig('q43')) for (const o of ['zegel1', 'zegel2', 'zegel3']) stip(P[o][0], P[o][1], HEX.ZON, 8);
   const sp = G.speler, [px, pz] = naarKaart(G.kerker ? P[{ spinnengrot: 'spinnengrot', orkenmijn: 'mijn', tombe: 'piramide', burcht: 'burcht' }[G.kerker]][0] : sp.pos.x, G.kerker ? P[{ spinnengrot: 'spinnengrot', orkenmijn: 'mijn', tombe: 'piramide', burcht: 'burcht' }[G.kerker]][1] : sp.pos.z, n);
@@ -404,7 +406,7 @@ function opScherm(pos, dy = 0) { gv.set(pos.x, pos.y + dy, pos.z).project(camera
 op('getal', (pos, tekst, soort) => { if (getallen.children.length > 28) getallen.firstChild.remove(); const s = opScherm(pos); if (!s) return; const i = el('i', soort); i.textContent = tekst; i.style.left = s[0] + (Math.random() - 0.5) * 40 + 'px'; i.style.top = s[1] + (Math.random() - 0.5) * 16 + 'px'; getallen.appendChild(i); setTimeout(() => i.remove(), 900); });
 
 // ------------------------------------------------------------------ elke beeldje bijwerken
-const plaatjes = new Map(), plaatjesEl = $('plaatjes'); let trackT = 0, mini = null, hudT = 0;
+const plaatjes = new Map(), plaatjesEl = $('plaatjes'); let trackT = 0, mini = null, hudT = 0, miniDoelen = [];
 export function werkHud(dt, prompt) {
   const sp = G.speler, st = sp.stats, b = G.botto;
   werkStem();
@@ -450,8 +452,8 @@ export function werkHud(dt, prompt) {
   for (const n of G.npcs) { if (!n.zichtbaar || Math.hypot(n.x - sp.pos.x, n.z - sp.pos.z) > 22) continue; plaat(n, n.pos, (n.teken ? 5.2 : 3.15) * (n.look.lang || 1), `<b>${n.def.naam}</b>${n.def.titel ? `<small>${n.def.titel}</small>` : ''}`); }
   for (const [k, p] of plaatjes) if (!gezien.has(k)) { p.remove(); plaatjes.delete(k); }
   // lijstje met quests rechts
-  trackT -= dt; if (trackT <= 0) { trackT = 0.5; const l = Q.lijst(), volg = Q.gevolgd(); let html = '';
-    for (const q of [volg, ...l.filter(x => x !== volg)].filter(Boolean).slice(0, 4)) { const s = S.quests[q.id]; html += `<div class="tq ${s.st === 'klaar' ? 'klaar' : ''}"><b>${q === volg ? '▸ ' : ''}${q.naam}</b>${s.st === 'klaar' ? 'Terug naar ' + NPCS[q.inlever || q.gever].naam : q.doel.map((dd, i) => s.d[i] >= dd.n ? `<s>${dd.tekst}</s>` : `${dd.tekst}${dd.n > 1 ? ` ${s.d[i]}/${dd.n}` : ''}`).join('<br>')}</div>`; }
+  trackT -= dt; if (trackT <= 0) { trackT = 0.5; const l = Q.lijst(), volg = Q.gevolgd(); let html = ''; miniDoelen = Q.doelen(); let tnr = 0;
+    for (const q of [volg, ...l.filter(x => x !== volg)].filter(Boolean).slice(0, 4)) { const s = S.quests[q.id]; html += `<div class="tq ${s.st === 'klaar' ? 'klaar' : ''}"><b><em class="qnr">${++tnr}</em> ${q.naam}</b>${s.st === 'klaar' ? 'Terug naar ' + NPCS[q.inlever || q.gever].naam : q.doel.map((dd, i) => s.d[i] >= dd.n ? `<s>${dd.tekst}</s>` : `${dd.tekst}${dd.n > 1 ? ` ${s.d[i]}/${dd.n}` : ''}`).join('<br>')}</div>`; }
     $('tracker').innerHTML = html; }
   tekenMini();
 }
@@ -467,7 +469,10 @@ function tekenMini() {
   if (!G.kerker) { for (const k of kampvuren) stip(k.x, k.z, '#ff9a3c', 4); for (const np of G.npcs) if (np.zichtbaar) stip(np.x, np.z, np.teken ? HEX.ZON : HEX.CREAM, np.teken ? 6 : 3.5); }
   for (const d of G.dingen) if (d.quest && (!d.als || d.als())) stip(d.x, d.z, HEX.ZON, 4);
   stip(G.botto.pos.x, G.botto.pos.z, HEX.ZON, 4);
-  if (G.doelPlek) { const dx = (G.doelPlek[0] - sp.pos.x) * sch, dz = (G.doelPlek[1] - sp.pos.z) * sch, l = Math.hypot(dx, dz), m = n / 2 - 12, f = l > m ? m / l : 1; g.beginPath(); g.arc(dx * f, dz * f, 8, 0, TAU); g.strokeStyle = HEX.ZON; g.lineWidth = 4; g.stroke(); g.strokeStyle = HEX.INK; g.lineWidth = 1.5; g.beginPath(); g.arc(dx * f, dz * f, 10.5, 0, TAU); g.stroke(); }
+  if (!G.kerker) for (const d of miniDoelen.slice().reverse()) { const dx = (d.p[0] - sp.pos.x) * sch, dz = (d.p[1] - sp.pos.z) * sch, l = Math.hypot(dx, dz), m = n / 2 - 15, f = l > m ? m / l : 1, x = dx * f, y = dz * f;
+    g.beginPath(); g.arc(x, y, d.volg ? 13 : 10.5, 0, TAU); g.fillStyle = d.klaar ? HEX.MINT : HEX.ZON; g.fill(); g.lineWidth = d.volg ? 4 : 2.5; g.strokeStyle = HEX.INK; g.stroke();
+    g.save(); g.translate(x, y); g.rotate(-(yaw + Math.PI)); g.fillStyle = HEX.INK; g.font = `700 ${d.volg ? 17 : 14}px Fredoka, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(d.nr, 0, 1); g.restore(); }
+  if (false) { const dx = (G.doelPlek[0] - sp.pos.x) * sch, dz = (G.doelPlek[1] - sp.pos.z) * sch, l = Math.hypot(dx, dz), m = n / 2 - 12, f = l > m ? m / l : 1; g.beginPath(); g.arc(dx * f, dz * f, 8, 0, TAU); g.strokeStyle = HEX.ZON; g.lineWidth = 4; g.stroke(); g.strokeStyle = HEX.INK; g.lineWidth = 1.5; g.beginPath(); g.arc(dx * f, dz * f, 10.5, 0, TAU); g.stroke(); }
   g.setTransform(1, 0, 0, 1, n / 2, n / 2); g.rotate(hoekVerschil(yaw, sp.richting) * -1);
   g.beginPath(); g.moveTo(0, -11); g.lineTo(8, 8); g.lineTo(0, 4); g.lineTo(-8, 8); g.closePath(); g.fillStyle = HEX.MINT; g.fill(); g.lineWidth = 2.5; g.strokeStyle = HEX.INK; g.stroke();
 }

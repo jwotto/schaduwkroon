@@ -183,6 +183,14 @@ export const Q = {
     if (dd.t === 'gebruik' || dd.t === 'raap') { let best = 1e9; for (const o of G.dingen) if ((o.quest === q.id + ':' + i) && (!o.als || o.als())) { const a = Math.hypot(o.x - G.speler.pos.x, o.z - G.speler.pos.z); if (a < best) { best = a; p = [o.x, o.z]; } } }
     return { p, tekst: dd.tekst };
   },
+  // waar moet je zijn voor élke lopende quest? (voor het kaartje en de grote kaart)
+  doelen() {
+    const volg = Q.gevolgd(), lijst = Q.lijst(); return [volg, ...lijst.filter(x => x !== volg)].filter(Boolean).map((q, nr) => {
+      const s = S.quests[q.id]; if (s.st === 'klaar') return { q, nr: nr + 1, p: NPCS[q.inlever || q.gever].p, tekst: 'Terug naar ' + NPCS[q.inlever || q.gever].naam, klaar: true, volg: q === volg };
+      const i = q.doel.findIndex((dd, k) => s.d[k] < dd.n), dd = q.doel[i]; if (!dd) return null; let p = dd.waar;
+      if (dd.t === 'gebruik' || dd.t === 'raap') { let best = 1e9; for (const o of G.dingen) if (o.quest === q.id + ':' + i && (!o.als || o.als())) { const a = Math.hypot(o.x - G.speler.pos.x, o.z - G.speler.pos.z); if (a < best) { best = a; p = [o.x, o.z]; } } }
+      return p ? { q, nr: nr + 1, p, tekst: dd.tekst, volg: q === volg } : null; }).filter(Boolean);
+  },
   hint() { const q = Q.gevolgd(); if (q && S.quests[q.id].st === 'klaar') return `We zijn klaar met "${q.naam}". Terug naar ${NPCS[q.inlever || q.gever].naam}!`; if (q) return q.hint; const n = volgendeGever(); return n ? `${NPCS[n.gever].naam} heeft iets voor ons. Kijk op je kompas.` : null; },
   neem(q) {
     S.quests[q.id] = { st: 'bezig', d: q.doel.map(() => 0) };
