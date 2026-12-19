@@ -18,8 +18,10 @@ export function nieuwSpel(klasse) {
   S.tas.push({ spul: 'drank1', n: 3 });
   return S;
 }
+let voorBewaar = null; export const zetVoorBewaar = f => { voorBewaar = f; };
 export function bewaar() {
   if (!S) return;
+  if (voorBewaar) voorBewaar();
   try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch { /* vol of geblokkeerd: dan maar niet */ }
 }
 export function laad() {

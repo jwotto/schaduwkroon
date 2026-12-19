@@ -263,7 +263,8 @@ function ingang(naam, p, kl, rot = 0) {
 }
 export function inKerker(naam, bijCheckpoint) {
   const k = KERKERS[naam]; G.kerker = naam; wisGevaren(); wisProjectielen();
-  if (!bijCheckpoint) herstelKerker(naam);
+  S.kerkerT ||= {};
+  if (!bijCheckpoint && !(S.speeltijd - (S.kerkerT[naam] ?? -1e9) < 1200)) { herstelKerker(naam); S.kerkerT[naam] = S.speeltijd; }   // binnen 20 minuten terug: wat je versloeg blijft weg
   const p = k.start; zetSpeler(p[0] + 3.5, p[1] + 3.5, k.y); G.botto.pos.set(p[0] + 5, k.y, p[1] + 3.5); G.cam.yaw = 0.8; G.cam.pitch = 0.45; G.speler.paard = false;
   S.rustKerker = naam; stuur('kerkerIn', naam, k); sfx('deur');
 }

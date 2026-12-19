@@ -3,10 +3,11 @@ import { THREE, renderer, scene, camera, stuurKwaliteit, fps, uniforms } from '.
 import { K, klem, rnd, stuur, op, kies } from './basis.js';
 import { bouwHoogte, hoogte, werkWereld, zoneOp, grond } from './wereld.js';
 import { ZONES, P } from './plekken.js';
+import { zetVoorBewaar } from './staat.js';
 import { G, S, nieuwSpel, laad, bewaar, heeftSpel, wisSpel, T, instel, krijgXp, inTas } from './staat.js';
 import { initInvoer, leesInvoer, wisKijk, nam, I, vraagVast, laatLos, heeftTouch, tril } from './invoer.js';
 import { maakSpeler, zetSpeler, werkSpel, werkEffecten, stoot, v3, wisGevaren, wisProjectielen, herreken, genees } from './spel.js';
-import { initPlekken, werkVijanden, wisVijanden, maakVijand } from './vijanden.js';
+import { initPlekken, werkVijanden, wisVijanden, maakVijand, plekkenStand, zetPlekkenStand } from './vijanden.js';
 import { maakBotto, werkBotto, koppelBotto, zoekServer, zeg, wisselStand, wisselVolg, bottoMerk, bottoLijnen } from './botto.js';
 import { richtIn, werkers, kampvuren, inKerker, uitKerker, kerkers } from './kaart.js';
 import { Q, maakNpcs, werkNpcs, richtQuestsIn, praatMet, zetGrijs, spelStaat, QUESTS } from './quests.js';
@@ -41,6 +42,7 @@ async function opstarten() {
 function begin(nieuw) {
   sluit(true); document.body.classList.remove('opstart'); G.modus = 'spel'; gestart = true;
   maakSpeler(); richtIn(Q); initPlekken(); maakNpcs(); richtQuestsIn(); zetGrijs();
+  zetPlekkenStand(S.terug); zetVoorBewaar(() => { S.terug = plekkenStand(); });
   if (S.rustKerker) { G.kerker = null; S.rustKerker = null; }
   const start = S.pos || [P.dorp[0] + 2, null, P.dorp[1] + 6]; zetSpeler(start[0], start[2], start[1] ?? undefined);
   G.cam.yaw = Math.PI; maakBotto(); bouwHud(); koppelBotto({ hint: () => Q.hint(), staat: spelStaat }); zoekServer();

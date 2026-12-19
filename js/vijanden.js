@@ -68,13 +68,17 @@ function werkPlekken(dt) {
     if ((p.kerker || null) !== (G.kerker || null)) { if (p.v) haalWeg(p.v); continue; }
     if (p.uit && p.uit()) { if (p.v && p.v.staat === 'rust') haalWeg(p.v); continue; }
     const d = Math.hypot(p.x - sp.pos.x, p.z - sp.pos.z);
-    if (!p.v && d < (p.kerker ? 400 : 72) && G.tijd >= p.terug && !p.eenmalig?.gedaan) {
+    if (!p.v && d < (p.kerker ? 400 : 72) && G.tijd >= p.terug && !p.eenmalig?.gedaan && (p.kerker || !p.geweest || d > 34)) {   // een verslagen vijand komt pas terug als je er niet bovenop staat
+      p.geweest = true;
       const def = VIJAND[p.soort]; let kamp = null;
       if (!p.extra && !p.kerker && !def.baas && !def.elite && !def.dier && !def.pop && p.lvl >= 2 && Math.random() < 0.07) { const k = kies(KAMPIOEN); kamp = { kampioen: k[0], naam: k[0] + ' ' + def.naam.toLowerCase(), elite: true, ...k[1] }; }
       p.v = maakVijand(p.soort, p.x, p.z, p.lvl, { plek: p, y: p.y, ...(p.extra || {}), ...(kamp || {}) }); if (p.eenmalig) p.eenmalig.gedaan = true; }
     else if (p.v && !p.kerker && d > 100 && p.v.staat !== 'jaag' && p.v.staat !== 'aanval') haalWeg(p.v);
   }
 }
+// welke plekken zijn nog leeg, en voor hoe lang? (wordt bewaard, zodat verslagen vijanden na het laden niet meteen terug zijn)
+export function plekkenStand() { const uit = {}; plekken.forEach((p, i) => { const rest = p.terug - G.tijd; if (rest > 1) uit[i] = Math.round(Math.min(rest, 1e7)); }); return uit; }
+export function zetPlekkenStand(stand) { for (const [i, rest] of Object.entries(stand || {})) { const p = plekken[+i]; if (p) { p.terug = G.tijd + rest; p.geweest = true; } } }
 export function herstelKerker(naam) { for (const p of plekken) if (p.kerker === naam) { if (p.v) haalWeg(p.v); if (!p.blijftDood || !S.vlaggen[p.blijftDood]) { p.terug = 0; if (p.eenmalig) p.eenmalig.gedaan = false; } } }
 
 // ------------------------------------------------------------------ lopen
@@ -289,7 +293,7 @@ op('vijandDood', (v, o) => {
   if (v.onder) { v.onder = false; v.sp.visible = true; }
   const def = v.def, sp = G.speler;
   sfx('dood', { vol: 0.6 }); stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), def.baas ? 50 : 14, [K.CREAM, 0x9a6bff, K.ZON], def.baas ? 10 : 5, def.baas ? 10 : 5);
-  if (v.plek) v.plek.terug = G.tijd + (def.baas ? 1e9 : def.elite ? 150 : 50);
+  if (v.plek) v.plek.terug = G.tijd + (def.baas || v.plek.kerker ? 1e9 : def.elite || v.kampioen ? 600 : 240);
   if (def.pop) { if (v.plek) v.plek.terug = G.tijd + 4; stuur('gedood', v.soort, v); return; }
   S.gedood++;
   let xp = xpVijand(v.lvl) * (def.baas ? 10 : def.elite || v.kampioen ? 3.5 : v.hulpje ? 0.25 : def.dier ? 0.1 : 1);
