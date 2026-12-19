@@ -92,7 +92,8 @@ function itemInfo(it, o = {}) {
   if (it.rommel) return `<b>${it.naam}</b><p>Alleen goed om te verkopen.</p><span class="goud">${Math.max(1, Math.round(it.prijs * 0.25))}</span>`;
   const aan = S.aan[it.slot], zelfde = aan === it, kl = ['aanval', 'leven', 'pantser', 'krit', 'haast'];
   let st = ''; for (const k of kl) { const a = it.st[k] || 0, b = zelfde ? a : aan?.st[k] || 0; if (!a && !b) continue; const dif = Math.round((a - b) * 10) / 10; st += `<span>+${a} ${statNaam[k]}${!zelfde && dif ? ` <em class="${dif > 0 ? 'plus' : 'min'}">(${dif > 0 ? '+' : ''}${dif})</em>` : ''}</span>`; }
-  return `<b class="z${it.z}">${it.naam}</b> <small>${ZELDZAAM[it.z].naam} · ${SLOT_NAAM[it.slot]} · niveau ${it.ilvl}</small><div class="st">${st}</div>${it.tekst ? `<i>${it.tekst}</i>` : ''}` + (o.prijs ? `<span class="goud">${o.prijs}</span>` : '');
+  const verschil = zelfde ? '<p class="verg">Dit draag je nu.</p>' : !aan ? '<p class="verg plus">▲ Je draagt hier nog niets. Aandoen!</p>' : isBeter(it) ? `<p class="verg plus">▲ Beter dan je ${aan.naam}</p>` : score(it) < score(aan) * 0.98 ? `<p class="verg min">▼ Slechter dan je ${aan.naam}</p>` : `<p class="verg">Ongeveer even goed als je ${aan.naam}</p>`;
+  return `<b class="z${it.z}">${it.naam}</b> <small>${ZELDZAAM[it.z].naam} · ${SLOT_NAAM[it.slot]} · niveau ${it.ilvl}</small>${verschil}<div class="st">${st}</div>${it.tekst ? `<i>${it.tekst}</i>` : ''}` + (o.prijs ? `<span class="goud">${o.prijs}</span>` : '');
 }
 function tekenPop(cv, look, p = {}) { const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.scale(cv.width / 256, cv.height / 320); tekenMens(g, look, { loop: -1, adem: 0.2, lw: 5, ...p }); }
 function tekenKop(cv, look, botto) { const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
@@ -137,7 +138,7 @@ function boomScherm(gekozen) {
     info.innerHTML = `<b>${t.naam}</b> <small>rang ${r}/${t.max}</small><p>${t.tekst}</p>${eis > 0 ? `<p class="min">Nog ${eis} punt${eis > 1 ? 'en' : ''} in ${takken[t.tak]} nodig.</p>` : ''}<div class="rij"></div>`;
     if (r < t.max) { const b = el('button', 'knop mini blauw', 'Leren (1 punt)'); b.disabled = !kan; b.onclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); boomScherm(t); } }; info.querySelector('.rij').appendChild(b); } };
   takken.forEach((naam, tak) => { const d = el('div', 'tak', `<h2>${naam}<small>${puntenInTak(tak)} punten</small></h2>`);
-    for (let rij = 0; rij < 5; rij++) { const r = el('div', 'trij'); for (const t of BOOM[S.klasse].filter(x => x.tak === tak && x.rij === rij)) { const rang = T(t.id), b = el('button', 'tn ' + (rang >= t.max ? 'vol' : rang ? 'heeft' : puntenInTak(tak) < rij * 3 ? 'dicht' : '') + (kanTalent(t) ? ' kan' : ''), svg(talentIcoon(t.id)) + `<em>${rang}/${t.max}</em>`); b.title = t.naam; b.onclick = () => kies(t); b.ondblclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); boomScherm(t); } }; r.appendChild(b); } d.appendChild(r); }
+    for (let rij = 0; rij < 5; rij++) { const r = el('div', 'trij'); for (const t of BOOM[S.klasse].filter(x => x.tak === tak && x.rij === rij)) { const rang = T(t.id), b = el('button', 'tn ' + (rang >= t.max ? 'vol' : rang ? 'heeft' : puntenInTak(tak) < rij * 3 ? 'dicht' : '') + (kanTalent(t) ? ' kan' : ''), svg(talentIcoon(t.id)) + `<em>${rang}/${t.max}</em>`); b.title = t.naam; b.onclick = () => { boom.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); b.classList.add('gekozen'); kies(t); }; b.ondblclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); boomScherm(t); } }; r.appendChild(b); } d.appendChild(r); }
     boom.appendChild(d); });
   const kr = k.querySelector('#krachten'), rij = (toets, naam, lvl) => { const v = VAARDIG[naam]; kr.innerHTML += `<b>${toets} · ${v.naam}${lvl && S.level < lvl ? ` (level ${lvl})` : ''}</b><span>${v.tekst}</span>`; };
   rij('Linkermuisknop', kl.basis); rij('Rechtermuisknop', kl.speciaal); kl.v.forEach((n, i) => rij('QRFC'[i], n, V_LEVELS[i])); rij('X', kl.ult, ULT_LEVEL);
@@ -466,6 +467,8 @@ function tekenMini() {
 
 // ------------------------------------------------------------------ menu's bedienen met een controller
 let padStil = 0;
+// met de controller: sta je op een voorwerp of vaardigheid, dan zie je meteen wat het is (zonder eerst op A te drukken)
+document.addEventListener('focusin', e => { const t = e.target; if (I.soort === 'pad' && t.matches && t.matches('.ding:not(.leeg), .tn') && !t.classList.contains('gekozen')) t.click(); });
 let padOpen = null, padWacht = 0;
 export function padMenu(dt) {
   const m = pad.menu; padStil -= dt;

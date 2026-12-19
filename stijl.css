@@ -254,3 +254,5 @@ button:focus-visible, .ding:focus-visible, .tab:focus-visible { outline:5px soli
 body.pad button:focus, body.pad input:focus, body.pad .ding:focus, body.pad .tn:focus, body.pad .tab:focus { outline:5px solid var(--koraal); outline-offset:3px; box-shadow:0 0 0 9px var(--zon); position:relative; z-index:2; }
 body.pad .ding:focus, body.pad .tn:focus { transform:scale(1.12); }
 .padvoet { display:none; margin-top:0.7rem; font-size:0.9rem; font-weight:600; text-align:center; } body.pad .padvoet { display:block; }
+
+.verg { margin:0.15rem 0 !important; font-weight:700 !important; } .verg.plus { color:#1f9a63; } .verg.min { color:var(--koraal); } .info { font-size:1rem; } .tn.gekozen { outline:4px solid var(--blauw); outline-offset:1px; }
