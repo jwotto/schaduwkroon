@@ -7,7 +7,7 @@ export const xpNodig = L => Math.round((13 + 2.3 * L) * (12 + 5 * L));
 export const xpVijand = L => 12 + 5 * L;
 export const xpQuest = L => 8 * (12 + 5 * L);
 export const vijandLeven = L => (60 + 50 * L + 1.2 * L * L) * 1.5;
-export const vijandSchade = L => (6 + 4.2 * L) * 0.9;
+export const vijandSchade = L => (3.5 + 4.4 * L) * 0.9;   // de eerste vijanden bijten zacht, daarna loopt het op
 
 // ------------------------------------------------------------------ klassen
 // knoppen: basis = linkermuisknop, speciaal = rechtermuisknop, v1..v4 = Q R F C, ult = X
@@ -301,7 +301,7 @@ export const ROMMEL = {
 export const KAMPEN = [
   // De Groene Marken
   ['oefenpop', P.oefenveld, 5, 4, 1], ['kip', P.boerderij, 9, 7, 1], ['konijn', P.bloemenwei, 24, 6, 1], ['hert', [-30, 170], 20, 3, 1],
-  ['wolf', P.wolvenveld, 26, 9, 1], ['wolf', [-20, 118], 18, 5, 2], ['everzwijn', P.zwijnenbos, 24, 8, 2], ['everzwijn', [88, 160], 16, 4, 3],
+  ['wolf', P.wolvenveld, 34, 9, 1], ['wolf', [-20, 118], 24, 4, 2], ['everzwijn', P.zwijnenbos, 24, 8, 2], ['everzwijn', [88, 160], 16, 4, 3],
   ['goblin', P.goblinveld, 16, 7, 3], ['goblinboog', P.goblinveld, 16, 3, 3], ['bandiet', P.molen, 12, 6, 3], ['goblin', P.wachttoren, 12, 4, 3],
   ['goblin', P.goblinkamp, 16, 5, 4], ['goblinboog', P.goblinkamp, 16, 4, 4], ['wolf', P.runestenen, 16, 4, 2], ['everzwijn', [40, 252], 14, 3, 2],
   // Het Schemerwoud

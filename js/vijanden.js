@@ -194,7 +194,7 @@ function werkBommen() {
 // ------------------------------------------------------------------ denken
 function waak(v) { if (v.staat === 'rust' || v.staat === 'terug') { v.staat = 'jaag'; v.t = 0; if (v.def.baas) { sfx('baasBrul'); stuur('baasBegin', v); } } }
 op('vijandGeraakt', v => { if (v.def.dier) { v.staat = 'vlucht'; v.t = 4; return; } if (v.def.pop) return; waak(v); v.doelBotto = v.geraaktDoor === 'botto' && !v.spelerRaakte; if (v.geraaktDoor === 'speler') v.spelerRaakte = true;
-  for (const w of G.vijanden) if (w !== v && !w.dood && w.staat === 'rust' && !w.def.dier && !w.def.pop && w.pos.distanceTo(v.pos) < 11) waak(w); });
+  for (const w of G.vijanden) if (w !== v && !w.dood && w.staat === 'rust' && !w.def.dier && !w.def.pop && w.pos.distanceTo(v.pos) < (v.lvl < 4 ? 6 : 9)) waak(w); });
 function werkVijand(v, dt) {
   const sp = G.speler, def = v.def;
   if (v.dood) { v.doodT += dt; v.sp.scale.set(v.b * (1 + v.doodT), v.h * Math.max(0.05, 1 - v.doodT * 2.2), 1); if (v.doodT > 0.45) haalWeg(v); return; }
@@ -211,7 +211,7 @@ function werkVijand(v, dt) {
     v.t -= dt;
     if (!def.pop && def.snel) { if (v.t <= 0) { v.t = rnd(3, 8); const a = rnd(TAU), r = rnd(1, 6); v.zwerf = [v.thuis[0] + Math.cos(a) * r, v.thuis[1] + Math.sin(a) * r]; } if (v.zwerf) { loopt = stap(v, v.zwerf[0], v.zwerf[1], snel * 0.3, dt); if (Math.hypot(v.zwerf[0] - v.pos.x, v.zwerf[1] - v.pos.z) < 0.4 || !loopt) v.zwerf = null; } }
     if (def.dier) { if (d < 5) { v.staat = 'vlucht'; v.t = 3; } }
-    else if (!def.pop && !sp.dood && d < (def.baas ? 20 : 11 + def.r) - klem((S.level - v.lvl - 2) * 1.2, 0, 6) && Math.abs(sp.pos.y - v.pos.y) < 7 && (!G.kerker || zichtlijn(v.pos.x, v.pos.y + 1.2, v.pos.z, sp.pos.x, sp.pos.y + 1.2, sp.pos.z))) { waak(v); for (const w of G.vijanden) if (w !== v && w.staat === 'rust' && !w.def.dier && !w.def.pop && w.pos.distanceTo(v.pos) < 8) waak(w); }
+    else if (!def.pop && !sp.dood && d < (def.baas ? 20 : 11 + def.r) - klem((S.level - v.lvl - 2) * 1.2, 0, 6) && Math.abs(sp.pos.y - v.pos.y) < 7 && (!G.kerker || zichtlijn(v.pos.x, v.pos.y + 1.2, v.pos.z, sp.pos.x, sp.pos.y + 1.2, sp.pos.z))) { waak(v); for (const w of G.vijanden) if (w !== v && w.staat === 'rust' && !w.def.dier && !w.def.pop && w.pos.distanceTo(v.pos) < (v.lvl < 4 ? 4.5 : 7)) waak(w); }
   } else if (v.staat === 'vlucht') { v.t -= dt; const h = Math.atan2(v.pos.x - sp.pos.x, v.pos.z - sp.pos.z); loopt = stap(v, v.pos.x + Math.sin(h) * 5, v.pos.z + Math.cos(h) * 5, snel, dt); if (v.t <= 0) { v.staat = 'rust'; v.thuis = [v.pos.x, v.pos.z]; } }
   else if (v.staat === 'terug') { loopt = stap(v, v.thuis[0], v.thuis[1], snel * 1.6, dt); v.hp = Math.min(v.maxHp, v.hp + v.maxHp * 0.3 * dt); if (Math.hypot(v.thuis[0] - v.pos.x, v.thuis[1] - v.pos.z) < 1.5 || !loopt) { v.staat = 'rust'; v.fase = 0; v.spelerRaakte = false; if (def.baas) stuur('baasEind', v, false); } }
   else if (v.staat === 'aanval') werkAanval(v, dt);
