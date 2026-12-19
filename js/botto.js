@@ -179,12 +179,19 @@ async function opmerking(gebeurtenis, reserve) {
   zeg(kies(reserve));
 }
 export async function praat(tekst) {
-  geschiedenis.push({ wie: 'jan', tekst }); stuur('chat', 'jan', tekst);
+  zeiJan(tekst);
+  const cmd = snelCommando(tekst); if (cmd) return voerUit(cmd);
   let j = await vraag(tekst, 'praat');
   if (!j) j = vast(tekst);
   if (j.tekst) { zeg(j.tekst, true); geschiedenis.push({ wie: 'botto', tekst: j.tekst }); }
   if (j.actie) doe(j.actie);
 }
+// korte opdrachten voert Botto meteen uit, zonder eerst na te denken (belangrijk midden in een gevecht)
+const SNEL = [[/genees|heal|pleister|lap me op|help me/, 'genees', ['Komt eraan!', 'Even opladen!']], [/schild/, 'schild', ['Schild erop.', 'Krachtveld aan!']], [/markeer|merk die|die daar/, 'markeer', ['Die daar!', 'Ik zie hem.']],
+  [/blijf|wacht hier|sta stil/, 'blijf', ['Ik blijf hier staan.']], [/volg|kom mee|kom hier|kom terug|kom maar/, 'volg', ['Ik kom!', 'Ik loop weer mee.']]];
+export function snelCommando(t) { const s = (t || '').toLowerCase(); if (!s || s.split(/\s+/).length > 7) return null; for (const [re, actie, zinnen] of SNEL) if (re.test(s)) return [actie, kies(zinnen)]; return null; }
+export function voerUit(cmd) { doe(cmd[0]); zeg(cmd[1]); geschiedenis.push({ wie: 'botto', tekst: cmd[1] }); }
+export function zeiJan(tekst) { geschiedenis.push({ wie: 'jan', tekst }); stuur('chat', 'jan', tekst); }
 // zonder server: een paar woorden herkennen
 function vast(t) {
   const s = t.toLowerCase(), h = hintNu && hintNu();

@@ -12,7 +12,7 @@ import { tekenMens, tekenBotto, JAN } from './poppetjes.js';
 import { uiterlijk, vaardigheidKlaar, buff, genees } from './spel.js';
 import { Q, QUESTS, NPCS } from './quests.js';
 import { kampvuren, kerkers } from './kaart.js';
-import { praat, heeftServer, geefBanaan, wisselStand, zoekServer, spraakUrl } from './botto.js';
+import { praat, heeftServer, geefBanaan, wisselStand, zoekServer, spraakUrl, snelCommando, voerUit, zeiJan } from './botto.js';
 import { sfx, zetVolume } from './geluid.js';
 
 const $ = id => document.getElementById(id);
@@ -365,15 +365,22 @@ async function opnameStart() {
   try {
     opname.stream ||= await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   } catch { stem.aan = false; stem.klaar = true; $('stem').classList.add('verborgen'); return stuur('melding', 'Geef de browser toestemming voor de microfoon'); }
-  clearTimeout(opname.losT); opname.stukken = [];
+  clearTimeout(opname.losT); opname.stukken = []; opname.gedaan = null;
+  // intussen luistert de browser mee: hoort die een opdracht (genees, schild, markeer, blijf, volg), dan gebeurt het meteen
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) { try { const s = opname.snel = new SR(); s.lang = 'nl-NL'; s.interimResults = true; s.continuous = true;
+    s.onresult = e => { const t = [...e.results].map(x => x[0].transcript).join(' ').trim(); if (stem.aan && !opname.klaarTekst) $('stemTekst').textContent = t || 'Ik luister…'; const c = !opname.gedaan && snelCommando(t); if (c) { opname.gedaan = c; voerUit(c); } };
+    s.onerror = () => {}; s.start(); } catch { opname.snel = null; } }
   const r = opname.rec = new MediaRecorder(opname.stream); r.ondataavailable = e => { if (e.data.size) opname.stukken.push(e.data); };
   r.onstop = async () => {
     opname.losT = setTimeout(() => { opname.stream?.getTracks().forEach(t => t.stop()); opname.stream = null; }, 90000);   // microfoon na anderhalve minuut stilte weer vrijgeven
-    const blob = new Blob(opname.stukken, { type: r.mimeType }); $('stemTekst').textContent = 'Even verstaan…';
+    try { opname.snel?.stop(); } catch {} opname.klaarTekst = true;
+    const blob = new Blob(opname.stukken, { type: r.mimeType }); $('stemTekst').textContent = opname.gedaan ? 'Doe ik!' : 'Even verstaan…';
     let tekst = '';
     try { const a = await fetch(spraakUrl(), { method: 'POST', body: blob, signal: AbortSignal.timeout(30000) }); tekst = (await a.json()).tekst || ''; } catch {}
-    stem.aan = false; stem.klaar = true; $('stem').classList.add('verborgen');
-    if (tekst) praat(tekst); else stuur('melding', 'Ik heb je niet verstaan');
+    stem.aan = false; stem.klaar = true; opname.klaarTekst = false; $('stem').classList.add('verborgen');
+    if (opname.gedaan) { if (tekst) zeiJan(tekst); }                 // de opdracht is al uitgevoerd: alleen nog laten zien wat je zei
+    else if (tekst) praat(tekst); else stuur('melding', 'Ik heb je niet verstaan');
   };
   r.start(); if (!I.houd.stem) opnameStop();   // al losgelaten terwijl de microfoon nog opstartte
 }
@@ -383,9 +390,10 @@ function stemStart() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) { stem.klaar = true; return stuur('melding', 'Praten met je stem werkt alleen in Chrome of Edge'); }
   const r = stem.rec = new SR(); r.lang = 'nl-NL'; r.interimResults = true; r.continuous = true; stem.tekst = ''; stem.aan = true;
-  r.onresult = e => { stem.tekst = [...e.results].map(x => x[0].transcript).join(' ').trim(); $('stemTekst').textContent = stem.tekst || 'Ik luister…'; };
+  stem.gedaan = null;
+  r.onresult = e => { stem.tekst = [...e.results].map(x => x[0].transcript).join(' ').trim(); $('stemTekst').textContent = stem.tekst || 'Ik luister…'; const c = !stem.gedaan && snelCommando(stem.tekst); if (c) { stem.gedaan = c; voerUit(c); } };
   r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') stuur('melding', 'Geef de browser toestemming voor de microfoon'); else if (e.error === 'audio-capture') stuur('melding', 'Geen microfoon gevonden'); };
-  r.onend = () => { stem.aan = false; stem.klaar = true; $('stem').classList.add('verborgen'); if (stem.tekst) praat(stem.tekst); };
+  r.onend = () => { stem.aan = false; stem.klaar = true; $('stem').classList.add('verborgen'); if (stem.gedaan) zeiJan(stem.tekst); else if (stem.tekst) praat(stem.tekst); };
   try { r.start(); } catch { stem.aan = false; stem.klaar = true; return; }
   $('stemTekst').textContent = 'Ik luister…'; $('stem').classList.remove('verborgen'); sfx('klik');
 }
