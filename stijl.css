@@ -220,3 +220,12 @@ button:focus-visible, .ding:focus-visible { outline:4px solid var(--blauw); outl
 .hubknoppen { display:grid; grid-template-columns:repeat(4, 1fr); gap:0.5rem; margin-bottom:0.6rem; }
 .hub { display:flex; flex-direction:column; align-items:center; gap:0.2rem; font-weight:700; font-size:0.85rem; background:var(--cream); border:3px solid var(--ink); border-radius:0.9rem; box-shadow:3px 3px 0 var(--ink); padding:0.45rem 0.2rem; cursor:pointer; min-width:0; }
 .hub svg { width:1.7rem; height:1.7rem; }
+
+/* trefmerk: een kruisje dat opflitst als je raakt */
+#trefmerk { position:absolute; inset:0; opacity:0; background:
+  linear-gradient(45deg, transparent 46%, var(--cream) 46% 54%, transparent 54%) center/46% 46% no-repeat,
+  linear-gradient(-45deg, transparent 46%, var(--cream) 46% 54%, transparent 54%) center/46% 46% no-repeat; filter:drop-shadow(0 0 1px var(--ink)); }
+#trefmerk.aan { animation:tref .22s ease-out; } #trefmerk.krit { filter:drop-shadow(0 0 1px var(--ink)) sepia(1) saturate(6) hue-rotate(5deg); } #trefmerk.kop { animation:tref .34s ease-out; filter:drop-shadow(0 0 2px var(--ink)) sepia(1) saturate(8) hue-rotate(-40deg); }
+@keyframes tref { 0% { opacity:1; transform:scale(1.5) rotate(0deg); } 100% { opacity:0; transform:scale(0.9); } }
+.boek { display:flex; flex-wrap:wrap; gap:0.3rem; } .boek span { font-size:0.8rem; font-weight:600; background:#f2efe2; border:2px solid var(--ink); border-radius:0.6rem; padding:0.1rem 0.5rem; }
+.boek .r1 { background:#c9f0dc; } .boek .r2 { background:#cfe1fb; } .boek .r3 { background:#ffdcb8; }

@@ -11,7 +11,7 @@ export let S = null;
 export function nieuwSpel(klasse) {
   S = {
     v: 1, klasse, level: 1, xp: 0, goud: 15, tas: [], aan: {}, talenten: {}, punten: 0, quests: {}, vlaggen: {}, scherven: 0,
-    pos: null, rust: 'dorp', bottoStand: 'gewoon', bottoVolg: true, speeltijd: 0, paard: false, gedood: 0, kisten: {}, winkel: {},
+    boek: {}, kop: 0, pos: null, rust: 'dorp', bottoStand: 'gewoon', bottoVolg: true, speeltijd: 0, paard: false, gedood: 0, kisten: {}, winkel: {},
   };
   S.aan.wapen = maakItem('wapen', 1, 0, klasse);
   S.aan.borst = maakItem('borst', 1, 0, klasse);
@@ -26,7 +26,7 @@ export function laad() {
   try {
     const d = JSON.parse(localStorage.getItem(SLEUTEL));
     if (!d || d.v !== 1 || !KLASSEN[d.klasse]) return null;
-    S = d;
+    S = d; S.boek ||= {}; S.kop ||= 0;
     let hoogste = 0; for (const it of [...S.tas, ...Object.values(S.aan)]) if (it && it.id) hoogste = Math.max(hoogste, it.id);
     zetItemNr(hoogste + 1);
     return S;
@@ -38,6 +38,10 @@ export const instel = (() => { try { return JSON.parse(localStorage.getItem('sch
 export function bewaarInstel() { try { localStorage.setItem('schaduwkroon-instel', JSON.stringify(instel)); } catch {} }
 
 // rang van een vaardigheid uit de boom
+// Jagersboek: hoe meer je van een soort verslaat, hoe meer schade je ertegen doet (rang 0..3)
+export const BOEK_TRAP = [10, 25, 50], KOP_TRAP = [10, 30, 75, 150, 300];
+export const boekRang = soort => { const n = S.boek[soort] || 0; return n >= 50 ? 3 : n >= 25 ? 2 : n >= 10 ? 1 : 0; };
+export const kopRang = () => KOP_TRAP.filter(t => S.kop >= t).length;
 export const T = id => (S && S.talenten[id]) || 0;
 export function puntenInTak(tak) { let n = 0; for (const k of BOOM[S.klasse]) if (k.tak === tak) n += T(k.id); return n; }
 export function kanTalent(k) { return S.punten > 0 && T(k.id) < k.max && puntenInTak(k.tak) >= k.rij * 3; }
@@ -53,7 +57,7 @@ export function stats() {
     maxLeven: Math.round(((90 + 22 * L) * kl.levenF + g.leven) * levenT),
     aanval: 10 + 4 * L + g.aanval,
     pantser: Math.round(g.pantser * kl.pantserF * (1 + 0.08 * T('k_pantser'))),
-    krit: 5 + g.krit + 4 * (T('j_krit') + T('k_krit') + T('m_krit')),
+    krit: 5 + g.krit + 4 * (T('j_krit') + T('k_krit') + T('m_krit')) + kopRang(),
     haast: g.haast / 100,
     snelheid: 1 + 0.03 * (T('j_voet') + T('k_voet') + T('m_voet')) + (effecten.snel ? 0.08 : 0),
     schade: 1 + 0.05 * T('k_schade'),

@@ -2,7 +2,7 @@
 import { THREE, scene, MAT, vorm, bol, cil, schaduwGeo, schaduwMat } from './render.js';
 import { K, TAU, klem, lerp, rnd, rndInt, kies, hoekVerschil, naarHoek, stuur, op, zaad, HEX } from './basis.js';
 import { hoogte, grond, botstMuur, steilheid, masker, zichtlijn } from './wereld.js';
-import { G, S, T, krijgXp, inTas, tasVol } from './staat.js';
+import { G, S, T, krijgXp, inTas, tasVol, boekRang, BOEK_TRAP } from './staat.js';
 import { VIJAND, KAMPEN, ROMMEL, vijandLeven, vijandSchade, xpVijand, rolBuit, maakItem, maakUniek, ZELDZAAM } from './data.js';
 import { MONSTERS } from './monsters.js';
 import { gevaar, golf, inGevaar, projectiel, schadeSpeler, schadeVijand, stoot, getal, v3, alleVijandenBij } from './spel.js';
@@ -33,7 +33,7 @@ function nood(g, soort) {   // staat het plaatje er nog niet: een bolletje met o
 export function maakVijand(soort, x, z, lvl, o = {}) {
   const def = VIJAND[soort], m = MONSTERS[def.plaatje || soort] || { b: def.hoog * 1.1, h: def.hoog * 1.1 }, schaal = o.schaal || def.schaal || 1;
   const v = { soort, plaatje: def.plaatje || soort, def, lvl, schaal, pos: v3(x, 0, z), thuis: [x, z], richting: rnd(TAU), staat: 'rust', t: rnd(3), cd: {}, pijnT: 0, bevroren: 0, verdoofd: 0, traag: 0, merk: 0,
-    loop: rnd(1), duwX: 0, duwZ: 0, fase: 0, ...o };
+    loop: rnd(1), duwX: 0, duwZ: 0, fase: 0, popT: 0, ...o };
   v.maxHp = v.hp = Math.round(vijandLeven(lvl) * def.hp * (o.hpF || 1));
   v.pos.y = grond(x, z, o.y ?? 500, 999).y + (def.vlieg || 0);
   const mat = new THREE.SpriteMaterial({ map: beeld(v.plaatje, false, 'adem:0', 0, def.baas || def.elite), alphaTest: 0.4, side: THREE.DoubleSide });
@@ -47,6 +47,7 @@ function haalWeg(v) { v.weg = true; scene.remove(v.sp, v.schaduw); v.sp.material
 export function wisVijanden(filter) { for (const v of [...G.vijanden]) if (!filter || filter(v)) haalWeg(v); }
 
 // ------------------------------------------------------------------ plekken waar vijanden opduiken
+const KAMPIOEN = [['Razende', { schaal: 1.3, hpF: 2.4, fase: 1 }], ['Gepantserde', { schaal: 1.3, hpF: 4 }], ['Reusachtige', { schaal: 1.65, hpF: 3.2 }], ['Oeroude', { schaal: 1.4, hpF: 3, fase: 1 }]];
 export const plekken = [];
 export function initPlekken() {
   const r = zaad(4242);
@@ -67,7 +68,10 @@ function werkPlekken(dt) {
     if ((p.kerker || null) !== (G.kerker || null)) { if (p.v) haalWeg(p.v); continue; }
     if (p.uit && p.uit()) { if (p.v && p.v.staat === 'rust') haalWeg(p.v); continue; }
     const d = Math.hypot(p.x - sp.pos.x, p.z - sp.pos.z);
-    if (!p.v && d < (p.kerker ? 400 : 72) && G.tijd >= p.terug && !p.eenmalig?.gedaan) { p.v = maakVijand(p.soort, p.x, p.z, p.lvl, { plek: p, y: p.y, ...(p.extra || {}) }); if (p.eenmalig) p.eenmalig.gedaan = true; }
+    if (!p.v && d < (p.kerker ? 400 : 72) && G.tijd >= p.terug && !p.eenmalig?.gedaan) {
+      const def = VIJAND[p.soort]; let kamp = null;
+      if (!p.extra && !p.kerker && !def.baas && !def.elite && !def.dier && !def.pop && p.lvl >= 2 && Math.random() < 0.07) { const k = kies(KAMPIOEN); kamp = { kampioen: k[0], naam: k[0] + ' ' + def.naam.toLowerCase(), elite: true, ...k[1] }; }
+      p.v = maakVijand(p.soort, p.x, p.z, p.lvl, { plek: p, y: p.y, ...(p.extra || {}), ...(kamp || {}) }); if (p.eenmalig) p.eenmalig.gedaan = true; }
     else if (p.v && !p.kerker && d > 100 && p.v.staat !== 'jaag' && p.v.staat !== 'aanval') haalWeg(p.v);
   }
 }
@@ -192,7 +196,7 @@ function werkBommen() {
 }
 
 // ------------------------------------------------------------------ denken
-function waak(v) { if (v.staat === 'rust' || v.staat === 'terug') { v.staat = 'jaag'; v.t = 0; if (v.def.baas) { sfx('baasBrul'); stuur('baasBegin', v); } } }
+function waak(v) { if (v.staat === 'rust' || v.staat === 'terug') { v.staat = 'jaag'; v.t = 0; if (v.kampioen && !v.gezien) { v.gezien = true; stuur('kampioen', v); } if (v.def.baas) { sfx('baasBrul'); stuur('baasBegin', v); } } }
 op('vijandGeraakt', v => { if (v.def.dier) { v.staat = 'vlucht'; v.t = 4; return; } if (v.def.pop) return; waak(v); v.doelBotto = v.geraaktDoor === 'botto' && !v.spelerRaakte; if (v.geraaktDoor === 'speler') v.spelerRaakte = true;
   for (const w of G.vijanden) if (w !== v && !w.dood && w.staat === 'rust' && !w.def.dier && !w.def.pop && w.pos.distanceTo(v.pos) < (v.lvl < 4 ? 6 : 9)) waak(w); });
 function werkVijand(v, dt) {
@@ -255,7 +259,8 @@ function tekenVijand(v, dt, loopt) {
   const tex = beeld(v.plaatje, rug, stand, def.baas ? v.fase : 0, def.baas || def.elite);
   if (v.sp.material.map !== tex) v.sp.material.map = tex;
   const kant = -Math.sin(dh) * (rug ? -1 : 1) >= 0 ? 1 : -1;
-  if (!v.dood) v.sp.scale.set(v.b * kant, v.h, 1);
+  v.popT -= dt; const pop = v.popT > 0 ? v.popT / 0.16 : 0;
+  if (!v.dood) v.sp.scale.set(v.b * kant * (1 + 0.14 * pop), v.h * (1 - 0.12 * pop), 1);
   v.sp.position.copy(v.pos);
   v.sp.material.color.setHex(v.pijnT > 0.1 ? 0xff9090 : v.bevroren > 0 ? 0x9fd0ff : v.verdoofd > 0 ? 0xfff7a8 : v.merk > 0 ? 0xfff069 : v.gif?.t > 0 ? 0xc4f0a8 : v.brand?.t > 0 ? 0xffc890 : 0xffffff);
   const gy = def.vlieg ? grond(v.pos.x, v.pos.z, v.pos.y + 0.5, 1).y : v.pos.y; v.schaduw.position.set(v.pos.x, gy + 0.07, v.pos.z);
@@ -264,6 +269,7 @@ function tekenVijand(v, dt, loopt) {
 // ------------------------------------------------------------------ verslagen: ervaring en buit
 const buitGeo = vorm([[bol(0.42, 0, 0, 0.38, 0).scale(1, 0.85, 1), 0x8a5a3c], [cil(0.16, 0.24, 0.24, 6, 0, 0.66, 0), 0xe8c66a]]);
 export const buit = [];
+const reeks = { n: 0, t: 0 };
 export function laatVallen(pos, o) {   // o: { goud, items: [], spul: [[naam, n]] }
   const kleur = Math.max(0, ...o.items?.map(i => i.z) || [0]);
   const mesh = new THREE.Mesh(buitGeo, MAT); mesh.position.copy(pos); scene.add(mesh);
@@ -278,7 +284,11 @@ op('vijandDood', (v, o) => {
   if (v.plek) v.plek.terug = G.tijd + (def.baas ? 1e9 : def.elite ? 150 : 50);
   if (def.pop) { if (v.plek) v.plek.terug = G.tijd + 4; stuur('gedood', v.soort, v); return; }
   S.gedood++;
-  let xp = xpVijand(v.lvl) * (def.baas ? 10 : def.elite ? 3.5 : v.hulpje ? 0.25 : def.dier ? 0.1 : 1);
+  let xp = xpVijand(v.lvl) * (def.baas ? 10 : def.elite || v.kampioen ? 3.5 : v.hulpje ? 0.25 : def.dier ? 0.1 : 1);
+  // reeks: snel achter elkaar verslaan geeft extra ervaring
+  if (!def.dier) { reeks.n = G.tijd < reeks.t ? reeks.n + 1 : 1; reeks.t = G.tijd + 7; if (reeks.n >= 2) { xp *= 1 + Math.min(reeks.n - 1, 5) * 0.1; getal(v3(sp.pos.x, sp.pos.y + 3.4, sp.pos.z), 'Reeks x' + reeks.n, 'krit'); sfx('steen', { vol: 0.4, toon: Math.min(reeks.n, 8) * 2 }); stuur('reeks', reeks.n); } }
+  // jagersboek
+  if (!def.dier && !v.hulpje) { const voor = boekRang(v.soort); S.boek[v.soort] = (S.boek[v.soort] || 0) + 1; const na = boekRang(v.soort); if (na > voor) stuur('mijlpaal', 'JAGERSBOEK', `${def.naam}, rang ${na}. Voor altijd ${na * 3}% meer schade tegen deze soort.`); }
   const verschil = S.level - v.lvl; if (verschil > 4) xp *= 0.15; else if (verschil > 2) xp *= 0.6;
   if (S.aan.hoofd?.effect === 'wijs') xp *= 1.1;
   krijgXp(xp); if (xp >= 1) getal(v3(sp.pos.x, sp.pos.y + 2.8, sp.pos.z), '+' + Math.round(xp) + ' xp', 'xp');
@@ -289,6 +299,7 @@ op('vijandDood', (v, o) => {
   const items = [], spul = [], kl = S.klasse;
   let goud = Math.round((2 + v.lvl * 1.3) * rnd(0.6, 1.5) * (def.baas ? 14 : def.elite ? 5 : 1) * (S.aan.ring?.effect === 'goud' ? 1.3 : 1));
   if (def.baas) { items.push(maakItem(kies(['borst', 'benen', 'hoofd', 'schouders']), v.lvl + 1, 3, kl)); spul.push(['drank' + klem(Math.ceil(v.lvl / 7), 1, 3), 2]); }
+  else if (v.kampioen) { items.push(maakItem(kies(['wapen', 'borst', 'hoofd', 'schouders', 'benen', 'handen', 'voeten', 'ring']), v.lvl + 1, Math.random() < 0.35 ? 2 : 1, kl)); goud *= 4; }
   else if (def.elite) { items.push(maakItem(kies(['wapen', 'borst', 'ring', 'handen', 'voeten']), v.lvl + 1, Math.random() < 0.3 ? 3 : 2, kl)); }
   else if (Math.random() < 0.2) items.push(rolBuit(v.lvl, kl));
   if (Math.random() < 0.07) spul.push(['drank' + klem(Math.ceil(v.lvl / 7), 1, 3), 1]);

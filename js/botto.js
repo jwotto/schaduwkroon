@@ -121,6 +121,11 @@ let hintNu = null, staatNu = null;
 // Botto speelt dat hij het ook niet weet: een hint klinkt als een vermoeden
 const gok = h => kies(['Ik gok maar wat hoor. ', 'Volgens mij zit het zo. ', 'Als ik het goed begrepen heb... ', 'Wild idee. ']) + h;
 export function koppelBotto(o) { hintNu = o.hint; staatNu = o.staat; }
+op('kampioen', v => { if (G.tijd - laatsteZin > 5) zeg(kies(['Die is groter dan de rest. En hij heeft een naam. Dat is nooit goed.', `Een ${v.naam}! Zou die betere spullen laten vallen?`, 'Oei, een kampioen. Rustig aan, blijven bewegen.'])); });
+op('reeks', n => { if (n === 4) zegSoms(['Je bent op dreef!', 'Vier op een rij. Ik tel mee.', 'Niet stoppen nu!'], 0.8); });
+op('mijlpaal', () => setTimeout(() => zegSoms(['Je wordt hier echt beter in. Dat zie ik zelfs.', 'Hé, dat blijft voor altijd. Handig!', 'Ik schrijf het op in mijn logboek.'], 0.7), 2500));
+op('kistOpen', () => zegSoms(['Een kist! Ik hou van kisten.', 'Wat zit erin, wat zit erin?', 'Zie je wel dat rondkijken loont.'], 0.6));
+op('scherf', n => setTimeout(() => zeg(kies(['Kijk dan! Alles krijgt zijn kleur terug. Dat hebben WIJ gedaan.', 'Wauw. Ik wist niet dat gras zo groen kon zijn.', 'Weer een scherf. Volgens mij zijn we hier goed in.'])), 3500));
 op('baasBegin', v => { setTimeout(() => zeg(kies(LIJN.baas)), 1800); });
 op('baasEind', (v, dood) => { if (dood) setTimeout(() => opmerking(`Jantje heeft zojuist de baas ${v.def.naam} verslagen.`, LIJN.baasDood), 1200); });
 op('level', L => setTimeout(() => { if (G.tijd - laatsteZin > 4) zeg(kies(LIJN.level)); }, 1500));

@@ -3,7 +3,9 @@ import { THREE, camera } from './render.js';
 import { K, HEX, TAU, klem, stuur, op, hoekVerschil, hex } from './basis.js';
 import { hoogte, zoneOp, kerkerGebieden } from './wereld.js';
 import { ZONES, WERELD, P, WEGEN } from './plekken.js';
+import { boekRang, BOEK_TRAP, KOP_TRAP, kopRang } from './staat.js';
 import { G, S, T, stats, bewaar, kanTalent, kiesTalent, wisTalenten, puntenInTak, trekAan, uitTas, inTas, isBeter, score, TAS_MAX, instel, bewaarInstel, telSpul } from './staat.js';
+import { VIJAND } from './data.js';
 import { KLASSEN, VAARDIG, BOOM, V_LEVELS, ULT_LEVEL, SLOTS, SLOT_NAAM, ZELDZAAM, SPUL, xpNodig, maakItem, MAX_LEVEL } from './data.js';
 import { I, pad, laatLos, vraagVast, heeftTouch, tik } from './invoer.js';
 import { tekenMens, tekenBotto, JAN } from './poppetjes.js';
@@ -126,6 +128,10 @@ function boomScherm(gekozen) {
     boom.appendChild(d); });
   const kr = k.querySelector('#krachten'), rij = (toets, naam, lvl) => { const v = VAARDIG[naam]; kr.innerHTML += `<b>${toets} · ${v.naam}${lvl && S.level < lvl ? ` (level ${lvl})` : ''}</b><span>${v.tekst}</span>`; };
   rij('Linkermuisknop', kl.basis); rij('Rechtermuisknop', kl.speciaal); kl.v.forEach((n, i) => rij('QRFC'[i], n, V_LEVELS[i])); rij('X', kl.ult, ULT_LEVEL);
+  // jagersboek: blijvende bonussen
+  const soorten = Object.entries(S.boek).filter(([s]) => VIJAND[s]).sort((a, b) => b[1] - a[1]);
+  const jb = el('div', '', `<h2>Jagersboek</h2><p>Hoe meer je van een soort verslaat, hoe meer schade je ertegen doet (10, 25 en 50 stuks, telkens 3%). Kopschoten ${S.kop}, dat geeft ${kopRang()}% kritiek${kopRang() < KOP_TRAP.length ? ' (volgende bij ' + KOP_TRAP[kopRang()] + ')' : ''}.</p><div class="boek">${soorten.map(([s, n]) => `<span class="r${boekRang(s)}"><b>${VIJAND[s].naam}</b> ${n}${boekRang(s) < 3 ? '/' + BOEK_TRAP[boekRang(s)] : ''} · +${boekRang(s) * 3}%</span>`).join('') || '<span>Nog leeg. Ga op jacht.</span>'}</div>`);
+  k.appendChild(jb);
   if (gekozen) kies(gekozen); else info.innerHTML = '<p>Elk level krijg je een punt. Kies een vaardigheid om te zien wat hij doet. Een rij lager gaat open als je drie punten in die tak hebt.</p>';
 }
 
@@ -330,6 +336,8 @@ op('quest', (q, wat, gekregen) => { if (wat === 'nieuw') banier(q.naam, 'Nieuwe 
 op('questTel', (q, i) => { const dd = q.doel[i], s = S.quests[q.id]; if (dd.t !== 'item') stuur('melding', `${dd.tekst}${dd.n > 1 ? ` ${s.d[i]}/${dd.n}` : ''}`); });
 op('scherf', n => { banier('DE KLEUR KEERT TERUG', ZONES[n - 1].naam + ' is bevrijd. Scherf ' + n + ' van 5.', 5); });
 op('grens', zn => stuur('melding', `De schaduw is hier te dik. Haal eerst de scherf uit ${ZONES[zn - 1].naam}.`));
+op('mijlpaal', (titel, tekst) => { banier(titel, tekst, 3.4); sfx('vaardigheid'); });
+{ const m = document.createElement('i'); m.id = 'trefmerk'; $('kruis').appendChild(m); op('trefmerk', soort => { m.className = ''; void m.offsetWidth; m.className = 'aan' + (soort === 2 ? ' kop' : soort === 1 ? ' krit' : ''); }); }
 op('rol', () => banier('ROL DER WIJSHEID', 'Een vaardigheidspunt erbij', 2.6));
 op('kerkerIn', (naam, k) => banier(k.naam.toUpperCase(), 'Kerker', 2.8));
 function buitRegel(html) { const p = el('p', '', html); $('buitlog').appendChild(p); while ($('buitlog').children.length > 6) $('buitlog').firstChild.remove(); setTimeout(() => p.remove(), 4600); }

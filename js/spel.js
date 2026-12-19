@@ -3,7 +3,7 @@ import { THREE, scene, camera, MAT, vorm, doos, kegel, bol, maakPlaatje, schaduw
 import { K, HEX, TAU, klem, lerp, rnd, hoekVerschil, naarHoek, stuur, op, kies } from './basis.js';
 import { hoogte, grond, botst, plafond, puntVast, zoneOp, kust, steilheid } from './wereld.js';
 import { ZONES } from './plekken.js';
-import { G, S, T, stats, telSpul, uitTas } from './staat.js';
+import { G, S, T, stats, telSpul, uitTas, boekRang, KOP_TRAP } from './staat.js';
 import { KLASSEN, VAARDIG, V_LEVELS, ULT_LEVEL, SPUL } from './data.js';
 import { I, nam } from './invoer.js';
 import { tekenMens, JAN } from './poppetjes.js';
@@ -135,7 +135,7 @@ function werkProjectielen(dt) {
     }
     p.mesh.position.copy(p.pos);
     if (p.soort === 'pijl') { pw.copy(p.pos).add(p.v); p.mesh.lookAt(pw); } else { p.mesh.rotation.x += dt * 6; p.mesh.rotation.y += dt * 4; }
-    if (p.spoor && Math.random() < 0.5) stoot(p.pos, 1, p.spoor, 0.6, 0.6, 0.6, 0.2);
+    if (p.spoor && Math.random() < (p.soort === 'pijl' && p.spoor === K.CREAM ? 0.3 : 0.5)) stoot(p.pos, 1, p.spoor, 0.5, 0.5, p.soort === 'pijl' && p.spoor === K.CREAM ? 0.4 : 0.6, 0.2);
     if (weg) { if (p.eind) p.eind(p); scene.remove(p.mesh); projectielen.splice(i, 1); }
   }
 }
@@ -156,7 +156,7 @@ export function maakSpeler() {
 }
 export function zetSpeler(x, z, y) { const sp = G.speler; sp.pos.set(x, y ?? grond(x, z, 500, 999).y, z); sp.vy = 0; sp.veilig.copy(sp.pos); }
 export const herreken = () => { const sp = G.speler; if (!sp) return; const oud = sp.stats.maxLeven; sp.stats = stats(); if (sp.stats.maxLeven > oud) sp.hp += sp.stats.maxLeven - oud; sp.hp = Math.min(sp.hp, sp.stats.maxLeven); };
-op('stats', herreken); op('level', () => { herreken(); const sp = G.speler; sp.hp = sp.stats.maxLeven; sp.bron = 100; });
+op('stats', herreken); op('level', () => { herreken(); const sp = G.speler; sp.hp = sp.stats.maxLeven; sp.bron = 100; for (let i = 0; i < 3; i++) setTimeout(() => stoot(v3(sp.pos.x, sp.pos.y + 0.4 + i * 0.9, sp.pos.z), 22, [K.ZON, K.CREAM, K.BUBBLEGUM], 6 - i, 7), i * 140); stuur('schud', 0.12); });
 const voorSpeler = (x, z) => { const sp = G.speler, [fx, fz] = richt(sp.richting); return (x - sp.pos.x) * fx + (z - sp.pos.z) * fz > 0; };
 export const buff = (naam, duur, waarde = 1) => { G.speler.buffs[naam] = { t: duur, w: waarde }; };
 export const heeftBuff = naam => G.speler.buffs[naam]?.t > 0 ? G.speler.buffs[naam].w : 0;
@@ -227,6 +227,7 @@ export function schadeVijand(v, basis, o = {}) {
     if (krit) d *= st.effecten.krit ? 1.95 : 1.75;
     if (v.bevroren > 0) d *= 1.25 + 0.15 * T('m_breek');
     if (v.merk > 0) d *= 1.2;
+    d *= 1 + 0.03 * boekRang(v.soort);
     if (o.geladen && T('j_executie') && v.hp < v.maxHp * 0.25 || S.klasse === 'krijger' && T('k_executie') && v.hp < v.maxHp * 0.25) d *= v.def.baas ? 1.4 : 2;
   }
   d = Math.max(1, Math.round(d)); v.hp -= d; v.pijnT = 0.22; v.geraaktDoor = o.botto ? 'botto' : 'speler';
@@ -234,6 +235,10 @@ export function schadeVijand(v, basis, o = {}) {
   getal(tmp2.set(v.pos.x, v.pos.y + v.def.hoog * (v.schaal || 1), v.pos.z), o.kop ? 'KOPSCHOT ' + d : d, o.botto ? 'botto' : krit ? 'krit' : '');
   if (!o.dot && !o.botto) {
     sfx(o.kop ? 'kopschot' : krit ? 'krit' : 'raak', { vol: 0.6 });
+    v.popT = 0.16; stuur('trefmerk', o.kop ? 2 : krit ? 1 : 0);
+    if (!v.def.baas && !v.def.pop && !(v.bevroren > 0)) duw(v, sp.pos, o.kop ? 1.3 : krit ? 0.9 : 0.45);
+    if (o.kop || krit) stuur('schud', o.kop ? 0.14 : 0.08);
+    if (o.kop && !v.def.pop) { S.kop++; if (KOP_TRAP.includes(S.kop)) { herreken(); stuur('mijlpaal', 'SCHERPSCHUTTER', `${S.kop} kopschoten. Voor altijd 1% meer kans op een kritieke treffer.`); } }
     const e = st.effecten;
     if (e.brand) v.brand = { t: 4, dps: d * 0.3 / 4 }; if (e.gif) v.gif = { t: 4, dps: d * 0.2 / 4 };
     if (e.roof) genees(d * 0.04, 'stil'); if (heeftBuff('woede') || T('k_roof') && S.klasse === 'krijger') genees(d * (0.02 * T('k_roof') + (heeftBuff('woede') ? 0.08 : 0)), 'stil');
@@ -280,7 +285,7 @@ function pijl(f, o = {}) {
   const sp = G.speler, r = mik(o.spreidH, o.spreidV).clone();
   return projectiel({ pos: mond, richting: r, snel: o.snel || 80, van: 'speler', soort: 'pijl', bereik: 85, door: o.door, groot: o.groot,
     raak: (p, v) => { schadeVijand(v, A() * f, { kop: p.kop, geladen: o.geladen }); if (o.vries) { if (v.def.baas) v.traag = o.vries; else v.bevroren = o.vries; stoot(v.pos, 10, 0x9fd8ff, 4, 4); sfx('ijs'); } },
-    eind: o.eind, spoor: o.spoor });
+    eind: o.eind, spoor: o.spoor ?? K.CREAM });
 }
 function schietPijl(span) {
   const sp = G.speler, vol = span >= 0.98, f = (0.45 + 1.15 * span) * (vol ? 1 + 0.06 * T('j_geladen') : 1);
