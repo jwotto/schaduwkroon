@@ -166,7 +166,8 @@ button:focus-visible, .ding:focus-visible { outline:4px solid var(--blauw); outl
 #dialoog h1 { font-size:1.3rem; margin:0; color:var(--ink); text-shadow:none; } #dialoog h1 small { font-size:0.8rem; font-weight:600; color:var(--blauw); display:block; }
 .dtekst { font-weight:500; line-height:1.4; font-size:1rem; margin:0; }
 .dquest { grid-column:1 / -1; background:#f2efe2; border:2.5px dashed var(--ink); border-radius:0.8rem; padding:0.4rem 0.7rem; font-size:0.9rem; }
-.dquest b { color:var(--koraal); } .dquest ul { margin:0.2rem 0; padding-left:1.1rem; } .dopties { grid-column:1 / -1; display:flex; gap:0.6rem; flex-wrap:wrap; justify-content:flex-end; }
+.dquest b { color:var(--koraal); } .dquest ul { margin:0.2rem 0; padding-left:1.1rem; } .dopties { grid-column:1 / -1; display:flex; gap:0.6rem; flex-wrap:nowrap; justify-content:flex-end; } .dopties .knop { min-width:0; }
+@media (max-width:480px) { .dopties .knop { font-size:0.92rem; padding:0.4rem 0.6rem; } .dopties kbd { display:none; } }
 .beloning { display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center; margin-top:0.3rem; }
 
 /* voorwerpen */
@@ -210,3 +211,8 @@ button:focus-visible, .ding:focus-visible { outline:4px solid var(--blauw); outl
 .toetsen { display:grid; grid-template-columns:auto 1fr; gap:0.25rem 0.8rem; font-size:0.86rem; font-weight:500; margin:0.4rem 0; } .toetsen b { white-space:nowrap; }
 .tabs { display:flex; gap:0.4rem; margin-bottom:0.6rem; flex-wrap:wrap; } .tabs .knop { font-size:0.9rem; padding:0.25rem 0.8rem; } .tabs .knop.aan { background:var(--blauw); color:var(--cream); }
 .verhaal { font-size:1.05rem; } .verhaal canvas { width:100%; max-width:22rem; display:block; margin:0 auto 0.5rem; border:3px solid var(--ink); border-radius:1rem; background:var(--blauw); }
+
+/* startscherm: de knoppen blijven op één rij, ook op een telefoon */
+.startinhoud .rij { flex-wrap:nowrap; } .startinhoud .knop { white-space:nowrap; }
+.icoonknop { width:2.9rem; height:2.9rem; padding:0.45rem; flex:none; } .icoonknop svg { width:100%; height:100%; display:block; }
+@media (max-width:480px) { .startinhoud .knop.groot { font-size:1.1rem; padding:0.5em 0.8em; } .startinhoud .knop.twee:not(.icoonknop) { font-size:0.95rem; padding:0.5em 0.7em; } }

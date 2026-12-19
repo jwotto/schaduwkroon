@@ -260,8 +260,8 @@ export function praatMet(n) {
   if (n.id === 'sfinx' && Q.bezig('q34')) return raadsel(n, 0);
   const bezig = QUESTS.find(q => Q.bezig(q.id) && (q.gever === n.id || q.inlever === n.id) && q.bezig);
   const opties = [];
-  if (def.handel === 'trainer') opties.push({ t: 'Vaardigheden opnieuw verdelen', f: () => stuur('trainer', 'talenten') }, { t: 'Een andere klasse leren', f: () => stuur('trainer', 'klasse') });
-  else if (def.handel) opties.push({ t: 'Laat je waren zien', f: () => stuur('winkel', n), hoofd: true });
+  if (def.handel === 'trainer') opties.push({ t: 'Opnieuw verdelen', f: () => stuur('trainer', 'talenten') }, { t: 'Andere klasse', f: () => stuur('trainer', 'klasse') });
+  else if (def.handel) opties.push({ t: 'Winkel', f: () => stuur('winkel', n), hoofd: true });
   opties.push({ t: 'Tot ziens', f: () => {} });
   stuur('dialoog', { n, tekst: bezig ? bezig.bezig : kies(def.praat), opties });
 }

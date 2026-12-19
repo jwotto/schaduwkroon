@@ -246,7 +246,7 @@ export function startScherm(heeft, f) {
   const rij = k.querySelector('.rij');
   if (heeft) { const b = el('button', 'knop groot', 'Verder spelen'); b.dataset.eerst = 1; b.onclick = () => f('verder'); rij.appendChild(b); }
   const nw = el('button', 'knop ' + (heeft ? 'twee' : 'groot'), 'Nieuw avontuur'); if (!heeft) nw.dataset.eerst = 1; nw.onclick = () => { if (heeft && !confirm('Je bewaarde avontuur wordt gewist. Zeker weten?')) return; f('nieuw'); }; rij.appendChild(nw);
-  const inst = el('button', 'knop twee', 'Besturing'); inst.onclick = () => instelScherm(() => startScherm(heeft, f)); rij.appendChild(inst);
+  const inst = el('button', 'knop twee icoonknop', svg('tandwiel')); inst.title = 'Besturing en instellingen'; inst.setAttribute('aria-label', 'Besturing en instellingen'); inst.onclick = () => instelScherm(() => startScherm(heeft, f)); rij.appendChild(inst);
 }
 export function klasseScherm(wissel, f) {
   const k = kaartEl('', `<h1>${wissel ? 'EEN ANDERE KLASSE' : 'WIE BEN JIJ?'}</h1><p>${wissel ? 'Je houdt je level en je spullen. Je wapens worden omgesmeed en je vaardigheidspunten krijg je terug.' : 'Kies hoe Jantje Willie vecht. Je kunt later altijd wisselen bij Meester Do.'}</p><div class="klassen"></div>`);
