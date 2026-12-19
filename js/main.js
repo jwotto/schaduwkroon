@@ -144,7 +144,7 @@ function tik(dt) {
     straal.visible = !!sp.straal && !sp.dood; if (straal.visible) { straal.position.set(sp.pos.x, sp.pos.y + 1.6, sp.pos.z); straal.lookAt(G.richt.punt); straal.scale.set(1, 1, Math.min(26, G.richt.punt.distanceTo(straal.position))); }
     if (sp.paard && !paard) maakPaard(); if (paard) { paard.sp.visible = sp.paard; if (sp.paard) werkPaard(dt); }
   // waar staat de speler op het scherm? (voor het stippelen van wat ervoor staat)
-  { const pr = renderer.getPixelRatio(); tmpV.set(sp.pos.x, sp.pos.y + 1.2, sp.pos.z).project(camera); uniforms.uSp.value.set((tmpV.x * 0.5 + 0.5) * innerWidth * pr, (tmpV.y * 0.5 + 0.5) * innerHeight * pr, camera.position.distanceTo(sp.pos)); uniforms.uSpR.value = innerHeight * pr * 0.24; }
+  { const pr = renderer.getPixelRatio(); tmpV.set(sp.pos.x, sp.pos.y + 1.2, sp.pos.z).project(camera); uniforms.uSp.value.set((tmpV.x * 0.5 + 0.5) * innerWidth * pr, (tmpV.y * 0.5 + 0.5) * innerHeight * pr, camera.position.distanceTo(sp.pos)); uniforms.uSpR.value = innerHeight * pr * 0.17; }
 }
 const tmpV = new THREE.Vector3();
 // het paard: een plaatje uit monsters.js onder Jantje

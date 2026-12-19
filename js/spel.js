@@ -14,16 +14,17 @@ export const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const richt = h => [Math.sin(h), Math.cos(h)];
 
 // ------------------------------------------------------------------ deeltjes (één InstancedMesh)
-const ND = 260, deelMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), new THREE.MeshBasicMaterial(), ND);
+const ND = 700, deelMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), new THREE.MeshBasicMaterial(), ND);
 deelMesh.frustumCulled = false; scene.add(deelMesh);
 const D = Array.from({ length: ND }, () => ({ p: v3(), v: v3(), l: 0, max: 1, s: 1, zw: 1 }));
 const dm = new THREE.Matrix4(), dq = new THREE.Quaternion(), ds = v3(), dc = new THREE.Color();
 let dNr = 0;
 export function stoot(pos, n, kleuren, kracht = 4, omhoog = 3, grootte = 1, zw = 1) {
   if (!Array.isArray(kleuren)) kleuren = [kleuren];
+  n = Math.ceil(n * 1.7);
   for (let i = 0; i < n; i++) {
     const d = D[dNr = (dNr + 1) % ND], a = rnd(TAU), k = rnd(0.3, 1) * kracht;
-    d.p.copy(pos); d.v.set(Math.cos(a) * k, rnd(0.2, 1) * omhoog, Math.sin(a) * k); d.l = d.max = rnd(0.35, 0.8); d.s = grootte * rnd(0.7, 1.4); d.zw = zw;
+    d.p.copy(pos); d.v.set(Math.cos(a) * k, rnd(0.2, 1) * omhoog, Math.sin(a) * k); d.l = d.max = rnd(0.45, 1.0); d.s = grootte * rnd(1.0, 2.1); d.zw = zw;
     deelMesh.setColorAt(dNr, dc.setHex(kies(kleuren)));
   }
   if (deelMesh.instanceColor) deelMesh.instanceColor.needsUpdate = true;
@@ -36,8 +37,14 @@ function werkDeeltjes(dt) {
     deelMesh.setMatrixAt(i, dm.compose(d.p, dq, ds));
   }
   deelMesh.instanceMatrix.needsUpdate = true;
+  werkFx(dt);
 }
 export const getal = (pos, tekst, soort = '') => stuur('getal', pos, tekst, soort);
+// een ring die over de grond uitdijt, of een bol die opzwelt en oplost in stippels
+const fxRing = new THREE.RingGeometry(0.78, 1, 36).rotateX(-Math.PI / 2), fxBol = new THREE.IcosahedronGeometry(1, 1), fxLijst = [];
+export function ring(pos, r, kleur = K.CREAM, duur = 0.45, y = 0.25) { const m = new THREE.Mesh(fxRing, ditherMat(kleur, 1)); m.position.set(pos.x, pos.y + y, pos.z); m.renderOrder = 3; scene.add(m); fxLijst.push({ m, r, duur, t: 0 }); }
+export function flits(pos, r, kleur = K.ZON, duur = 0.28) { const m = new THREE.Mesh(fxBol, ditherMat(kleur, 1)); m.position.copy(pos); scene.add(m); fxLijst.push({ m, r, duur, t: 0, bol: true }); }
+function werkFx(dt) { for (let i = fxLijst.length - 1; i >= 0; i--) { const f = fxLijst[i]; f.t += dt; const u = Math.min(1, f.t / f.duur), e = 1 - (1 - u) * (1 - u); f.m.scale.setScalar(Math.max(0.01, f.r * (f.bol ? 0.3 + 0.7 * e : e))); f.m.material.userData.dither.value = f.bol ? 1 - u * u : 1 - u * 0.75; if (u >= 1) { scene.remove(f.m); f.m.material.dispose(); fxLijst.splice(i, 1); } } }
 
 // ------------------------------------------------------------------ gevaar op de grond (waarschuwing, daarna de klap)
 const cirkelGeo = new THREE.CircleGeometry(1, 30).rotateX(-Math.PI / 2), lijnGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5);
@@ -156,7 +163,7 @@ export function maakSpeler() {
 }
 export function zetSpeler(x, z, y) { const sp = G.speler; sp.pos.set(x, y ?? grond(x, z, 500, 999).y, z); sp.vy = 0; sp.veilig.copy(sp.pos); }
 export const herreken = () => { const sp = G.speler; if (!sp) return; const oud = sp.stats.maxLeven; sp.stats = stats(); if (sp.stats.maxLeven > oud) sp.hp += sp.stats.maxLeven - oud; sp.hp = Math.min(sp.hp, sp.stats.maxLeven); };
-op('stats', herreken); op('level', () => { herreken(); const sp = G.speler; sp.hp = sp.stats.maxLeven; sp.bron = 100; for (let i = 0; i < 3; i++) setTimeout(() => stoot(v3(sp.pos.x, sp.pos.y + 0.4 + i * 0.9, sp.pos.z), 22, [K.ZON, K.CREAM, K.BUBBLEGUM], 6 - i, 7), i * 140); stuur('schud', 0.12); });
+op('stats', herreken); op('level', () => { herreken(); const sp = G.speler; sp.hp = sp.stats.maxLeven; sp.bron = 100; for (let i = 0; i < 3; i++) setTimeout(() => stoot(v3(sp.pos.x, sp.pos.y + 0.4 + i * 0.9, sp.pos.z), 22, [K.ZON, K.CREAM, K.BUBBLEGUM], 6 - i, 7), i * 140); ring(sp.pos, 7, K.ZON, 0.8); setTimeout(() => ring(sp.pos, 5, K.BUBBLEGUM, 0.7), 180); flits(tmp2.set(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 3.2, K.CREAM, 0.4); stuur('schud', 0.2); });
 const voorSpeler = (x, z) => { const sp = G.speler, [fx, fz] = richt(sp.richting); return (x - sp.pos.x) * fx + (z - sp.pos.z) * fz > 0; };
 export const buff = (naam, duur, waarde = 1) => { G.speler.buffs[naam] = { t: duur, w: waarde }; };
 export const heeftBuff = naam => G.speler.buffs[naam]?.t > 0 ? G.speler.buffs[naam].w : 0;
@@ -236,6 +243,7 @@ export function schadeVijand(v, basis, o = {}) {
   if (!o.dot && !o.botto) {
     sfx(o.kop ? 'kopschot' : krit ? 'krit' : 'raak', { vol: 0.6 });
     v.popT = 0.16; stuur('trefmerk', o.kop ? 2 : krit ? 1 : 0);
+    { const tp = tmp2.set(v.pos.x, v.pos.y + v.def.hoog * (v.schaal || 1) * (o.kop ? 0.85 : 0.55), v.pos.z); if (o.kop) { flits(tp, 1.5, K.ZON, 0.22); stoot(tp, 12, [K.ZON, K.KORAAL, K.CREAM], 7, 5, 1.1); } else if (krit) flits(tp, 1.0, K.CREAM, 0.16); else flits(tp, 0.55, K.CREAM, 0.1); }
     if (!v.def.baas && !v.def.pop && !(v.bevroren > 0)) duw(v, sp.pos, o.kop ? 1.3 : krit ? 0.9 : 0.45);
     if (o.kop || krit) stuur('schud', o.kop ? 0.14 : 0.08);
     if (o.kop && !v.def.pop) { S.kop++; if (KOP_TRAP.includes(S.kop)) { herreken(); stuur('mijlpaal', 'SCHERPSCHUTTER', `${S.kop} kopschoten. Voor altijd 1% meer kans op een kritieke treffer.`); } }
@@ -274,7 +282,7 @@ export function schadeSpeler(n, o = {}) {
 }
 export function alleVijandenBij(x, z, r, f) { for (const v of G.vijanden) if (!v.dood && !v.weg && !v.onder && Math.hypot(v.pos.x - x, v.pos.z - z) < r + v.def.r * (v.schaal || 1)) f(v); }
 function nova(pos, r, f, vries) {
-  stoot(pos, 26, [0x9fd8ff, K.CREAM], 9, 3); sfx('ijs');
+  stoot(pos, 36, [0x9fd8ff, K.CREAM], 11, 4, 1.3); sfx('ijs'); ring(pos, r * 1.1, 0x9fd8ff, 0.5); ring(pos, r * 0.7, K.CREAM, 0.35); flits(tmp2.set(pos.x, pos.y + 1, pos.z), r * 0.5, 0xdff0ff, 0.25); stuur('schud', 0.2);
   gevaar({ van: 'speler', vorm: 'cirkel', x: pos.x, z: pos.z, y: pos.y, r, wind: 0.12 });
   alleVijandenBij(pos.x, pos.z, r, v => { schadeVijand(v, G.speler.stats.aanval * f); if (!v.def.baas) v.bevroren = vries; else v.traag = vries; });
 }
@@ -291,19 +299,22 @@ function schietPijl(span) {
   const sp = G.speler, vol = span >= 0.98, f = (0.45 + 1.15 * span) * (vol ? 1 + 0.06 * T('j_geladen') : 1);
   pijl(f, { snel: 60 + 40 * span, door: vol && T('j_door'), geladen: vol, groot: vol ? 1.25 : 1, spoor: vol ? K.ZON : null });
   sfx(vol ? 'pijlGeladen' : 'pijl', { toon: span * 3 });
+  if (vol) { flits(mond, 0.9, K.ZON, 0.14); ring(sp.pos, 2.2, K.ZON, 0.3); stuur('schud', 0.07); }
   if (Math.random() < 0.08 * T('j_dubbel')) setTimeout(() => { if (!sp.dood) { pijl(f * 0.6, { snel: 70, spreidH: rnd(-0.03, 0.03) }); sfx('pijl', { vol: 0.6, toon: 5 }); } }, 130);
   sp.schietT = 0.5;
 }
 function explosie(pos, r, f, kleur = [0xff9a3c, K.ZON, K.KORAAL]) {
-  stoot(pos, 30, kleur, 9, 7, 1.3); sfx('explosie');
+  stoot(pos, 40, kleur, 11, 9, 1.5); sfx('explosie'); flits(pos, r * 0.75, kleur[1] ?? K.ZON, 0.3); flits(pos, r * 0.45, K.CREAM, 0.18); ring(pos, r * 1.15, kleur[0], 0.5); ring(pos, r * 0.8, K.CREAM, 0.35);
   alleVijandenBij(pos.x, pos.z, r, v => schadeVijand(v, A() * f));
-  stuur('schud', 0.25);
+  stuur('schud', 0.4);
 }
+// de meteoor zelf: een gloeiende bol die schuin uit de lucht komt
+function komeet(x, z, y, duur, r) { const m = new THREE.Mesh(fxBol, new THREE.MeshBasicMaterial({ color: 0xff9a3c })); m.scale.setScalar(r * 0.28); scene.add(m); const t0 = G.tijd, stap = () => { const u = (G.tijd - t0) / duur; if (u >= 1 || G.modus !== 'spel') return scene.remove(m); m.position.set(x + (1 - u) * 14, y + (1 - u) * 34, z + (1 - u) * 8); if (Math.random() < 0.7) stoot(m.position, 1, [0xff9a3c, K.ZON], 1, 1, 1.4, 0.1); requestAnimationFrame(stap); }; stap(); }
 const KRACHT = {
   splijtpijl() { const n = T('j_waaier') ? 5 : 3; for (let i = 0; i < n; i++) pijl(0.8, { spreidH: (i - (n - 1) / 2) * 0.09, snel: 75 }); sfx('pijlGeladen'); G.speler.schietT = 0.5; },
   pijlenregen() {
     const R = G.richt.grond, r = 6 * (1 + 0.2 * T('j_wolk')), duur = 3 + T('j_wolk');
-    gevaar({ van: 'speler', vorm: 'cirkel', x: R.x, z: R.z, y: R.y, r, wind: 0.35, blijf: duur, tik: g => { alleVijandenBij(g.x, g.z, r, v => schadeVijand(v, A() * 0.42)); for (let i = 0; i < 7; i++) stoot(tmp.set(g.x + rnd(-r, r) * 0.7, R.y + 0.3, g.z + rnd(-r, r) * 0.7), 1, K.CREAM, 1, 3, 0.8); sfx('pijlRaak', { vol: 0.3 }); } });
+    gevaar({ van: 'speler', vorm: 'cirkel', x: R.x, z: R.z, y: R.y, r, wind: 0.35, blijf: duur, tik: g => { alleVijandenBij(g.x, g.z, r, v => schadeVijand(v, A() * 0.42)); for (let i = 0; i < 16; i++) { const a = rnd(TAU), d = Math.sqrt(Math.random()) * r; stoot(tmp.set(g.x + Math.cos(a) * d, R.y + rnd(0.3, 6), g.z + Math.sin(a) * d), 1, [K.CREAM, K.ZON], 0.3, -6, 1.1, 2.2); } ring(tmp.set(g.x, R.y, g.z), r, K.MINT, 0.4); sfx('pijlRaak', { vol: 0.3 }); } });
     sfx('pijlGeladen', { toon: -4 });
   },
   explosiefpijl() {
@@ -347,7 +358,7 @@ const KRACHT = {
     sfx('bliksem'); sp.schietT = 0.5;
   },
   meteoor() {
-    const R = G.richt.grond.clone(), val = (x, z, r, f, wind) => gevaar({ van: 'speler', vorm: 'cirkel', x, z, y: R.y, r, wind, raak: g => { explosie(tmp.set(g.x, R.y + 0.5, g.z).clone(), r, f); } });
+    const R = G.richt.grond.clone(), val = (x, z, r, f, wind) => { gevaar({ van: 'speler', vorm: 'cirkel', x, z, y: R.y, r, wind, raak: g => { explosie(tmp.set(g.x, R.y + 0.5, g.z).clone(), r, f); ring(tmp, r * 1.6, K.KORAAL, 0.7); } }); komeet(x, z, R.y, wind, r); };
     val(R.x, R.z, 6, 3.6, 1.1);
     for (let i = 0; i < T('m_meteoor'); i++) { const a = rnd(TAU); val(R.x + Math.cos(a) * 6, R.z + Math.sin(a) * 6, 3.5, 1.5, 1.4 + i * 0.25); }
     sfx('lading');

@@ -5,7 +5,7 @@ import { hoogte, grond, botstMuur, steilheid, masker, zichtlijn } from './wereld
 import { G, S, T, krijgXp, inTas, tasVol, boekRang, BOEK_TRAP } from './staat.js';
 import { VIJAND, KAMPEN, ROMMEL, vijandLeven, vijandSchade, xpVijand, rolBuit, maakItem, maakUniek, ZELDZAAM } from './data.js';
 import { MONSTERS } from './monsters.js';
-import { gevaar, golf, inGevaar, projectiel, schadeSpeler, schadeVijand, stoot, getal, v3, alleVijandenBij } from './spel.js';
+import { gevaar, golf, inGevaar, projectiel, schadeSpeler, schadeVijand, stoot, getal, v3, alleVijandenBij, ring, flits } from './spel.js';
 import { sfx } from './geluid.js';
 
 // ------------------------------------------------------------------ plaatjes: per soort en stand één keer getekend
@@ -122,7 +122,7 @@ function begin(v, a) {
   const plas = (g, soort) => { if (!a.plas) return {}; return { blijf: a.plas, plas: soort, tik: gg => { if (inGevaar(gg, G.speler.pos.x, G.speler.pos.z) && Math.abs(G.speler.pos.y - gg.rand.position.y) < 2.5) schadeSpeler(schadeVan(v, a) * 0.22, { lvl: v.lvl, ver: true }); } }; };
   const plasSoort = { gifplas: 'gif', vuurbal: 'vuur', hellevuur: 'vuur', schaduwkolk: 'schaduw' }[a.naam] || (v.soort === 'slijm' ? 'gif' : 'vuur');
   switch (a.t) {
-    case 'mep': { const af = a.r * 0.55; G_({ vorm: 'cirkel', x: v.pos.x + Math.sin(h) * af, z: v.pos.z + Math.cos(h) * af, y: eigenY, r: a.r, wind: a.wind, raak: g => { if (!leeft(v)) return; raakIn(g, v, a); sfx('zwaard', { vol: 0.4, toon: -6 }); } }); break; }
+    case 'mep': { const af = a.r * 0.55; G_({ vorm: 'cirkel', x: v.pos.x + Math.sin(h) * af, z: v.pos.z + Math.cos(h) * af, y: eigenY, r: a.r, wind: a.wind, raak: g => { if (!leeft(v)) return; raakIn(g, v, a); sfx('zwaard', { vol: 0.4, toon: -6 }); ring(v3(g.x, g.rand.position.y, g.z), a.r, K.KORAAL, 0.3, 0.05); if (a.r > 3) stuur('schud', 0.15); } }); break; }
     case 'sprong': {
       const A = v.aanval; A.van = v.pos.clone(); A.naar = v3(sp.x, grond(sp.x, sp.z, sp.y + 1, 2).y + (v.def.vlieg || 0), sp.z); A.klaar = a.wind + 0.3 + 0.45;
       G_({ vorm: 'cirkel', x: sp.x, z: sp.z, y: sp.y, r: a.r, wind: a.wind + 0.3, ...plas(null, plasSoort), raak: g => { if (v.dood || v.weg) return; raakIn(g, v, a); stoot(v.pos, 8, K.CREAM, 5, 2); sfx('land'); } }); break;
@@ -292,7 +292,8 @@ op('vijandDood', (v, o) => {
   if (v.dood) return; v.dood = true; v.doodT = 0; for (const g of v.gevaren || []) if (!g.gedaan) g.weg = true;
   if (v.onder) { v.onder = false; v.sp.visible = true; }
   const def = v.def, sp = G.speler;
-  sfx('dood', { vol: 0.6 }); stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), def.baas ? 50 : 14, [K.CREAM, 0x9a6bff, K.ZON], def.baas ? 10 : 5, def.baas ? 10 : 5);
+  sfx('dood', { vol: 0.6 }); stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), def.baas ? 60 : 16, [K.CREAM, 0x9a6bff, K.ZON], def.baas ? 12 : 6, def.baas ? 12 : 6, def.baas ? 1.6 : 1.1);
+  { const gp = v3(v.pos.x, v.pos.y - (def.vlieg || 0), v.pos.z), gr = def.r * (v.schaal || 1); ring(gp, gr * 3 + 1.5, K.CREAM, 0.4); flits(v3(v.pos.x, v.pos.y + def.hoog * 0.5, v.pos.z), gr * 1.6 + 0.6, 0x9a6bff, 0.22); if (def.baas || v.kampioen || def.elite) { ring(gp, gr * 6 + 4, K.ZON, 0.8); setTimeout(() => ring(gp, gr * 5 + 3, K.KORAAL, 0.7), 150); stuur('schud', def.baas ? 0.6 : 0.3); } }
   if (v.plek) v.plek.terug = G.tijd + (def.baas || v.plek.kerker ? 1e9 : def.elite || v.kampioen ? 600 : 240);
   if (def.pop) { if (v.plek) v.plek.terug = G.tijd + 4; stuur('gedood', v.soort, v); return; }
   S.gedood++;

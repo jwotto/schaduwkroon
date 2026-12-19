@@ -13,13 +13,13 @@ renderer.setPixelRatio(PR_MAX);
 export const scene = new THREE.Scene();
 scene.background = new THREE.Color(K.BLAUW);
 export const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.4, 420);
-export const ZICHT = { dichtbij: 95, ver: 205 };   // vanaf hier lost de wereld in stippels op in de lucht
+export const ZICHT = { dichtbij: 150, ver: 205 };   // vanaf hier lost de wereld in stippels op in de lucht
 
 const DIK = 1.5;
 const DITHER = `
 float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75))); }
 float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
-float dither() { return bayer4(floor(gl_FragCoord.xy / 7.0)) + 0.03125; }   // grote, goed zichtbare stippels`;
+float dither() { return bayer4(floor(gl_FragCoord.xy / 3.0)) + 0.03125; }`;
 export const uniforms = { uDik: { value: DIK }, uRes: { value: new THREE.Vector2(1, 1) }, uVer: { value: new THREE.Vector2(ZICHT.dichtbij, ZICHT.ver) },
   uZone: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector3(0, 0, 1)) }, uGrijs: { value: [0, 0, 0, 0, 0] }, uSp: { value: new THREE.Vector3(0, 0, 1e6) }, uSpR: { value: 150 } };   // uSp: waar de speler op het scherm staat (x, y in pixels, diepte)   // per gebied: hoe verstomd (grijs) het nog is
 
@@ -40,7 +40,7 @@ MAT.onBeforeCompile = sh => {
   metVerte(sh);
   // wat tussen de camera en de speler staat, wordt rond de speler gestippeld (je ziet hem altijd)
   sh.uniforms.uSp = uniforms.uSp; sh.uniforms.uSpR = uniforms.uSpR;
-  sh.fragmentShader = 'uniform vec3 uSp;\nuniform float uSpR;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (vVer < uSp.z - 0.9 && distance(gl_FragCoord.xy, uSp.xy) < uSpR && dither() < 0.72) discard;\n  if (vVer < 7.0 && dither() > (vVer - 2.4) / 4.6) discard;');   // en wat vlak voor de camera hangt (een boomkruin, een muur) lost op
+  sh.fragmentShader = 'uniform vec3 uSp;\nuniform float uSpR;\n' + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (vVer < uSp.z - 0.9 && distance(gl_FragCoord.xy, uSp.xy) < uSpR && dither() < 0.72) discard;\n  if (vVer < 5.0 && dither() > (vVer - 2.4) / 2.6) discard;');   // en wat vlak voor de camera hangt (een boomkruin, een muur) lost op
   sh.uniforms.uDik = uniforms.uDik; sh.uniforms.uRes = uniforms.uRes;
   sh.vertexShader = 'attribute vec3 rn;\nuniform float uDik;\nuniform vec2 uRes;\n' + sh.vertexShader.replace('vVer = -mvPosition.z;', `vVer = -mvPosition.z;
   float rl = length(rn);

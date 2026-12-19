@@ -3,7 +3,7 @@ import { THREE, scene, camera, maakPlaatje, schaduwGeo, schaduwMat } from './ren
 import { K, TAU, klem, lerp, rnd, kies, hoekVerschil, naarHoek, stuur, op } from './basis.js';
 import { grond, botstMuur } from './wereld.js';
 import { G, S, T, telSpul, uitTas, instel } from './staat.js';
-import { projectiel, schadeVijand, genees, stoot, getal, v3 } from './spel.js';
+import { projectiel, schadeVijand, genees, stoot, getal, v3, ring, flits } from './spel.js';
 import { tekenBotto } from './poppetjes.js';
 import { sfx } from './geluid.js';
 import { I } from './invoer.js';
@@ -83,8 +83,8 @@ export function werkBotto(dt) {
     if (b.tover > 0) {
       b.tover += dt / 0.8;
       if (b.tover >= 0.6 && !b.gedaan) { b.gedaan = true;
-        if (b.toverSoort === 'genees') { genees(sp.stats.maxLeven * 0.22 * (1 + 0.1 * T('b_genees'))); sfx('genees', { vol: 0.6 }); stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 16, [K.ZON, K.CREAM], 2.5, 6); }
-        else { sp.schild = Math.round(sp.stats.maxLeven * 0.22 * (1 + 0.25 * T('b_schild'))); sfx('schild', { vol: 0.6 }); stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 16, [K.BLAUW, K.CREAM], 3, 3); getal(sp.pos, 'schild', 'genees'); } }
+        if (b.toverSoort === 'genees') { genees(sp.stats.maxLeven * 0.22 * (1 + 0.1 * T('b_genees'))); sfx('genees', { vol: 0.6 }); stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 20, [K.ZON, K.CREAM, K.MINT], 2.5, 7); ring(sp.pos, 3.2, K.MINT, 0.5); ring(b.pos, 2.2, K.ZON, 0.4); flits(v3(b.pos.x, b.pos.y + 3.2, b.pos.z), 1.1, K.ZON, 0.25); }
+        else { sp.schild = Math.round(sp.stats.maxLeven * 0.22 * (1 + 0.25 * T('b_schild'))); sfx('schild', { vol: 0.6 }); stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 20, [K.BLAUW, K.CREAM], 3, 3); ring(sp.pos, 2.6, K.BLAUW, 0.5); flits(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 2.2, 0x7ab4ff, 0.3); getal(sp.pos, 'schild', 'genees'); } }
       if (b.tover >= 1) { b.tover = 0; b.gedaan = false; }
     } else if (!sp.dood) {
       const f = sp.hp / sp.stats.maxLeven, grens = S.bottoStand === 'genees' ? 0.8 : S.bottoStand === 'vecht' ? 0.42 : 0.64;
