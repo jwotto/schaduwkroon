@@ -259,3 +259,6 @@ body.pad .ding:focus, body.pad .tn:focus { transform:scale(1.12); }
 
 .qnr { display:inline-block; min-width:1.25em; text-align:center; font-style:normal; font-weight:700; background:var(--zon); color:var(--ink); border:2px solid var(--ink); border-radius:50%; line-height:1.15; }
 .kaartquests { display:flex; flex-direction:column; gap:0.2rem; margin-top:0.5rem; font-size:0.95rem; font-weight:500; }
+
+/* met de controller is de muisaanwijzer overal weg, ook in menu's */
+body.pad, body.pad * { cursor:none !important; }

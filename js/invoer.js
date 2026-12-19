@@ -37,6 +37,8 @@ export function initInvoer(canvas, o) {
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   let sleep = null;
   addEventListener('mousemove', e => {
+    // pak je de muis er weer bij, dan komt de aanwijzer terug (en in een menu laat het spel hem los)
+    if (I.soort === 'pad' && Math.abs(e.movementX) + Math.abs(e.movementY) > 6) { I.soort = 'toetsen'; if (document.body.classList.contains('menu') && document.pointerLockElement) document.exitPointerLock(); }
     if (I.muisVast) { I.kijkX += e.movementX; I.kijkY += e.movementY; }
     else if (instel.muisVast === false && (e.buttons & 2)) { I.kijkX += e.movementX; I.kijkY += e.movementY; }
   });
@@ -47,7 +49,8 @@ export function initInvoer(canvas, o) {
 }
 export function vraagVast() { if (I.soort === 'pad') return;   // met de controller hoeft de muis niet vast (dan komt de melding van de browser ook niet)
   if (kanvas && instel.muisVast !== false && document.pointerLockElement !== kanvas) { try { const p = kanvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch {} } }
-export function laatLos() { if (document.pointerLockElement) document.exitPointerLock(); }
+export function laatLos() { if (I.soort === 'pad') return;   // met de controller blijft de muis zoals hij is: geen aanwijzer, geen melding van de browser
+  if (document.pointerLockElement) document.exitPointerLock(); }
 
 // ------------------------------------------------------------------ controller
 const padVorig = {};
