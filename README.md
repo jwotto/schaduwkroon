@@ -101,4 +101,5 @@ tekenen) en `onsterfelijk()`.
   af te stellen.
 
 Voor een wijziging klaar is: alle 47 quests achter elkaar laten afronden (`quest` in een lus), een kerker doorlopen, de
-drie klassen een gevecht laten doen, en het scherm bekijken op laptop, telefoon (staand en liggend) en iPad.
+drie klassen een gevecht laten doen, en het scherm bekijken op laptopformaat. De game hoeft alleen op de pc te werken
+(muis en toetsenbord of controller); telefoon en tablet worden niet meer nagekeken.
