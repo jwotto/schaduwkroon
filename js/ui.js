@@ -55,6 +55,7 @@ function toon(naam, kaart, o = {}) {
     const balk = el('div', 'tabbalk', '<kbd class="padhint">LB</kbd>' + TABS.map(([id, tekst, ic]) => `<button class="tab${id === naam ? ' aan' : ''}" data-tab-id="${id}">${svg(ic)}<span>${tekst}</span></button>`).join('') + '<kbd class="padhint">RB</kbd>');
     balk.querySelectorAll('.tab').forEach(b => b.onclick = () => { if (b.dataset.tabId !== open) naarTab(b.dataset.tabId); });
     kaart.prepend(balk); kaart.classList.add('mettabs');
+    kaart.appendChild(el('div', 'padvoet', { tas: '<kbd>A</kbd> kiezen, nog eens <kbd>A</kbd> aandoen · <kbd>Y</kbd> meteen aandoen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug', boom: '<kbd>A</kbd> kiezen, nog eens <kbd>A</kbd> leren · <kbd>Y</kbd> meteen leren · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug', quests: '<kbd>A</kbd> deze quest volgen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug' }[naam] || '<kbd>A</kbd> kiezen · links en rechts verstelt een schuif · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug'));
   }
   const s = el('div', 'scherm' + (o.vol ? ' vol' : '')); s.id = 'scherm_' + naam; s.appendChild(kaart);
   if (!o.vast) { const x = el('button', 'sluit', '✕'); x.setAttribute('aria-label', 'Sluiten'); x.onclick = () => sluit(); kaart.appendChild(x); s.addEventListener('pointerdown', e => { if (e.target === s) sluit(); }); }
@@ -144,6 +145,7 @@ function boomScherm(gekozen) {
   const soorten = Object.entries(S.boek).filter(([s]) => VIJAND[s]).sort((a, b) => b[1] - a[1]);
   const jb = el('div', '', `<h2>Jagersboek</h2><p>Hoe meer je van een soort verslaat, hoe meer schade je ertegen doet (10, 25 en 50 stuks, telkens 3%). Kopschoten ${S.kop}, dat geeft ${kopRang()}% kritiek${kopRang() < KOP_TRAP.length ? ' (volgende bij ' + KOP_TRAP[kopRang()] + ')' : ''}.</p><div class="boek">${soorten.map(([s, n]) => `<span class="r${boekRang(s)}"><b>${VIJAND[s].naam}</b> ${n}${boekRang(s) < 3 ? '/' + BOEK_TRAP[boekRang(s)] : ''} · +${boekRang(s) * 3}%</span>`).join('') || '<span>Nog leeg. Ga op jacht.</span>'}</div>`);
   k.appendChild(jb);
+  if (gekozen && I.soort === 'pad') setTimeout(() => (info.querySelector('.knop:not(:disabled)') || [...k.querySelectorAll('.tn')].find(b => b.title === gekozen.naam))?.focus(), 60);
   if (gekozen) kies(gekozen); else info.innerHTML = '<p>Elk level krijg je een punt. Kies een vaardigheid om te zien wat hij doet. Een rij lager gaat open als je drie punten in die tak hebt.</p>';
 }
 
@@ -467,6 +469,7 @@ let padStil = 0;
 let padOpen = null, padWacht = 0;
 export function padMenu(dt) {
   const m = pad.menu; padStil -= dt;
+  document.body.classList.toggle('pad', I.soort === 'pad');
   if (open !== padOpen) { padOpen = open; padWacht = open === 'dialoog' ? 0.4 : 0.1; }   // net geopend: eerst even niets aannemen, zodat je de tekst kunt lezen
   if (padWacht > 0) { padWacht -= dt; for (const k in m) delete m[k]; return; }
   const wortel = open === 'dialoog' ? $('dialoog') : $('schermen').lastElementChild; if (!wortel) { for (const k in m) delete m[k]; return; }
