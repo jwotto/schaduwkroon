@@ -103,7 +103,7 @@ function inVakken(minX, maxX, minZ, maxZ, ding) {
 export const bewegers = [];   // dozen die bewegen of aan/uit kunnen (deuren, liften)
 // doos: { minX, maxX, minY, maxY, minZ, maxZ, veer?, schade?, aan? }
 export function doosToe(b) { b.aan = b.aan ?? true; if (b.los) bewegers.push(b); else inVakken(b.minX, b.maxX, b.minZ, b.maxZ, b); return b; }
-export function rondToe(x, z, r, top) { inVakken(x - r, x + r, z - r, z + r, { rond: true, aan: true, x, z, r, top }); }
+export function rondToe(x, z, r, top, plat = true) { inVakken(x - r, x + r, z - r, z + r, { rond: true, aan: true, x, z, r, top, plat }); }   // plat = je kunt erbovenop staan
 const gezien = new Set();
 function elkDing(x, z, r, f) {
   gezien.clear();
@@ -118,7 +118,7 @@ function elkDing(x, z, r, f) {
 export function grond(x, z, y, stap = 0.6, r = 0.3, opRond = false) {
   let g = hoogte(x, z), op = null;
   elkDing(x, z, r, d => {
-    if (d.rond) { if (opRond && d.top <= y + stap && d.top > g && Math.hypot(x - d.x, z - d.z) < d.r + r * 0.5) { g = d.top; op = d; } return; }   // de speler kan ook bovenop een rots, stronk of stam staan (en valt er dus niet doorheen)
+    if (d.rond) { if (opRond && d.plat && d.top <= y + stap && d.top > g && Math.hypot(x - d.x, z - d.z) < d.r + r * 0.5) { g = d.top; op = d; } return; }   // de speler kan ook bovenop een rots, stronk of stam staan (en valt er dus niet doorheen)
     if (!d.aan || d.geest) return;
     if (x > d.minX - r && x < d.maxX + r && z > d.minZ - r && z < d.maxZ + r && d.maxY <= y + stap && d.maxY > g) { g = d.maxY; op = d; }
   });

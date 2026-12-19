@@ -135,10 +135,13 @@ export function richtIn(Q) {   // Q: de quest-motor (om te vragen of iets nodig 
   for (let i = 0; i < 8; i++) zet(M.fakkel, Mo[0] + Math.sin(i * 0.8) * 17, Mo[1] + Math.cos(i * 0.8) * 17);
   // zwammenbos: reuzenzwammen waar je op kunt stuiteren
   { const c = P.zwammenbos, steel = (hh, rr) => vorm([[cil(rr * 0.35, rr * 0.45, hh, 7), K.CREAM]]);
-    const zw = (x, z, hh, rr, veer) => { const h = hoogte(x, z); zet(steel(hh, rr), x, z); rondToe(x, z, rr * 0.4, h + hh - 0.5);
-      bouw(x, z, vorm([[new THREE.SphereGeometry(rr, 9, 4, 0, TAU, 0, Math.PI / 2).scale(1, 0.55, 1).translate(x, h + hh - 0.1, z), veer ? K.BUBBLEGUM : K.KORAAL], [cil(rr * 0.98, rr * 0.98, 0.1, 9, x, h + hh - 0.2, z), K.CREAM, 0]]));
-      blok(x, z, rr * 1.5, rr * 1.5, h + hh - 0.3, h + hh + rr * 0.5, { veer }); leegtes.push([x, z, rr + 1]); return h + hh + rr * 0.5; };
-    c.toppen = [zw(c[0], c[1], 2.2, 2.6, 17), zw(c[0] + 7, c[1] + 3, 6.5, 3, 0), zw(c[0] - 8, c[1] - 4, 3, 2.6, 19), zw(c[0] - 14, c[1] + 4, 8.5, 3.2, 0), zw(c[0] + 12, c[1] - 9, 2.4, 2.4, 20), zw(c[0] + 18, c[1] - 3, 9, 3, 0), zw(c[0] - 3, c[1] + 12, 2.2, 2.4, 16), zw(c[0] + 2, c[1] + 19, 5.5, 3, 0)]; }
+    // roze zwammen zijn laag en veren (één sprong en je staat erop), de hoge haal je met zo'n lancering plus een tweede sprong
+    const zw = (x, z, hh, rr, veer) => { const h = hoogte(x, z), top = h + hh + rr * 0.4; zet(steel(hh, rr), x, z);
+      bouw(x, z, vorm([[new THREE.SphereGeometry(rr, 9, 4, 0, TAU, 0, Math.PI / 2).scale(1, 0.42, 1).translate(x, h + hh - 0.05, z), veer ? K.BUBBLEGUM : K.KORAAL], [cil(rr * 0.98, rr * 0.98, 0.1, 9, x, h + hh - 0.15, z), K.CREAM, 0]]));
+      if (veer) blok(x, z, rr * 1.5, rr * 1.5, h - 1, top, { veer });
+      else { rondToe(x, z, rr * 0.4, h + hh - 0.2, false); blok(x, z, rr * 1.5, rr * 1.5, h + hh - 0.2, top); }
+      leegtes.push([x, z, rr + 1]); return top; };
+    c.toppen = [zw(c[0], c[1], 0.9, 2.6, 19), zw(c[0] + 7, c[1] + 3, 5, 3, 0), zw(c[0] - 8, c[1] - 4, 0.9, 2.6, 20), zw(c[0] - 14, c[1] + 4, 6.5, 3.2, 0), zw(c[0] + 12, c[1] - 9, 0.9, 2.4, 21), zw(c[0] + 18, c[1] - 3, 7, 3, 0), zw(c[0] - 3, c[1] + 12, 0.9, 2.4, 18), zw(c[0] + 2, c[1] + 19, 4.5, 3, 0)]; }
   // de Oude Eik: een reusachtige boom met een trap van zwammen naar de kruin
   { const [x, z] = P.oudeboom, h = hoogte(x, z);
     zet(vorm([[cil(4, 5.2, 22, 9), 0x5e3d2a], [bol(11, 1, 0, 27, 0).scale(1, 0.6, 1), 0x176b52], [bol(7, 1, 6, 24, 4), 0x1f8a6a], [bol(7, 1, -6, 25, -3), 0x1b7a5e]]), x, z); rondToe(x, z, 4.6, h + 22); blok(x, z, 6.2, 6.2, h, h + 22);
