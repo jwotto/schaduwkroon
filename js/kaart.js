@@ -141,7 +141,7 @@ export function richtIn(Q) {   // Q: de quest-motor (om te vragen of iets nodig 
     c.toppen = [zw(c[0], c[1], 2.2, 2.6, 17), zw(c[0] + 7, c[1] + 3, 6.5, 3, 0), zw(c[0] - 8, c[1] - 4, 3, 2.6, 19), zw(c[0] - 14, c[1] + 4, 8.5, 3.2, 0), zw(c[0] + 12, c[1] - 9, 2.4, 2.4, 20), zw(c[0] + 18, c[1] - 3, 9, 3, 0), zw(c[0] - 3, c[1] + 12, 2.2, 2.4, 16), zw(c[0] + 2, c[1] + 19, 5.5, 3, 0)]; }
   // de Oude Eik: een reusachtige boom met een trap van zwammen naar de kruin
   { const [x, z] = P.oudeboom, h = hoogte(x, z);
-    zet(vorm([[cil(4, 5.2, 22, 9), 0x5e3d2a], [bol(11, 1, 0, 27, 0).scale(1, 0.6, 1), 0x176b52], [bol(7, 1, 6, 24, 4), 0x1f8a6a], [bol(7, 1, -6, 25, -3), 0x1b7a5e]]), x, z); rondToe(x, z, 4.6, h + 22);
+    zet(vorm([[cil(4, 5.2, 22, 9), 0x5e3d2a], [bol(11, 1, 0, 27, 0).scale(1, 0.6, 1), 0x176b52], [bol(7, 1, 6, 24, 4), 0x1f8a6a], [bol(7, 1, -6, 25, -3), 0x1b7a5e]]), x, z); rondToe(x, z, 4.6, h + 22); blok(x, z, 6.2, 6.2, h, h + 22);
     for (let i = 0; i < 13; i++) { const a = i * 0.74, rr = 6.6; platform(x + Math.sin(a) * rr, h + 1.6 + i * 1.5, z + Math.cos(a) * rr, 2.8, 2.8, i % 3 === 2 ? K.BUBBLEGUM : 0xd9b98a, { punt: false, h: 0.45, veer: 0 }); }
     platform(x + 6.2, h + 21.6, z + 1.5, 5, 5, 0x8a5a3c, { punt: false, h: 0.5 }); P.oudeboomTop = [x + 6.2, h + 21.6, z + 1.5]; leegtes.push([x, z, 13]); }
   // moeras: heksenhut

@@ -487,7 +487,7 @@ function werkSpeler(dt) {
     }
     sp.vy -= ZW * dt; const wasOp = sp.opGrond; let ny = sp.pos.y + sp.vy * dt;
     if (sp.vy > 0) { const pl = plafond(sp.pos.x, sp.pos.z, sp.pos.y); if (ny + 1.9 > pl) { ny = pl - 1.9; sp.vy = 0; } }
-    const g = grond(sp.pos.x, sp.pos.z, sp.pos.y, wasOp ? 0.65 : 0.25);
+    const g = grond(sp.pos.x, sp.pos.z, sp.pos.y, wasOp ? 0.65 : 0.25, 0.3, true);
     let vloer = g.y; if (inWater) vloer = Math.max(vloer, -1.3);
     if (ny <= vloer) {
       if (!wasOp && sp.vy < -9) { sfx('land', { vol: 0.5 }); stoot(sp.pos, 5, K.CREAM, 3, 1, 0.7); }
@@ -532,7 +532,7 @@ function werkPlaatje(dt) {
   plaatje.tex.needsUpdate = true;
   plaatje.sp.position.set(sp.pos.x, sp.pos.y + (sp.paard ? 1.05 : 0), sp.pos.z);
   plaatje.sp.material.color.setHex(sp.pijnT > 0.15 ? 0xff8a8a : sp.onkwetsbaar > 0 && sp.rolT > 0 ? 0xdfe8ff : 0xffffff);
-  const gy = grond(sp.pos.x, sp.pos.z, sp.pos.y + 0.3, 0.5).y; spSchaduw.position.set(sp.pos.x, gy + 0.06, sp.pos.z); spSchaduw.scale.setScalar(klem(0.75 - (sp.pos.y - gy) * 0.05, 0.3, 0.75));
+  const gy = grond(sp.pos.x, sp.pos.z, sp.pos.y + 0.3, 0.5, 0.3, true).y; spSchaduw.position.set(sp.pos.x, gy + 0.06, sp.pos.z); spSchaduw.scale.setScalar(klem(0.75 - (sp.pos.y - gy) * 0.05, 0.3, 0.75));
 }
 
 // ------------------------------------------------------------------ camera (over de schouder)
