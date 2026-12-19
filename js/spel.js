@@ -465,7 +465,8 @@ function werkSpeler(dt) {
   if (sp.doos && sp.doos.los && sp.doos.dx !== undefined) { sp.pos.x += sp.doos.dx; sp.pos.z += sp.doos.dz; sp.pos.y += Math.max(0, sp.doos.dy); }
   const stapX = vx * dt, stapZ = vz * dt;
   const mag = (nx, nz) => {
-    if (botst(nx, nz, sp.pos.y)) return false;
+    const b = botst(nx, nz, sp.pos.y);
+    if (b) { if (!(b.rond && Math.hypot(sp.pos.x - b.x, sp.pos.z - b.z) < b.r + 0.45 && Math.hypot(nx - b.x, nz - b.z) > Math.hypot(sp.pos.x - b.x, sp.pos.z - b.z))) return false; }   // zit je er per ongeluk in, dan mag je er wel uit
     if (G.kerker) return true;
     const h = hoogte(nx, nz);
     if (h > sp.pos.y + 0.12 && (h - hoogte(sp.pos.x, sp.pos.z)) / Math.max(0.02, Math.hypot(nx - sp.pos.x, nz - sp.pos.z)) > 1.45 && steilheid(nx, nz) > 1.15) return false;

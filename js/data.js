@@ -180,7 +180,7 @@ export function maakItem(slot, ilvl, zeldzaam, klasse, o = {}) {
   }
   // zeldzaam of beter: kans op een eigen kracht (episch en legendarisch altijd)
   const kr = KRACHTEN[slot];
-  if (kr && !o.effect && !o.naam && zeldzaam >= 2 && Math.random() < (zeldzaam >= 3 ? 1 : 0.4)) { const [eff, voor, tekst, gloed] = kies(kr); it.effect = eff; it.tekst = tekst; it.naam = voor + ' ' + it.naam.charAt(0).toLowerCase() + it.naam.slice(1); if (gloed) it.gloed = gloed; }
+  if (kr && !o.effect && !o.naam && zeldzaam >= 2 && Math.random() < (zeldzaam >= 3 ? 1 : 0.4)) { const [eff, voor, tekst, gloed] = kies(kr); it.effect = eff; it.tekst = tekst; it.naam = voor + ' ' + (it.naam.startsWith('IJ') ? 'ij' + it.naam.slice(2) : it.naam.charAt(0).toLowerCase() + it.naam.slice(1)); if (gloed) it.gloed = gloed; }
   it.prijs = Math.round((6 + ilvl * 5) * r * r * (slot === 'wapen' ? 1.5 : 0.7 + w) * (it.effect ? 1.5 : 1));
   if (o.naam) it.naam = o.naam;
   if (o.kl) it.kl = o.kl; if (o.kl2) it.kl2 = o.kl2;

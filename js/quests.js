@@ -1,7 +1,7 @@
 // Dorpelingen en quests: wie waar staat, wat ze zeggen, wat je moet doen en wat je ervoor krijgt. Plus de quest-motor.
 import { THREE, scene, MAT, maakPlaatje } from './render.js';
 import { K, TAU, klem, rnd, kies, zaad, stuur, op, hoekVerschil } from './basis.js';
-import { hoogte, steilheid, grijs, grond } from './wereld.js';
+import { hoogte, steilheid, grijs, grond, rondToe } from './wereld.js';
 import { P, ZONES } from './plekken.js';
 import { G, S, krijgXp, inTas, stats, bewaar } from './staat.js';
 import { maakItem, maakUniek, xpQuest, SPUL, KLASSEN, VIJAND } from './data.js';
@@ -278,6 +278,7 @@ export function maakNpcs() {
     const look = def.kopie ? NPCS[def.kopie].look : def.look, pl = maakPlaatje(128, 160, 2.32 * (look.lang || 1), 2.9, 150);
     const [x, z] = def.p, n = { id, def, look, pl, x, z, pos: v3(x, hoogte(x, z), z), tekenT: rnd(0.2), richting: 0, teken: '' };
     pl.sp.position.copy(n.pos); scene.add(pl.sp); G.npcs.push(n);
+    if (!def.als) rondToe(x, z, 0.55, n.pos.y + 2.2);
     n.merk = new THREE.Sprite(new THREE.SpriteMaterial({ map: merkTex('!'), alphaTest: 0.4 })); n.merk.scale.set(1.5, 1.5, 1); n.merk.visible = false; scene.add(n.merk);
   }
 }
@@ -321,6 +322,7 @@ export function richtQuestsIn() {
   for (const k of ['obelisk1', 'obelisk2', 'obelisk3', 'obelisk4']) gebruik('q32', 0, 'obelisk', P[k][0], P[k][1], 'obelisk', 'Ontsteek de obelisk', { kleur: [K.ZON, 0x7ad7ff], sfx: 'kristal', na: () => { for (let n = 0; n < 3; n++) { const v = maakVijand('skelet', P[k][0] + rnd(-6, 6), P[k][1] + rnd(-6, 6), 14); v.staat = 'jaag'; } } });
   gebruik('q37', 1, 'lamp', P.tempel[0], P.tempel[1], 'lamp', 'Pak de lamp', { weg: true });
   for (const k of ['zegel1', 'zegel2', 'zegel3']) gebruik('q43', 0, 'zegel', P[k][0], P[k][1], 'zegel', 'Breek de zegelsteen', { vrij: true, kleur: [0x9a6bff, K.CREAM], sfx: 'explosie', weg: true });
+  for (const k of ['obelisk1', 'obelisk2', 'obelisk3', 'obelisk4']) rondToe(P[k][0], P[k][1], 0.9, hoogte(P[k][0], P[k][1]) + 6);
   // obelisken en zegels blijven staan als decor, ook als de quest niet loopt
   for (const o of G.dingen) if (/^q_(obelisk|zegel|eikenhart)/.test(o.id)) o.blijft = true;
   // Nachtklauw en de bazen in de buitenlucht
@@ -334,7 +336,7 @@ export function richtQuestsIn() {
     const flits = i => { const s = stenen[i]; s.flitsT = 0.5; sfx('steen', { toon: tonen[i] }); stoot(v3(s.x, s.pos.y + 2.6, s.z), 8, kleuren[i], 2, 4); };
     const nieuweRonde = () => { R.reeks = Array.from({ length: 3 + R.ronde }, () => Math.floor(Math.random() * 5)); R.fase = 'toon'; R.toon = -1; R.t = 0.9; R.stap = 0; };
     for (let i = 0; i < 5; i++) { const a = i * TAU / 5, x = cx + Math.sin(a) * 8, z = cz + Math.cos(a) * 8;
-      stenen.push(ding({ id: 'rune' + i, x, z, model: MODEL.runesteen(kleuren[i]), rot: a + Math.PI, tekst: 'Raak de runesteen aan', r: 3, als: () => Q.bezig('q8') && !S.vlaggen.runen && R.fase !== 'toon',
+      stenen.push(ding({ id: 'rune' + i, x, z, model: MODEL.runesteen(kleuren[i]), bots: 0.8, botsHoog: 3, rot: a + Math.PI, tekst: 'Raak de runesteen aan', r: 3, als: () => Q.bezig('q8') && !S.vlaggen.runen && R.fase !== 'toon',
         doe: () => { if (R.fase === 'rust') { R.ronde = 0; nieuweRonde(); stuur('bottoZegt', 'Kijk goed welke stenen oplichten. Ik onthoud het ook. Denk ik.'); return; }
           flits(i);
           if (R.reeks[R.stap] === i) { R.stap++; if (R.stap >= R.reeks.length) { R.ronde++; if (R.ronde >= 3) { S.vlaggen.runen = true; R.fase = 'rust'; stuur('vlag', 'runen'); sfx('kristal'); for (const s of stenen) stoot(v3(s.x, s.pos.y + 2, s.z), 16, [K.ZON, K.CREAM], 4, 8); } else { stuur('melding', 'Goed! Nu een langere reeks'); nieuweRonde(); R.t = 1.6; } } }
@@ -353,7 +355,7 @@ export function richtQuestsIn() {
 
   // ---- de arena: vier rondes
   { const [cx, cz] = P.arena, golven = [[['skelet', 4]], [['schorpioen', 3], ['skelet', 2]], [['mummie', 2], ['djinn', 2]], [['trol', 1], ['skelet', 2]]], Ar = { aan: false, ronde: 0, wacht: 0, levend: [] }; P.testArena = Ar;
-    ding({ id: 'gong', x: cx, z: cz, model: MODEL.gong, tekst: 'Sla op de gong', r: 3.2, als: () => Q.bezig('q35') && !S.vlaggen.arena && !Ar.aan, doe: () => { Ar.aan = true; Ar.ronde = 0; Ar.wacht = 1.5; Ar.levend = []; sfx('bel'); } });
+    ding({ id: 'gong', x: cx, z: cz, model: MODEL.gong, bots: 1.3, botsHoog: 3, tekst: 'Sla op de gong', r: 3.2, als: () => Q.bezig('q35') && !S.vlaggen.arena && !Ar.aan, doe: () => { Ar.aan = true; Ar.ronde = 0; Ar.wacht = 1.5; Ar.levend = []; sfx('bel'); } });
     werkers.push(dt => { if (!Ar.aan) return; const sp = G.speler;
       if (sp.dood || Math.hypot(sp.pos.x - cx, sp.pos.z - cz) > 26) { Ar.aan = false; for (const v of Ar.levend) if (!v.dood && !v.weg) v.hp = 0, stuur('vijandDood', v, {}); stuur('klok', null); stuur('melding', 'De arena wacht op een nieuwe poging'); return; }
       Ar.levend = Ar.levend.filter(v => !v.dood && !v.weg); stuur('klok', Ar.ronde || 1, `Ronde ${Math.max(1, Ar.ronde)} van 4`);

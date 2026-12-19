@@ -15,6 +15,7 @@ const HOUT = 0x8a5a3c, DONKER = 0x5e3d2a, STEEN = 0x8d93a6, STRO = 0xe8c66a;
 export function ding(o) {
   const d = { r: 3, ...o }; d.y = o.y ?? hoogte(o.x, o.z); d.pos = v3(d.x, d.y, d.z);
   if (o.model) { d.mesh = new THREE.Mesh(o.model, MAT); d.mesh.position.copy(d.pos); if (o.rot) d.mesh.rotation.y = o.rot; if (o.schaal) d.mesh.scale.setScalar(o.schaal); scene.add(d.mesh); }
+  if (o.bots) rondToe(d.x, d.z, o.bots, d.y + (o.botsHoog || 1.2));
   G.dingen.push(d); return d;
 }
 export function dingWeg(d) { d.weg = true; if (d.mesh) scene.remove(d.mesh); const i = G.dingen.indexOf(d); if (i >= 0) G.dingen.splice(i, 1); }
@@ -94,7 +95,7 @@ function ladder(A, B, r, kl1, kl2, klBeweeg, bewegend = 2) {
 export function richtIn(Q) {   // Q: de quest-motor (om te vragen of iets nodig is)
   const r = zaad(99);
   const rust = (id, naam, p, dx = 0, dz = 0) => { const x = p[0] + dx, z = p[1] + dz; kampvuurLijst.push({ id, naam, x, z }); leegtes.push([x, z, 4]);
-    ding({ id: 'vuur_' + id, x, z, model: M.vuur, tekst: 'Rusten bij het kampvuur', r: 3.2, doe: () => stuur('rust', id) }); };
+    ding({ id: 'vuur_' + id, x, z, model: M.vuur, bots: 0.8, botsHoog: 0.9, tekst: 'Rusten bij het kampvuur', r: 3.2, doe: () => stuur('rust', id) }); };
   // ---------------- Eikenrode
   const D = P.dorp;
   palissade(D, 35, [Math.PI, 1.25, -0.43, 2.27]);
@@ -174,7 +175,7 @@ export function richtIn(Q) {   // Q: de quest-motor (om te vragen of iets nodig 
   huis(Z[0] - 12, Z[1] - 10, 0, ZAND, K.BLAUW, 1.1); huis(Z[0] + 13, Z[1] + 12, Math.PI / 2, ZAND, K.KORAAL); huis(Z[0] - 14, Z[1] + 10, Math.PI / 2, ZAND, 0xe8b84a); huis(Z[0] + 2, Z[1] + 18, 0, ZAND, K.BLAUW);
   for (const [dx, dz, kl, rot] of [[-4, 6, K.KORAAL, 0.3], [3, 8, K.ZON, -0.2], [-8, 0, K.BUBBLEGUM, 1.4], [6, 2, K.MINT, -1.3], [-1, -6, K.BLAUW, 3]]) kraam(Z[0] + dx, Z[1] + dz, kl, rot);
   rust('zandhaven', 'Zandhaven', Z, -1, 1); leegtes.push([...Z, 24]);
-  for (let i = 0; i < 7; i++) zet(zuilGeo(0xe6b877), Z[0] + Math.sin(i * 0.9 + 1) * 21, Z[1] + Math.cos(i * 0.9 + 1) * 21);
+  for (let i = 0; i < 7; i++) { const x = Z[0] + Math.sin(i * 0.9 + 1) * 21, z = Z[1] + Math.cos(i * 0.9 + 1) * 21, h = zet(zuilGeo(0xe6b877), x, z); rondToe(x, z, 1, h + 6); }
   // arena
   { const c = P.arena; for (let i = 0; i < 12; i++) { const a = i * TAU / 12, x = c[0] + Math.sin(a) * 15.5, z = c[1] + Math.cos(a) * 15.5; if (i === 0 || i === 6) continue; const h = zet(zuilGeo(0xd9a55f), x, z); rondToe(x, z, 1, h + 6); } leegtes.push([...c, 17]); }
   // ruïnes
@@ -210,7 +211,7 @@ export const kampvuren = kampvuurLijst;
 // een schatkist: eenmalig open te maken
 export function kist(id, x, z, y, lvl, zeldzaam, o = {}) {
   const sleutel = 'kist_' + id;
-  const d = ding({ id: sleutel, x, z, y: y ?? undefined, model: S.kisten[sleutel] ? M.kistOpen : M.kist, rot: (x * 7 + z) % 6, tekst: 'Open de schatkist', r: 2.8, als: () => !S.kisten[sleutel],
+  const d = ding({ id: sleutel, x, z, y: y ?? undefined, model: S.kisten[sleutel] ? M.kistOpen : M.kist, rot: (x * 7 + z) % 6, bots: 0.85, botsHoog: 1, tekst: 'Open de schatkist', r: 2.8, als: () => !S.kisten[sleutel],
     doe: dd => { S.kisten[sleutel] = 1; dd.mesh.geometry = M.kistOpen; sfx('kist'); stoot(v3(dd.pos.x, dd.pos.y + 1, dd.pos.z), 18, [K.ZON, K.CREAM], 4, 6);
       const slots = ['wapen', 'borst', 'hoofd', 'schouders', 'benen', 'ring', 'handen', 'voeten'], items = [maakItem(slots[(x * 3 + z * 5 | 0) % 8 & 7], lvl, zeldzaam ?? (Math.random() < 0.3 ? 3 : 2), S.klasse)];
       laatVallen(v3(dd.pos.x, dd.pos.y + 0.5, dd.pos.z + 1.3), { goud: Math.round(lvl * rnd(8, 14)), items, spul: o.spul || (Math.random() < 0.5 ? [['drank' + klem(Math.ceil(lvl / 7), 1, 3), 2]] : []) }); stuur('kistOpen', id); } });
@@ -256,6 +257,7 @@ export const kerkers = KERKERS;
 const ingangen = {};
 function ingang(naam, p, kl, rot = 0) {
   const [x, z] = p; zet(vorm([[doos(1.4, 5.4, 2, -2.4, 0, 0), kl], [doos(1.4, 5.4, 2, 2.4, 0, 0), kl], [doos(6.6, 1.5, 2.2, 0, 5.2, 0), tint(kl, 1.15)], [doos(3.4, 5.2, 0.4, 0, 0, -0.5), K.INK, 0]]), x, z, rot); leegtes.push([x, z, 8]);
+  { const h = hoogte(x, z), c = Math.cos(rot), s_ = Math.sin(rot); for (const k of [-2.4, 2.4, -1.2, 0, 1.2]) rondToe(x + c * k - s_ * (Math.abs(k) > 2 ? 0 : 0.7), z - s_ * k - c * (Math.abs(k) > 2 ? 0 : 0.7), Math.abs(k) > 2 ? 1 : 0.8, h + 6); }
   ingangen[naam] = [x + Math.sin(rot) * 4, z + Math.cos(rot) * 4];
   ding({ id: 'ingang_' + naam, x: x + Math.sin(rot) * 1.5, z: z + Math.cos(rot) * 1.5, tekst: () => 'Ga ' + KERKERS[naam].naam + ' binnen', r: 4, als: () => !G.kerker && (!KERKERS[naam].eis || KERKERS[naam].eis()), doe: () => inKerker(naam) });
 }

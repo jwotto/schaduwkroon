@@ -103,7 +103,7 @@ function inVakken(minX, maxX, minZ, maxZ, ding) {
 export const bewegers = [];   // dozen die bewegen of aan/uit kunnen (deuren, liften)
 // doos: { minX, maxX, minY, maxY, minZ, maxZ, veer?, schade?, aan? }
 export function doosToe(b) { b.aan = b.aan ?? true; if (b.los) bewegers.push(b); else inVakken(b.minX, b.maxX, b.minZ, b.maxZ, b); return b; }
-export function rondToe(x, z, r, top) { inVakken(x - r, x + r, z - r, z + r, { rond: true, x, z, r, top }); }
+export function rondToe(x, z, r, top) { inVakken(x - r, x + r, z - r, z + r, { rond: true, aan: true, x, z, r, top }); }
 const gezien = new Set();
 function elkDing(x, z, r, f) {
   gezien.clear();
