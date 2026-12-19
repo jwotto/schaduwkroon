@@ -43,19 +43,34 @@ export function werkBotto(dt) {
   if (b.neer) { b.neerT -= dt; if (b.neerT <= 0 && !gevecht || b.neerT < -20) { bottoOpstaan(); zeg(kies(LIJN.opstaan)); } }
   else {
     if (!gevecht && b.hp < b.maxHp) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.1 * dt);
-    // plek naast de speler
-    const [fx, fz] = [Math.sin(G.cam.yaw), Math.cos(G.cam.yaw)];
-    let tx = sp.pos.x + fz * 2.3 - fx * 1.2, tz = sp.pos.z - fx * 2.3 - fz * 1.2;   // links achter
-    if (!S.bottoVolg && b.blijfPos) { tx = b.blijfPos.x; tz = b.blijfPos.z; }
-    const d = Math.hypot(tx - b.pos.x, tz - b.pos.z), ver = b.pos.distanceTo(sp.pos);
-    if (S.bottoVolg && (ver > 34 || Math.abs(b.pos.y - sp.pos.y) > 9)) { b.pos.set(tx, sp.pos.y, tz); stoot(v3(tx, sp.pos.y + 1, tz), 10, K.ZON, 3, 4); }
+    // Botto kiest zelf een plek in de buurt: hij loopt niet aan je zij, maar blijft wel bij je
+    const ver = Math.hypot(b.pos.x - sp.pos.x, b.pos.z - sp.pos.z);
+    const vrij = (x, z) => { const gy = grond(x, z, sp.pos.y + 2, 3).y; return gy > -40 && Math.abs(gy - sp.pos.y) < 5 && !botstMuur(x, z, gy, 0.4) && (G.kerker || gy > -0.5); };
+    const kiesPlek = (cx, cz, r0, r1, hoek, spreid) => { for (let i = 0; i < 8; i++) { const a = hoek + rnd(-spreid, spreid), r = rnd(r0, r1), x = cx + Math.sin(a) * r, z = cz + Math.cos(a) * r; if (vrij(x, z)) return [x, z]; } return [sp.pos.x, sp.pos.z]; };
+    b.plekT = (b.plekT || 0) - dt; b.plek ||= [b.pos.x, b.pos.z]; if (sp.loopt && !doel) b.plekT = Math.min(b.plekT, 0.5);
+    const plekVer = Math.hypot(b.plek[0] - sp.pos.x, b.plek[1] - sp.pos.z);
+    if (!S.bottoVolg && b.blijfPos) b.plek = [b.blijfPos.x, b.blijfPos.z];
+    else if (doel) {   // in een gevecht: een eigen plek, schuin naast de vijand, niet er bovenop
+      if (b.plekT <= 0 || plekVer > 16 || Math.hypot(b.pos.x - doel.pos.x, b.pos.z - doel.pos.z) < 4.5 && b.plekT < 1.2) { b.plekT = rnd(1.8, 3.2); const h = Math.atan2(sp.pos.x - doel.pos.x, sp.pos.z - doel.pos.z) + (b.kant ||= Math.random() < 0.5 ? 1 : -1) * rnd(0.6, 1.2); b.plek = kiesPlek(doel.pos.x, doel.pos.z, 7, 10, h, 0.25); if (Math.random() < 0.3) b.kant *= -1; }
+    } else if (sp.loopt) {   // onderweg: hij loopt mee naar waar je heen gaat, schuin voor of naast je, met wat ruimte
+      if (b.plekT <= 0 || plekVer > 9) { b.plekT = 0.6; b.zij = b.zij && Math.random() < 0.9 ? b.zij : rnd(-1, 1); const vl = Math.hypot(sp.vx || 0, sp.vz || 0) || 1, ux = (sp.vx || 0) / vl, uz = (sp.vz || 0) / vl, vx = sp.pos.x + ux * 7 - uz * b.zij * 4, vz = sp.pos.z + uz * 7 + ux * b.zij * 4; b.plek = vrij(vx, vz) ? [vx, vz] : [sp.pos.x + ux * 3, sp.pos.z + uz * 3]; }
+    } else if (plekVer > 5.5 || b.plekT <= 0) {   // je staat stil: hij komt in de buurt staan en scharrelt af en toe wat rond
+      b.plekT = rnd(4, 9); b.plek = kiesPlek(sp.pos.x, sp.pos.z, 2.5, 4.5, rnd(TAU), Math.PI);
+    }
+    const [tx, tz] = b.plek, d = Math.hypot(tx - b.pos.x, tz - b.pos.z);
+    const flits = () => { const [x, z] = kiesPlek(sp.pos.x, sp.pos.z, 2, 4, G.cam.yaw + Math.PI, 1.2); stoot(v3(b.pos.x, b.pos.y + 1, b.pos.z), 10, K.ZON, 3, 4); b.pos.set(x, sp.pos.y, z); b.plek = [x, z]; b.vastT = 0; stoot(v3(x, sp.pos.y + 1, z), 10, K.ZON, 3, 4); };
+    if (S.bottoVolg && (ver > 30 || Math.abs(b.pos.y - sp.pos.y) > 9)) flits();
     b.loopt = false;
-    if (d > 1.1 && b.tover <= 0 && b.dans <= 0) {
-      const s = Math.min(d, (d > 7 ? 13 : 8.5) * dt), nx = b.pos.x + (tx - b.pos.x) / d * s, nz = b.pos.z + (tz - b.pos.z) / d * s;
-      if (!botstMuur(nx, nz, b.pos.y, 0.4)) { b.pos.x = nx; b.pos.z = nz; }
-      b.richting = naarHoek(b.richting, Math.atan2(tx - b.pos.x, tz - b.pos.z), dt * 10); b.loopt = true; b.loop = (b.loop + dt * 2.4) % 1;
+    if (d > 0.9 && b.tover <= 0 && b.dans <= 0) {
+      const snel = ver > 12 ? 16 : ver > 6 || doel ? 11.5 : sp.loopt ? 9.5 : 6, s = Math.min(d, snel * dt), ux = (tx - b.pos.x) / d, uz = (tz - b.pos.z) / d, x0 = b.pos.x, z0 = b.pos.z;
+      // recht erop af, lukt dat niet dan schuin erlangs of per as (zo blijft hij niet achter een muur of rand hangen)
+      for (const [ax, az] of [[ux, uz], [ux * 0.5 - uz * 0.87, uz * 0.5 + ux * 0.87], [ux * 0.5 + uz * 0.87, uz * 0.5 - ux * 0.87], [-uz, ux], [uz, -ux]]) { const nx = x0 + ax * s, nz = z0 + az * s; if (vrij(nx, nz)) { b.pos.x = nx; b.pos.z = nz; break; } }
+      const bewoog = Math.hypot(b.pos.x - x0, b.pos.z - z0);
+      b.vastT = bewoog < s * 0.3 ? (b.vastT || 0) + dt : Math.max(0, (b.vastT || 0) - dt * 2);
+      if (b.vastT > 0.5) { b.plekT = 0; if (b.vastT > 1.4 && S.bottoVolg) { if (ver > 9) flits(); else { b.plek = [b.pos.x, b.pos.z]; b.vastT = 0; } } }   // zit hij vast: nieuwe plek, en anders even flitsen
+      if (bewoog > 0.001) { b.richting = naarHoek(b.richting, Math.atan2(b.pos.x - x0, b.pos.z - z0), dt * 10); b.loopt = true; b.loop = (b.loop + dt * 2.4 * snel / 8.5) % 1; }
     } else if (doel) b.richting = naarHoek(b.richting, Math.atan2(doel.pos.x - b.pos.x, doel.pos.z - b.pos.z), dt * 8);
-    else if (!b.loopt) b.richting = naarHoek(b.richting, Math.atan2(sp.pos.x - b.pos.x, sp.pos.z - b.pos.z) + 0.5, dt * 3);
+    else { b.kijkT = (b.kijkT || 0) - dt; if (b.kijkT <= 0) { b.kijkT = rnd(2, 5); b.kijkNaar = Math.random() < 0.6 ? null : rnd(TAU); } b.richting = naarHoek(b.richting, b.kijkNaar ?? Math.atan2(sp.pos.x - b.pos.x, sp.pos.z - b.pos.z), dt * 3); }
     const g = grond(b.pos.x, b.pos.z, Math.max(b.pos.y, sp.pos.y) + 1.5, 3).y;
     b.pos.y = g < -40 ? sp.pos.y : lerp(b.pos.y, g, Math.min(1, dt * 12));
     // toveren (genezen of schild)

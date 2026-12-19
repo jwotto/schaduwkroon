@@ -1,6 +1,6 @@
 /* De Schaduwkroon: zelfde huisstijl als Botto werkt zich omhoog (crème kaarten, dikke inktranden, harde schaduw) */
 :root { --koraal:#ff5757; --blauw:#0061e0; --mint:#38c789; --zon:#fff069; --bubblegum:#f9b3d5; --ink:#1a1a2e; --cream:#fffefb; --paars:#b98bff; --oranje:#ff9a3c; }
-html { font-size:clamp(14px, calc(0.55rem + 0.9vmin), 22px); }
+html { font-size:calc(clamp(15px, calc(0.6rem + 1vmin), 24px) * var(--tekst, 1)); }
 html, body { margin:0; height:100%; overflow:hidden; background:var(--ink); touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
   font-family:'Fredoka', system-ui, sans-serif; color:var(--ink); }
 #spel canvas { display:block; position:fixed; inset:0; width:100%; height:100%; }
@@ -239,3 +239,13 @@ button:focus-visible, .ding:focus-visible { outline:4px solid var(--blauw); outl
 .tab svg { width:1.4rem; height:1.4rem; } .tab.aan { background:var(--blauw); color:var(--cream); } .tab.aan svg { color:var(--cream) !important; } .tab span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
 .padhint { display:none; flex:none; } body.pad .padhint { display:inline-block; }
 button:focus-visible, .ding:focus-visible, .tab:focus-visible { outline:5px solid var(--koraal); outline-offset:2px; }
+
+/* beter leesbaar: kaartje, namen, gesprekken en Botto groter */
+#kaartje { width:11rem; height:11rem; } #rechtsboven { width:min(17rem, 44vw); }
+.np b { font-size:0.95rem; } .np small { font-size:0.82rem; } .np .staaf { width:4.4rem; height:0.6rem; }
+.bel { font-size:1.12rem; max-width:min(24rem, 70vw); padding:0.45rem 0.9rem; }
+#chatlog p { font-size:1rem; } #chat { width:min(24rem, 26vw); }
+#kompas { font-size:1rem; padding:0.25rem 0.9rem 0.25rem 0.5rem; } #kompas svg { width:1.6rem; height:1.6rem; }
+.tq { font-size:0.92rem; } .tq b { font-size:1rem; } #zone { font-size:1.05rem; }
+.dtekst { font-size:1.2rem; line-height:1.45; } #dialoog { width:min(96vw, 52rem); } #dialoog h1 { font-size:1.5rem; } .dquest { font-size:1.05rem; }
+#melding { font-size:1.7rem; } #prompt { font-size:1.15rem; }

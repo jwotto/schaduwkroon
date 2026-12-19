@@ -279,7 +279,7 @@ export function maakNpcs() {
     const [x, z] = def.p, n = { id, def, look, pl, x, z, pos: v3(x, hoogte(x, z), z), tekenT: rnd(0.2), richting: 0, teken: '' };
     pl.sp.position.copy(n.pos); scene.add(pl.sp); G.npcs.push(n);
     if (!def.als) rondToe(x, z, 0.55, n.pos.y + 2.2);
-    n.merk = new THREE.Sprite(new THREE.SpriteMaterial({ map: merkTex('!'), alphaTest: 0.4 })); n.merk.scale.set(1.5, 1.5, 1); n.merk.visible = false; scene.add(n.merk);
+    n.merk = new THREE.Sprite(new THREE.SpriteMaterial({ map: merkTex('!'), alphaTest: 0.4 })); n.merk.scale.set(2.1, 2.1, 1); n.merk.visible = false; scene.add(n.merk);
   }
 }
 // het uitroepteken of vraagteken boven iemands hoofd
@@ -296,7 +296,7 @@ export function werkNpcs(dt) {
   for (const n of G.npcs) {
     const d = Math.hypot(n.x - sp.pos.x, n.z - sp.pos.z), zicht = d < 120 && (!n.def.als || n.def.als()) && !G.kerker;
     n.pl.sp.visible = zicht; n.zichtbaar = zicht; n.merk.visible = zicht && !!n.teken; if (!zicht) continue;
-    if (n.teken) { n.merk.material.map = merkTex(n.teken); n.merk.position.set(n.x, n.pos.y + 3.5 * (n.look.lang || 1) + Math.sin(G.tijd * 3 + n.x) * 0.15, n.z); }
+    if (n.teken) { n.merk.material.map = merkTex(n.teken); n.merk.position.set(n.x, n.pos.y + 3.8 * (n.look.lang || 1) + Math.sin(G.tijd * 3 + n.x) * 0.15, n.z); }
     if (merk) { n.teken = QUESTS.some(q => S.quests[q.id]?.st === 'klaar' && (q.inlever || q.gever) === n.id) ? '?' : QUESTS.some(q => q.gever === n.id && Q.kan(q)) ? '!' : ''; }
     n.tekenT -= dt; if (d > 50 || n.tekenT > 0 && !n.vers) continue;
     n.tekenT = 0.14; n.vers = false;

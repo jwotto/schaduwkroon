@@ -292,6 +292,7 @@ export function instelScherm(terug) {
     <label class="schakel"><span>Geluidjes</span><input type="range" id="iGeluid" min="0" max="1" step="0.05" value="${instel.geluid ?? 0.8}"></label>
     <label class="schakel"><span>Muisgevoeligheid</span><input type="range" id="iGevoel" min="0.3" max="2.5" step="0.1" value="${instel.gevoel ?? 1}"></label>
     <label class="schakel"><span>Controller: rondkijken</span><input type="range" id="iPad" min="0.4" max="2.5" step="0.1" value="${instel.padGevoel ?? 1}"></label>
+    <label class="schakel"><span>Tekstgrootte</span><input type="range" id="iTekst" min="0.8" max="1.5" step="0.05" value="${instel.tekst ?? 1}"></label>
     <label class="schakel"><span>Richthulp <small>trekt je schot naar een vijand vlak bij het kruisje. Helemaal links is uit</small></span><input type="range" id="iHulp" min="0" max="2" step="0.1" value="${instel.hulp ?? 1}"></label>
     <label class="schakel"><span>Botto praat hardop <small>met de stem van de browser</small></span><input type="checkbox" id="iStem" ${instel.bottoStem ? 'checked' : ''}></label>
     <label class="schakel"><span>Controller trilt</span><input type="checkbox" id="iTril" ${instel.tril !== false ? 'checked' : ''}></label>
@@ -304,14 +305,14 @@ export function instelScherm(terug) {
   <div data-paneel="c" class="verborgen"><p>${pad.actief ? 'Controller gevonden.' : 'Geen controller gevonden. Sluit er een aan en druk op een knop.'} De knoppen heten zoals op een Xbox-controller.</p><div class="toetsen">${PAD.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div></div>`;
   toon('instel', k, { vast: !!terug, geenTabs: !!terug });
   k.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { k.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('aan', x === b)); k.querySelectorAll('[data-paneel]').forEach(p => p.classList.toggle('verborgen', p.dataset.paneel !== b.dataset.tab)); });
-  const pas = () => { instel.geluid = +k.querySelector('#iGeluid').value; instel.gevoel = +k.querySelector('#iGevoel').value; instel.padGevoel = +k.querySelector('#iPad').value; instel.omY = k.querySelector('#iOmY').checked; instel.hulp = +k.querySelector('#iHulp').value; instel.tril = k.querySelector('#iTril').checked; instel.bottoStem = k.querySelector('#iStem').checked; instel.padOmY = instel.omY; instel.muisVast = k.querySelector('#iVast').checked; instel.bottoUrl = k.querySelector('#iUrl').value.trim(); pasInstelToe(); bewaarInstel(); };
+  const pas = () => { instel.geluid = +k.querySelector('#iGeluid').value; instel.gevoel = +k.querySelector('#iGevoel').value; instel.padGevoel = +k.querySelector('#iPad').value; instel.omY = k.querySelector('#iOmY').checked; instel.hulp = +k.querySelector('#iHulp').value; instel.tekst = +k.querySelector('#iTekst').value; instel.tril = k.querySelector('#iTril').checked; instel.bottoStem = k.querySelector('#iStem').checked; instel.padOmY = instel.omY; instel.muisVast = k.querySelector('#iVast').checked; instel.bottoUrl = k.querySelector('#iUrl').value.trim(); pasInstelToe(); bewaarInstel(); };
   k.querySelectorAll('input').forEach(i => i.oninput = pas); k.querySelector('#iUrl').onchange = () => { pas(); zoekServer().then(ok => { const t = k.querySelector('#iServerTekst'); if (t) t.textContent = ok ? 'verbonden, Botto geeft echt antwoord' : 'niet verbonden, Botto gebruikt vaste zinnen'; }); };
   k.querySelector('#iVol').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
   k.querySelector('#iKlaar').onclick = () => { if (terug) terug(); else sluit(); };
   k.querySelectorAll('[data-hub]').forEach(b => b.onclick = () => ({ tas: () => tasScherm(), boom: () => boomScherm(), quests: questScherm, kaart: kaartScherm })[b.dataset.hub]());
   const stop = k.querySelector('#iStop'); if (stop) stop.onclick = () => { bewaar(); location.reload(); };
 }
-export function pasInstelToe() { zetVolume({ geluid: instel.geluid ?? 0.8 }); window.__gevoel = instel.gevoel ?? 1; window.__omY = !!instel.omY; }
+export function pasInstelToe() { document.documentElement.style.setProperty('--tekst', instel.tekst ?? 1); zetVolume({ geluid: instel.geluid ?? 0.8 }); window.__gevoel = instel.gevoel ?? 1; window.__omY = !!instel.omY; }
 
 // ------------------------------------------------------------------ de balken en knoppen opbouwen
 const slots = [];
@@ -436,7 +437,7 @@ export function werkHud(dt, prompt) {
   const plaat = (sleutel, pos, dy, html, cls) => { const s = opScherm(pos, dy); if (!s) return null; gezien.add(sleutel); let p = plaatjes.get(sleutel); if (!p) { p = el('div', 'np ' + (cls || ''), html); plaatjesEl.appendChild(p); plaatjes.set(sleutel, p); } p.style.left = s[0] + 'px'; p.style.top = s[1] + 'px'; return p; };
   for (const w of G.vijanden) { if (w.dood || w.onder || w.def.dier || w === baas) continue; const d = w.pos.distanceTo(sp.pos); if (d > 45 || !(w.hp < w.maxHp || w === G.richt.vijand || w.staat === 'jaag' || w.staat === 'aanval' || d < 14)) continue;
     const p = plaat(w, w.pos, w.def.hoog * (w.schaal || 1) + 0.5, `<b></b><div class="staaf leven"><i></i></div>`, w.def.elite || w.elite || w.def.baas ? 'elite' : ''); if (p) { p.firstChild.textContent = (w.naam || w.def.naam) + ' ' + w.lvl; p.lastChild.firstChild.style.width = w.hp / w.maxHp * 100 + '%'; } }
-  for (const n of G.npcs) { if (!n.zichtbaar || Math.hypot(n.x - sp.pos.x, n.z - sp.pos.z) > 22) continue; plaat(n, n.pos, (n.teken ? 4.5 : 3.15) * (n.look.lang || 1), `<b>${n.def.naam}</b>${n.def.titel ? `<small>${n.def.titel}</small>` : ''}`); }
+  for (const n of G.npcs) { if (!n.zichtbaar || Math.hypot(n.x - sp.pos.x, n.z - sp.pos.z) > 22) continue; plaat(n, n.pos, (n.teken ? 5.2 : 3.15) * (n.look.lang || 1), `<b>${n.def.naam}</b>${n.def.titel ? `<small>${n.def.titel}</small>` : ''}`); }
   for (const [k, p] of plaatjes) if (!gezien.has(k)) { p.remove(); plaatjes.delete(k); }
   // lijstje met quests rechts
   trackT -= dt; if (trackT <= 0) { trackT = 0.5; const l = Q.lijst(), volg = Q.gevolgd(); let html = '';
