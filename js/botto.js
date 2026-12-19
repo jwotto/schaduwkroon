@@ -46,14 +46,19 @@ export function werkBotto(dt) {
     // Botto kiest zelf een plek in de buurt: hij loopt niet aan je zij, maar blijft wel bij je
     const ver = Math.hypot(b.pos.x - sp.pos.x, b.pos.z - sp.pos.z);
     const vrij = (x, z) => { const gy = grond(x, z, sp.pos.y + 2, 3).y; return gy > -40 && Math.abs(gy - sp.pos.y) < 5 && !botstMuur(x, z, gy, 0.4) && (G.kerker || gy > -0.5); };
-    const kiesPlek = (cx, cz, r0, r1, hoek, spreid) => { for (let i = 0; i < 8; i++) { const a = hoek + rnd(-spreid, spreid), r = rnd(r0, r1), x = cx + Math.sin(a) * r, z = cz + Math.cos(a) * r; if (vrij(x, z)) return [x, z]; } return [sp.pos.x, sp.pos.z]; };
+    // staat een plek in je schootsveld (recht voor de camera, tot 14 meter)?
+    const inBeeld = (x, z) => { const dx = x - sp.pos.x, dz = z - sp.pos.z, langs = dx * Math.sin(G.cam.yaw) + dz * Math.cos(G.cam.yaw), dwars = Math.abs(dx * Math.cos(G.cam.yaw) - dz * Math.sin(G.cam.yaw)); return langs > -0.5 && langs < 14 && dwars < 1.6 + langs * 0.22; };
+    const kiesPlek = (cx, cz, r0, r1, hoek, spreid) => { let nood = null; for (let i = 0; i < 12; i++) { const a = hoek + rnd(-spreid, spreid), r = rnd(r0, r1), x = cx + Math.sin(a) * r, z = cz + Math.cos(a) * r; if (!vrij(x, z)) continue; if (!inBeeld(x, z)) return [x, z]; nood ||= [x, z]; } return nood || [sp.pos.x - Math.sin(G.cam.yaw) * 2, sp.pos.z - Math.cos(G.cam.yaw) * 2]; };
     b.plekT = (b.plekT || 0) - dt; b.plek ||= [b.pos.x, b.pos.z]; if (sp.loopt && !doel) b.plekT = Math.min(b.plekT, 0.5);
+    // sta je te richten of te vechten en staat hij (of zijn plek) voor je neus, dan gaat hij opzij
+    const mikt = sp.schietT > 0 || sp.span > 0 || sp.richt || !!doel;
+    if (mikt && S.bottoVolg && (inBeeld(b.plek[0], b.plek[1]) || inBeeld(b.pos.x, b.pos.z)) && !(b.opzijT > G.tijd)) { b.opzijT = G.tijd + 0.8; b.kant = b.kant || 1; const zijkant = G.cam.yaw + b.kant * Math.PI / 2; b.plek = kiesPlek(sp.pos.x, sp.pos.z, 3.5, 6, zijkant, 0.7); b.plekT = 2.5; }
     const plekVer = Math.hypot(b.plek[0] - sp.pos.x, b.plek[1] - sp.pos.z);
     if (!S.bottoVolg && b.blijfPos) b.plek = [b.blijfPos.x, b.blijfPos.z];
     else if (doel) {   // in een gevecht: een eigen plek, schuin naast de vijand, niet er bovenop
       if (b.plekT <= 0 || plekVer > 16 || Math.hypot(b.pos.x - doel.pos.x, b.pos.z - doel.pos.z) < 4.5 && b.plekT < 1.2) { b.plekT = rnd(1.8, 3.2); const h = Math.atan2(sp.pos.x - doel.pos.x, sp.pos.z - doel.pos.z) + (b.kant ||= Math.random() < 0.5 ? 1 : -1) * rnd(0.6, 1.2); b.plek = kiesPlek(doel.pos.x, doel.pos.z, 7, 10, h, 0.25); if (Math.random() < 0.3) b.kant *= -1; }
     } else if (sp.loopt) {   // onderweg: hij loopt mee naar waar je heen gaat, schuin voor of naast je, met wat ruimte
-      if (b.plekT <= 0 || plekVer > 9) { b.plekT = 0.6; b.zij = b.zij && Math.random() < 0.9 ? b.zij : rnd(-1, 1); const vl = Math.hypot(sp.vx || 0, sp.vz || 0) || 1, ux = (sp.vx || 0) / vl, uz = (sp.vz || 0) / vl, vx = sp.pos.x + ux * 7 - uz * b.zij * 4, vz = sp.pos.z + uz * 7 + ux * b.zij * 4; b.plek = vrij(vx, vz) ? [vx, vz] : [sp.pos.x + ux * 3, sp.pos.z + uz * 3]; }
+      if (b.plekT <= 0 || plekVer > 9) { b.plekT = 0.6; b.zij = b.zij && Math.random() < 0.9 ? b.zij : (Math.random() < 0.5 ? -1 : 1) * rnd(0.6, 1.1); const vl = Math.hypot(sp.vx || 0, sp.vz || 0) || 1, ux = (sp.vx || 0) / vl, uz = (sp.vz || 0) / vl, vx = sp.pos.x + ux * 7 - uz * b.zij * 4, vz = sp.pos.z + uz * 7 + ux * b.zij * 4; b.plek = vrij(vx, vz) ? [vx, vz] : [sp.pos.x + ux * 3, sp.pos.z + uz * 3]; }
     } else if (plekVer > 5.5 || b.plekT <= 0) {   // je staat stil: hij komt in de buurt staan en scharrelt af en toe wat rond
       b.plekT = rnd(4, 9); b.plek = kiesPlek(sp.pos.x, sp.pos.z, 2.5, 4.5, rnd(TAU), Math.PI);
     }
@@ -100,6 +105,8 @@ export function werkBotto(dt) {
   if (b.rug === undefined) b.rug = false; if (Math.cos(dh) < -0.2) b.rug = true; else if (Math.cos(dh) > 0.2) b.rug = false;
   const g = pl.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 256, 256); g.scale(0.8, 0.8);
   tekenBotto(g, { loop: b.loopt ? b.loop : -1, adem: (G.tijd * 0.45) % 1, rug: b.rug, kijk: -Math.sin(dh) * 0.8, tover: b.tover, pijn: b.pijnT > 0, neer: b.neer, dans: b.dans > 0, praat: b.praatT > 0, wijs: b.wijs > 0, lw: 5.5 });
+  { const dx = b.pos.x - camera.position.x, dz = b.pos.z - camera.position.z, cy = G.cam.yaw, langs = dx * Math.sin(cy) + dz * Math.cos(cy), dwars = Math.abs(dx * Math.cos(cy) - dz * Math.sin(cy));
+    const ervoor = langs > 0 && langs < 22 && dwars < 1.5 + langs * 0.1; b.doorzicht = lerp(b.doorzicht ?? 1, ervoor ? 0.22 : 1, Math.min(1, dt * 10)); pl.sp.material.transparent = b.doorzicht < 0.98; pl.sp.material.opacity = b.doorzicht; pl.sp.material.alphaTest = b.doorzicht < 0.98 ? 0.05 : 0.4; }
   pl.tex.needsUpdate = true; pl.sp.position.copy(b.pos); pl.sp.material.color.setHex(b.pijnT > 0.1 ? 0xff9090 : 0xffffff);
   schaduw.position.set(b.pos.x, b.pos.y + 0.06, b.pos.z);
   praatjes(dt, gevecht);
