@@ -10,7 +10,7 @@ import { sfx } from './geluid.js';
 const D = P.dorp, bij = (dx, dz) => [D[0] + dx, D[1] + dz];
 // de bewoners die je kunt bevrijden, in deze volgorde. [id, plek in de stad, wat het oplevert]
 export const BEWONERS = [
-  ['smid', bij(9.5, 12), 'De smederij gaat open: uitrusting kopen en verkopen.'], ['oma', bij(-10.5, 9.5), 'De kruidenkraam gaat open.'], ['boer', bij(-25, 52), 'De boerderij komt weer tot leven.'],
+  ['smid', bij(14.5, 10.5), 'De smederij gaat open: uitrusting kopen en verkopen.'], ['oma', bij(-10.5, 9.5), 'De kruidenkraam gaat open.'], ['boer', bij(-25, 52), 'De boerderij komt weer tot leven.'],
   ['mo1', bij(11.8, -3.6), 'Mo zet zijn kraam neer: ringen, rollen en bananen.'], ['wilma', bij(-13, -6.5), 'De keuken gaat open.'], ['borin', bij(-24.5, -17), 'Borin opent de mijn.'], ['pimpel', bij(19.5, -10.5), 'De bibliotheek gaat open.'],
   ['kai', [P.oefenveld[0] + 5, P.oefenveld[1] + 9], 'Kai helpt Meester Do op het oefenveld.'], ['zafira', bij(30, -26), 'Zafira droomt van een arena.'], ['finn', bij(27, -17), 'Finn maakt pijlen en praatjes.'], ['stina', bij(12.8, 21.6), 'Stina zorgt voor de dieren in het weitje.'],
   ['abel', bij(-25, 12), 'Abel graaft de halve stad op.'], ['layla', bij(-16, 15), 'Layla ruikt naar kruiden.'], ['daan', bij(4.8, -32.5), 'Daan houdt de wacht bij de boog.'], ['otto', bij(-7, 7.6), 'Oude Otto zit op het plein na te denken.'], ['bard', bij(1.5, -6.5), 'Bard Bas zingt bij het kampvuur. Helaas.'],
@@ -42,7 +42,7 @@ export function stadVoor() {
     brom: { lang: 0.76, breed: 1.45, buik: 1.3, neus: 1.5, wangen: true, ding: 'kroes', haarStijl: 'krullen' }, mirte: { lang: 1.1, breed: 0.88, hoed: 'bloem', hoedKleur: '#38c789', ding: 'kijker', haarStijl: 'vlechten' }, hilde: { lang: 0.8, breed: 1.35, hoed: 'hoge', hoedKleur: '#0061e0', neus: 1.3 }, noor: { hoed: 'tulband', hoedKleur: '#fff069', ding: 'zak', lang: 1.08 }, vera: { lang: 1.14, breed: 1.05, ding: 'vlag', dingKleur: '#fff069' } };
   for (const [id, u] of Object.entries(UITERLIJK)) if (NPCS[id]) NPCS[id].look = { ...NPCS[id].look, ...u };
   { const v = vlotPlek('boerderij'); NPCS.boer.p = [v.x - 5, v.z - v.d / 2 + 2.5]; NPCS.boer.y = v.y; }   // Boer Teun staat op zijn vlot
-  NPCS.wachter.p = bij(7.6, 10.2); NPCS.burgemeester.p = bij(-10.5, -11.8); NPCS.jaimy.p = bij(-3.5, -13); NPCS.mees.p = bij(-3.5, 5.5);
+  NPCS.wachter.p = bij(7, 10.8); NPCS.burgemeester.p = bij(-10.5, -11.8); NPCS.jaimy.p = bij(-3.5, -13); NPCS.mees.p = bij(-3.5, 5.5);
 }
 export function richtStadIn() {
   ding({ id: 'missiebord', x: D[0] + 5, z: D[1] + 9, model: MODEL.bord, tekst: 'Bekijk het missiebord', r: 3.4, schaal: 1.6, bots: 0.8, als: () => !G.kerker, doe: () => stuur('missiebord') });

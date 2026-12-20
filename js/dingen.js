@@ -1,5 +1,5 @@
 // Dingen die je kunt gebruiken (praten, pakken, openen), hun modellen, en schatkisten.
-import { THREE, scene, MAT, vorm, doos, cil, kegel, bol } from './render.js';
+import { THREE, scene, MAT, camera, vorm, doos, cil, kegel, bol } from './render.js';
 import { K, klem, rnd, stuur } from './basis.js';
 import { hoogte, rondToe } from './wereld.js';
 import { G, S } from './staat.js';
@@ -31,7 +31,7 @@ const M = {
   stekels: vorm([0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => [kegel(0.28, 1.3, 4, (i % 3 - 1) * 1.1, 0, (Math.floor(i / 3) - 1) * 1.1), 0xc9d2e3, 1])),
   stekelplaat: vorm([[doos(3.6, 0.12, 3.6), 0x4a4f7a, 0], ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => [cil(0.12, 0.12, 0.08, 5, (i % 3 - 1) * 1.1, 0.1, (Math.floor(i / 3) - 1) * 1.1), K.INK, 0])]),
   fakkel: vorm([[cil(0.1, 0.12, 2.2, 5), DONKER], [kegel(0.28, 0.7, 5, 0, 2.1, 0), 0xff9a3c, 1], [kegel(0.15, 0.45, 5, 0, 2.15, 0), K.ZON, 0]]),
-  portaal: vorm([[new THREE.TorusGeometry(1.7, 0.25, 6, 14).translate(0, 2.2, 0), 0x9a6bff], [cil(1.5, 1.5, 0.08, 14).rotateX(Math.PI / 2).translate(0, 2.2, 0), K.ZON, 0]]),
+  portaal: vorm([[new THREE.TorusGeometry(1.7, 0.25, 6, 20).scale(1, 1, 0.25).translate(0, 2.2, 0), 0x9a6bff, 0], [cil(1.5, 1.5, 0.04, 20).rotateX(Math.PI / 2).translate(0, 2.2, 0), K.ZON, 0]]),
   bord: vorm([[cil(0.1, 0.1, 2, 5), DONKER], [doos(1.6, 0.6, 0.12, 0, 1.6, 0), 0xd9b98a]]),
 };
 // een schatkist: eenmalig open te maken
@@ -43,4 +43,6 @@ export function kist(id, x, z, y, lvl, zeldzaam, o = {}) {
       laatVallen(v3(dd.pos.x, dd.pos.y + 0.5, dd.pos.z + 1.3), { goud: Math.round(lvl * rnd(8, 14)), items, spul: o.spul || (Math.random() < 0.5 ? [['drank' + klem(Math.ceil(lvl / 7), 1, 3), 2]] : []) }); stuur('kistOpen', id); } });
   return d;
 }
+// een portaal staat altijd plat naar je toe gekeerd, van welke kant je ook komt
+werkers.push(() => { for (const d of G.dingen) if (d.mesh && d.mesh.geometry === M.portaal && d.mesh.visible) d.mesh.rotation.y = Math.atan2(camera.position.x - d.pos.x, camera.position.z - d.pos.z); });
 export { M as MODEL };
