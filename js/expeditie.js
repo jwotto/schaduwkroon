@@ -132,7 +132,7 @@ const KAMERS = {
     const n = 3 + (c.gevaar >= 2 ? 1 : 0), stapH = 2.75, w = 5 + n * 2, h = 9;
     return { w, h, rIn: 4, rOut: 4, uitY: n * stapH, soort: 'platform', muurHoog: n * stapH + 8, teken: () => '.',
       bouw(k) {
-        for (let a = 0; a < n; a++) { const kant = a % 2 ? 6 : 2, hh = (a + 1) * stapH; k.plat(2.5 + a * 2, kant, hh, 2, 3, { rand: true }); if (a === 1 && c.gevaar >= 2) k.vijand(c.rk(c.W.schut), 2.5 + a * 2, kant, { y: k.y + hh + 0.5 }); if (c.r() < 0.3) k.raap('stof', k.cx(2.5 + a * 2), k.cz(kant), k.y + hh + 0.1); }
+        for (let a = 0; a < n; a++) { const kant = a % 2 ? 6 : 2, hh = (a + 1) * stapH; (k.route ||= []).push([k.cx(2.5 + a * 2), k.y + hh, k.cz(kant)]); k.plat(2.5 + a * 2, kant, hh, 2, 3, { rand: true }); if (a === 1 && c.gevaar >= 2) k.vijand(c.rk(c.W.schut), 2.5 + a * 2, kant, { y: k.y + hh + 0.5 }); if (c.r() < 0.3) k.raap('stof', k.cx(2.5 + a * 2), k.cz(kant), k.y + hh + 0.1); }
         k.plat(w - 2.5, 4, n * stapH, 2, 3, { rand: true });
         if (c.r() < 0.6) { k.plat(2, 4, n * stapH + 1.4, 1, 1, { rand: true, kleur: c.kl.rand, dun: true }); k.bonus(k.cx(2), k.cz(4), k.y + n * stapH + 1.5); }
         for (let a = c.ri(0, c.gevaar); a > 0; a--) k.vijand(c.rk(c.W.zwak), c.ri(2, w - 3), c.r() < 0.5 ? 1 : 7);
@@ -141,10 +141,12 @@ const KAMERS = {
   schacht(c) {
     return { w: 8, h: 7, rIn: 3, rOut: 3, uitY: 9, soort: 'platform', muurHoog: 17, teken: () => '.',
       bouw(k) {
-        const x = k.cx(3.5), z = k.cz(3);
-        platform(x, k.y + 12, z - 2.4, 12, 1.2, c.kl.muur, { h: 12, punt: false }); platform(x, k.y + 12, z + 2.4, 12, 1.2, c.kl.muur, { h: 12, punt: false });
-        platform(k.cx(6), k.y + 9, z, 4, 3.6, c.kl.plat, { h: 9, punt: false, rand: true });
-        if (c.r() < 0.5) k.bonus(x - 2, z - 2.4, k.y + 12.1);
+        // een korte, hoge schacht vlak voor de uitgang: van muur naar muur omhoog en bovenaan zo de richel op
+        const x = k.cx(4.4), z = k.cz(3);
+        platform(x, k.y + 13, z - 2.3, 6.4, 1.4, c.kl.muur, { h: 13, punt: false }); platform(x, k.y + 13, z + 2.3, 6.4, 1.4, c.kl.muur, { h: 13, punt: false });
+        platform(k.cx(6.1), k.y + 9, z, 3.6, 6.4, c.kl.plat, { h: 9, punt: false, rand: true });   // de richel sluit de schacht aan de achterkant af
+        k.route = [[k.cx(6.1), k.y + 9, z]];
+        if (c.r() < 0.5) k.bonus(x, z - 2.3, k.y + 13.1);
       } };
   },
   tunnel(c) {
@@ -180,7 +182,7 @@ const KAMERS = {
     return { w, h, rIn: 4, rOut: 4, uitY: n * stapH, soort: 'platform', muurHoog: n * stapH + 8, teken: () => '.',
       bouw(k) {
         const plekken = [[2, 2], [5, 1.5], [6.5, 4.5], [5, 7], [2.5, 6.5]];   // een wenteltrap langs de muren
-        plekken.forEach(([i, j], a) => { k.plat(i, j, (a + 1) * stapH - (a === n - 1 ? 0 : 0), 1.5, 1.5, { rand: true, dun: false }); if (a === 2 && c.r() < 0.5) k.raap('stof', k.cx(i), k.cz(j), k.y + (a + 1) * stapH + 0.1); });
+        plekken.forEach(([i, j], a) => { (k.route ||= []).push([k.cx(i), k.y + (a + 1) * stapH, k.cz(j)]); k.plat(i, j, (a + 1) * stapH - (a === n - 1 ? 0 : 0), 1.5, 1.5, { rand: true, dun: false }); if (a === 2 && c.r() < 0.5) k.raap('stof', k.cx(i), k.cz(j), k.y + (a + 1) * stapH + 0.1); });
         platform(k.cx(4.5), k.y + n * stapH, k.cz(4.5), 14, 5, c.kl.plat, { h: 0.8, punt: false, rand: true });   // de brug naar de uitgang, bovenin
         k.plat(7, 4, n * stapH, 1, 1, { rand: true });
         k.lava(n * stapH - 1.3);
@@ -236,7 +238,7 @@ export function startExpeditie(m) {
   if (S.maaltijd) { stuur('maaltijdOp', S.maaltijd); S.maaltijd = null; }   // wat je gegeten hebt werkt deze hele expeditie
   zetVanger(meshes);
   // welke kamers, in welke volgorde: vechten en platformstukken wisselen elkaar af, met halverwege een rustplek en ergens een schatkamer
-  const platform_ = ['eilanden', 'klim', 'tunnel', 'knipper', 'eilanden', 'tunnel']; if (kan('muur')) platform_.push('schacht', 'schacht'); if (m.gevaar >= 2) platform_.push('toren', 'toren', 'knipper');
+  const platform_ = ['eilanden', 'klim', 'tunnel', 'knipper', 'eilanden', 'tunnel']; if (kan('muur')) platform_.push('schacht', 'schacht'); if (m.gevaar >= 2) platform_.push('knipper'); if (m.gevaar >= 2 && kan('dubbel')) platform_.push('toren', 'toren');   // de toren vraagt om de dubbele sprong
   const rij = ['start']; let vorige = '';
   const n = m.kamers, rustOp = Math.round(n * 0.55), schatOp = c.ri(2, n - 2);
   for (let i = 1; i < n; i++) {
