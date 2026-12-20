@@ -1371,43 +1371,6 @@ function tekenHert(p, m) {
     }),
   });
 }
-// paard: gezadeld bruin paard zonder ruiter (de game zet de speler erop); loop = galop
-function tekenPaard(p, m) {
-  const MANEN = NACHT_D;
-  if (p.rug) {
-    achterDier(p, m, { kl: BRUIN, kl2: BRUIN_D, by: 172, bb: 44, bh: 46, pootDik: 10, hoef: NACHT_D, hup: 8 }, {
-      kop: () => { for (const k of [-1, 1]) vul(BRUIN, veelhoek([[128 + k * 6, 62], [128 + k * 16, 40], [128 + k * 20, 66]])); lijn([[128, 132], [128, 78]], BRUIN, 26, false); vul2(BRUIN, BRUIN_D, ovaal(128, 72, 18, 20), -4, -4); vul(MANEN, kromme([[120, 60], [128, 50], [136, 60], [134, 124], [122, 124]])); },
-      lijf: () => {   // zadel van achteren
-        vul2(KORAAL, KORAAL_D, kromme([[86, 150], [96, 124], [160, 124], [170, 150], [128, 142]]), -4, -4);
-        vul2(BRUIN_D, '#5a3a24', kromme([[106, 134], [112, 112], [144, 112], [150, 134], [128, 128]]), -3, -3);
-        for (const k of [-1, 1]) { streep([[128 + k * 44, 150], [128 + k * 48, 186]], 4, BRUIN_D, false); rand(rond(128 + k * 48, 192, 6), 3 + LW); rand(rond(128 + k * 48, 192, 6), 3, GRIJS_L); }
-      },
-      staart: () => om(128, 150, 0.12 * m.s, 1, 1, () => vul2(MANEN, INK, kromme([[118, 150], [128, 140], [138, 150], [142, 200], [132, 226], [122, 224], [114, 198]]), -3, -3)),
-    });
-    return;
-  }
-  const pad = kromme([[52, 160], [64, 126], [120, 122], [176, 122], [204, 148], [190, 186], [124, 192], [66, 188]]);
-  viervoeter(p, m, { x0: 74, x1: 182, buikY: 186, kl: BRUIN, kl2: BRUIN_D, pootDik: 10, hoef: NACHT_D, stap: 24, til: 18, hup: 9, wip: 0.07, galop: true, schaal: 0.82, dx: -6, duik: 6, kantel: 0.08, lijf: pad }, {
-    staart: () => om(60, 140, 0.25 * m.hup + 0.08 * m.ad, 1, 1, () => vul2(MANEN, INK, kromme([[62, 134], [38, 138], [24, 186], [34, 218], [46, 184], [64, 160]]), -3, -3)),
-    lijf: () => {   // dekje, zadel, singel, stijgbeugel
-      vul2(KORAAL, KORAAL_D, rechthoek(96, 116, 60, 40, 6), -4, -4);
-      streep([[126, 150], [126, 190]], 6, BRUIN_D, false);
-      vul2(BRUIN_D, '#5a3a24', kromme([[100, 124], [104, 102], [118, 112], [138, 112], [152, 100], [156, 124], [128, 132]]), -3, -3);
-      streep([[122, 128], [120, 164]], 3.5, BRUIN_D, false); rand(rond(120, 172, 7), 3 + LW); rand(rond(120, 172, 7), 3, GRIJS_L);
-    },
-    kop: () => om(186, 146, 0.3 * m.slag - 0.25 * m.terug + 0.06 * m.s + 0.1 * m.pijn, 1, 1, () => {
-      vul(MANEN, kromme([[172, 138], [176, 104], [192, 72], [204, 62], [210, 74], [198, 96], [190, 140]]));   // manen
-      lijn([[186, 150], [208, 100]], BRUIN, 26, false);
-      vul(BRUIN, veelhoek([[200, 72], [204, 46], [216, 70]]));                                               // oor
-      vul2(BRUIN, BRUIN_D, kromme([[196, 78], [214, 66], [236, 96], [250, 122], [240, 134], [224, 126], [202, 104]]), -4, -4);
-      streep([[210, 84], [232, 122]], 3.5, KORAAL, false); streep([[222, 102], [242, 108]], 3.5, KORAAL, false);   // hoofdstel
-      streep([[226, 122], [176, 132], [150, 122]], 3, BRUIN_D);                                                // teugel naar het zadel
-      vlak(INK, ovaal(244, 124, 2.5, 3.5));
-      if (m.dicht) streep([[212, 90], [222, 92]], dun(), INK, false); else { vlak(INK, rond(217, 91, 4.5)); vlak(CREAM, rond(216, 89.5, 1.5)); }
-      vul(MANEN, kromme([[202, 70], [212, 64], [220, 82], [210, 88]]), dun());                                 // lok voor het oog
-    }),
-  });
-}
 
 // ==== MEER MONSTERS HIERBOVEN ====
 
@@ -1460,6 +1423,5 @@ export const MONSTERS = {
   kip: maak(0.9, 0.9, tekenKip),
   konijn: maak(0.9, 0.9, tekenKonijn),
   hert: maak(2.0, 2.0, tekenHert),
-  paard: maak(2.6, 2.6, tekenPaard),
   // ==== MEER SLEUTELS ====
 };

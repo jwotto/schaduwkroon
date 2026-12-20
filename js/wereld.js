@@ -1,41 +1,23 @@
 // De wereld: hoogtekaart, grond in stukken, bomen en rotsen, botsingen, platforms en kerkers (dungeons).
 import { THREE, scene, MAT, MAT_GROND, verf, rand_, samen, vorm, doos, cil, kegel, bol, schaduw, uniforms, ZICHT, grof } from './render.js';
 import { K, TAU, klem, lerp, glad, ruis, ruisF, hash2, zaad, tint } from './basis.js';
-import { WERELD, ZONES, WEGEN, VLAKTES, VIJVERS } from './plekken.js';
+import { WERELD, LAND, WEGEN, VLAKTES, VIJVERS } from './plekken.js';
 
 export const CEL = 2, N = WERELD * 2 / CEL + 1, STUK = 24, STUKKEN = (N - 1) / STUK;   // stuk = 48 m
 const H = new Float32Array(N * N);        // hoogte per roosterpunt
 const MASK = new Uint8Array(N * N);       // 1 = weg, 2 = vlakte (geen bomen)
 const KERKER_X = 600;                     // voorbij deze x liggen de kerkers (los van het eiland)
-export const kerkerGebieden = [];         // { minX, maxX, minZ, maxZ, zone }
+export const kerkerGebieden = [];         // { minX, maxX, minZ, maxZ, lucht, y }
 
-ZONES.forEach((z, i) => uniforms.uZone.value[i].set(z.c[0], z.c[1], z.R));
+uniforms.uZone.value.set(LAND.c[0], LAND.c[1], LAND.R);
 
-// ------------------------------------------------------------------ gebieden
-export function zoneOp(x, z) {
-  if (x > KERKER_X) { for (const k of kerkerGebieden) if (x >= k.minX && x <= k.maxX && z >= k.minZ && z <= k.maxZ) return k.zone; return 0; }
-  let best = 9, nr = 0;
-  for (let i = 0; i < ZONES.length; i++) { const zo = ZONES[i], d = Math.hypot(x - zo.c[0], z - zo.c[1]) / zo.R; if (d < best) { best = d; nr = i; } }
-  return nr;
-}
-export function kust(x, z) { let best = 9; for (const zo of ZONES) best = Math.min(best, Math.hypot(x - zo.c[0], z - zo.c[1]) / zo.R); return best; }
-
-const VORM = [
-  (x, z) => 3.6 + (ruisF(x / 60, z / 60) - 0.5) * 9,
-  (x, z) => 5 + (ruisF(x / 44 + 9, z / 44) - 0.5) * 13,
-  (x, z) => { const r = 1 - Math.abs(2 * ruisF(x / 78 + 3, z / 78 + 7, 3) - 1); return 13 + Math.pow(r, 1.6) * 44 + ruisF(x / 17, z / 17, 2) * 5 + 16 * glad(115, 25, Math.hypot(x + 30, z + 120)); },
-  (x, z) => 3.6 + (Math.sin(x / 13 + ruis(x / 40, z / 40) * 5) + 1) * 1.7 + (ruisF(x / 55 + 30, z / 55) - 0.5) * 9,
-  (x, z) => 6.5 + (ruisF(x / 34 + 50, z / 34 + 20) - 0.5) * 15,
-];
+// ------------------------------------------------------------------ de vorm van het land
+// hoe ver van het midden van het land (1 = de rand)
+export const kust = (x, z) => Math.hypot(x - LAND.c[0], z - LAND.c[1]) / LAND.R;
+const landVorm = (x, z) => 3.6 + (ruisF(x / 60, z / 60) - 0.5) * 9;
 function ruweHoogte(x, z) {
-  let som = 0, w = 0, dmin = 9;
-  for (let i = 0; i < ZONES.length; i++) {
-    const zo = ZONES[i], d = Math.hypot(x - zo.c[0], z - zo.c[1]) / zo.R; dmin = Math.min(dmin, d);
-    const g = Math.max(0, 1.12 - d); if (g <= 0) continue;
-    const gg = g * g * g * g; som += gg * VORM[i](x, z); w += gg;
-  }
-  const land = w > 0 ? som / w : 0;
-  return lerp(-7, land, glad(1.07, 0.87, dmin + (ruis(x / 30, z / 30) - 0.5) * 0.07));
+  const d = kust(x, z), land = d < 1.12 ? landVorm(x, z) : 0;
+  return lerp(-7, land, glad(1.07, 0.87, d + (ruis(x / 30, z / 30) - 0.5) * 0.07));
 }
 
 // ------------------------------------------------------------------ hoogtekaart bouwen (één keer bij de start)
@@ -208,15 +190,10 @@ const los = [];   // kerker-geometrie
 export function bouwLos() { if (!los.length) return; const m = new THREE.Mesh(samen(los.splice(0)), MAT); m.matrixAutoUpdate = false; m.frustumCulled = false; scene.add(m); if (vanger) vanger.push(m); }
 const gc = new THREE.Color();
 function kleurVan(x, z, h, ny, mask, cel) {
-  const dz = (ruis(x / 9, z / 9) - 0.5) * 0.09;
-  let best = 9, nr = 0;
-  for (let i = 0; i < ZONES.length; i++) { const zo = ZONES[i], d = Math.hypot(x - zo.c[0], z - zo.c[1]) / zo.R + (i % 2 ? dz : -dz); if (d < best) { best = d; nr = i; } }
-  const zo = ZONES[nr];
+  const zo = LAND;
   if (h < 0.9) return zo.strand;
   if (mask === 1) return zo.weg;
   if (ny < 0.62) return zo.rots;
-  if (zo.sneeuw && h > zo.sneeuw + (ruis(x / 12, z / 12) - 0.5) * 10) return cel ? K.CREAM : 0xe6ecff;
-  if (nr === 2 && h < 22) return cel ? 0x6fae8a : 0x68a582;   // dalen in de bergen zijn nog groen
   return zo.gras[cel];
 }
 function bouwStuk(ci, cj) {
@@ -260,49 +237,28 @@ const SPUL = {
   struik: v => sjabloon('struik', v, () => vorm([[bol(0.95, 0, 0, 0.55, 0).scale(1.2, 0.8, 1.1), [0x2fae72, 0x279a64, 0x49cf93][v % 3]]])),
   bloem: v => sjabloon('bloem', v, () => samen([verf(cil(0.05, 0.05, 0.5, 4), 0x279a64), verf(bol(0.2, 0, 0, 0.6, 0), [K.KORAAL, K.ZON, K.CREAM, K.BUBBLEGUM][v % 4])])),
   rots: v => sjabloon('rots', v, r => vorm([[bol(1, 0, 0, 0.45, 0).scale(1 + r() * 0.6, 0.7 + r() * 0.5, 1 + r() * 0.5).rotateY(r() * 6), 0x8f8a7a]])),
-  den: v => sjabloon('den', v, () => vorm([[cil(0.3, 0.42, 1.8, 6), DONKERBRUIN], [kegel(2.1, 2.6, 7, 0, 1.4, 0), 0x176b52], [kegel(1.6, 2.4, 7, 0, 3.0, 0), 0x1b7a5e], [kegel(1.05, 2.2, 7, 0, 4.6, 0), 0x1f8a6a]])),
-  grotezwam: v => sjabloon('grotezwam', v, () => vorm([[cil(0.35, 0.5, 2.0, 7), K.CREAM], [new THREE.SphereGeometry(1.5, 8, 4, 0, TAU, 0, Math.PI / 2).translate(0, 1.9, 0), [K.KORAAL, K.BUBBLEGUM, 0x9a6bff][v % 3]]])),
-  stronk: v => sjabloon('stronk', v, () => vorm([[cil(0.6, 0.75, 0.8, 7), DONKERBRUIN], [cil(0.5, 0.5, 0.06, 7, 0, 0.8, 0), 0xd9b98a, 0]])),
-  dodeboom: v => sjabloon('dodeboom', v, () => vorm([[cil(0.22, 0.4, 3.4, 5), 0x3a3550], [cil(0.1, 0.16, 1.6, 4).rotateZ(0.9).translate(0.5, 2.6, 0), 0x3a3550], [cil(0.08, 0.14, 1.3, 4).rotateZ(-0.8).translate(-0.45, 2.1, 0.1), 0x3a3550]])),
-  kristal: v => sjabloon('kristal', v, () => vorm([[new THREE.OctahedronGeometry(0.7).scale(0.7, 1.9, 0.7).translate(0, 1.0, 0), [K.BLAUW, K.BUBBLEGUM, 0x7ad7ff][v % 3]], [new THREE.OctahedronGeometry(0.45).scale(0.7, 1.7, 0.7).rotateZ(0.5).translate(0.6, 0.6, 0.2), [0x7ad7ff, K.CREAM, K.BLAUW][v % 3]]])),
-  bergrots: v => sjabloon('bergrots', v, r => vorm([[bol(1.4, 0, 0, 0.7, 0).scale(1 + r() * 0.8, 0.9 + r() * 0.9, 1 + r() * 0.6).rotateY(r() * 6), [0x666e9e, 0x7d86b8][v % 2]]])),
-  cactus: v => sjabloon('cactus', v, () => vorm([[cil(0.4, 0.45, 2.6, 7), 0x2f9e6a], [cil(0.24, 0.24, 1.1, 6, 0.75, 1.3, 0), 0x2f9e6a], [cil(0.24, 0.24, 0.5, 6).rotateZ(Math.PI / 2).translate(0.5, 1.4, 0), 0x2f9e6a], ...(v % 2 ? [[cil(0.22, 0.22, 0.9, 6, -0.7, 0.9, 0), 0x2f9e6a], [bol(0.2, 0, 0, 2.75, 0), K.BUBBLEGUM]] : [])])),
-  palm: v => sjabloon('palm', v, () => vorm([[cil(0.22, 0.34, 4.4, 6).rotateZ(0.12), 0xb07a48], ...[0, 1, 2, 3, 4].map(i => [kegel(0.5, 2.6, 4).rotateZ(1.25).rotateY(i * TAU / 5).translate(-0.3, 4.2, 0), 0x2fae72])])),
-  zuil: v => sjabloon('zuil', v, r => vorm([[cil(0.55, 0.6, 1.6 + r() * 3, 8), 0xe6b877], [doos(1.5, 0.3, 1.5), 0xd9a55f]])),
-  zandrots: v => sjabloon('zandrots', v, r => vorm([[bol(1.2, 0, 0, 0.6, 0).scale(1 + r(), 0.8 + r() * 1.2, 1 + r() * 0.5).rotateY(r() * 6), 0xd08a4e]])),
-  ijspunt: v => sjabloon('ijspunt', v, r => vorm([[kegel(0.7, 2.4 + r() * 2.2, 5), 0x3a2f5a], [kegel(0.4, 1.4, 5, 0.6, 0, 0.3), 0x54407a]])),
-  speaker: v => sjabloon('speaker', v, () => vorm([[doos(1.1, 1.5, 0.35).rotateZ(v % 2 ? 0.12 : -0.06).rotateY(v), 0x8d93a6], [cil(0.55, 0.55, 0.35, 8).rotateX(Math.PI / 2).translate(0, 1.5, 0).rotateZ(v % 2 ? 0.12 : -0.06).rotateY(v), 0x8d93a6]])),
-  schuim: v => sjabloon('schuim', v, () => vorm([[bol(0.42, 0, 0, 0.35, 0), K.CREAM], [cil(0.1, 0.1, 1.3, 5).rotateZ(1.4).translate(0.5, 0.15, 0.4), K.CREAM], [cil(0.1, 0.1, 1.1, 5).rotateZ(1.5).rotateY(1.2).translate(-0.4, 0.12, 0.5), K.CREAM]])),
 };
-const BOTS = { boom: 0.5, bloesem: 0.5, den: 0.5, rots: 0.9, grotezwam: 0.5, stronk: 0.7, dodeboom: 0.4, kristal: 0.8, bergrots: 1.3, cactus: 0.5, palm: 0.4, zuil: 0.7, zandrots: 1.2, ijspunt: 0.7, speaker: 0.6 };
-// per gebied: [soort, kans], dichtheid = afstand tussen kandidaten
-const BEGROEIING = [
-  { stap: 7, kans: 0.5, wat: [['boom', 5], ['bloesem', 1.2], ['struik', 3], ['bloem', 6], ['rots', 1]] },
-  { stap: 5.5, kans: 0.72, wat: [['den', 8], ['grotezwam', 1.6], ['stronk', 1], ['struik', 2], ['rots', 1], ['boom', 1]] },
-  { stap: 8, kans: 0.42, wat: [['bergrots', 5], ['kristal', 1], ['den', 2], ['dodeboom', 0.6], ['rots', 2]] },
-  { stap: 9, kans: 0.36, wat: [['cactus', 4], ['zandrots', 3], ['zuil', 0.7], ['palm', 0.4], ['rots', 0.5]] },
-  { stap: 8, kans: 0.42, wat: [['ijspunt', 4], ['dodeboom', 2], ['speaker', 1.2], ['schuim', 1.2], ['bergrots', 1]] },
-];
+const BOTS = { boom: 0.5, bloesem: 0.5, rots: 0.9 };
+// wat er groeit: [soort, kans]; stap = afstand tussen kandidaten
+const BEGROEIING = { stap: 7, kans: 0.5, wat: [['boom', 5], ['bloesem', 1.2], ['struik', 3], ['bloem', 6], ['rots', 1]] };
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), s4 = new THREE.Vector3(), p4 = new THREE.Vector3(), OP = new THREE.Vector3(0, 1, 0);
 export const leegtes = [];   // [x, z, r]: hier geen bomen (kampen, arena's, spawnplekken)
 function plantStuk(ci, cj) {
   const uit = [], x0 = ci * STUK * CEL - WERELD, z0 = cj * STUK * CEL - WERELD, L = STUK * CEL;
-  for (const stap of [5.5, 7, 8, 9]) {
+  { const B = BEGROEIING, stap = B.stap;
     for (let gx = Math.ceil(x0 / stap); gx * stap < x0 + L; gx++) for (let gz = Math.ceil(z0 / stap); gz * stap < z0 + L; gz++) {
       const x = gx * stap + (hash2(gx * 3 + 1, gz) - 0.5) * stap * 0.8, z = gz * stap + (hash2(gx, gz * 5 + 2) - 0.5) * stap * 0.8;
       if (eiland && H[idx(klem(Math.round(naarRooster(x)), 0, N - 1), klem(Math.round(naarRooster(z)), 0, N - 1))] < 1.2) continue;   // geen bomen in zee of op het strand
-      const nr = zoneOp(x, z), B = BEGROEIING[nr]; if (B.stap !== stap) continue;
-      const dichtheid = B.kans * (0.45 + ruis(x / 38 + nr * 7, z / 38) * 1.1);
+      const dichtheid = B.kans * (0.45 + ruis(x / 38, z / 38) * 1.1);
       if (hash2(gx * 7 + 3, gz * 11 + 5) > dichtheid) continue;
       const h = hoogte(x, z); if (h < 1.1 || masker(x, z) || steilheid(x, z) > 0.75) continue;
       if (leegtes.some(l => Math.hypot(x - l[0], z - l[1]) < l[2])) continue;
       let t = hash2(gx * 13, gz * 17) * B.wat.reduce((s, w) => s + w[1], 0), soort = B.wat[0][0];
       for (const [n, w] of B.wat) { if (t < w) { soort = n; break; } t -= w; }
-      if (nr === 2 && h > 40 && (soort === 'den' || soort === 'rots')) soort = 'bergrots';
       const v = Math.floor(hash2(gx, gz) * 3), sch = 0.8 + hash2(gx * 2, gz * 3) * 0.6;
       q4.setFromAxisAngle(OP, hash2(gx * 5, gz * 7) * TAU); s4.setScalar(sch); p4.set(x, h - 0.08, z);
       uit.push(SPUL[soort](v).clone().applyMatrix4(m4.compose(p4, q4, s4)));
-      if (BOTS[soort] && !st_bots.has(gx * 100003 + gz * 7 + stap)) { st_bots.add(gx * 100003 + gz * 7 + stap); rondToe(x, z, BOTS[soort] * sch, h + (soort === 'rots' || soort === 'stronk' ? 1 : 3)); }
+      if (BOTS[soort] && !st_bots.has(gx * 100003 + gz * 7 + stap)) { st_bots.add(gx * 100003 + gz * 7 + stap); rondToe(x, z, BOTS[soort] * sch, h + (soort === 'rots' ? 1 : 3)); }
     }
   }
   return uit;
@@ -326,7 +282,7 @@ const wolken = new THREE.Group(); scene.add(wolken);
   for (let i = 0; i < 16; i++) { const m = new THREE.Mesh(wolk(), new THREE.MeshBasicMaterial({ vertexColors: true })); m.position.set((r() - 0.5) * 700, 95 + r() * 40, (r() - 0.5) * 700); m.userData.v = 1 + r() * 2; wolken.add(m); }
 }
 const luchtDoel = new THREE.Color(), GRIJS = new THREE.Color(0x8d93a6);
-export const grijs = [0, 0, 0, 0, 0];    // doelwaarde per gebied (1 = verstomd); de echte waarde schuift er rustig naartoe
+export const grijs = [0];    // hoe grauw de stad is (1 = helemaal); de echte waarde schuift er rustig naartoe
 export let zichtFactor = grof ? 0.72 : 1;
 
 // elke beeldje: stukken land bouwen/tonen, lucht kleuren, platforms bewegen
@@ -347,9 +303,8 @@ export function werkWereld(cam, speler, dt, tijd, kerkerLucht) {
   for (const w of wolken.children) { w.position.x += w.userData.v * dt; if (w.position.x > 400) w.position.x = -400; }
   wolken.visible = cam.x < KERKER_X;
   // lucht: kleur van het gebied, grijzer zolang het verstomd is
-  const nr = zoneOp(speler.x, speler.z);
-  for (let i = 0; i < 5; i++) uniforms.uGrijs.value[i] += klem(grijs[i] - uniforms.uGrijs.value[i], -dt * 0.4, dt * 0.4);
-  luchtDoel.setHex(kerkerLucht ?? ZONES[nr].lucht); if (kerkerLucht == null) luchtDoel.lerp(GRIJS, uniforms.uGrijs.value[nr] * 0.6);
+  uniforms.uGrijs.value += klem(grijs[0] - uniforms.uGrijs.value, -dt * 0.4, dt * 0.4);
+  luchtDoel.setHex(kerkerLucht ?? LAND.lucht); if (kerkerLucht == null) luchtDoel.lerp(GRIJS, uniforms.uGrijs.value * 0.6);
   scene.background.lerp(luchtDoel, Math.min(1, dt * 1.6));
   for (const b of bewegers) if (b.werk) b.werk(b, tijd, dt);
 }
@@ -405,7 +360,7 @@ export function bouwKerker(def) {
     : verf(doos(T, 1.2, T, x, oy - 1.2, z), (t, m, n) => n.y > 0.5 ? kl.vloer[c] : tint(kl.vloer[c], 0.7), true));
   if (muur.length) { const m = samen(muur); delen.push(verf(m.clone(), (t, mm, n) => n.y > 0.5 ? kl.rand : kl.muur)); delen.push(rand_(m, 1.5)); }
   const mesh = new THREE.Mesh(samen(delen), MAT); mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; scene.add(mesh);
-  const gebied = { exp: !!vanger, minX: ox - 20, maxX: ox + rijen[0].length * T + 20, minZ: oz - 20, maxZ: oz + rijen.length * T + 20, zone: def.zone, lucht: def.lucht, y: oy, mesh, naam: def.naam };
+  const gebied = { exp: !!vanger, minX: ox - 20, maxX: ox + rijen[0].length * T + 20, minZ: oz - 20, maxZ: oz + rijen.length * T + 20, lucht: def.lucht, y: oy, mesh, naam: def.naam };
   kerkerGebieden.push(gebied);
   return { merken, gebied, y: oy, T };
 }

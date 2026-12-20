@@ -1,8 +1,8 @@
 // Alles op het scherm: balken, kruisje, kaartje, tas, vaardighedenboom, quests, winkels, praten.
 import { THREE, camera } from './render.js';
 import { K, HEX, TAU, klem, stuur, op, hoekVerschil, hex } from './basis.js';
-import { hoogte, zoneOp, kerkerGebieden } from './wereld.js';
-import { ZONES, WERELD, P, WEGEN } from './plekken.js';
+import { hoogte, kerkerGebieden } from './wereld.js';
+import { LAND, WERELD, P, WEGEN } from './plekken.js';
 import { boekRang, BOEK_TRAP, KOP_TRAP, kopRang, RIJ_EIS, heeftVorige, haalVorigeTerug } from './staat.js';
 import { G, S, T, stats, bewaar, kanTalent, kiesTalent, wisTalenten, puntenInTak, trekAan, uitTas, inTas, isBeter, score, TAS_MAX, instel, bewaarInstel, telSpul } from './staat.js';
 import { VIJAND } from './data.js';
@@ -36,7 +36,7 @@ const ICOON = {
   benen: L('M6 3 H18 L19 21 H13.5 L12 10 L10.5 21 H5 Z M6 7 H18'), voeten: L('M7 3 H13 V13 L20 16 Q21 20 19 20 H7 Z M7 16 H14'), ring: L('M12 9 a6 6 0 1 0 0.01 0 Z M9 9 L10 4 H14 L15 9'), staf: L('M6 21 L16 7 M14 4 a3 3 0 1 0 5 3 a3 3 0 0 0 -5 -3'),
   munt: L('M12 4 a8 8 0 1 0 0.01 0 Z M12 8 V16 M9.5 10 Q12 8 14.5 10 M9.5 14 Q12 16 14.5 14'), banaan: L('M5 5 Q6 18 19 19 Q21 19 20 17 Q11 15 8 4 Q6 3 5 5 Z'), rol: L('M6 5 H18 V19 H6 Z M4 5 H8 M4 19 H8 M16 5 H20 M16 19 H20 M9 9 H15 M9 13 H15'),
   spring: L('M12 20 V5 M5 12 L12 5 L19 12'), rolI: L('M19 12 a7 7 0 1 1 -7 -7 M12 2 l3 3 l-3 3 M5 20 H19'), hand: L('M12 21 V9 M12 9 L8 13 M12 9 L16 13 M5 5 H19'), ster: V('M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21.5 L12 17.5 L5.5 21.5 L7.5 14 L2 9.5 L9 9 Z'),
-  hart: V('M12 21 Q2 13 4 7 Q6 3 9.5 4.5 Q11.5 5.5 12 7.5 Q12.5 5.5 14.5 4.5 Q18 3 20 7 Q22 13 12 21 Z'), paard: L('M5 21 V13 Q5 8 10 8 L14 3 L18 5 L20 10 L17 11 L16 9 Q14 13 15 21 M9 21 V15'), vol: L('M4 9 V4 H9 M20 9 V4 H15 M4 15 V20 H9 M20 15 V20 H15'),
+  hart: V('M12 21 Q2 13 4 7 Q6 3 9.5 4.5 Q11.5 5.5 12 7.5 Q12.5 5.5 14.5 4.5 Q18 3 20 7 Q22 13 12 21 Z'), vol: L('M4 9 V4 H9 M20 9 V4 H15 M4 15 V20 H9 M20 15 V20 H15'),
   rommel: L('M5 9 L12 4 L19 9 L17 20 H7 Z M9 12 L15 16 M15 12 L9 16'), robot: L('M6 8 H18 V17 H6 Z M12 8 V4 M9 12 h1.5 M13.5 12 h1.5 M9 15 H15') + V('M12 2 a1.6 1.6 0 1 0 0.01 0 Z'),
 };
 const svg = (naam, kleur) => `<svg viewBox="0 0 24 24" style="color:${kleur || 'var(--ink)'}">${ICOON[naam] || ICOON.ster}</svg>`;
@@ -166,8 +166,8 @@ let kaartBeeld = null;
 export function maakKaartBeeld() {
   const n = 360, cv = document.createElement('canvas'); cv.width = cv.height = n; const g = cv.getContext('2d'), img = g.createImageData(n, n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const x = (i + 0.5) / n * 2 * WERELD - WERELD, z = (j + 0.5) / n * 2 * WERELD - WERELD, h = hoogte(x, z), zo = ZONES[zoneOp(x, z)];
-    let kl = h < -0.3 ? 0x0061e0 : h < 0.9 ? zo.strand : zo.sneeuw && h > zo.sneeuw ? 0xfffefb : zo.gras[(i + j) % 2];
+    const x = (i + 0.5) / n * 2 * WERELD - WERELD, z = (j + 0.5) / n * 2 * WERELD - WERELD, h = hoogte(x, z), zo = LAND;
+    let kl = h < -0.3 ? 0x0061e0 : h < 0.9 ? zo.strand : zo.gras[(i + j) % 2];
     const sch = h < -0.3 ? 1 : klem(1 + (hoogte(x - 3, z - 3) - h) * 0.06, 0.72, 1.18), o = (j * n + i) * 4;
     img.data[o] = Math.min(255, ((kl >> 16) & 255) * sch); img.data[o + 1] = Math.min(255, ((kl >> 8) & 255) * sch); img.data[o + 2] = Math.min(255, (kl & 255) * sch); img.data[o + 3] = 255;
   }
@@ -228,17 +228,9 @@ function winkelScherm(n, gekozen) {
 // ------------------------------------------------------------------ praten met dorpelingen (kaart onderin)
 op('dialoog', d => {
   sluit(true); open = 'dialoog'; G.pauze = true; document.body.classList.add('menu'); laatLos();
-  const box = $('dialoog'), n = d.n, q = d.quest; let gekozen = d.keuze ? 0 : null; box.classList.remove('verborgen');
+  const box = $('dialoog'), n = d.n; const gekozen = null; box.classList.remove('verborgen');
   const k = kaartEl('', `<canvas width="208" height="260"></canvas><h1>${n.def.naam}<small>${n.def.titel || ''}</small></h1><p class="dtekst">${d.tekst}</p>`); box.innerHTML = ''; box.appendChild(k);
   const cv = k.querySelector('canvas'), g = cv.getContext('2d'); g.scale(208 / 128, 260 / 160); g.translate(-64, -40); tekenMens(g, n.look, { loop: -1, adem: 0.2, praat: true, lw: 5 });
-  if (q) { const g_ = q.geef || {}, dq = el('div', 'dquest');
-    dq.innerHTML = `<b>${q.naam}</b> <small>level ${q.lvl}</small>${d.soort === 'nieuw' ? `<ul>${q.doel.map(dd => `<li>${dd.tekst}${dd.n > 1 ? ' (' + dd.n + ')' : ''}</li>`).join('')}</ul>` : ''}<div class="beloning"><small><b>Beloning</b></small></div>`;
-    const bl = dq.querySelector('.beloning'), tekst = [];
-    if (g_.goud) tekst.push(`<span class="goud">${g_.goud}</span>`); for (const [s, a] of g_.spul || []) tekst.push(`${a}x ${SPUL[s].naam}`); if (g_.rol) tekst.push('<b class="z3">Rol der Wijsheid</b>'); if (g_.paard) tekst.push('<b class="z3">Een paard</b>'); if (g_.scherf) tekst.push('<b class="z4">Scherf van de Zonnekroon</b>');
-    if (g_.uniek || g_.item) tekst.push('<b class="z2">een bijzonder voorwerp</b>'); if (g_.keuze && d.soort === 'nieuw') tekst.push('keuze uit ' + g_.keuze.length + ' voorwerpen');
-    bl.innerHTML += tekst.map(t => `<span>${t}</span>`).join(' · ');
-    if (d.keuze) { const rij = el('div', 'rij', '<small>Kies er één</small>'); rij.style.justifyContent = 'flex-start'; const inf = el('div', 'info'); d.keuze.forEach((it, i) => { const b = dingKnop(it); b.onclick = () => { gekozen = i; rij.querySelectorAll('.ding').forEach(x => x.classList.remove('gekozen')); b.classList.add('gekozen'); inf.innerHTML = itemInfo(it); }; rij.appendChild(b); if (!i) setTimeout(() => b.click(), 0); }); dq.appendChild(rij); dq.appendChild(inf); }
-    k.appendChild(dq); }
   const op_ = el('div', 'dopties'); d.opties.forEach((o, i) => { const b = el('button', 'knop' + (o.hoofd ? '' : ' twee'), o.t + (heeftTouch ? '' : ` <kbd>${i + 1}</kbd>`)); if (o.hoofd || i === 0) b.dataset.eerst = 1; b.onclick = () => { sluit(true); o.f(gekozen); if (open === null && G.modus === 'spel' && !heeftTouch) vraagVast(); }; op_.appendChild(b); }); k.appendChild(op_);
   if (I.soort === 'pad') setTimeout(() => op_.querySelector('.knop')?.focus(), 30);
   n.praat = G.tijd + 2; n.vers = true;

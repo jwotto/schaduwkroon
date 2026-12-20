@@ -269,7 +269,7 @@ export function startExpeditie(m) {
       else s += rand ? '#' : def.teken ? def.teken(i, j) : '.'; }
       kaart.push(s); }
     const X0 = ox, Z0 = oz, Y0 = y;   // vast voor deze kamer (ox, oz en y lopen door naar de volgende)
-    const B = bouwKerker({ x: X0, z: Z0, y: Y0, kaart, kleuren: c.kl, zone: 9, lucht: c.kl.lucht, naam: m.naam, muurHoog: MH });
+    const B = bouwKerker({ x: X0, z: Z0, y: Y0, kaart, kleuren: c.kl, lucht: c.kl.lucht, naam: m.naam, muurHoog: MH });
     const k = { nr, soort: def.soort, type: soort, def, ox: X0, oz: Z0, y: Y0, w, h, vijanden: [], wacht: [], actief: false, schoon: !def.slot, deuren: [],
       cx: i => X0 + i * TG + TG / 2, cz: j => Z0 + j * TG + TG / 2,
       // een blok van tegel tot tegel, bovenkant op hoogte hh
@@ -311,7 +311,7 @@ export function startExpeditie(m) {
       g.globalAlpha = k.actief ? 1 : 0.35; g.fillStyle = '#fffefb'; if (k.def.rOut >= 0) g.fillRect((k.ox + (k.w - 1) * TG - sp_.pos.x) * sch, (k.cz(k.def.rOut) - 1.6 - sp_.pos.z) * sch, 2 * TG * sch, 3.2 * sch); }
     g.globalAlpha = 1; };
   G.kerker = 'expeditie'; G.vastDoel = null; G.baas = null; wisGevaren(); wisProjectielen(); wisVijanden();
-  zetSpeler(eerste.cx(3), eerste.cz(3), OY); G.botto.pos.set(eerste.cx(3) - 1.5, OY, eerste.cz(3) + 1.5); G.cam.yaw = Math.PI / 2; G.cam.pitch = 0.3; sp.paard = false; sp.hp = sp.stats.maxLeven;
+  zetSpeler(eerste.cx(3), eerste.cz(3), OY); G.botto.pos.set(eerste.cx(3) - 1.5, OY, eerste.cz(3) + 1.5); G.cam.yaw = Math.PI / 2; G.cam.pitch = 0.3; sp.hp = sp.stats.maxLeven;
   if (G.botto.neer) { G.botto.neer = false; G.botto.hp = G.botto.maxHp; }
   herreken(); sp.hp = sp.stats.maxLeven; sfx('portaal'); stuur('kerkerIn', 'expeditie', kerkers.expeditie); stuur('expeditieStart', m); bewaar();
   cameraNu();

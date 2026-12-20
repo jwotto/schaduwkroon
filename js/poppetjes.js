@@ -37,7 +37,6 @@ export function tekenMens(g, o, p) {
   for (let i = 0; i < 2; i++) {
     const s = i ? 1 : -1, til = loopt ? Math.max(0, Math.sin(f + i * Math.PI)) : 0;
     let v = [128 + s * 22 * breed + lean * 0.3 + (loopt ? kijk * Math.cos(f + i * Math.PI) * 16 : 0), 300 - til * 22 - spr * (24 + i * 8)];
-    if (p.zit) v = [128 + s * 30, 286];
     voeten.push(v);
     const heup = [romp[0] + s * 17 * breed, romp[1] + 40];
     lijn(heup, [(heup[0] + v[0]) / 2 + s * (4 + til * 8 + spr * 12 + zak * 30), (heup[1] + v[1]) / 2 - 4], [v[0], v[1] - 8], broek, 24 * breed);

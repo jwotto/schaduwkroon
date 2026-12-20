@@ -134,8 +134,6 @@ op('bliksem', (van, naar) => { const pts = []; for (let i = 0; i <= 6; i++) { co
   const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), schichtMat); scene.add(l); schichten.push([l, 0.14]); });
 // ijsstraal van de magiër
 const straal = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1, 5).rotateX(Math.PI / 2).translate(0, 0, 0.5), new THREE.MeshBasicMaterial({ color: 0x9fd8ff })); straal.visible = false; scene.add(straal);
-// het paard onder de speler
-let paard = null;
 
 // ------------------------------------------------------------------ de lus
 let vorige = performance.now();
@@ -152,7 +150,7 @@ function lus() {
     if (nam('praat') && !schermOpen()) chatOpen();
   }
   if (!schermOpen()) { padMenu(0); }
-  if (schermOpen()) { padMenu(dt); for (const k of ['buk', 'vast', 'spring', 'rol', 'gebruik', 'v1', 'v2', 'v3', 'v4', 'ult', 'drank', 'paard', 'markeer', 'bottoStand', 'bottoVolg']) I.druk[k] = false; }
+  if (schermOpen()) { padMenu(dt); for (const k of ['buk', 'vast', 'spring', 'rol', 'gebruik', 'v1', 'v2', 'v3', 'v4', 'ult', 'drank', 'markeer', 'bottoStand', 'bottoVolg']) I.druk[k] = false; }
   if (!G.pauze) tik(dt);
   else werkEffecten(0);
   for (let i = schichten.length - 1; i >= 0; i--) { schichten[i][1] -= dt; if (schichten[i][1] <= 0) { scene.remove(schichten[i][0]); schichten[i][0].geometry.dispose(); schichten.splice(i, 1); } }
@@ -173,25 +171,12 @@ function tik(dt) {
     // uitleg in het begin
     if (tipT) { tipT += dt; for (const t of TIPS) if (!t[2] && tipT > t[0]) { t[2] = true; banier(...t[1](), 4.2); } if (tipT > 20) tipT = 0; }
     bewaarT -= dt; if (bewaarT <= 0) { bewaarT = 15; if (!sp.dood) { const p = G.kerker ? null : [sp.veilig.x, sp.veilig.y, sp.veilig.z]; if (p) S.pos = p; bewaar(); } }
-    // straal en paard
+    // de richtstraal
     straal.visible = !!sp.straal && !sp.dood; if (straal.visible) { straal.position.set(sp.pos.x, sp.pos.y + 1.6, sp.pos.z); straal.lookAt(G.richt.punt); straal.scale.set(1, 1, Math.min(26, G.richt.punt.distanceTo(straal.position))); }
-    if (sp.paard && !paard) maakPaard(); if (paard) { paard.sp.visible = sp.paard; if (sp.paard) werkPaard(dt); }
   // waar staat de speler op het scherm? (voor het stippelen van wat ervoor staat)
   { const pr = renderer.getPixelRatio(); tmpV.set(sp.pos.x, sp.pos.y + 1.2, sp.pos.z).project(camera); uniforms.uSp.value.set((tmpV.x * 0.5 + 0.5) * innerWidth * pr, (tmpV.y * 0.5 + 0.5) * innerHeight * pr, camera.position.distanceTo(sp.pos)); uniforms.uSpR.value = innerHeight * pr * 0.17; }
 }
 const tmpV = new THREE.Vector3();
-// het paard: een plaatje uit monsters.js onder Jantje
-import { MONSTERS } from './monsters.js';
-import { hoekVerschil } from './basis.js';
-function maakPaard() {
-  const cv = [0, 1, 2, 3].map(i => [false, true].map(rug => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); try { MONSTERS.paard.teken(g, { loop: i / 4 + 0.01, adem: 0.2, aanval: 0, pijn: 0, rug, lw: 6, fase: 0 }); } catch {} const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }));
-  const mat = new THREE.SpriteMaterial({ map: cv[0][0], alphaTest: 0.4, side: THREE.DoubleSide }), s = new THREE.Sprite(mat); s.center.set(0.5, 1 - 240 / 256); s.scale.set(3.3, 3.3, 1); s.renderOrder = -1; scene.add(s); paard = { sp: s, cv };
-}
-function werkPaard() {
-  const sp = G.speler, dh = hoekVerschil(sp.richting, Math.atan2(camera.position.x - sp.pos.x, camera.position.z - sp.pos.z)), rug = Math.abs(Math.sin(dh)) < 0.5;
-  paard.sp.material.map = paard.cv[sp.loopt ? Math.floor(sp.loop * 4) % 4 : 0][rug && Math.cos(dh) < 0 ? 1 : 0];
-  paard.sp.position.copy(sp.pos); paard.sp.scale.x = 3.3 * (-Math.sin(dh) >= 0 ? 1 : -1);
-}
 
 addEventListener('beforeunload', () => { if (gestart && S && !G.speler.dood) { if (!G.kerker) S.pos = [G.speler.veilig.x, G.speler.veilig.y, G.speler.veilig.z]; bewaar(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && gestart && S) { bewaar(); nuOpsturen(S, slot); } });

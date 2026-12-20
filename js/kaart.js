@@ -118,14 +118,14 @@ function bouwOefen(ox, oz, y) {
   werkers.push(() => { if (G.kerker !== 'oefen') { stuk = -1; return; } const i = (G.speler.pos.x - ox) / 4; let nu = -1; UITLEG.forEach((u, n) => { if (i >= u[0]) nu = n; }); if (nu !== stuk && nu >= 0) { stuk = nu; stuur('uitleg', UITLEG[nu][1], UITLEG[nu][2]); } });
 }
 const KERKERS = {
-  oefen: { naam: 'De Oefenkamer', zone: 0, lvl: 1, baas: 'geen', baasBuit: [], lucht: 0x1c2233, muurHoog: 7, kleuren: { vloer: [0x4d5878, 0x465070], muur: 0x2c3350, rand: 0x7f8bb5 },
+  oefen: { naam: 'De Oefenkamer', lvl: 1, baas: 'geen', baasBuit: [], lucht: 0x1c2233, muurHoog: 7, kleuren: { vloer: [0x4d5878, 0x465070], muur: 0x2c3350, rand: 0x7f8bb5 },
     legenda: { p: 'oefenpop', g: 'goblin', s: 'goblinboog', z: 'everzwijn' }, mini: null, kaart: OEFEN_KAART, extra: bouwOefen },
 };
 export const kerkers = KERKERS;
 export function inKerker(naam) {
   const k = KERKERS[naam]; if (!G.kerker) k.terug = G.speler.pos.clone(); G.kerker = naam; G.vastDoel = null; wisGevaren(); wisProjectielen();
   herstelKerker(naam);
-  const p = k.start; zetSpeler(p[0] + 3.5, p[1] + 3.5, k.y); G.botto.pos.set(p[0] + 5, k.y, p[1] + 3.5); G.cam.yaw = 0.8; G.cam.pitch = 0.45; G.speler.paard = false;
+  const p = k.start; zetSpeler(p[0] + 3.5, p[1] + 3.5, k.y); G.botto.pos.set(p[0] + 5, k.y, p[1] + 3.5); G.cam.yaw = 0.8; G.cam.pitch = 0.45;
   S.rustKerker = naam; stuur('kerkerIn', naam, k); sfx('deur');
 }
 export function uitKerker() {
@@ -135,7 +135,7 @@ export function uitKerker() {
 function bouwKerkers() {
   let nr = 4;   // de oefenkamer ligt ver van het eiland, op haar vaste plek
   for (const [naam, k] of Object.entries(KERKERS)) {
-    const ox = 760 + nr * 300, oz = -60, K_ = bouwKerker({ x: ox, z: oz, y: 10, kaart: k.kaart, kleuren: k.kleuren, zone: k.zone, lucht: k.lucht, naam: k.naam, muurHoog: k.muurHoog }); nr++;
+    const ox = 760 + nr * 300, oz = -60, K_ = bouwKerker({ x: ox, z: oz, y: 10, kaart: k.kaart, kleuren: k.kleuren, lucht: k.lucht, naam: k.naam, muurHoog: k.muurHoog }); nr++;
     const m = K_.merken, y = K_.y; k.y = y; k.start = m.I[0]; k.check = null; k.gebied = K_.gebied;
     for (const [c, lijst] of Object.entries(m)) for (const [x, z] of lijst) {
       if (k.legenda[c]) plek(k.legenda[c], x, z, k.lvl + (Math.random() < 0.4 ? 1 : 0), { kerker: naam, y: y + 1, extra: { kerkerVan: naam } });

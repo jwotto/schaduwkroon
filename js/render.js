@@ -21,14 +21,13 @@ float bayer2(vec2 a) { a = floor(a); return fract(dot(a, vec2(0.5, a.y * 0.75)))
 float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }
 float dither() { return bayer4(floor(gl_FragCoord.xy / 3.0)) + 0.03125; }`;
 export const uniforms = { uDik: { value: DIK }, uRes: { value: new THREE.Vector2(1, 1) }, uVer: { value: new THREE.Vector2(ZICHT.dichtbij, ZICHT.ver) },
-  uZone: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector3(0, 0, 1)) }, uGrijs: { value: [0, 0, 0, 0, 0] }, uSp: { value: new THREE.Vector3(0, 0, 1e6) }, uSpR: { value: 150 } };   // uSp: waar de speler op het scherm staat (x, y in pixels, diepte)   // per gebied: hoe verstomd (grijs) het nog is
+  uZone: { value: new THREE.Vector3(0, 0, 1) }, uGrijs: { value: 0 }, uSp: { value: new THREE.Vector3(0, 0, 1e6) }, uSpR: { value: 150 } };   // uSp: waar de speler op het scherm staat (x, y in pixels, diepte)   // uGrijs: hoe grauw de stad nog is (alleen rond het eiland, niet in de kerkers)
 
 function metVerte(sh) {   // in de verte oplossen in een pixelpatroon (nooit half doorzichtig)
   sh.uniforms.uVer = uniforms.uVer; sh.uniforms.uZone = uniforms.uZone; sh.uniforms.uGrijs = uniforms.uGrijs;
-  sh.vertexShader = 'varying float vVer;\nvarying float vGrijs;\nuniform vec3 uZone[5];\nuniform float uGrijs[5];\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+  sh.vertexShader = 'varying float vVer;\nvarying float vGrijs;\nuniform vec3 uZone;\nuniform float uGrijs;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
   vVer = -mvPosition.z;
-  { vec4 wp4 = modelMatrix * vec4(transformed, 1.0); float best = 2.0; vGrijs = 0.0;
-    for (int i = 0; i < 5; i++) { float d = distance(wp4.xz, uZone[i].xy) / uZone[i].z; if (d < best) { best = d; vGrijs = uGrijs[i]; } } }`);
+  { vec4 wp4 = modelMatrix * vec4(transformed, 1.0); vGrijs = distance(wp4.xz, uZone.xy) / uZone.z < 2.0 ? uGrijs : 0.0; }`);
   sh.fragmentShader = 'varying float vVer;\nvarying float vGrijs;\nuniform vec2 uVer;\n' + DITHER + '\n' + sh.fragmentShader.replace('void main() {',
     'void main() {\n  if (vVer > uVer.x && dither() < (vVer - uVer.x) / (uVer.y - uVer.x)) discard;')
     .replace('#include <tonemapping_fragment>', `{ float l = dot(gl_FragColor.rgb, vec3(0.3, 0.55, 0.15)); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(l * 0.85 + 0.06), vGrijs * 0.85); }

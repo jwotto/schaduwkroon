@@ -160,10 +160,9 @@ button:focus-visible, .ding:focus-visible { outline:4px solid var(--blauw); outl
 #dialoog canvas { width:5.2rem; height:6.5rem; background:var(--mint); border:3px solid var(--ink); border-radius:0.9rem; grid-row:span 2; }
 #dialoog h1 { font-size:1.3rem; margin:0; color:var(--ink); text-shadow:none; } #dialoog h1 small { font-size:0.8rem; font-weight:600; color:var(--blauw); display:block; }
 .dtekst { font-weight:500; line-height:1.4; font-size:1rem; margin:0; }
-.dquest { grid-column:1 / -1; background:#f2efe2; border:2.5px dashed var(--ink); border-radius:0.8rem; padding:0.4rem 0.7rem; font-size:0.9rem; }
-.dquest b { color:var(--koraal); } .dquest ul { margin:0.2rem 0; padding-left:1.1rem; } .dopties { grid-column:1 / -1; display:flex; gap:0.6rem; flex-wrap:nowrap; justify-content:flex-end; } .dopties .knop { min-width:0; }
+
+.dopties { grid-column:1 / -1; display:flex; gap:0.6rem; flex-wrap:nowrap; justify-content:flex-end; } .dopties .knop { min-width:0; }
 @media (max-width:480px) { .dopties .knop { font-size:0.92rem; padding:0.4rem 0.6rem; } .dopties kbd { display:none; } }
-.beloning { display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center; margin-top:0.3rem; }
 
 /* voorwerpen */
 .ding { position:relative; width:3rem; height:3rem; border:3px solid var(--ink); border-radius:0.7rem; background:#ebe8dc; box-sizing:border-box; cursor:pointer; padding:0; flex:none; overflow:hidden; }
@@ -237,7 +236,7 @@ button:focus-visible, .ding:focus-visible, .tab:focus-visible { outline:5px soli
 #chatlog p { font-size:1rem; } #chat { width:min(24rem, 26vw); }
 
 #zone { font-size:1.05rem; }
-.dtekst { font-size:1.2rem; line-height:1.45; } #dialoog { width:min(96vw, 52rem); } #dialoog h1 { font-size:1.5rem; } .dquest { font-size:1.05rem; }
+.dtekst { font-size:1.2rem; line-height:1.45; } #dialoog { width:min(96vw, 52rem); } #dialoog h1 { font-size:1.5rem; } 
 #melding { font-size:1.7rem; } #prompt { font-size:1.15rem; }
 
 /* controller: een dikke ring om waar je op staat (ook als de browser hem zelf niet toont) */

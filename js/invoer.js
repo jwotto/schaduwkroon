@@ -13,7 +13,7 @@ export const tik = k => { I.druk[k] = true; };
 export const ACTIES = [
   ['vuur', 'Aanval'], ['vuur2', 'Tweede aanval'], ['speciaal', 'Verdedigen en richten'], ['spring', 'Springen'], ['rol', 'Ontwijken (opzij of rollen)'], ['buk', 'Bukken, in de lucht grondstamp'],
   ['gebruik', 'Praten, pakken, gebruiken'], ['drank', 'Geneesdrankje'], ['vast', 'Vijand vastzetten'], ['wissel', 'Krachten (vasthouden)'], ['v1', 'Kracht 1'], ['v2', 'Kracht 2'], ['v3', 'Kracht 3'], ['v4', 'Kracht 4'], ['ult', 'Ultieme kracht'],
-  ['zoom', 'Camera dichterbij of verder'], ['kaart', 'Kaart'], ['tas', 'Tas'], ['boom', 'Vaardigheden'], ['quests', 'Quests'], ['praat', 'Typen tegen Botto'], ['bottoStand', 'Botto: houding wisselen'], ['bottoVolg', 'Botto: volgen of wachten'], ['markeer', 'Botto: markeer vijand'], ['paard', 'Paard'],
+  ['zoom', 'Camera dichterbij of verder'], ['kaart', 'Kaart'], ['tas', 'Tas'], ['boom', 'Vaardigheden'], ['quests', 'Quests'], ['praat', 'Typen tegen Botto'], ['bottoStand', 'Botto: houding wisselen'], ['bottoVolg', 'Botto: volgen of wachten'], ['markeer', 'Botto: markeer vijand'],
 ];
 const LOOP = [['op', 'Vooruit'], ['neer', 'Achteruit'], ['links', 'Links'], ['rechts', 'Rechts']];
 export const TOETS_ACTIES = [...LOOP, ...ACTIES.filter(a => a[0] !== 'wissel')];
@@ -23,7 +23,7 @@ export const PAD_INDELING = {
   oud: { naam: 'Zoals vroeger', k: { vuur: 'b7', speciaal: 'b6', spring: 'b0', rol: 'b1', gebruik: 'b2', v3: 'b3', v1: 'b4', v2: 'b5', v4: 'b15', ult: 'b12', drank: 'b13', bottoStand: 'b14', buk: 'b10', vast: 'b11', kaart: 'b8' } },
 };
 const TOETS_STD = { op: 'KeyW', neer: 'KeyS', links: 'KeyA', rechts: 'KeyD', vuur: 'Muis0', vuur2: 'Muis1', speciaal: 'Muis2', spring: 'Space', rol: 'ShiftLeft', buk: 'KeyC', gebruik: 'KeyE', drank: 'KeyZ', vast: 'KeyT',
-  v1: 'KeyQ', v2: 'KeyR', v3: 'KeyF', v4: 'KeyV', ult: 'KeyX', kaart: 'KeyM', tas: 'Tab', boom: 'KeyK', quests: 'KeyL', praat: 'Enter', bottoStand: 'KeyB', markeer: 'KeyG', paard: 'KeyH' };
+  v1: 'KeyQ', v2: 'KeyR', v3: 'KeyF', v4: 'KeyV', ult: 'KeyX', kaart: 'KeyM', tas: 'Tab', boom: 'KeyK', quests: 'KeyL', praat: 'Enter', bottoStand: 'KeyB', markeer: 'KeyG' };
 const TOETS_VAST = { ArrowUp: 'op', ArrowDown: 'neer', ArrowLeft: 'links', ArrowRight: 'rechts', Escape: 'menu', ShiftRight: 'rol', KeyI: 'tas' };   // werken altijd, naast je eigen keuze
 export const padKnoppen = () => instel.pad || PAD_INDELING.nieuw.k;
 export const toetsen = () => instel.toets || TOETS_STD;
