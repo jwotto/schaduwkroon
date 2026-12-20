@@ -190,6 +190,8 @@ button:focus-visible, .ding:focus-visible { outline:4px solid var(--blauw); outl
 .vpoort { position:absolute; left:6%; right:6%; transform:translateY(-50%); text-align:center; background:#d6d3c6; border:4px solid var(--ink); border-radius:1rem; box-shadow:4px 4px 0 var(--ink); padding:0.3rem 0.8rem; } .vpoort b { display:block; font-size:1.1rem; letter-spacing:0.05em; } .vpoort small { font-weight:600; }
 .vpoort.klaar { background:var(--mint); animation:vklop 1.4s ease-in-out infinite; } .vpoort.open { background:var(--zon); }
 .vtak.klein { padding:0.05rem 0.5rem; border-width:2.5px; box-shadow:2px 2px 0 var(--ink); z-index:1; } .vtak.klein b { font-size:0.8rem; }
+/* een stuk dat dichtgeklapt is tot je het opent (lange lijsten zoals een logboek) */
+.vouw { margin-top:0.6rem; border:2.5px solid var(--ink); border-radius:0.8rem; background:#f2efe2; padding:0.3rem 0.7rem; } .vouw summary { font-weight:700; cursor:pointer; } .vouw[open] summary { margin-bottom:0.3rem; }
 /* de vaardigheden zijn een eigen pagina over het hele scherm */
 .scherm:has(.schermvullend) { padding:0; } .kaart.schermvullend { max-width:none; width:100vw; height:100vh; height:100dvh; border-radius:0; border:0; box-shadow:none; display:flex; flex-direction:column; box-sizing:border-box; }
 .kaart.schermvullend .vwrap { flex:1; min-height:0; } .kaart.schermvullend .tn.vn { width:4.2rem; height:4.2rem; margin:-2.1rem 0 0 -2.1rem; } .kaart.schermvullend .tn.vn em { font-size:0.8rem; } .kaart.schermvullend .vmidden { width:6.4rem; height:6.4rem; margin:-3.2rem 0 0 -3.2rem; } .kaart.schermvullend .vkaart.groot { height:100%; }
