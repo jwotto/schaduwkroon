@@ -1,7 +1,7 @@
 // Schermen van de nieuwe game: het missiebord, zegens kiezen, rusten, en de afloop van een expeditie.
 import { G, S, bewaar, stof } from './staat.js';
 import { stuur, op } from './basis.js';
-import { el, svg, toon, kaartEl, sluit, banier, tekenPop, startScherm } from './ui.js';
+import { el, svg, toon, kaartEl, sluit, banier, tekenPop, tekenKop, startScherm } from './ui.js';
 import { alleStanden, haalNieuwste, wisOpServer } from './wolk.js';
 import { kiesSlot, heeftSpel, slot as huidigSlot, lokaleSlots } from './staat.js';
 import { heeftServer } from './botto.js';
@@ -33,7 +33,7 @@ op('banier', (a, b, c) => banier(a, b, c));
 // ------------------------------------------------------------------ het missiebord
 op('missiebord', () => {
   if (groeiGevaar()) { bewaar(); stuur('bottoZegt', 'Die makkelijke missies zijn niks meer voor jou. Ik heb zwaardere opgehangen.'); stuur('melding', 'Je bent sterker geworden. Er hangt een hoger gevaar op het bord'); sfx('ontgrendel'); }
-  const ms = maakMissies(), k = kaartEl('', `<h1>MISSIEBORD</h1><p>Kies een expeditie. Elke kerker is anders opgebouwd. Ga je neer, dan ben je de helft kwijt van wat je daar vond.</p><div class="missies"></div><p class="voorraad vast"><b>In de stad</b> ${voorraadRij()}</p>`);
+  const ms = maakMissies(), k = kaartEl('', `<h1>MISSIEBORD</h1><div class="missies"></div><p class="voorraad vast"><b>In de stad</b> ${voorraadRij()}</p>`);
   toon('missiebord', k); const lijst = k.querySelector('.missies');
   // wat levert deze missie op voor het verhaal? Een bewoner of een schildplaat is belangrijk, de rest is een gewone missie.
   const volgende = BEWONERS.find(x => !S.stad.bewoners[x[0]]);
@@ -51,20 +51,20 @@ op('missiebord', () => {
 op('expeditieStart', m => { const W = WERELDEN[m.wereld]; banier(m.naam.toUpperCase(), `${DOELEN[m.doel].naam} · gevaar ${m.gevaar} · ${W.naam}`, 4.5); });
 // ------------------------------------------------------------------ zegens en rusten
 op('zegenKeuze', () => {
-  if (!S.run) return; const opties = kiesZegens(), k = kaartEl('smal', `<h1>KIES EEN ZEGEN</h1><p>Geldt tot het einde van deze expeditie.</p><div class="zegens"></div>`);
+  if (!S.run) return; const opties = kiesZegens(), k = kaartEl('smal', `<h1>KIES EEN ZEGEN</h1><div class="zegens"></div>`);
   toon('zegen', k, { vast: true }); const lijst = k.querySelector('.zegens');
   opties.forEach((z, i) => { const [naam, tekst, ic] = ZEGENS[z], heb = S.run.zegens[z] || 0, b = el('button', 'zegen', `${svg(ic)}<div><b>${naam}${heb ? ' ' + (heb + 1) : ''}</b><span>${tekst}</span></div>`); if (!i) b.dataset.eerst = 1;
     b.onclick = () => { neemZegen(z); sluit(true); if (!heeftTouch) vraagVast(); }; lijst.appendChild(b); });
 });
 op('rustKeuze', d => {
-  const k = kaartEl('smal', `<h1>KAMPVUUR</h1><p>Eén keer per vuur. Wat wordt het?</p><div class="zegens"></div>`); toon('rust', k); const lijst = k.querySelector('.zegens');
+  const k = kaartEl('smal', `<h1>KAMPVUUR</h1><div class="zegens"></div>`); toon('rust', k); const lijst = k.querySelector('.zegens');
   const a = el('button', 'zegen', `${svg('hart')}<div><b>Uitrusten</b><span>Geneest 60% van je leven en vult je drankjes aan tot twee.</span></div>`); a.dataset.eerst = 1; a.onclick = () => { sluit(true); rustUit(d, 'genees'); if (!heeftTouch) vraagVast(); };
   const b = el('button', 'zegen', `${svg('ster')}<div><b>Een zegen</b><span>Geen rust, wel een nieuwe kracht voor de rest van de expeditie.</span></div>`); b.onclick = () => { sluit(true); rustUit(d, 'zegen'); };
   lijst.append(a, b);
 });
 op('expeditieVraag', klaar => {
   if (klaar) return eindeExpeditie('klaar');
-  const run = S.run, k = kaartEl('smal', `<h1>TERUG NAAR HUIS?</h1><p>Je houdt alles wat je tot nu toe vond, maar de missie is dan niet gehaald en het bord krijgt nieuwe missies.</p><p class="voorraad"><b>Gevonden</b> ${stofRij(run.buit)} <span class="goud">${run.goud}</span></p><div class="rij"><button class="knop twee" id="eBlijf" data-eerst>Blijven</button><button class="knop" id="eWeg">Naar huis</button></div>`);
+  const run = S.run, k = kaartEl('smal', `<h1>TERUG NAAR HUIS?</h1><p>Je houdt wat je vond, maar de missie telt niet.</p><p class="voorraad"><b>Gevonden</b> ${stofRij(run.buit)} <span class="goud">${run.goud}</span></p><div class="rij"><button class="knop twee" id="eBlijf" data-eerst>Blijven</button><button class="knop" id="eWeg">Naar huis</button></div>`);
   toon('expvraag', k); k.querySelector('#eBlijf').onclick = () => sluit(); k.querySelector('#eWeg').onclick = () => { sluit(true); eindeExpeditie('terug'); };
 });
 // ------------------------------------------------------------------ afloop
@@ -109,7 +109,7 @@ export function ontwerpScherm(f) {
 // ------------------------------------------------------------------ bewegingen leren bij Meester Do
 const prijs = k => Object.entries(k).map(([n, a]) => n === 'goud' ? `<span class="goud">${a}</span>` : `<span class="stof" style="--kl:${STOF[n][1]}">${a} ${STOF[n][0].toLowerCase()}</span>`).join('');
 op('movesScherm', () => {
-  const k = kaartEl('smal', `<h1>BEWEGINGEN</h1><p>Wat je hier leert, houd je voor altijd. Proberen kan in de oefenkamer.</p><div class="zegens"></div><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>`);
+  const k = kaartEl('smal', `<h1>BEWEGINGEN</h1><div class="zegens"></div><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>`);
   toon('moves', k); const lijst = k.querySelector('.zegens'); let eerst = true;
   for (const [id, [naam, tekst, lvl, kost]] of Object.entries(MOVES)) { const heb = !!S.moves[id], b = el('button', 'zegen' + (heb ? ' heb' : S.level >= lvl && kanBetalen(kost) ? ' kan' : ' nietkan'), `${svg('spring')}<div><b>${naam}${heb ? ' ✓' : ''}</b><span>${tekst}</span>${heb ? '' : `<span class="mloon" style="border:0;padding:0.2rem 0 0">${S.level < lvl ? 'Vanaf level ' + lvl : prijs(kost)}</span>`}</div>`);
     if (!heb && eerst) { b.dataset.eerst = 1; eerst = false; }
@@ -130,7 +130,7 @@ op('stadScherm', () => {
 let laatstGekocht = null, netGekocht = false;   // wat je net kocht: het scherm blijft open en de aandacht blijft daar
 op('bouwScherm', () => {
   if (!netGekocht) laatstGekocht = null; netGekocht = false;
-  const k = kaartEl('breed', `<h1>BOUWEN</h1><p>Elk gebouw heeft vijf niveaus. Andere gebouwen mogen één niveau hoger dan het stadhuis.</p><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="missies"></div>`);
+  const k = kaartEl('breed', `<h1>BOUWEN</h1><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="missies"></div>`);
   toon('bouw', k); const lijst = k.querySelector('.missies'); let eerst = true;
   { const kost = offerKost(), kan = kanBetalen(kost), b = el('button', 'missie' + (kan ? ' kan' : ' nietkan'), `<div class="mkop" style="${kop(0x38c789)}"><b>Altaar van de Schildpad</b><span>gunst ${gunst()} · zonder einde</span></div><div class="mdoel"><span>Offer goud en grondstoffen. Elke gunst geeft 1% meer leven en schade. Elke vijfde gunst groeit het eiland.</span></div><div class="mloon">${prijs(kost)}</div>`);
     b.onclick = () => { if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } offer(); laatstGekocht = 'altaar'; netGekocht = true; stuur('bouwScherm'); }; if (laatstGekocht === 'altaar') { b.dataset.eerst = 1; eerst = false; } lijst.appendChild(b); }
@@ -143,7 +143,7 @@ op('bouwScherm', () => {
 // ------------------------------------------------------------------ zaaien
 const etenRij = () => Object.keys(VOEDSEL).filter(n => eten(n) > 0).map(n => `<span class="stof" style="--kl:${VOEDSEL[n][1]}">${eten(n)} ${VOEDSEL[n][0].toLowerCase()}</span>`).join('') || '<span class="stof">nog niets</span>';
 op('zaaiScherm', i => {
-  const k = kaartEl('smal', `<h1>ZAAIEN</h1><p>Boeren niveau ${ambLvl('boeren')}. Wat gaat erin?</p><div class="zegens"></div><p class="voorraad vast"><b>In de schuur</b> ${etenRij()}</p>`); toon('zaai', k); const lijst = k.querySelector('.zegens'); let eerst = true;
+  const k = kaartEl('smal', `<h1>ZAAIEN</h1><p>Boeren niveau ${ambLvl('boeren')}</p><div class="zegens"></div><p class="voorraad vast"><b>In de schuur</b> ${etenRij()}</p>`); toon('zaai', k); const lijst = k.querySelector('.zegens'); let eerst = true;
   for (const [id, v] of Object.entries(VOEDSEL)) { if (!v[2]) continue; const mag = geb('boerderij') + 1 >= v[3], b = el('button', 'zegen' + (mag ? '' : ' heb'), `<span class="stof" style="--kl:${v[1]}"></span><div><b>${v[0]}</b><span>${mag ? `Klaar na ${v[2]} expeditie${v[2] > 1 ? 's' : ''}` : 'Vanaf boerderij niveau ' + (v[3] - 1)}</span></div>`);
     if (mag && eerst) { b.dataset.eerst = 1; eerst = false; } b.onclick = () => { if (!mag) return sfx('fout'); zaai(i, id); sluit(); }; lijst.appendChild(b); }
 });
@@ -164,7 +164,7 @@ op('visScherm', () => {
 // ------------------------------------------------------------------ koken
 const ZEGENNAAM = z => ZEGENS[z][0];
 op('keukenScherm', () => {
-  const k = kaartEl('', `<h1>KEUKEN</h1><p>Koken niveau ${ambLvl('koken')}. Eén maaltijd gaat mee en werkt de hele volgende expeditie.${S.maaltijd ? ` <b>Klaar om mee te nemen: ${RECEPTEN[S.maaltijd][0]}.</b>` : ''}</p><p class="voorraad vast"><b>In de schuur</b> ${etenRij()}</p><div class="missies"></div>`);
+  const k = kaartEl('', `<h1>KEUKEN</h1><p>Koken niveau ${ambLvl('koken')}. ${S.maaltijd ? ` <b>Klaar om mee te nemen: ${RECEPTEN[S.maaltijd][0]}.</b>` : ''}</p><p class="voorraad vast"><b>In de schuur</b> ${etenRij()}</p><div class="missies"></div>`);
   toon('keuken', k); const lijst = k.querySelector('.missies'); let eerst = true;
   for (const [id, r] of Object.entries(RECEPTEN)) { const mag = geb('keuken') + 1 >= r[3], kan = mag && Object.entries(r[1]).every(([n, a]) => eten(n) >= a);
     const b = el('button', 'missie', `<div class="mkop" style="background:var(--zon)"><b>${r[0]}</b><span>${r[4]}</span></div><div class="mdoel"><span>${Object.entries(r[2]).map(([z, n]) => ZEGENNAAM(z) + (n > 1 ? ' ×' + n : '')).join(', ')}</span></div><div class="mloon">${mag ? Object.entries(r[1]).map(([n, a]) => `<span class="stof" style="--kl:${VOEDSEL[n][1]};opacity:${eten(n) >= a ? 1 : 0.45}">${a} ${VOEDSEL[n][0].toLowerCase()}</span>`).join('') : 'Vanaf keuken niveau ' + (r[3] - 1)}</div>`);
@@ -172,7 +172,7 @@ op('keukenScherm', () => {
 });
 // ------------------------------------------------------------------ versterken in de smederij
 op('smeedScherm', () => {
-  const k = kaartEl('', `<h1>SMEDERIJ</h1><p>Smeden niveau ${ambLvl('smeden')}. Elk plusje maakt een stuk 10% sterker. De smederij is niveau ${geb('smederij')}, dus versterken kan tot +${geb('smederij')}.${geb('smederij') ? '' : ' Laat Jaimy eerst de smederij bouwen.'}</p><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><p class="voorraad"><b>Runen</b> ${Object.entries(S.runen || {}).filter(e => e[1] > 0).map(([t, n]) => `${n} ${RUNEN[t][0].toLowerCase()}`).join(', ') || 'nog geen. Kampioenen, grote vijanden en bazen laten ze vallen. Zeldzame stukken hebben vakjes.'}</p><div class="zegens"></div>`);
+  const k = kaartEl('', `<h1>SMEDERIJ</h1><p>Smeden niveau ${ambLvl('smeden')}. Versterken kan tot +${geb('smederij')}.${geb('smederij') ? '' : ' Laat Jaimy eerst de smederij bouwen.'}</p><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><p class="voorraad"><b>Runen</b> ${Object.entries(S.runen || {}).filter(e => e[1] > 0).map(([t, n]) => `${n} ${RUNEN[t][0].toLowerCase()}`).join(', ') || 'nog geen. Kampioenen, grote vijanden en bazen laten ze vallen. Zeldzame stukken hebben vakjes.'}</p><div class="zegens"></div>`);
   toon('smeed', k); const lijst = k.querySelector('.zegens'); let eerst = true;
   { const rij = el('div', 'verfrij', '<b>Verf je kleren</b>'); for (const [kl, kl2] of [[null, null], ['#ff5757', '#fff069'], ['#0061e0', '#fffefb'], ['#38c789', '#fff069'], ['#fff069', '#ff5757'], ['#f9b3d5', '#0061e0'], ['#1a1a2e', '#ff5757'], ['#fffefb', '#0061e0']]) { const b = el('button', 'verf' + (S.verf === kl ? ' aan' : ''), kl ? '' : '✕'); b.style.background = kl || 'var(--cream)'; b.title = kl ? 'Deze kleur' : 'Geen verf: de kleur van je uitrusting'; b.setAttribute('aria-label', b.title); b.onclick = () => { S.verf = kl; S.verf2 = kl2; stuur('uiterlijk'); sfx('klik'); bewaar(); stuur('smeedScherm'); }; rij.appendChild(b); } k.insertBefore(rij, lijst); }
   for (const slot of SLOTS) { const it = S.aan[slot]; if (!it) continue; const p = it.plus || 0, vol = p >= versterkMax(), kost = versterkKost(it), kan = !vol && kanBetalen(kost);
@@ -186,7 +186,7 @@ op('smeedScherm', () => {
 const WAARDE = { hout: 3, steen: 3, zijde: 6, ijzer: 8, glas: 11, schaduwsteen: 15, kristal: 40, onderdeel: 30 };
 op('marktScherm', () => {
   const L = geb('markt'), verkoop = n => Math.max(1, Math.round(WAARDE[n] * (0.5 + 0.08 * L))), koop = n => Math.round(WAARDE[n] * (3 - 0.25 * L));
-  const k = kaartEl('', `<h1>MARKT</h1><p>Mo koopt en verkoopt per vijf. ${L ? 'Markt niveau ' + L + ': betere prijzen.' : 'Met een markt (bouwen bij Jaimy) worden de prijzen beter.'}</p><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="okeuzes"></div>`);
+  const k = kaartEl('', `<h1>MARKT</h1><p>${L ? 'Markt niveau ' + L : 'Per vijf. Een markt geeft betere prijzen'}</p><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="okeuzes"></div>`);
   toon('markt', k); const lijst = k.querySelector('.okeuzes');
   for (const n of Object.keys(WAARDE)) { const rij = el('div', 'okeus', `<button class="knop twee mini">Verkoop 5 (+${verkoop(n) * 5})</button><b>${STOF[n][0]}</b><span class="ostaal" style="background:${STOF[n][1]}">${stof(n)}</span><button class="knop twee mini">Koop 5 (${koop(n) * 5})</button>`);
     const [v, kp] = rij.querySelectorAll('button'); v.onclick = () => { if (stof(n) < 5) return sfx('fout', { vol: 0.5 }); S.voorraad[n] -= 5; S.goud += verkoop(n) * 5; sfx('munt'); bewaar(); stuur('marktScherm'); };
@@ -194,16 +194,17 @@ op('marktScherm', () => {
 });
 
 // ------------------------------------------------------------------ Botto: wie hij is, wat hij doet en wat hij weet
+let laatsteDeel = null;   // het onderdeel dat je net inbouwde houdt de aandacht
 op('bottoScherm', () => {
   const b = B(), inStad = !S.run, k = kaartEl('breed'), kl = b.klasse ? BOTTO_KLASSEN[b.klasse] : null, grens = bottoGrens();
   k.innerHTML = `<h1>BOTTO</h1><div class="rij" style="justify-content:space-between;margin-bottom:0.4rem"><b>${kl ? kl[0] : 'Hulpje'}, level ${b.lvl}${b.lvl >= grens ? ' (hoger kan met een betere werkplaats)' : ` · ${b.xp} / ${bottoXpNodig(b.lvl)}`}</b><b>Jullie band: ${b.band.lvl}</b></div>
     <p>${kl ? kl[1] : 'Schiet lichtflitsen. Op level 10 kiest hij in Bottopia wat hij wordt.'}${inStad ? '' : ' <i>Onderdelen en zijn klasse regel je thuis in Bottopia.</i>'}</p>
     <h2>Praat met Botto</h2><div class="rij" id="bPraat" style="justify-content:flex-start;gap:0.4rem;flex-wrap:wrap"></div>
-    <h2>Hoe hij zich gedraagt</h2><div class="okeuzes" id="bGedrag"></div>
-    <h2>Onderdelen</h2><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="zegens" id="bDelen"></div>
+    <h2>Onderdelen</h2><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="vkaart" id="bKaart" style="height:min(50vh, 28rem)"><div class="vveld"></div></div><div class="info" id="bInfo"></div>
     ${b.lvl >= 10 && inStad ? `<h2>${kl ? 'Iets anders worden' : 'Wat wordt Botto?'}</h2><div class="zegens" id="bKlas"></div>` : ''}
     <h2>Zijn geheugen (${b.geheugen} van ${GEHEUGEN.length})</h2><div class="toetsen">${GEHEUGEN.slice(0, b.geheugen).map((t, i) => `<b>${i + 1}</b><span>${t}</span>`).join('') || '<b></b><span>Nog niets. Geheugenkaarten liggen op lastige plekken in de kerkers.</span>'}</div>
-    <h2>Logboek van Botto</h2><div class="toetsen">${b.log.map(t => `<b>·</b><span>${t}</span>`).join('') || '<b></b><span>Nog leeg. "Dag één: we zijn nog nergens geweest."</span>'}</div>`;
+    <h2>Logboek van Botto</h2><div class="toetsen">${b.log.map(t => `<b>·</b><span>${t}</span>`).join('') || '<b></b><span>Nog leeg. "Dag één: we zijn nog nergens geweest."</span>'}</div>
+    <h2>Hoe hij zich gedraagt</h2><div class="okeuzes" id="bGedrag"></div>`;
   toon('quests', k);
   { const VRAGEN = S.run ? ['Wat moeten we hier doen?', 'Heb je een tip voor dit gevecht?', 'Hoe gaat het met je?', 'Vertel een grap'] : ['Wat zullen we nu doen?', 'Wat weet je nog van Bottopia?', 'Wat zal ik bouwen?', 'Vertel een grap'];
     for (const v of VRAGEN) { const kn = el('button', 'knop twee mini', v); kn.onclick = () => { sluit(); praat(v); }; k.querySelector('#bPraat').appendChild(kn); } }
@@ -212,10 +213,24 @@ op('bottoScherm', () => {
     const rij = el('div', 'okeus', `<button class="knop twee mini" aria-label="${naam} vorige">◀</button><b>${naam}</b><span class="ostaal" title="${nu[2]}">${nu[1]}</span><button class="knop twee mini" aria-label="${naam} volgende">▶</button>`);
     const [l, r] = rij.querySelectorAll('button'), stap = d => { const i = opties.indexOf(nu); b.gedrag[sleutel] = opties[(i + d + opties.length) % opties.length][0]; sfx('klik', { vol: 0.4 }); bewaar(); stuur('bottoScherm'); setTimeout(() => document.querySelector(`#schermen [aria-label="${naam} ${d < 0 ? 'vorige' : 'volgende'}"]`)?.focus(), 60); };
     l.onclick = () => stap(-1); r.onclick = () => stap(1); gd.appendChild(rij); }
-  const dl = k.querySelector('#bDelen');
-  for (const [id, d] of Object.entries(DELEN)) { const L = deel(id), vol = L >= 5, kost = vol ? null : deelKost(id), kan = inStad && !vol && kanBetalen(kost);
-    const knop = el('button', 'zegen' + (vol ? ' heb' : kan ? ' kan' : ' nietkan'), `${svg('robot')}<div><b>${d[0]} ${'●'.repeat(L)}${'○'.repeat(5 - L)}</b><span>${d[1]}</span><span class="mloon" style="border:0;padding:0.2rem 0 0">${vol ? 'Beter wordt het niet' : prijs(kost)}</span></div>`);
-    knop.onclick = () => { if (vol) return; if (!inStad) return stuur('melding', 'Dat kan alleen thuis in Bottopia'); if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } b.deel[id] = L + 1; sfx('levelOp', { toon: 5 }); bewaar(); stuur('bottoZegt', ['Oeh, dat kietelt.', 'Ik voel me als nieuw. Bijna.', 'Zit er nu een schroef los of juist vast?'][Math.floor(Math.random() * 3)]); stuur('bottoScherm'); }; dl.appendChild(knop); }
+  // de onderdelen als kaart die vanuit Botto uitgroeit: elke arm is een onderdeel, elke stap naar buiten een niveau
+  { const kaart = k.querySelector('#bKaart'), veld = kaart.querySelector('.vveld'), info = k.querySelector('#bInfo'), ids = Object.keys(DELEN), R0 = 120, STAP = 78, MAAT = 2 * (R0 + 4 * STAP + 92), M = MAAT / 2, KL = ['#ff5757', '#0061e0', '#38c789', '#fff069'], ICOON = { kern: 'vuur', armen: 'zwaard', pantser: 'schild', antenne: 'oog' };
+    veld.style.width = veld.style.height = MAAT + 'px';
+    const plek = (a, n) => { const h = a / ids.length * Math.PI * 2 - Math.PI / 4; return [M + Math.cos(h) * (R0 + n * STAP), M + Math.sin(h) * (R0 + n * STAP)]; };
+    let lijnen = ''; ids.forEach((id, a) => { const L = deel(id); for (let n = 0; n < 5; n++) { const [x, y] = plek(a, n), [vx, vy] = n ? plek(a, n - 1) : [M, M], heb = n < L; lijnen += `<line x1="${vx}" y1="${vy}" x2="${x}" y2="${y}" stroke="#1a1a2e" stroke-width="${heb ? 13 : 7}" stroke-linecap="round" opacity="${n <= L ? 1 : 0.18}"/>` + (heb ? `<line x1="${vx}" y1="${vy}" x2="${x}" y2="${y}" stroke="${KL[a]}" stroke-width="6" stroke-linecap="round"/>` : ''); } });
+    veld.innerHTML = `<svg width="${MAAT}" height="${MAAT}" style="position:absolute;left:0;top:0">${lijnen}</svg><div class="vmidden" style="left:${M}px;top:${M}px;background:var(--cream)"><canvas width="128" height="128"></canvas></div>`;
+    tekenKop(veld.querySelector('canvas'), null, true);
+    const koop = (id) => { const L = deel(id); if (L >= 5) return; if (!inStad) return stuur('melding', 'Dat kan alleen thuis in Bottopia'); if (!betaal(deelKost(id))) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } b.deel[id] = L + 1; sfx('levelOp', { toon: 5 }); bewaar(); stuur('bottoZegt', ['Oeh, dat kietelt.', 'Ik voel me als nieuw. Bijna.', 'Zit er nu een schroef los of juist vast?'][Math.floor(Math.random() * 3)]); laatsteDeel = id; stuur('bottoScherm'); };
+    ids.forEach((id, a) => { const d = DELEN[id], L = deel(id);
+      for (let n = 0; n < 5; n++) { const [x, y] = plek(a, n), heb = n < L, volgende = n === L, kost = volgende ? deelKost(id) : null, kan = volgende && inStad && kanBetalen(kost), ver = n > L;
+        const knop = el('button', 'tn vn ' + (heb ? 'vol' : ver ? 'ver' : kan ? 'kan' : 'dicht'), ver ? '' : svg(ICOON[id] || 'robot') + `<em>${n + 1}</em>`); knop.style.left = x + 'px'; knop.style.top = y + 'px'; knop.style.setProperty('--tak', KL[a]); knop.title = d[0] + ' ' + (n + 1); if (id === laatsteDeel && (volgende || L >= 5 && n === 4)) knop.dataset.eerst = 1;
+        knop.onclick = () => { veld.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); knop.classList.add('gekozen');
+          info.innerHTML = `<b>${d[0]} ${n + 1}</b><p>${d[1]}</p>${heb ? '<p>Dit zit er al in.</p>' : ver ? '<p class="min">Bouw eerst het niveau ervoor.</p>' : `<p class="mloon" style="border:0;padding:0">${prijs(kost)}</p><div class="rij"></div>`}`;
+          if (volgende) { const bb = el('button', 'knop mini blauw', 'Inbouwen'); bb.disabled = !kan; bb.onclick = () => koop(id); info.querySelector('.rij').appendChild(bb); } };
+        knop.ondblclick = () => { if (volgende) koop(id); }; veld.appendChild(knop); }
+      const [tx, ty] = plek(a, 4.75), naam = el('div', 'vtak', `<b>${d[0]}</b><small>${L} van 5</small>`); naam.style.left = tx + 'px'; naam.style.top = ty + 'px'; naam.style.setProperty('--tak', KL[a]); veld.appendChild(naam); });
+    info.innerHTML = '<p>Kies een onderdeel om te zien wat het doet en wat het kost.</p>';
+    requestAnimationFrame(() => { kaart.scrollLeft = M - kaart.clientWidth / 2; kaart.scrollTop = M - kaart.clientHeight / 2; }); }
   const bk = k.querySelector('#bKlas');
   if (bk) for (const [id, c] of Object.entries(BOTTO_KLASSEN)) { const heb = b.klasse === id, kost = b.klasse ? { goud: 150, onderdeel: 4 } : { goud: 0 };
     const knop = el('button', 'zegen' + (heb ? ' heb' : kanBetalen(kost) ? ' kan' : ' nietkan'), `${svg(c[2])}<div><b>${c[0]}${heb ? ' ✓' : ''}</b><span>${c[1]}</span>${b.klasse && !heb ? `<span class="mloon" style="border:0;padding:0.2rem 0 0">Ombouwen: ${prijs(kost)}</span>` : ''}</div>`);
@@ -225,7 +240,7 @@ op('bottoScherm', () => {
 // ------------------------------------------------------------------ je huis: meubels, trofeeën, de kleedkamer
 op('huisScherm', () => {
   const bazen = [0, 1, 2, 3, 4].filter(i => S.vlaggen['baasweg_' + i]); S.meubels ||= {};
-  const k = kaartEl('', `<h1>JOUW HUIS</h1><p>Huis niveau ${geb('huis')}. Hoe hoger het huis, hoe meer meubels je kwijt kunt. Je voortgang is bewaard.</p><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>
+  const k = kaartEl('', `<h1>JOUW HUIS</h1><p>Huis niveau ${geb('huis')}. </p><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>
     <div class="rij" style="justify-content:flex-start;gap:0.4rem;flex-wrap:wrap"><button class="knop twee" id="hStad">De stad en je ambachten</button>${S.meubels.kast ? '<button class="knop twee" id="hKast">Kleedkamer</button>' : ''}</div>
     <h2>Meubels</h2><div class="zegens"></div><h2>Trofeeën</h2><p>${bazen.length ? bazen.map(i => 'De kop van ' + VIJAND[WERELDEN[i].baas].naam).join(', ') + '.' : 'Nog niets aan de muur. Versla de baas van een wereld.'}${S.record ? ` Langste reeks zonder geraakt te worden: ${S.record}.` : ''}</p>`);
   toon('huis', k); k.querySelector('#hStad').onclick = () => stuur('stadScherm'); const kb = k.querySelector('#hKast'); if (kb) kb.onclick = () => stuur('kleedScherm');
@@ -237,7 +252,7 @@ op('huisScherm', () => {
 });
 op('kleedScherm', () => {
   S.mom ||= {}; S.kast ||= {};
-  const k = kaartEl('', `<h1>KLEEDKAMER</h1><p>Kies per plek hoe het eruitziet. Je houdt de kracht van wat je draagt.</p><div class="ontwerp"><div class="ovoor"><canvas width="256" height="320"></canvas></div><div class="okeuzes"></div></div><div class="rij"><button class="knop" data-eerst id="klKlaar">Klaar</button></div>`);
+  const k = kaartEl('', `<h1>KLEEDKAMER</h1><div class="ontwerp"><div class="ovoor"><canvas width="256" height="320"></canvas></div><div class="okeuzes"></div></div><div class="rij"><button class="knop" data-eerst id="klKlaar">Klaar</button></div>`);
   toon('kleed', k); const cv = k.querySelector('canvas'), lijst = k.querySelector('.okeuzes'), teken = () => tekenPop(cv, uiterlijk(), { adem: 0.2 });
   for (const slot of ['hoofd', 'schouders', 'borst', 'handen', 'benen', 'voeten']) { const l = S.kast[slot] || [], nr = S.mom[slot], nu = nr === undefined ? null : l[nr];
     const rij = el('div', 'okeus', `<button class="knop twee mini" aria-label="${slot} vorige">◀</button><b>${SLOT_NAAM[slot]}</b><span class="ostaal" style="background:${nu ? nu.kl : 'var(--cream)'}">${nu ? nu.naam : 'wat je draagt'}</span><button class="knop twee mini" aria-label="${slot} volgende">▶</button>`);
@@ -248,7 +263,7 @@ op('kleedScherm', () => {
 
 // ------------------------------------------------------------------ spelstanden: meerdere, en via de server op elk apparaat dezelfde
 op('standenScherm', async f => {
-  const k = kaartEl('', `<h1>SPELSTANDEN</h1><p>${heeftServer() ? 'De server is bereikbaar: je standen staan ook daar, dus je speelt op de pc en de iPad met dezelfde voortgang verder.' : 'De server is nu niet bereikbaar. Je ziet alleen de standen van dit apparaat. Staat de server aan en zit je op het thuisnetwerk van Wotto, dan worden ze vanzelf gedeeld.'}</p><div class="zegens"><p>Even kijken…</p></div><div class="rij"><button class="knop twee" id="sNieuw">Nieuwe spelstand</button><button class="knop" id="sTerug">Terug</button></div>`);
+  const k = kaartEl('', `<h1>SPELSTANDEN</h1><p>${heeftServer() ? 'Je standen staan ook op de server, voor pc en iPad.' : 'De server is niet bereikbaar. Je ziet alleen dit apparaat.'}</p><div class="zegens"><p>Even kijken…</p></div><div class="rij"><button class="knop twee" id="sNieuw">Nieuwe spelstand</button><button class="knop" id="sTerug">Terug</button></div>`);
   toon('standen', k, { vast: true, vol: false }); const lijst = k.querySelector('.zegens');
   const terug = () => { sluit(true); startScherm(heeftSpel(), f); };
   k.querySelector('#sTerug').onclick = terug;

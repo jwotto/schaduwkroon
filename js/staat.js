@@ -68,8 +68,10 @@ export function krijgStof(naam, n = 1) { S.voorraad ||= {}; S.voorraad[naam] = (
 export const geb = id => (S && S.stad && S.stad.gebouwen && S.stad.gebouwen[id]) || 0;
 export const stof = naam => (S.voorraad && S.voorraad[naam]) || 0;
 export function puntenInTak(tak) { if (!BOOM[S.klasse]) return 0; let n = 0; for (const k of BOOM[S.klasse]) if (k.tak === tak) n += T(k.id); return n; }
-export const RIJ_EIS = [0, 3, 5, 7, 9];   // zoveel punten in de tak heb je nodig voor rij 1 tot en met 5
-export function kanTalent(k) { return S.punten > 0 && T(k.id) < k.max && puntenInTak(k.tak) >= RIJ_EIS[k.rij]; }
+// de vaardighedenkaart groeit vanuit het midden: de eerste ring van elke tak ligt open, daarna kun je alleen leren wat grenst aan iets dat je al hebt
+// (een vaardigheid in dezelfde tak, één ring dichter bij het midden)
+export const talentBereikbaar = k => k.rij === 0 || (BOOM[S.klasse] || []).some(t => t.tak === k.tak && t.rij === k.rij - 1 && T(t.id) > 0);
+export function kanTalent(k) { return S.punten > 0 && T(k.id) < k.max && talentBereikbaar(k); }
 export function kiesTalent(k) { if (!kanTalent(k)) return false; S.talenten[k.id] = T(k.id) + 1; S.punten--; stuur('stats'); return true; }
 // na het kiezen van een klasse: wat je al had geleerd blijft staan (Lenig, Taai, Handig en Botto horen bij elke klasse).
 // Alleen vaardigheden die jouw nieuwe klasse niet kent krijg je als punten terug.
