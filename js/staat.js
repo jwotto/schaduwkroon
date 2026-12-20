@@ -18,7 +18,7 @@ export let S = null;
 export function nieuwSpel(o = {}) {
   const klasse = 'avonturier';
   S = {
-    v: 2, naam: o.naam || 'Jantje Willie', look: o.look || null, moves: {}, voorraad: {}, vrij: { 0: 1 }, missieZaad: 1, stad: { gebouwen: {}, bewoners: {} }, run: null, klasse, level: 1, xp: 0, goud: 15, tas: [], aan: {}, talenten: {}, punten: 0, vlaggen: {}, scherven: 0,
+    v: 2, kaartV2: true, naam: o.naam || 'Jantje Willie', look: o.look || null, moves: {}, voorraad: {}, vrij: { 0: 1 }, missieZaad: 1, stad: { gebouwen: {}, bewoners: {} }, run: null, klasse, level: 1, xp: 0, goud: 15, tas: [], aan: {}, talenten: {}, punten: 0, vlaggen: {}, scherven: 0,
     boek: {}, kop: 0, pos: null, bottoStand: 'gewoon', bottoVolg: true, speeltijd: 0, gedood: 0, kisten: {}, winkel: {},
   };
   S.aan.wapen = maakItem('wapen', 1, 0, klasse);
@@ -39,6 +39,8 @@ export function laad() {
     const d = JSON.parse(localStorage.getItem(sleutelVan(slot)));
     if (!d || d.v !== 2 || !KLASSEN[d.klasse]) return null;
     S = d; S.boek ||= {}; S.kop ||= 0; S.moves ||= {}; S.voorraad ||= {}; S.vrij ||= { 0: 1 }; S.stad ||= { gebouwen: {}, bewoners: {} };
+    // de nieuwe vaardighedenkaart: één keer krijg je al je punten terug om opnieuw te verdelen, en Botto krijgt zijn eigen punten (één per level)
+    if (!S.kaartV2) { let n = 0; for (const [id, v] of Object.entries(S.talenten || {})) if (!id.startsWith('b_')) n += v; S.talenten = {}; S.punten = (S.punten || 0) + n; S.botto ||= {}; S.botto.punten = Math.max(0, (S.botto.lvl || 1) - 1); S.kaartV2 = true; S.kaartMelding = true; }
     let hoogste = 0; for (const it of [...S.tas, ...Object.values(S.aan)]) if (it && it.id) hoogste = Math.max(hoogste, it.id);
     zetItemNr(hoogste + 1);
     return S;
@@ -71,12 +73,15 @@ export function puntenInTak(tak) { if (!BOOM[S.klasse]) return 0; let n = 0; for
 // de vaardighedenkaart groeit vanuit het midden: de eerste ring van elke tak ligt open, daarna kun je alleen leren wat grenst aan iets dat je al hebt
 // (een vaardigheid in dezelfde tak, één ring dichter bij het midden)
 export const talentBereikbaar = k => k.rij === 0 || (BOOM[S.klasse] || []).some(t => t.tak === k.tak && t.rij === k.rij - 1 && T(t.id) > 0);
-export function kanTalent(k) { return S.punten > 0 && T(k.id) < k.max && talentBereikbaar(k); }
-export function kiesTalent(k) { if (!kanTalent(k)) return false; S.talenten[k.id] = T(k.id) + 1; S.punten--; stuur('stats'); return true; }
+// de vaardigheden van Botto (b_...) betaal je met zijn eigen punten, de rest met de jouwe
+export const vanBotto = k => k.id.startsWith('b_');
+export const puntenVoor = k => vanBotto(k) ? (S.botto?.punten || 0) : S.punten;
+export function kanTalent(k) { return puntenVoor(k) > 0 && T(k.id) < k.max && talentBereikbaar(k); }
+export function kiesTalent(k) { if (!kanTalent(k)) return false; S.talenten[k.id] = T(k.id) + 1; if (vanBotto(k)) S.botto.punten--; else S.punten--; stuur('stats'); return true; }
 // na het kiezen van een klasse: wat je al had geleerd blijft staan (Lenig, Taai, Handig en Botto horen bij elke klasse).
 // Alleen vaardigheden die jouw nieuwe klasse niet kent krijg je als punten terug.
 export function wisAndereKlasse() { const kent = new Set((BOOM[S.klasse] || []).map(t => t.id)); let n = 0; for (const [id, v] of Object.entries(S.talenten)) if (!kent.has(id)) { n += v; delete S.talenten[id]; } S.punten += n; stuur('stats'); return n; }
-export function wisTalenten() { let n = 0; for (const v of Object.values(S.talenten)) n += v; S.talenten = {}; S.punten += n; stuur('stats'); }
+export function wisTalenten() { let n = 0, nb = 0; for (const [id, v] of Object.entries(S.talenten)) if (id.startsWith('b_')) nb += v; else n += v; S.talenten = {}; S.punten += n; S.botto ||= {}; S.botto.punten = (S.botto.punten || 0) + nb; stuur('stats'); }
 
 // wat je uitrusting en talenten samen opleveren
 export function stats() {

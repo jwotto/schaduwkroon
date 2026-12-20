@@ -110,12 +110,18 @@ function tekenKop(cv, look, botto) { const g = cv.getContext('2d'); g.setTransfo
   if (botto) { g.scale(cv.width / 150, cv.height / 150); g.translate(-85, -48); tekenBotto(g, { loop: -1, adem: 0.2, wapen: S?.botto?.klasse, lw: 5 }); } else { g.scale(cv.width / 128, cv.height / 128); g.translate(-64, -46); tekenMens(g, look, { loop: -1, adem: 0.2, lw: 5 }); } }
 
 // ------------------------------------------------------------------ tas en uitrusting
+// het jagersboek: blijvende bonussen per soort monster (staat onderaan de tas)
+function jagersboek(k) {
+  const soorten = Object.entries(S.boek).filter(([s]) => VIJAND[s]).sort((a, b) => b[1] - a[1]);
+  const jb = el('div', '', `<h2>Jagersboek</h2><p>Kopschoten ${S.kop}, dat geeft ${kopRang()}% kritiek${kopRang() < KOP_TRAP.length ? ' (volgende bij ' + KOP_TRAP[kopRang()] + ')' : ''}.</p><div class="boek">${soorten.map(([s, n]) => `<span class="r${boekRang(s)}"><b>${VIJAND[s].naam}</b> ${n}${boekRang(s) < 3 ? '/' + BOEK_TRAP[boekRang(s)] : ''} · +${boekRang(s) * 3}%</span>`).join('') || '<span>Nog leeg. Ga op jacht.</span>'}</div>`);
+  k.appendChild(jb);
+}
 function tasScherm(gekozen) {
   const k = kaartEl('breed'), st = stats(), look = uiterlijk();
   k.innerHTML = `<h1>TAS EN UITRUSTING</h1><div class="tasindeling"><div class="pop"><canvas width="256" height="320"></canvas><div class="aangrid" id="aangrid"></div>
     <div class="statlijst"><span>Niveau</span><span>${S.level}</span><span>Leven</span><span>${st.maxLeven}</span><span>Aanval</span><span>${st.aanval}</span><span>Pantser</span><span>${st.pantser}</span><span>Kritiek</span><span>${Math.round(st.krit)}%</span><span>Haast</span><span>${Math.round(st.haast * 100)}%</span></div></div>
     <div><div class="rij" style="justify-content:space-between"><b>Tas ${S.tas.length}/${TAS_MAX}</b><span class="goud">${S.goud}</span></div><div class="tasgrid" id="tasgrid" style="margin-top:0.4rem"></div><div class="info" id="info"></div></div></div>`;
-  toon('tas', k); tekenPop(k.querySelector('canvas'), look);
+  toon('tas', k); tekenPop(k.querySelector('canvas'), look); jagersboek(k);
   const info = k.querySelector('#info'), kies = (it, aan) => {
     gekozen = it; k.querySelectorAll('.ding').forEach(d => d.classList.remove('gekozen'));
     info.innerHTML = itemInfo(it) + '<div class="rij"></div>'; const rij = info.querySelector('.rij'); if (!it) return;
@@ -141,12 +147,11 @@ function gebruikSpul(it) {
 const TAK_KLEUR = ['#ff5757', '#0061e0', '#38c789', '#fff069', '#f9b3d5', '#ff9a3c', '#9a6bff'];
 function boomScherm(gekozen) {
   const kl = KLASSEN[S.klasse], k = kaartEl('breed'), takken = [...kl.takken, 'Botto', ...ALGEMEEN_TAKKEN], alle = BOOM[S.klasse];
-  k.innerHTML = `<h1>VAARDIGHEDEN</h1><div class="rij" style="justify-content:space-between;margin-bottom:0.5rem"><b>${kl.naam}, level ${S.level}</b><b style="color:${S.punten ? 'var(--koraal)' : 'inherit'}">Punten over: ${S.punten}</b></div><div class="vkaart"><div class="vveld"></div></div><div class="info" id="info"></div>
-    <h2>Je krachten</h2><div class="toetsen" id="krachten"></div>`;
+  k.innerHTML = `<h1>VAARDIGHEDEN</h1><div class="rij" style="justify-content:space-between;margin-bottom:0.5rem"><b>${kl.naam}, level ${S.level}</b><b style="color:${S.punten ? 'var(--koraal)' : 'inherit'}">Punten over: ${S.punten}</b></div><div class="vwrap"><div class="vkaart groot"><div class="vveld"></div></div><div class="vinfo verborgen" id="info"></div></div>`;
   toon('boom', k);
   const info = k.querySelector('#info'), kaart = k.querySelector('.vkaart'), veld = k.querySelector('.vveld');
   // elke tak is een arm vanuit het midden; hoe verder naar buiten, hoe later je erbij kunt
-  const armen = takken.map((naam, tak) => naam ? tak : -1).filter(t => t >= 0), R0 = 150, STAP = 88, MAAT = 2 * (R0 + 4 * STAP + 100), M = MAAT / 2;
+  const armen = takken.map((naam, tak) => naam && naam !== 'Botto' ? tak : -1).filter(t => t >= 0), R0 = 150, STAP = 88, MAAT = 2 * (R0 + 4 * STAP + 100), M = MAAT / 2;
   veld.style.width = veld.style.height = MAAT + 'px';
   const plek = t => { const a = armen.indexOf(t.tak) / armen.length * TAU - Math.PI / 2, zelfde = alle.filter(x => x.tak === t.tak && x.rij === t.rij), nr = zelfde.indexOf(t), r = R0 + t.rij * STAP, dwars = (nr - (zelfde.length - 1) / 2) * 60;
     return [M + Math.cos(a) * r - Math.sin(a) * dwars, M + Math.sin(a) * r + Math.cos(a) * dwars]; };
@@ -157,26 +162,20 @@ function boomScherm(gekozen) {
     for (const [vx, vy, vHeb] of van) lijnen += `<line x1="${vx}" y1="${vy}" x2="${x}" y2="${y}" stroke="#1a1a2e" stroke-width="${heb && vHeb ? 13 : 7}" stroke-linecap="round" opacity="${vHeb ? 1 : 0.18}"/>` + (heb && vHeb ? `<line x1="${vx}" y1="${vy}" x2="${x}" y2="${y}" stroke="${kleur}" stroke-width="6" stroke-linecap="round"/>` : ''); }
   veld.innerHTML = `<svg width="${MAAT}" height="${MAAT}" style="position:absolute;left:0;top:0">${lijnen}</svg><div class="vmidden" style="left:${M}px;top:${M}px"><canvas width="128" height="128"></canvas></div>`;
   tekenKop(veld.querySelector('canvas'), uiterlijk());
-  const kies = t => { gekozen = t; const r = T(t.id), kan = kanTalent(t), bij = talentBereikbaar(t);
-    info.innerHTML = `<b>${t.naam}</b> <small>${takken[t.tak]} · rang ${r}/${t.max}</small><p>${t.tekst}</p>${!bij ? `<p class="min">Leer eerst iets dat hieraan grenst, dichter bij het midden.</p>` : !S.punten && r < t.max ? `<p class="min">Je hebt geen punten over. Elk level krijg je er een.</p>` : ''}<div class="rij"></div>`;
+  const kies = t => { gekozen = t; const r = T(t.id), kan = kanTalent(t), bij = talentBereikbaar(t);   // (Botto's eigen vaardigheden staan in zijn scherm)
+    info.classList.remove('verborgen'); info.innerHTML = `<b>${t.naam}</b> <small>${takken[t.tak]} · rang ${r}/${t.max}</small><p>${t.tekst}</p>${!bij ? `<p class="min">Leer eerst iets dat hieraan grenst, dichter bij het midden.</p>` : !S.punten && r < t.max ? `<p class="min">Je hebt geen punten over. Elk level krijg je er een.</p>` : ''}<div class="rij"></div>`;
     if (r < t.max) { const b = el('button', 'knop mini blauw', 'Leren (1 punt)'); b.disabled = !kan; b.onclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); boomScherm(t); } }; info.querySelector('.rij').appendChild(b); } };
   for (const t of alle) { if (!armen.includes(t.tak)) continue; const [x, y] = plek(t), rang = T(t.id), bij = talentBereikbaar(t), ver = !bij && !alle.some(x => x.tak === t.tak && x.rij === t.rij - 1 && talentBereikbaar(x));
     const b = el('button', 'tn vn ' + (rang >= t.max ? 'vol' : rang ? 'heeft' : ver ? 'ver' : !bij ? 'dicht' : '') + (kanTalent(t) ? ' kan' : ''), ver ? '' : svg(talentIcoon(t.id)) + `<em>${rang}/${t.max}</em>`);
     b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.setProperty('--tak', TAK_KLEUR[armen.indexOf(t.tak) % TAK_KLEUR.length]); b.title = ver ? 'Nog onbekend' : t.naam; b.dataset.tid = t.id;
-    b.onclick = () => { if (ver) { info.innerHTML = '<p>Nog onbekend. Leer eerst wat ervoor ligt, dan zie je wat dit is.</p>'; return; } veld.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); b.classList.add('gekozen'); kies(t); };
+    b.onclick = () => { if (ver) { info.classList.remove('verborgen'); info.innerHTML = '<p>Nog onbekend.</p>'; return; } veld.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); b.classList.add('gekozen'); kies(t); };
     b.ondblclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); boomScherm(t); } }; veld.appendChild(b); }
   // de naam van elke arm aan het eind
   armen.forEach((tak, i) => { const a = i / armen.length * TAU - Math.PI / 2, r = R0 + 4 * STAP + 62, d = el('div', 'vtak', `<b>${takken[tak]}</b><small>${puntenInTak(tak)} punten</small>`); d.style.left = M + Math.cos(a) * r + 'px'; d.style.top = M + Math.sin(a) * r + 'px'; d.style.setProperty('--tak', TAK_KLEUR[i % TAK_KLEUR.length]); veld.appendChild(d); });
   // begin in het midden, of bij wat je net koos
   { const doel = gekozen && veld.querySelector(`[data-tid="${gekozen.id}"]`), [cx, cy] = doel ? plek(gekozen) : [M, M]; requestAnimationFrame(() => { kaart.scrollLeft = cx - kaart.clientWidth / 2; kaart.scrollTop = cy - kaart.clientHeight / 2; }); }
-  const kr = k.querySelector('#krachten'), rij = (toets, naam, lvl) => { const v = VAARDIG[naam]; kr.innerHTML += `<b>${toets} · ${v.naam}${lvl && S.level < lvl ? ` (level ${lvl})` : ''}</b><span>${v.tekst}</span>`; };
-  rij(knopNaam('vuur'), kl.basis); rij(knopNaam('vuur2'), kl.tweede); rij(knopNaam('speciaal'), kl.speciaal); kl.v.forEach((n, i) => rij(knopNaam('v' + (i + 1)), n, vLevel(i))); rij(knopNaam('ult'), kl.ult, vLevel(4) < 9999 ? vLevel(4) : 0);
-  // jagersboek: blijvende bonussen
-  const soorten = Object.entries(S.boek).filter(([s]) => VIJAND[s]).sort((a, b) => b[1] - a[1]);
-  const jb = el('div', '', `<h2>Jagersboek</h2><p>Hoe meer je van een soort verslaat, hoe meer schade je ertegen doet (10, 25 en 50 stuks, telkens 3%). Kopschoten ${S.kop}, dat geeft ${kopRang()}% kritiek${kopRang() < KOP_TRAP.length ? ' (volgende bij ' + KOP_TRAP[kopRang()] + ')' : ''}.</p><div class="boek">${soorten.map(([s, n]) => `<span class="r${boekRang(s)}"><b>${VIJAND[s].naam}</b> ${n}${boekRang(s) < 3 ? '/' + BOEK_TRAP[boekRang(s)] : ''} · +${boekRang(s) * 3}%</span>`).join('') || '<span>Nog leeg. Ga op jacht.</span>'}</div>`);
-  k.appendChild(jb);
   if (I.soort === 'pad') setTimeout(() => (gekozen ? info.querySelector('.knop:not(:disabled)') || veld.querySelector(`[data-tid="${gekozen.id}"]`) : veld.querySelector('.tn.kan') || veld.querySelector('.tn'))?.focus({ preventScroll: !gekozen }), 60);
-  if (gekozen) { veld.querySelector(`[data-tid="${gekozen.id}"]`)?.classList.add('gekozen'); kies(gekozen); } else info.innerHTML = '<p>Kies een vaardigheid.</p>';
+  if (gekozen) { veld.querySelector(`[data-tid="${gekozen.id}"]`)?.classList.add('gekozen'); kies(gekozen); }
 }
 
 const questScherm = () => stuur('bottoScherm');   // het tabblad Botto

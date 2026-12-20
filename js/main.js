@@ -62,6 +62,7 @@ function begin(nieuw) {
   if (S.run) { S.voorraad ||= {}; for (const [n, a] of Object.entries(S.run.buit || {})) S.voorraad[n] = Math.max(0, (S.voorraad[n] || 0) - Math.ceil(a / 2)); S.run = null; S.missieZaad = (S.missieZaad || 1) + 1; setTimeout(() => stuur('melding', 'Je expeditie is afgebroken. De helft van wat je vond is kwijt.'), 2500); }   // het spel ging dicht midden in een expeditie
   const start = S.pos || [P.dorp[0] + 2, null, P.dorp[1] + 6]; zetSpeler(start[0], start[2], start[1] ?? undefined);
   G.cam.yaw = Math.PI; maakBotto(); bouwHud(); koppelBotto({ hint, staat: spelStaat }); zoekServer();
+  if (S.kaartMelding) { delete S.kaartMelding; setTimeout(() => { banier('PUNTEN TERUG', 'Je vaardigheidspunten zijn terug. Verdeel ze opnieuw op de nieuwe kaart.', 6); zeg('Ik heb nu mijn eigen punten. Kijk maar in mijn scherm. Mag ik ze zelf uitgeven?'); }, 3500); }
   if (nieuw) { setTimeout(() => zeg('Dit komt me bekend voor. Geen idee waarom. Zullen we bij dat bord kijken? Daar hangen missies.'), 2500); tipT = 1; setTimeout(() => banier('BOTTOPIA', 'Jouw stad. Nou ja, wat ervan over is.', 4), 600); }
   else setTimeout(() => zeg(kies(['Daar zijn we weer. Waar waren we gebleven?', 'Ik was even in slaapstand. Verder?'])), 2000);
   if (!heeftTouch) vraagVast();

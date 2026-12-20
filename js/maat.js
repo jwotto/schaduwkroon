@@ -1,7 +1,7 @@
 // Botto groeit mee: eigen level, een klasse, onderdelen, gedrag dat je instelt, jullie band, zijn wensen, zijn geheugen en zijn logboek.
 import { stuur, op, kies } from './basis.js';
-import { G, S, bewaar, geb, Z, krijgStof } from './staat.js';
-import { xpVijand } from './data.js';
+import { G, S, bewaar, geb, Z, krijgStof, kanTalent, kiesTalent } from './staat.js';
+import { xpVijand, BOOM } from './data.js';
 import { sfx } from './geluid.js';
 
 export const BOTTO_KLASSEN = {
@@ -15,7 +15,10 @@ export const GEDRAG = { houding: [['aanval', 'Aanvallend', 'Schiet zo vaak hij k
 export const B = () => { const b = S.botto ||= {}; b.lvl ||= 1; b.xp ||= 0; b.deel ||= {}; b.gedrag ||= { houding: 'aanval', doel: 'mijn', kracht: 'altijd' }; b.band ||= { lvl: 1, xp: 0 }; b.geheugen ||= 0; b.log ||= []; return b; };
 export const bottoGrens = () => 5 + 5 * geb('werkplaats');
 export const bottoXpNodig = L => 60 + 45 * L + 6 * L * L;
-export function bottoXp(n) { const b = B(); if (b.lvl >= bottoGrens()) return; b.xp += Math.round(n); while (b.lvl < bottoGrens() && b.xp >= bottoXpNodig(b.lvl)) { b.xp -= bottoXpNodig(b.lvl); b.lvl++; sfx('vaardigheid', { toon: 5 });
+// Botto geeft zijn eigen punten uit: hij kiest zelf iets dat hij kan leren en vertelt wat het geworden is
+export function bottoKiest() { const b = B(), gekozen = []; for (let i = 0; i < 30 && (b.punten || 0) > 0; i++) { const kan = (BOOM[S.klasse] || []).filter(t => t.id.startsWith('b_') && kanTalent(t)); if (!kan.length) break; const t = kies(kan); if (kiesTalent(t)) gekozen.push(t.naam); }
+  if (gekozen.length) { bewaar(); sfx('vaardigheid', { toon: 7 }); stuur('bottoZegt', kies(['Ik heb gekozen', 'Na lang nadenken (drie tellen) werd het', 'Ik nam']) + ' ' + gekozen.join(' en ') + '. ' + kies(['Geen idee wat het doet, maar het klonk goed.', 'Ik voel me nu al slimmer.', 'Goede keuze van mij, vind ik zelf.'])); } return gekozen; }
+export function bottoXp(n) { const b = B(); if (b.lvl >= bottoGrens()) return; b.xp += Math.round(n); while (b.lvl < bottoGrens() && b.xp >= bottoXpNodig(b.lvl)) { b.xp -= bottoXpNodig(b.lvl); b.lvl++; b.punten = (b.punten || 0) + 1; sfx('vaardigheid', { toon: 5 }); setTimeout(() => { if (b.zelfKiezen) bottoKiest(); else stuur('bottoZegt', kies(['Ik heb een punt gekregen! Mag ik zelf kiezen wat ik ermee doe? Dat kan in mijn scherm.', 'Een eigen punt. Van mij. Mag ik hem zelf uitgeven? Zeg het in mijn scherm.'])); }, 4200);
     stuur('bottoZegt', b.lvl === 10 ? 'Level 10! In de werkplaats mag ik kiezen wat ik word. Ik twijfel tussen alles.' : kies(['Ik ben een level gestegen. Ik voel me precies hetzelfde.', 'Level erbij! Mijn schroeven zitten ineens strakker.', 'Kijk mij. Groeien. Als een plant, maar dan van blik.'])); stuur('banier', 'BOTTO LEVEL ' + b.lvl, b.lvl >= bottoGrens() ? 'Verder kan pas met een betere werkplaats.' : '6% meer schade.', 3.5); } }
 export const deel = id => B().deel[id] || 0;
 export const bottoSchade = () => { const b = B(); return (1 + 0.06 * (b.lvl - 1)) * (1 + 0.12 * deel('kern')) * (1 + 0.1 * geb('werkplaats')) * (b.klasse === 'kanonnier' ? 1.6 : b.klasse === 'priester' ? 0.7 : 1) * (1 + 0.6 * Z('botto')) * (G.speler?.stats.effecten.r_hanger ? 1.4 : 1) * (1 + 0.02 * (b.band.lvl - 1)); };

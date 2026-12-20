@@ -13,7 +13,9 @@ import { GEBOUWEN, MAX_GEBOUW, magBouwen, bouwKost, bouwGrens, bouw, AMBACHT, am
 import { geb, krijgStof } from './staat.js';
 import { SLOTS, SLOT_NAAM, RUNEN, runeVakken, MEUBELS } from './data.js';
 import { uiterlijk } from './spel.js';
-import { B, BOTTO_KLASSEN, DELEN, GEDRAG, GEHEUGEN, bottoGrens, bottoXpNodig, deel, deelKost } from './maat.js';
+import { B, BOTTO_KLASSEN, DELEN, GEDRAG, GEHEUGEN, bottoGrens, bottoXpNodig, deel, deelKost, bottoKiest } from './maat.js';
+import { T, vanBotto, kanTalent, kiesTalent, talentBereikbaar } from './staat.js';
+import { BOOM } from './data.js';
 import { NPCS } from './dorpelingen.js';
 import { I } from './invoer.js';
 import { praat } from './botto.js';
@@ -200,7 +202,8 @@ op('bottoScherm', () => {
   k.innerHTML = `<h1>BOTTO</h1><div class="rij" style="justify-content:space-between;margin-bottom:0.4rem"><b>${kl ? kl[0] : 'Hulpje'}, level ${b.lvl}${b.lvl >= grens ? ' (hoger kan met een betere werkplaats)' : ` · ${b.xp} / ${bottoXpNodig(b.lvl)}`}</b><b>Jullie band: ${b.band.lvl}</b></div>
     <p>${kl ? kl[1] : 'Schiet lichtflitsen. Op level 10 kiest hij in Bottopia wat hij wordt.'}${inStad ? '' : ' <i>Onderdelen en zijn klasse regel je thuis in Bottopia.</i>'}</p>
     <h2>Praat met Botto</h2><div class="rij" id="bPraat" style="justify-content:flex-start;gap:0.4rem;flex-wrap:wrap"></div>
-    <h2>Onderdelen</h2><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="vkaart" id="bKaart" style="height:min(50vh, 28rem)"><div class="vveld"></div></div><div class="info" id="bInfo"></div>
+    <h2>Onderdelen en vaardigheden</h2><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()} <b style="margin-left:0.6rem">Punten van Botto</b> ${b.punten || 0}</p>
+    <div class="rij" style="justify-content:flex-start;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.5rem"><button class="knop twee mini" id="bZelf">${b.zelfKiezen ? 'Botto kiest zelf: aan' : 'Botto kiest zelf: uit'}</button>${b.punten > 0 ? '<button class="knop mini" id="bNu">Laat Botto nu kiezen</button>' : ''}</div><div class="vwrap"><div class="vkaart" id="bKaart" style="height:min(62vh, 34rem)"><div class="vveld"></div></div><div class="vinfo verborgen" id="bInfo"></div></div>
     ${b.lvl >= 10 && inStad ? `<h2>${kl ? 'Iets anders worden' : 'Wat wordt Botto?'}</h2><div class="zegens" id="bKlas"></div>` : ''}
     <h2>Zijn geheugen (${b.geheugen} van ${GEHEUGEN.length})</h2><div class="toetsen">${GEHEUGEN.slice(0, b.geheugen).map((t, i) => `<b>${i + 1}</b><span>${t}</span>`).join('') || '<b></b><span>Nog niets. Geheugenkaarten liggen op lastige plekken in de kerkers.</span>'}</div>
     <h2>Logboek van Botto</h2><div class="toetsen">${b.log.map(t => `<b>·</b><span>${t}</span>`).join('') || '<b></b><span>Nog leeg. "Dag één: we zijn nog nergens geweest."</span>'}</div>
@@ -213,11 +216,15 @@ op('bottoScherm', () => {
     const rij = el('div', 'okeus', `<button class="knop twee mini" aria-label="${naam} vorige">◀</button><b>${naam}</b><span class="ostaal" title="${nu[2]}">${nu[1]}</span><button class="knop twee mini" aria-label="${naam} volgende">▶</button>`);
     const [l, r] = rij.querySelectorAll('button'), stap = d => { const i = opties.indexOf(nu); b.gedrag[sleutel] = opties[(i + d + opties.length) % opties.length][0]; sfx('klik', { vol: 0.4 }); bewaar(); stuur('bottoScherm'); setTimeout(() => document.querySelector(`#schermen [aria-label="${naam} ${d < 0 ? 'vorige' : 'volgende'}"]`)?.focus(), 60); };
     l.onclick = () => stap(-1); r.onclick = () => stap(1); gd.appendChild(rij); }
+  k.querySelector('#bZelf').onclick = () => { b.zelfKiezen = !b.zelfKiezen; sfx('klik'); bewaar(); if (b.zelfKiezen && b.punten > 0) bottoKiest(); stuur('bottoScherm'); };
+  k.querySelector('#bNu')?.addEventListener('click', () => { bottoKiest(); stuur('bottoScherm'); });
   // de onderdelen als kaart die vanuit Botto uitgroeit: elke arm is een onderdeel, elke stap naar buiten een niveau
   { const kaart = k.querySelector('#bKaart'), veld = kaart.querySelector('.vveld'), info = k.querySelector('#bInfo'), ids = Object.keys(DELEN), R0 = 120, STAP = 78, MAAT = 2 * (R0 + 4 * STAP + 92), M = MAAT / 2, KL = ['#ff5757', '#0061e0', '#38c789', '#fff069'], ICOON = { kern: 'vuur', armen: 'zwaard', pantser: 'schild', antenne: 'oog' };
     veld.style.width = veld.style.height = MAAT + 'px';
-    const plek = (a, n) => { const h = a / ids.length * Math.PI * 2 - Math.PI / 4; return [M + Math.cos(h) * (R0 + n * STAP), M + Math.sin(h) * (R0 + n * STAP)]; };
+    const ARMEN = ids.length + 1, plek = (a, n, dwars = 0) => { const h = a / ARMEN * Math.PI * 2 - Math.PI / 2; return [M + Math.cos(h) * (R0 + n * STAP) - Math.sin(h) * dwars, M + Math.sin(h) * (R0 + n * STAP) + Math.cos(h) * dwars]; };
+    const eigen = (BOOM[S.klasse] || []).filter(t => vanBotto(t)), ta = ids.length, tplek = t => { const zelfde = eigen.filter(x => x.rij === t.rij); return plek(ta, t.rij, (zelfde.indexOf(t) - (zelfde.length - 1) / 2) * 60); };
     let lijnen = ''; ids.forEach((id, a) => { const L = deel(id); for (let n = 0; n < 5; n++) { const [x, y] = plek(a, n), [vx, vy] = n ? plek(a, n - 1) : [M, M], heb = n < L; lijnen += `<line x1="${vx}" y1="${vy}" x2="${x}" y2="${y}" stroke="#1a1a2e" stroke-width="${heb ? 13 : 7}" stroke-linecap="round" opacity="${n <= L ? 1 : 0.18}"/>` + (heb ? `<line x1="${vx}" y1="${vy}" x2="${x}" y2="${y}" stroke="${KL[a]}" stroke-width="6" stroke-linecap="round"/>` : ''); } });
+    for (const t of eigen) { const [x, y] = tplek(t), heb = T(t.id) > 0, van = t.rij === 0 ? [[M, M, true]] : eigen.filter(x => x.rij === t.rij - 1).map(x => [...tplek(x), T(x.id) > 0]); for (const [vx, vy, vHeb] of van) lijnen += `<line x1="${vx}" y1="${vy}" x2="${x}" y2="${y}" stroke="#1a1a2e" stroke-width="${heb && vHeb ? 13 : 7}" stroke-linecap="round" opacity="${vHeb ? 1 : 0.18}"/>` + (heb && vHeb ? `<line x1="${vx}" y1="${vy}" x2="${x}" y2="${y}" stroke="#f9b3d5" stroke-width="6" stroke-linecap="round"/>` : ''); }
     veld.innerHTML = `<svg width="${MAAT}" height="${MAAT}" style="position:absolute;left:0;top:0">${lijnen}</svg><div class="vmidden" style="left:${M}px;top:${M}px;background:var(--cream)"><canvas width="128" height="128"></canvas></div>`;
     tekenKop(veld.querySelector('canvas'), null, true);
     const koop = (id) => { const L = deel(id); if (L >= 5) return; if (!inStad) return stuur('melding', 'Dat kan alleen thuis in Bottopia'); if (!betaal(deelKost(id))) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } b.deel[id] = L + 1; sfx('levelOp', { toon: 5 }); bewaar(); stuur('bottoZegt', ['Oeh, dat kietelt.', 'Ik voel me als nieuw. Bijna.', 'Zit er nu een schroef los of juist vast?'][Math.floor(Math.random() * 3)]); laatsteDeel = id; stuur('bottoScherm'); };
@@ -225,11 +232,20 @@ op('bottoScherm', () => {
       for (let n = 0; n < 5; n++) { const [x, y] = plek(a, n), heb = n < L, volgende = n === L, kost = volgende ? deelKost(id) : null, kan = volgende && inStad && kanBetalen(kost), ver = n > L;
         const knop = el('button', 'tn vn ' + (heb ? 'vol' : ver ? 'ver' : kan ? 'kan' : 'dicht'), ver ? '' : svg(ICOON[id] || 'robot') + `<em>${n + 1}</em>`); knop.style.left = x + 'px'; knop.style.top = y + 'px'; knop.style.setProperty('--tak', KL[a]); knop.title = d[0] + ' ' + (n + 1); if (id === laatsteDeel && (volgende || L >= 5 && n === 4)) knop.dataset.eerst = 1;
         knop.onclick = () => { veld.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); knop.classList.add('gekozen');
-          info.innerHTML = `<b>${d[0]} ${n + 1}</b><p>${d[1]}</p>${heb ? '<p>Dit zit er al in.</p>' : ver ? '<p class="min">Bouw eerst het niveau ervoor.</p>' : `<p class="mloon" style="border:0;padding:0">${prijs(kost)}</p><div class="rij"></div>`}`;
+          info.classList.remove('verborgen'); info.innerHTML = `<b>${d[0]} ${n + 1}</b><p>${d[1]}</p>${heb ? '<p>Dit zit er al in.</p>' : ver ? '<p class="min">Bouw eerst het niveau ervoor.</p>' : `<p class="mloon" style="border:0;padding:0">${prijs(kost)}</p><div class="rij"></div>`}`;
           if (volgende) { const bb = el('button', 'knop mini blauw', 'Inbouwen'); bb.disabled = !kan; bb.onclick = () => koop(id); info.querySelector('.rij').appendChild(bb); } };
         knop.ondblclick = () => { if (volgende) koop(id); }; veld.appendChild(knop); }
       const [tx, ty] = plek(a, 4.75), naam = el('div', 'vtak', `<b>${d[0]}</b><small>${L} van 5</small>`); naam.style.left = tx + 'px'; naam.style.top = ty + 'px'; naam.style.setProperty('--tak', KL[a]); veld.appendChild(naam); });
-    info.innerHTML = '<p>Kies een onderdeel om te zien wat het doet en wat het kost.</p>';
+    // zijn eigen vaardigheden: die leert hij met zijn eigen punten (één per level)
+    const leer = t => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); laatsteDeel = t.id; stuur('bottoScherm'); } };
+    for (const t of eigen) { const [x, y] = tplek(t), rang = T(t.id), bij = talentBereikbaar(t), ver = !bij && !eigen.some(x => x.rij === t.rij - 1 && talentBereikbaar(x)), kan = kanTalent(t);
+      const knop = el('button', 'tn vn ' + (rang >= t.max ? 'vol' : rang ? 'heeft' : ver ? 'ver' : !bij ? 'dicht' : '') + (kan ? ' kan' : ''), ver ? '' : svg('ster') + `<em>${rang}/${t.max}</em>`); knop.style.left = x + 'px'; knop.style.top = y + 'px'; knop.style.setProperty('--tak', '#f9b3d5'); knop.title = ver ? 'Nog onbekend' : t.naam; if (laatsteDeel === t.id) knop.dataset.eerst = 1;
+      knop.onclick = () => { if (ver) { info.classList.remove('verborgen'); info.innerHTML = '<p>Nog onbekend.</p>'; return; } veld.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); knop.classList.add('gekozen');
+        info.classList.remove('verborgen'); info.innerHTML = `<b>${t.naam}</b> <small>rang ${rang}/${t.max}</small><p>${t.tekst}</p>${!bij ? '<p class="min">Leer eerst wat ervoor ligt.</p>' : !(b.punten > 0) && rang < t.max ? '<p class="min">Botto heeft geen punten over. Hij krijgt er een per level.</p>' : ''}<div class="rij"></div>`;
+        if (rang < t.max) { const bb = el('button', 'knop mini blauw', 'Leren (1 punt van Botto)'); bb.disabled = !kan; bb.onclick = () => leer(t); info.querySelector('.rij').appendChild(bb); } };
+      knop.ondblclick = () => leer(t); veld.appendChild(knop); }
+    { const [tx, ty] = plek(ta, 4.75), naam = el('div', 'vtak', `<b>Zijn vaardigheden</b><small>${b.punten || 0} punten over</small>`); naam.style.left = tx + 'px'; naam.style.top = ty + 'px'; naam.style.setProperty('--tak', '#f9b3d5'); veld.appendChild(naam); }
+
     requestAnimationFrame(() => { kaart.scrollLeft = M - kaart.clientWidth / 2; kaart.scrollTop = M - kaart.clientHeight / 2; }); }
   const bk = k.querySelector('#bKlas');
   if (bk) for (const [id, c] of Object.entries(BOTTO_KLASSEN)) { const heb = b.klasse === id, kost = b.klasse ? { goud: 150, onderdeel: 4 } : { goud: 0 };
