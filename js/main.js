@@ -13,6 +13,9 @@ import { richtIn, werkers, kampvuren, inKerker, uitKerker, kerkers } from './kaa
 import { Q, maakNpcs, werkNpcs, richtQuestsIn, praatMet, zetGrijs, spelStaat, QUESTS } from './quests.js';
 import { bouwHud, werkHud, startScherm, klasseScherm, verhaalScherm, openScherm, schermOpen, sluit, typt, maakKaartBeeld, banier, padMenu, chatOpen, pasInstelToe, instelScherm } from './ui.js';
 import { startGeluid, sfx } from './geluid.js';
+import { eindeExpeditie, doelTekst, expeditie } from './expeditie.js';
+import './schermen.js';
+import { ding, MODEL } from './kaart.js';
 import { maakItem, maakUniek, MAX_LEVEL } from './data.js';
 
 const $ = id => document.getElementById(id);
@@ -57,6 +60,8 @@ function begin(nieuw) {
   maakSpeler(); richtIn(Q); initPlekken(); maakNpcs(); richtQuestsIn(); zetGrijs();
   zetPlekkenStand(S.terug); zetVoorBewaar(() => { S.terug = plekkenStand(); });
   if (S.rustKerker) { G.kerker = null; S.rustKerker = null; }
+  if (S.run) { S.voorraad ||= {}; for (const [n, a] of Object.entries(S.run.buit || {})) S.voorraad[n] = Math.max(0, (S.voorraad[n] || 0) - Math.ceil(a / 2)); S.run = null; S.missieZaad = (S.missieZaad || 1) + 1; setTimeout(() => stuur('melding', 'Je expeditie is afgebroken. De helft van wat je vond is kwijt.'), 2500); }   // het spel ging dicht midden in een expeditie
+  ding({ id: 'missiebord', x: P.dorp[0] + 5, z: P.dorp[1] + 9, model: MODEL.bord, tekst: 'Bekijk het missiebord', r: 3.4, schaal: 1.6, bots: 0.8, als: () => !G.kerker, doe: () => stuur('missiebord') });
   const start = S.pos || [P.dorp[0] + 2, null, P.dorp[1] + 6]; zetSpeler(start[0], start[2], start[1] ?? undefined);
   G.cam.yaw = Math.PI; maakBotto(); bouwHud(); koppelBotto({ hint: () => Q.hint(), staat: spelStaat }); zoekServer();
   S.vlaggen.vuur_dorp = true;
@@ -85,6 +90,7 @@ op('spelerNeer', () => {
   const sp = G.speler, b = G.botto; if (sp.dood) return; sp.dood = true; sp.kanaal = null; sp.span = 0; sfx('spelerDood');
   if (S.bottoKlasse === 'priester' && T('b_opwek') && !(b.cd.opwek > 0) && !b.neer) { b.cd.opwek = 180; b.tover = 0.001; b.toverSoort = 'niets'; zeg('Nee nee nee. Opstaan jij!'); setTimeout(() => { sp.dood = false; sp.hp = sp.stats.maxLeven * 0.45; sp.onkwetsbaar = 2; stoot(sp.pos, 30, [K.ZON, K.CREAM], 6, 8); sfx('genees'); }, 1300); return; }
   setTimeout(() => zeg(kies(bottoLijnen.dood)), 600);
+  if (S.run) { setTimeout(() => { laatLos(); eindeExpeditie('neer'); }, 1900); return; }
   setTimeout(() => { laatLos(); stuur('spelerNeerScherm', G.kerker ? 'Je wordt wakker bij de ingang van de kerker.' : 'Je wordt wakker bij het laatste kampvuur waar je hebt gerust.', opstaan); }, 1700);
 });
 function opstaan() {
@@ -101,6 +107,7 @@ op('level', L => { if (L === 2) setTimeout(() => tip('boom', 'VAARDIGHEIDSPUNT',
 op('gedood', (soort, v) => { if (!v.def.pop && !v.def.dier) setTimeout(() => tip('kop', 'TIP', 'Een schot op het hoofd doet veel meer schade.'), 2500); });
 op('reis', v => { zetSpeler(v.x + 2, v.z + 2); G.botto.pos.copy(G.speler.pos); S.rust = v.id; sfx('teleport'); stoot(G.speler.pos, 20, [K.ZON, K.CREAM], 5, 6); wisVijanden(); banier(v.naam, ZONES[zoneOp(v.x, v.z)].naam, 2.2); });
 op('kerkerUit', () => { zoneNu = -1; });
+op('kerkerIn', (naam, k) => { if (naam === 'expeditie') k.doelTekst = doelTekst; });
 op('uitleg', (groot, f) => banier(groot, f(a => knopNaam(a) || '(geen knop)'), 6));
 op('oefen', () => { if (G.kerker === 'oefen') uitKerker(); else if (G.kerker) stuur('melding', 'Eerst de kerker uit'); else { inKerker('oefen'); if (!heeftTouch) vraagVast(); } });
 
@@ -182,7 +189,7 @@ window.__spel = {
   naar(x, z, y) { zetSpeler(x, z, y); G.botto.pos.copy(G.speler.pos); }, plek(naam) { this.naar(P[naam][0] + 3, P[naam][1] + 3); },
   level(n) { S.level = Math.min(n, MAX_LEVEL); S.xp = 0; herreken(); G.speler.hp = G.speler.stats.maxLeven; },
   uitrusten(z = 1) { for (const s of ['wapen', 'hoofd', 'schouders', 'borst', 'handen', 'benen', 'voeten', 'ring']) S.aan[s] = maakItem(s, S.level, z, S.klasse); stuur('stats'); stuur('uiterlijk'); },
-  goud(n) { S.goud += n; }, scherven(n) { S.scherven = n; zetGrijs(); }, onsterfelijk(aan = true) { G.speler.onkwetsbaar = aan ? 1e9 : 0; },
+  goud(n) { S.goud += n; }, expeditie, missie(o = {}) { stuur('missiebord'); }, scherven(n) { S.scherven = n; zetGrijs(); }, onsterfelijk(aan = true) { G.speler.onkwetsbaar = aan ? 1e9 : 0; },
   quest(id) { const q = Q.def(id); if (!S.quests[id]) Q.neem(q); const s = S.quests[id]; q.doel.forEach((d, i) => { s.d[i] = d.n; if (d.t === 'vlag') S.vlaggen[d.vlag] = true; }); Q.check(q); if (S.quests[id].st === 'klaar') Q.lever(q, 0); },
   totQuest(nr) { for (let i = 1; i < nr; i++) if (!Q.af('q' + i)) this.quest('q' + i); },
   vijand(soort, lvl) { const sp = G.speler; return maakVijand(soort, sp.pos.x + Math.sin(G.cam.yaw) * 10, sp.pos.z + Math.cos(G.cam.yaw) * 10, lvl || S.level, { y: sp.pos.y + 2 }); },
@@ -201,7 +208,7 @@ kijkVersie(); setInterval(kijkVersie, 45000);
 setInterval(() => {
   if (!nieuweVersie) return;
   if (!gestart) return location.reload();
-  const sp = G.speler, rustig = !sp.dood && !G.kerker && sp.gevecht <= 0 && !G.baas && $('dialoog').classList.contains('verborgen') && !typt();
+  const sp = G.speler, rustig = !sp.dood && !G.kerker && !S.run && sp.gevecht <= 0 && !G.baas && $('dialoog').classList.contains('verborgen') && !typt();
   if (!versieGemeld) { versieGemeld = true; banier('NIEUWE VERSIE', rustig ? 'Het spel ververst zo vanzelf. Je voortgang is bewaard.' : 'Het spel ververst zodra het rustig is.', 4); }
   if (rustig && (versieGemeld === true ? (versieGemeld = Date.now()) : Date.now() - versieGemeld > 4500)) { S.pos = [sp.veilig.x, sp.veilig.y, sp.veilig.z]; bewaar(); try { sessionStorage.setItem('schaduwkroon-verder', '1'); } catch {} location.reload(); }
 }, 1000);

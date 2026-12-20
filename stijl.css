@@ -269,3 +269,17 @@ body.pad, body.pad * { cursor:none !important; }
 /* verdediging onder de balken, en de krachten die oplichten als je de krachtenknop vasthoudt */
 .staaf.wacht { height:0.45rem; margin-top:0.2rem; } .staaf.wacht i { background:var(--mint); } .staaf.wacht.breek i { background:var(--koraal); } .staaf.wacht.vol { opacity:.35; }
 .slot.combo { transition:transform .08s; } body.wissel .slot.combo { transform:translateY(-0.5rem) scale(1.18); background:var(--zon); z-index:3; } body.wissel .slot:not(.combo) { opacity:.45; }
+
+/* missiebord, zegens, afloop */
+.missies { display:grid; grid-template-columns:repeat(auto-fit, minmax(15rem, 1fr)); gap:0.7rem; margin:0.6rem 0; }
+.missie { font:inherit; color:var(--ink); text-align:left; background:var(--cream); border:3px solid var(--ink); border-radius:1rem; box-shadow:4px 4px 0 var(--ink); padding:0; overflow:hidden; cursor:pointer; display:flex; flex-direction:column; }
+.missie:hover, .missie:focus-visible { transform:translate(-2px, -2px); box-shadow:6px 6px 0 var(--ink); outline:none; background:#fff8d6; }
+.mkop { padding:0.5rem 0.7rem; border-bottom:3px solid var(--ink); } .mkop b { display:block; font-size:1.02rem; line-height:1.15; } .mkop span { font-size:0.8rem; font-weight:600; }
+.mdoel { padding:0.5rem 0.7rem; flex:1; } .mdoel b { display:block; } .mdoel span { font-size:0.85rem; } .schedels { display:block; color:var(--koraal); letter-spacing:0.1em; font-size:1.1rem; }
+.mloon { display:flex; flex-wrap:wrap; gap:0.3rem 0.5rem; padding:0.4rem 0.7rem 0.55rem; font-size:0.82rem; font-weight:700; border-top:2px dashed rgba(26,26,46,.25); }
+.stof { display:inline-flex; align-items:center; gap:0.3rem; font-weight:700; margin-right:0.5rem; } .stof::before { content:''; width:0.8rem; height:0.8rem; border-radius:0.2rem; background:var(--kl, #c9c7d4); border:2px solid var(--ink); }
+.voorraad { font-size:0.9rem; line-height:1.8; } .baasmerk { background:var(--zon); border:2px solid var(--ink); border-radius:0.5rem; padding:0 0.4rem; }
+.zegens { display:flex; flex-direction:column; gap:0.5rem; margin:0.6rem 0; }
+.zegen { font:inherit; color:var(--ink); display:flex; align-items:center; gap:0.7rem; text-align:left; background:var(--cream); border:3px solid var(--ink); border-radius:0.9rem; box-shadow:3px 3px 0 var(--ink); padding:0.5rem 0.7rem; cursor:pointer; }
+.zegen svg { width:2.4rem; height:2.4rem; flex:none; } .zegen b { display:block; } .zegen span { font-size:0.85rem; } .zegen:hover, .zegen:focus-visible { background:var(--zon); outline:none; transform:translate(-2px, -2px); box-shadow:5px 5px 0 var(--ink); }
+.nieuwvrij { display:flex; align-items:center; gap:0.5rem; background:var(--zon); border:3px solid var(--ink); border-radius:0.8rem; padding:0.4rem 0.7rem; font-weight:700; } .nieuwvrij svg { width:1.6rem; height:1.6rem; flex:none; }
