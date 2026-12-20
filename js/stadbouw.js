@@ -28,8 +28,15 @@ export const GEBOUWEN = {
   markt: ['Markt', 'mo1', bij(15, -3), K.ZON, 'Grondstoffen verkopen en kopen. Betere prijzen per niveau.', ['hout', 'steen', 'zijde', 'glas', 'schaduwsteen']],
 };
 export const MAX_GEBOUW = 5;
+// Het altaar van de schildpad: je offert goud en grondstoffen en krijgt er gunst voor terug. Zonder einde, steeds iets duurder.
+// Elke gunst: 1% meer leven en schade. Elke vijfde gunst groeit het eiland (tot tien keer). Zo heeft alles wat je vindt altijd nut.
+const OFFER = ['hout', 'steen', 'zijde', 'ijzer', 'glas', 'schaduwsteen'];
+export const gunst = () => (S && S.gunst) || 0;
+// de schildpad eet waar je het meest van hebt, zodat een offer nooit vastloopt op iets wat je net niet hebt
+export const offerKost = () => { const L = gunst(), n = OFFER.reduce((a, c) => stof(c) > stof(a) ? c : a, 'hout'); return { goud: Math.round(150 * Math.pow(1.13, L)), [n]: Math.round(20 * Math.pow(1.09, L)) }; };
+export function offer() { S.gunst = gunst() + 1; sfx('zegen'); stuur('stats'); bewaar(); stuur('banier', 'GUNST VAN DE SCHILDPAD: ' + S.gunst, S.gunst % 5 === 0 && S.gunst <= 50 ? 'De schildpad rekt zich uit. Het eiland groeit.' : kies(['De schildpad knippert tevreden.', 'Ergens diep onder je bromt iets goedkeurends.', 'Eén procent sterker. De schildpad vond het lekker.', 'De schildpad laat een boertje. Dat is een compliment.']), 4); }
 export const magBouwen = id => !GEBOUWEN[id][1] || !!S.stad.bewoners[GEBOUWEN[id][1]];
-export function bouwKost(id) { const L = geb(id) + 1, g = GEBOUWEN[id], k = { goud: Math.round((60 * L * L * L) * (id === 'stadhuis' ? 1.5 : 1)), [g[5][L - 1]]: 6 + 6 * L }; if (L >= 2 && g[5][L - 1] !== 'hout') k.hout = 8 * L; if (L >= 3 && g[5][L - 1] !== 'steen') k.steen = 4 * L; return k; }
+export function bouwKost(id) { const L = geb(id) + 1, g = GEBOUWEN[id], k = { goud: Math.round((60 * L * L * L) * (id === 'stadhuis' ? 1.5 : 1)), [g[5][L - 1]]: g[5][L - 1] === 'onderdeel' ? 3 + 2 * L : g[5][L - 1] === 'kristal' ? 2 + L : 6 + 6 * L }; if (L >= 2 && g[5][L - 1] !== 'hout') k.hout = 8 * L; if (L >= 3 && g[5][L - 1] !== 'steen') k.steen = 4 * L; return k; }
 export const bouwGrens = id => id === 'stadhuis' ? MAX_GEBOUW : Math.min(MAX_GEBOUW, geb('stadhuis') + 1);
 
 // ------------------------------------------------------------------ het bouwwerk zelf: groeit per niveau

@@ -9,7 +9,7 @@ import { sfx } from './geluid.js';
 
 const D = P.dorp, HUID_ = 0x38c789, HUID2 = 0x2f9e6e, HUID3 = 0x8fe3b8, SCHILD = 0x8a6f4d, SCHILD2 = 0xb8935f;
 let delen = [], kernR = 0, groeiNu = -1;
-export const groei = () => S.v >= 2 ? geb('stadhuis') + Math.floor(Object.keys(S.stad.bewoners || {}).length / 3) : 0;
+export const groei = () => S.v >= 2 ? geb('stadhuis') + Math.floor(Object.keys(S.stad.bewoners || {}).length / 3) + Math.min(10, Math.floor((S.gunst || 0) / 5)) : 0;
 const straal = g => 42 + 3 * g;
 const cirkels = g => [[D[0], D[1], straal(g)], [P.oefenveld[0], P.oefenveld[1] + 2, 16 + g]];
 

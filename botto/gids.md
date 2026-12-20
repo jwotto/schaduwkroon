@@ -33,6 +33,7 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 ## De stad
 - Jaimy bouwt. Twaalf gebouwen, elk vijf niveaus, betaald met goud en grondstoffen. Andere gebouwen mogen één niveau
   hoger dan het stadhuis. Sommige gebouwen kunnen pas als de juiste bewoner terug is.
+- Bij Jaimy staat ook het Altaar van de Schildpad: goud en grondstoffen offeren voor gunst. Elke gunst geeft 1% meer leven en schade, elke vijfde laat het eiland groeien. Het houdt nooit op, dus alles wat je vindt heeft altijd nut.
 - Het eiland groeit met elk niveau van het stadhuis en met elke drie bewoners die terugkomen.
 - Boerderij (Boer Teun, op het grote vlot aan de westkant): zaaien op de akkers, na één tot drie expedities oogsten.
 - Mijn (Borin): aders hakken, na elke expeditie zitten ze weer vol.

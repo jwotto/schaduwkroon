@@ -89,13 +89,13 @@ export function stats() {
   effecten.sets = sets; effecten.vloek = vloek; effecten.rolSnel = st_('marken', 6); effecten.goudF = 0.15 * st_('zand', 2) + 0.1 * (rn.geluk || 0); effecten.wachtF = 0.04 * gew.zwaar;
   const levenT = 1 + 0.05 * T('j_leven') + 0.06 * T('k_leven') + 0.06 * T('m_leven') + 0.05 * T('a_leven') + 0.01 * T('a_meester');
   return {
-    maxLeven: Math.round(((90 + 22 * L) * kl.levenF + g.leven) * levenT * (1 + 0.2 * Z('leven')) * (1 + 0.08 * st_('marken', 2)) * (effecten.r_reus ? 1.25 : 1) * (S.aan.amulet?.relikwie === 'bloed' ? 0.9 : 1) * (1 + 0.08 * (rn.leven || 0)) * (mb.kachel ? 1.03 : 1)),
+    maxLeven: Math.round(((90 + 22 * L) * kl.levenF + g.leven) * levenT * (1 + 0.2 * Z('leven')) * (1 + 0.08 * st_('marken', 2)) * (effecten.r_reus ? 1.25 : 1) * (S.aan.amulet?.relikwie === 'bloed' ? 0.9 : 1) * (1 + 0.08 * (rn.leven || 0)) * (mb.kachel ? 1.03 : 1) * (1 + 0.01 * (S.gunst || 0))),
     aanval: 10 + 4 * L + g.aanval,
     pantser: Math.round(g.pantser * kl.pantserF * (1 + 0.08 * T('k_pantser')) * (1 + 0.15 * st_('berg', 2))),
     krit: 8 * st_('woud', 2) + 10 * Z('krit') + 5 + g.krit + 4 * (T('j_krit') + T('k_krit') + T('m_krit')) + kopRang(),
     haast: g.haast / 100 + 0.12 * Z('haast') + 0.15 * st_('zand', 6) + 0.06 * (rn.haast || 0),
     snelheid: (mb.tapijt ? 0.02 : 0) + (effecten.r_krimp ? 0.12 : 0) - (effecten.r_reus ? 0.05 : 0) + 0.1 * st_('marken', 4) + 0.015 * (gew.licht - gew.zwaar) - 0.06 * (vloek.traag || 0) + 0.03 * T('a_voet') + 0.08 * Z('snel') + 1 + 0.03 * (T('j_voet') + T('k_voet') + T('m_voet')) + (effecten.snel ? 0.08 : 0),
-    schade: (1 + 0.06 * (rn.kracht || 0)) * (1 + (mb.plank ? 0.03 * bazen : 0)) * (1 + 0.08 * st_('schaduw', 2) + 0.25 * st_('schaduw', 6) + 0.2 * st_('berg', 6)) * (1 + 0.01 * T('a_meester')) * (1 + 0.05 * T('k_schade')) * (1 + 0.15 * Z('schade')) * (1 + 0.04 * geb('oefenveld')),
+    schade: (1 + 0.01 * (S.gunst || 0)) * (1 + 0.06 * (rn.kracht || 0)) * (1 + (mb.plank ? 0.03 * bazen : 0)) * (1 + 0.08 * st_('schaduw', 2) + 0.25 * st_('schaduw', 6) + 0.2 * st_('berg', 6)) * (1 + 0.01 * T('a_meester')) * (1 + 0.05 * T('k_schade')) * (1 + 0.15 * Z('schade')) * (1 + 0.04 * geb('oefenveld')),
     effecten,
   };
 }

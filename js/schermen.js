@@ -8,6 +8,7 @@ import { heeftServer } from './botto.js';
 import { KLASSEN } from './data.js';
 import { HUID, HAAR, JAN } from './poppetjes.js';
 import { MOVES, kanBetalen, betaal, BEWONERS, aantalBewoners } from './stad.js';
+import { gunst, offerKost, offer } from './stadbouw.js';
 import { GEBOUWEN, MAX_GEBOUW, magBouwen, bouwKost, bouwGrens, bouw, AMBACHT, ambLvl, VOEDSEL, eten, zaai, visVangst, RECEPTEN, kook, versterkKost, versterk, PERKS, aas, aasMax, versterkMax } from './stadbouw.js';
 import { geb, krijgStof } from './staat.js';
 import { SLOTS, SLOT_NAAM, RUNEN, runeVakken, MEUBELS } from './data.js';
@@ -121,6 +122,8 @@ op('stadScherm', () => {
 op('bouwScherm', () => {
   const k = kaartEl('breed', `<h1>BOUWEN</h1><p>Elk gebouw heeft vijf niveaus. Andere gebouwen mogen één niveau hoger dan het stadhuis.</p><p class="voorraad"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="missies"></div>`);
   toon('bouw', k); const lijst = k.querySelector('.missies'); let eerst = true;
+  { const kost = offerKost(), kan = kanBetalen(kost), b = el('button', 'missie' + (kan ? ' kan' : ''), `<div class="mkop" style="${kop(0x38c789)}"><b>Altaar van de Schildpad</b><span>gunst ${gunst()} · zonder einde</span></div><div class="mdoel"><span>Offer goud en grondstoffen. Elke gunst geeft 1% meer leven en schade. Elke vijfde gunst groeit het eiland.</span></div><div class="mloon">${prijs(kost)}</div>`);
+    b.onclick = () => { if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } sluit(true); offer(); }; lijst.appendChild(b); }
   for (const [id, g] of Object.entries(GEBOUWEN)) { const L = geb(id), mag = magBouwen(id), vol = L >= MAX_GEBOUW, grens = L >= bouwGrens(id), kost = vol ? null : bouwKost(id), kanNu = mag && !vol && !grens && kanBetalen(kost);
     const b = el('button', 'missie' + (kanNu ? ' kan' : ''), `<div class="mkop" style="${kop(g[3])}"><b>${g[0]}</b><span>${'●'.repeat(L)}${'○'.repeat(MAX_GEBOUW - L)} niveau ${L}</span></div><div class="mdoel"><span>${g[4]}</span></div>
       <div class="mloon">${!mag ? 'Eerst ' + NPCS[g[1]].naam + ' terughalen' : vol ? 'Helemaal af' : grens ? 'Eerst het stadhuis hoger' : prijs(kost)}</div>`);

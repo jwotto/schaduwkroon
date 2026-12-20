@@ -350,7 +350,7 @@ op('gedood', (soort, v) => {
   // af en toe een hartje: weinig, maar net genoeg om een krap gevecht spannend te houden
   if (!v.hulpje && Math.random() < (v.kampioen || v.def.elite ? 1 : 0.06)) E.rapers.push({ wat: 'hart', x: v.pos.x, z: v.pos.z, y: v.pos.y - (v.def.vlieg || 0) + 0.1, mesh: zetMesh(M_HART, v.pos.x, v.pos.y + 0.2, v.pos.z) });
   if (!v.hulpje && Math.random() < (v.def.baas ? 1 : v.def.elite ? 0.5 : v.kampioen ? 0.35 : 0.012)) stuur('runeGevonden', v.pos);
-  if (v.kampioen) sfx('kampioen');
+  if (v.kampioen) sfx('kampioen'); if ((v.kampioen || v.def.elite) && Math.random() < 0.3) geefStof('kristal', 1, { x: v.pos.x, y: v.pos.y, z: v.pos.z });
   if (v.kampioen && !v.eind) { geefStof('onderdeel', 1, { x: v.pos.x, y: v.pos.y, z: v.pos.z }); const g_ = Math.round(m.lvl * 14 * reeksF); S.goud += g_; run.goud += g_; getal(v3(v.pos.x, v.pos.y + 2, v.pos.z), '+' + g_ + ' goud', 'genees'); }
   if (!v.hulpje && Math.random() / reeksF < (v.def.baas || v.def.elite ? 1 : 0.4)) geefStof(Math.random() < 0.3 ? (Math.random() < 0.5 ? 'steen' : 'hout') : W.stof, v.def.baas ? 10 + m.gevaar * 3 : v.def.elite ? 4 : 1 + (Math.random() < 0.3 ? 1 : 0), { x: v.pos.x, y: v.pos.y, z: v.pos.z });
   if (m.doel === 'jacht' && soort === m.soort && !v.kampioen && !v.hulpje) { E.jacht = Math.min(m.n, E.jacht + 1); stuur('missieTel'); }
@@ -433,6 +433,7 @@ export function eindeExpeditie(soort) {
     if (m.doel === 'baas') { const rl = willekeurigRelikwie(m.lvl + 2); if (inTas(rl)) uit.relikwie = rl; }
     if (!inTas(uit.item)) uit.item = null;
     S.klaar = (S.klaar || 0) + 1; S.vrij ||= { 0: 1 };
+    { const od = 1 + Math.floor(m.gevaar / 2); S.run = null; krijgStof('onderdeel', od); S.run = run; uit.buit.onderdeel = (uit.buit.onderdeel || 0) + od; }   // onderdelen voor Botto als vaste beloning
     uit.sec = Math.round(S.speeltijd - run.begon); S.records ||= {}; { const sl = m.dag ? 'dag_' + m.dag : m.wereld + '_' + m.gevaar + '_' + m.doel; if (!S.records[sl] || uit.sec < S.records[sl]) { uit.record = S.records[sl] ? 'Nieuw record! Was ' + tijd(S.records[sl]) : 'Eerste tijd op dit bord'; S.records[sl] = uit.sec; } else uit.record = 'Jouw record: ' + tijd(S.records[sl]); }
     if (m.dag) S.dagKlaar = m.dag;
     if (!m.dag && m.gevaar >= (S.vrij[m.wereld] || 1)) { S.winst ||= {}; const sl = m.wereld + '_' + m.gevaar, n = S.winst[sl] = (S.winst[sl] || 0) + 1, nodig = nodigVoor(m.gevaar);
