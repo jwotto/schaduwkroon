@@ -284,6 +284,7 @@ export function startScherm(heeft, f) {
   if (heeft) { const b = el('button', 'knop groot', 'Verder spelen'); b.dataset.eerst = 1; b.onclick = () => f('verder'); rij.appendChild(b); }
   const nw = el('button', 'knop ' + (heeft ? 'twee' : 'groot'), 'Nieuw avontuur'); if (!heeft) nw.dataset.eerst = 1; let nwZeker = !heeft; nw.onclick = () => { if (!nwZeker) { nwZeker = true; nw.textContent = 'Echt opnieuw beginnen?'; nw.style.background = 'var(--koraal)'; nw.style.color = 'var(--cream)'; setTimeout(() => { nwZeker = false; nw.textContent = 'Nieuw avontuur'; nw.style.background = ''; nw.style.color = ''; }, 4000); return; } f('nieuw'); }; rij.appendChild(nw);   // twee keer drukken, zodat je niet per ongeluk je avontuur wist (er blijft ook een reservekopie)
   { const v = heeftVorige(); if (v) { const b = el('button', 'knop twee', `Vorige terug (level ${v.level})`); b.title = 'Het avontuur dat je het laatst hebt gewist terughalen'; b.onclick = () => { if (heeft && !confirm('Je huidige avontuur wordt vervangen door het vorige. Zeker weten?')) return; if (haalVorigeTerug()) f('verder'); }; rij.appendChild(b); } }
+  { const st = el('button', 'knop twee', 'Spelstanden'); st.title = 'Een andere spelstand kiezen of een nieuwe beginnen'; st.onclick = () => stuur('standenScherm', f); rij.appendChild(st); }
   const inst = el('button', 'knop twee icoonknop', svg('tandwiel')); inst.title = 'Besturing en instellingen'; inst.setAttribute('aria-label', 'Besturing en instellingen'); inst.onclick = () => instelScherm(() => startScherm(heeft, f)); rij.appendChild(inst);
 }
 export function klasseScherm(wissel, f) {
@@ -313,6 +314,7 @@ export function instelScherm(terug) {
     <label class="schakel"><span>Controller: rondkijken</span><input type="range" id="iPad" min="0.4" max="2.5" step="0.1" value="${instel.padGevoel ?? 1}"></label>
     <label class="schakel"><span>Tekstgrootte</span><input type="range" id="iTekst" min="0.8" max="1.5" step="0.05" value="${instel.tekst ?? 1}"></label>
     <label class="schakel"><span>Richthulp <small>trekt je schot naar een vijand vlak bij het kruisje. Helemaal links is uit</small></span><input type="range" id="iHulp" min="0" max="2" step="0.1" value="${instel.hulp ?? 1}"></label>
+    <div class="schakel"><span>Spelstand <small>${window.__wolk ? window.__wolk() : ''}</small></span></div>
     <label class="schakel"><span>Controller trilt</span><input type="checkbox" id="iTril" ${instel.tril !== false ? 'checked' : ''}></label>
     <label class="schakel"><span>Omhoog en omlaag omdraaien</span><input type="checkbox" id="iOmY" ${instel.omY ? 'checked' : ''}></label>
     <label class="schakel"><span>Muis vastzetten in het spel <small>uit: rondkijken met de rechtermuisknop ingedrukt</small></span><input type="checkbox" id="iVast" ${instel.muisVast !== false ? 'checked' : ''}></label>

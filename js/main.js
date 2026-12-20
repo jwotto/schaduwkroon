@@ -18,6 +18,8 @@ import { ontwerpScherm } from './schermen.js';
 import { stadVoor, richtStadIn } from './stad.js';
 import { richtBouwIn } from './stadbouw.js';
 import { zetSchildpad, werkSchildpad, stadKleur, zetVlotten } from './schildpad.js';
+import { wolkStart, wolkStatus, nuOpsturen } from './wolk.js';
+import { slot } from './staat.js';
 import { zetZeeFilter } from './wereld.js';
 import { ding, MODEL } from './kaart.js';
 import { maakItem, maakUniek, MAX_LEVEL } from './data.js';
@@ -36,6 +38,7 @@ async function opstarten() {
   initInvoer(renderer.domElement, { typt, magVast: () => G.modus === 'spel' && !schermOpen() && !G.speler?.dood,
     losgelaten: () => { if (G.modus === 'spel' && !schermOpen() && $('chatvorm').classList.contains('verborgen') && !G.speler.dood) instelScherm(); } });
   addEventListener('pointerdown', startGeluid, { once: false }); addEventListener('keydown', startGeluid);
+  await laadStap(90, 'Spelstanden ophalen…'); await wolkStart(); window.__wolk = () => `${slot}: ${wolkStatus()}`;
   await document.fonts.ready; await laadStap(100, 'Klaar!');
   $('laad').classList.add('klaar'); setTimeout(() => $('laad').remove(), 500);
   // camera alvast boven het dorp
@@ -188,7 +191,8 @@ function werkPaard() {
 }
 
 addEventListener('beforeunload', () => { if (gestart && S && !G.speler.dood) { if (!G.kerker) S.pos = [G.speler.veilig.x, G.speler.veilig.y, G.speler.veilig.z]; bewaar(); } });
-document.addEventListener('visibilitychange', () => { if (document.hidden && gestart && S) bewaar(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && gestart && S) { bewaar(); nuOpsturen(S, slot); } });
+op('expeditieEinde', () => setTimeout(() => { if (S) nuOpsturen(S, slot); }, 1500));
 
 // ------------------------------------------------------------------ haakjes om te testen (en om vals te spelen)
 window.__spel = {

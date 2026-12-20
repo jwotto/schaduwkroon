@@ -75,7 +75,7 @@ kbd { font:inherit; font-weight:700; font-size:0.8em; background:var(--cream); c
 #buitlog { position:absolute; right:calc(env(safe-area-inset-right) + 0.7rem); bottom:calc(env(safe-area-inset-bottom) + 8.5rem); display:flex; flex-direction:column; align-items:flex-end; gap:0.2rem; }
 #buitlog p { margin:0; background:rgba(26,26,46,.82); border-radius:0.6rem; padding:0.2rem 0.55rem; font-size:0.84rem; font-weight:600; color:var(--cream); animation:buit 4.5s forwards; }
 @keyframes buit { 0% { opacity:0; transform:translateX(1.5rem); } 8% { opacity:1; transform:none; } 85% { opacity:1; } 100% { opacity:0; } }
-#onder { position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom) + 0.7rem); transform:translateX(-50%); width:min(34rem, 94vw); }
+#onder { position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom) + 0.7rem); transform:translateX(-50%); width:min(38rem, 94vw); }
 #vitaal { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.35rem; }
 #balk { display:flex; justify-content:center; gap:0.35rem; }
 .slot { position:relative; width:3.3rem; height:3.3rem; background:var(--cream); border:3px solid var(--ink); border-radius:0.8rem; box-shadow:3px 3px 0 var(--ink); box-sizing:border-box; overflow:hidden; flex:none; pointer-events:auto; }
@@ -308,3 +308,8 @@ body.pad, body.pad * { cursor:none !important; }
 .missie.dag { box-shadow:4px 4px 0 var(--zon); }
 
 .runerij { display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap; margin:-0.2rem 0 0.3rem 3.1rem; font-size:0.85rem; } .rune { display:inline-block; min-width:1.5rem; padding:0 0.35rem; height:1.5rem; line-height:1.5rem; text-align:center; border:2.5px dashed var(--ink); border-radius:0.4rem; font-weight:700; } .rune.vol { border-style:solid; background:var(--bubblegum); }
+
+/* op smallere schermen (iPad, kleine laptop) staat het chatvak boven de balk in plaats van ernaast, zodat ze elkaar niet raken */
+@media (max-width:1560px) and (min-width:900px) { #chat { bottom:calc(env(safe-area-inset-bottom) + 11.5rem); width:min(22rem, 34vw); } }
+
+.standrij { display:flex; align-items:center; gap:0.5rem; } .standrij .zegen { flex:1; } .zegen.nu { box-shadow:3px 3px 0 var(--blauw); }

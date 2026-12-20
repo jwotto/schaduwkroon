@@ -177,6 +177,7 @@ export async function zoekServer() {
   apiGetest = true; stuur('bottoServer', !!api); return !!api;
 }
 export const heeftServer = () => !!api;
+export const serverAdres = wat => api ? api.replace(/botto$/, wat) : null;
 async function vraag(bericht, soort) {
   if (!api) return null;
   try {

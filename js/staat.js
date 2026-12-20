@@ -2,7 +2,14 @@
 import { KLASSEN, BOOM, SLOTS, xpNodig, zetItemNr, maakItem, MAX_LEVEL, RUNEN } from './data.js';
 import { stuur } from './basis.js';
 
-const SLEUTEL = 'bottopia-spel-2';
+// meerdere spelstanden: elke stand heeft een eigen naam (slot) en een eigen plek in de browser
+export let slot = (() => { try { return localStorage.getItem('bottopia-slot') || 'spel1'; } catch { return 'spel1'; } })();
+export function kiesSlot(naam) { slot = naam; try { localStorage.setItem('bottopia-slot', naam); } catch {} }
+const sleutelVan = n => 'bottopia-spel-2' + (n === 'spel1' ? '' : '-' + n);
+export const lokaleStand = n => { try { return JSON.parse(localStorage.getItem(sleutelVan(n))); } catch { return null; } };
+export function zetLokaleStand(n, d) { try { localStorage.setItem(sleutelVan(n), JSON.stringify(d)); return true; } catch { return false; } }
+export const lokaleSlots = () => { const uit = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k === 'bottopia-spel-2') uit.push('spel1'); else if (k.startsWith('bottopia-spel-2-') && !k.endsWith('-vorige')) uit.push(k.slice(16)); } } catch {} return uit; };
+let naBewaar = null; export const zetNaBewaar = f => { naBewaar = f; };
 export const G = {
   tijd: 0, modus: 'start', pauze: false, speler: null, botto: null, vijanden: [], npcs: [], dingen: [],
   cam: { yaw: 0, pitch: 0.28, afstand: 7.5, zoom: 0 }, richt: { punt: null, vijand: null, grond: null }, kerker: null, baas: null,
@@ -23,11 +30,13 @@ let voorBewaar = null; export const zetVoorBewaar = f => { voorBewaar = f; };
 export function bewaar() {
   if (!S) return;
   if (voorBewaar) voorBewaar();
-  try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch { /* vol of geblokkeerd: dan maar niet */ }
+  S.bewaard = Date.now();
+  try { localStorage.setItem(sleutelVan(slot), JSON.stringify(S)); } catch { /* vol of geblokkeerd: dan maar niet */ }
+  if (naBewaar) naBewaar(S, slot);
 }
 export function laad() {
   try {
-    const d = JSON.parse(localStorage.getItem(SLEUTEL));
+    const d = JSON.parse(localStorage.getItem(sleutelVan(slot)));
     if (!d || d.v !== 2 || !KLASSEN[d.klasse]) return null;
     S = d; S.boek ||= {}; S.kop ||= 0; S.moves ||= {}; S.voorraad ||= {}; S.vrij ||= { 0: 1 }; S.stad ||= { gebouwen: {}, bewoners: {} };
     let hoogste = 0; for (const it of [...S.tas, ...Object.values(S.aan)]) if (it && it.id) hoogste = Math.max(hoogste, it.id);
@@ -35,11 +44,11 @@ export function laad() {
     return S;
   } catch { return null; }
 }
-export const heeftSpel = () => { try { return !!localStorage.getItem(SLEUTEL); } catch { return false; } };
+export const heeftSpel = () => { try { return !!localStorage.getItem(sleutelVan(slot)); } catch { return false; } };
 // wissen bewaart eerst een reservekopie, zodat een vergissing terug te draaien is
-export function wisSpel() { try { const oud = localStorage.getItem(SLEUTEL); if (oud && JSON.parse(oud).level > 1) localStorage.setItem(SLEUTEL + '-vorige', oud); localStorage.removeItem(SLEUTEL); } catch {} S = null; }
-export function heeftVorige() { try { const d = JSON.parse(localStorage.getItem(SLEUTEL + '-vorige')); return d && d.level ? d : null; } catch { return null; } }
-export function haalVorigeTerug() { try { const oud = localStorage.getItem(SLEUTEL + '-vorige'); if (!oud) return false; localStorage.setItem(SLEUTEL, oud); return true; } catch { return false; } }
+export function wisSpel() { const SLEUTEL = sleutelVan(slot); try { const oud = localStorage.getItem(SLEUTEL); if (oud && JSON.parse(oud).level > 1) localStorage.setItem(SLEUTEL + '-vorige', oud); localStorage.removeItem(SLEUTEL); } catch {} S = null; }
+export function heeftVorige() { try { const d = JSON.parse(localStorage.getItem(sleutelVan(slot) + '-vorige')); return d && d.level ? d : null; } catch { return null; } }
+export function haalVorigeTerug() { try { const oud = localStorage.getItem(sleutelVan(slot) + '-vorige'); if (!oud) return false; localStorage.setItem(sleutelVan(slot), oud); return true; } catch { return false; } }
 export const instel = (() => { try { return JSON.parse(localStorage.getItem('schaduwkroon-instel')) || {}; } catch { return {}; } })();
 export function bewaarInstel() { try { localStorage.setItem('schaduwkroon-instel', JSON.stringify(instel)); } catch {} }
 
