@@ -119,7 +119,7 @@ Geen bouwstap: `index.html` laadt de modules uit `js/` rechtstreeks (three.js 0.
 | `js/wolk.js` | spelstanden delen via de eigen server: opsturen, ophalen, de nieuwste wint |
 | `js/main.js` | opstarten, de spellus, neergaan |
 | `botto/` | wie Botto in het spel is en de spelgids voor het taalmodel |
-| `tools/` | voorbeeldpagina's en testscripts |
+| `tools/` | voorbeeldpagina's (onder meer `kapsels-test.html` met alle kapsels en Botto per klasse) en testscripts |
 
 De open wereld van de oude game (vijf gebieden, 47 quests, vier vaste kerkers) is helemaal weggehaald, ook uit de
 code. Buiten het eiland is alles zee. Het eiland wordt gesneden uit één stuk land (`LAND` in `plekken.js`).

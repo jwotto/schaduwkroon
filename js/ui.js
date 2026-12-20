@@ -106,7 +106,7 @@ function itemInfo(it, o = {}) {
 }
 function tekenPop(cv, look, p = {}) { const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.scale(cv.width / 256, cv.height / 320); tekenMens(g, look, { loop: -1, adem: 0.2, lw: 5, ...p }); }
 function tekenKop(cv, look, botto) { const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-  if (botto) { g.scale(cv.width / 150, cv.height / 150); g.translate(-85, -48); tekenBotto(g, { loop: -1, adem: 0.2, lw: 5 }); } else { g.scale(cv.width / 128, cv.height / 128); g.translate(-64, -46); tekenMens(g, look, { loop: -1, adem: 0.2, lw: 5 }); } }
+  if (botto) { g.scale(cv.width / 150, cv.height / 150); g.translate(-85, -48); tekenBotto(g, { loop: -1, adem: 0.2, wapen: S?.botto?.klasse, lw: 5 }); } else { g.scale(cv.width / 128, cv.height / 128); g.translate(-64, -46); tekenMens(g, look, { loop: -1, adem: 0.2, lw: 5 }); } }
 
 // ------------------------------------------------------------------ tas en uitrusting
 function tasScherm(gekozen) {

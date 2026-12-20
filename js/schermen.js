@@ -74,7 +74,7 @@ op('expeditieEinde', u => {
 // ------------------------------------------------------------------ je eigen poppetje ontwerpen
 const NAMEN = ['Jantje Willie', 'Pim Paddestoel', 'Tante Storm', 'Sjors Slof', 'Mo Meloen', 'Kees Kaas', 'Roos Rammel', 'Bram Bonk', 'Fien Flits', 'Dirk Drol', 'Noor Nootje', 'Guus Gum', 'Lot Lawaai', 'Teun Toeter'];
 const KEUZES = [
-  ['Huid', 'huid', [HUID.jan, HUID.licht, HUID.tint, HUID.jaimy, HUID.donker, HUID.groen, HUID.grijs]], ['Kapsel', 'haarStijl', ['buzz', 'kort', 'lang', 'knot', 'staart', 'kaal']], ['Haarkleur', 'haar', Object.values(HAAR)],
+  ['Huid', 'huid', [HUID.jan, HUID.licht, HUID.tint, HUID.jaimy, HUID.donker, HUID.groen, HUID.grijs]], ['Kapsel', 'haarStijl', ['buzz', 'kort', 'kuif', 'stekels', 'hanenkam', 'krullen', 'bob', 'lang', 'vlechten', 'knot', 'staart', 'kaal']], ['Haarkleur', 'haar', Object.values(HAAR)],
   ['Gezicht', 'gezicht', ['snor', 'glad', 'baard', 'langebaard']], ['Ogen', 'ogen', ['gewoon', 'lach', 'boos']], ['Shirt', 'shirt', ['#1f3570', '#ff5757', '#38c789', '#7a4fc4', '#e8b84a', '#f9b3d5', '#3a3550', '#fffefb']],
   ['Broek', 'broek', ['#22222c', '#4a4f7a', '#8a5a3c', '#2f6b4f', '#7a3b2e', '#c9c7d4']], ['Bouw', 'bouw', ['gewoon', 'breed', 'smal', 'lang', 'klein']],
 ];

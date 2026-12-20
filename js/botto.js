@@ -117,7 +117,7 @@ export function werkBotto(dt) {
   const naarCam = Math.atan2(camera.position.x - b.pos.x, camera.position.z - b.pos.z), dh = hoekVerschil(b.richting, naarCam);
   if (b.rug === undefined) b.rug = false; if (Math.cos(dh) < -0.2) b.rug = true; else if (Math.cos(dh) > 0.2) b.rug = false;
   const g = pl.g; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 256, 256); g.scale(0.8, 0.8);
-  tekenBotto(g, { loop: b.loopt ? b.loop : -1, adem: (G.tijd * 0.45) % 1, rug: b.rug, kijk: -Math.sin(dh) * 0.8, tover: b.tover, pijn: b.pijnT > 0, neer: b.neer, dans: b.dans > 0, praat: b.praatT > 0, wijs: b.wijs > 0, lw: 5.5 });
+  tekenBotto(g, { loop: b.loopt ? b.loop : -1, adem: (G.tijd * 0.45) % 1, rug: b.rug, kijk: -Math.sin(dh) * 0.8, tover: b.tover, pijn: b.pijnT > 0, neer: b.neer, dans: b.dans > 0, praat: b.praatT > 0, wijs: b.wijs > 0, wapen: S.botto?.klasse, lw: 5.5 });
   { const dx = b.pos.x - camera.position.x, dz = b.pos.z - camera.position.z, cy = G.cam.yaw, langs = dx * Math.sin(cy) + dz * Math.cos(cy), dwars = Math.abs(dx * Math.cos(cy) - dz * Math.sin(cy));
     const ervoor = langs > 0 && langs < 22 && dwars < 1.5 + langs * 0.1; b.doorzicht = lerp(b.doorzicht ?? 1, ervoor ? 0.22 : 1, Math.min(1, dt * 10)); pl.sp.material.transparent = b.doorzicht < 0.98; pl.sp.material.opacity = b.doorzicht; pl.sp.material.alphaTest = b.doorzicht < 0.98 ? 0.05 : 0.4; }
   pl.tex.needsUpdate = true; pl.sp.position.copy(b.pos); pl.sp.material.color.setHex(b.pijnT > 0.1 ? 0xff9090 : 0xffffff);

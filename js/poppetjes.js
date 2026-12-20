@@ -6,7 +6,7 @@ export const HUID = { jan: '#f2c3a4', jaimy: '#b77a5c', licht: '#f6d2b8', tint: 
 const HAAR = { jan: '#8c6644', zwart: '#2b1d18', rood: '#c4562e', blond: '#e8c66a', grijs: '#b9b6c4', wit: '#f3f1ea', bruin: '#6b4a32' };
 
 // Ontwerpmaat 256 x 320, voeten op y = 300. o = uiterlijk, p = houding.
-// o: { huid, haar, haarStijl: 'buzz'|'kort'|'lang'|'knot'|'kaal'|'staart', snor, baard, baardKleur, ogen: 'gewoon'|'lach'|'boos',
+// o: { huid, haar, haarStijl: 'buzz'|'kort'|'lang'|'bob'|'knot'|'staart'|'vlechten'|'krullen'|'kuif'|'stekels'|'hanenkam'|'kaal', snor, baard, baardKleur, ogen: 'gewoon'|'lach'|'boos',
 //      shirt, shirt2 (bies), broek, schoen, hand, cape, schouder, schouderStijl, helm, helmKleur, helmKleur2, schort, riem,
 //      wapen: 'boog'|'zwaard'|'staf'|null, wapenKleur, wapenKleur2, wapenGloed, koker, schild, breed (dikte van het lijf 0.8..1.3), lang (0.85..1.15) }
 // p: { loop (0..1 of -1), adem (0..1), rug, kijk (-1..1 opzij), spring (0..1), span (0..1 boog gespannen), zwaai (0..1 zwaardslag of stafworp),
@@ -133,6 +133,10 @@ export function tekenMens(g, o, p) {
   if (o.oren === 'punt') for (const s of [-1, 1]) vul(() => { g.moveTo(kx + s * 40, ky - 6); g.lineTo(kx + s * 66, ky - 22); g.lineTo(kx + s * 44, ky + 12); g.closePath(); }, huid);
   vul(ovaal(kx, ky, 44, 50), huid);
   const haar = o.haar || HAAR.jan, stijl = o.haarStijl || 'buzz';
+  // wat boven of achter de kop uitsteekt komt eerst, de haardos zelf valt er daarna overheen
+  if (stijl === 'krullen') for (const i of [0, 8, 1, 7, 2, 6, 3, 5, 4]) { const a = Math.PI * (1.06 + i * 0.11), r = i % 2 ? 19 : 22; vul(ovaal(kx + Math.cos(a) * 46, ky - 6 + Math.sin(a) * 50, r, r), haar); }
+  if (stijl === 'stekels') for (let i = 0; i < 5; i++) { const a = Math.PI * (1.12 + i * 0.19), c = Math.cos(a), sn = Math.sin(a); vul(() => { g.moveTo(kx + c * 40 - sn * 15, ky + sn * 44 + c * 15); g.lineTo(kx + c * 74, ky + sn * 80); g.lineTo(kx + c * 40 + sn * 15, ky + sn * 44 - c * 15); g.closePath(); }, haar); }
+  if (stijl === 'hanenkam') vul(() => { g.moveTo(kx - 13, ky - 40); for (let i = 0; i < 4; i++) { g.lineTo(kx - 10 + i * 7, ky - 86 + Math.abs(i - 1.5) * 8); g.lineTo(kx - 6 + i * 7, ky - 62); } g.lineTo(kx + 13, ky - 40); g.closePath(); }, haar);
   g.save(); g.beginPath(); g.ellipse(kx, ky, 42, 48, 0, 0, TAU); g.clip();
   if (stijl === 'buzz') {   // gemillimeterd: stippeltjes
     g.fillStyle = haar;
@@ -141,15 +145,19 @@ export function tekenMens(g, o, p) {
       if (rug && yy > 26 - 6 * Math.cos(xx / 44 * Math.PI / 2)) continue;
       g.beginPath(); g.arc(kx + xx + (Math.round(yy / 5.5) % 2 ? 2.7 : 0), ky + yy, 2.3, 0, TAU); g.fill();
     }
-  } else if (stijl !== 'kaal') {
+  } else if (stijl === 'hanenkam') { g.fillStyle = haar; g.fillRect(kx - 11, ky - 56, 22, rug ? 96 : 28); }   // een streep haar over het midden
+  else if (stijl !== 'kaal') {
     g.fillStyle = haar;
-    if (rug) g.fillRect(kx - 50, ky - 56, 100, stijl === 'lang' ? 120 : 92);
+    if (rug) g.fillRect(kx - 50, ky - 56, 100, stijl === 'lang' ? 120 : stijl === 'bob' ? 106 : 92);
     else { g.beginPath(); g.moveTo(kx - 46, ky - 2); g.quadraticCurveTo(kx - 50, ky - 58, kx, ky - 56); g.quadraticCurveTo(kx + 50, ky - 58, kx + 46, ky - 2); g.quadraticCurveTo(kx + 30 + kijk * 6, ky - 30, kx + kijk * 8, ky - 30); g.quadraticCurveTo(kx - 30 + kijk * 6, ky - 30, kx - 46, ky - 2); g.fill(); }
   }
   g.restore();
-  if (stijl !== 'kaal' && stijl !== 'buzz') { g.lineWidth = lw; g.strokeStyle = HEX.INK; g.beginPath(); g.ellipse(kx, ky, 44, 50, 0, Math.PI, TAU); g.stroke(); }
+  if (!['kaal', 'buzz', 'hanenkam', 'krullen', 'stekels'].includes(stijl)) { g.lineWidth = lw; g.strokeStyle = HEX.INK; g.beginPath(); g.ellipse(kx, ky, 44, 50, 0, Math.PI, TAU); g.stroke(); }
   if (stijl === 'knot') vul(ovaal(kx + 2, ky - 60, 17, 15), haar);
   if (stijl === 'lang') for (const s of [-1, 1]) vul(() => { g.moveTo(kx + s * 40, ky - 20); g.quadraticCurveTo(kx + s * 58, ky + 30, kx + s * 44, ky + 62); g.quadraticCurveTo(kx + s * 30, ky + 40, kx + s * 38, ky + 6); g.closePath(); }, haar);
+  if (stijl === 'bob') for (const s of [-1, 1]) vul(() => { g.moveTo(kx + s * 40, ky - 22); g.quadraticCurveTo(kx + s * 62, ky + 10, kx + s * 50, ky + 38); g.quadraticCurveTo(kx + s * 34, ky + 40, kx + s * 38, ky + 4); g.closePath(); }, haar);
+  if (stijl === 'vlechten') for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) vul(ovaal(kx + s * (48 + i * 2), ky + 22 + i * 21, 10 - i, 13), haar); vul(ovaal(kx + s * 53, ky + 82, 6, 6), HEX.KORAAL); }
+  if (stijl === 'kuif' && !rug) vul(() => { g.moveTo(kx - 26, ky - 40); g.quadraticCurveTo(kx - 20, ky - 82, kx + 22 + kijk * 6, ky - 74); g.quadraticCurveTo(kx + 46 + kijk * 6, ky - 66, kx + 30, ky - 40); g.quadraticCurveTo(kx, ky - 52, kx - 26, ky - 40); g.closePath(); }, haar);
   if (stijl === 'staart' && rug) vul(() => { g.moveTo(kx - 8, ky + 30); g.quadraticCurveTo(kx - 20, ky + 80, kx + 4, ky + 96); g.quadraticCurveTo(kx + 18, ky + 70, kx + 8, ky + 30); g.closePath(); }, haar);
   if (!rug) {
     const ox = kijk * 9;
@@ -225,9 +233,9 @@ function tekenBoog(g, x, y, r, trek, o, lw, pijl) {
   if (pijl) { g.strokeStyle = HEX.INK; g.lineWidth = 5; g.beginPath(); g.moveTo(x + 16 + trek, y); g.lineTo(x - 30, y); g.stroke(); g.fillStyle = HEX.KORAAL; g.beginPath(); g.moveTo(x - 44, y); g.lineTo(x - 28, y - 8); g.lineTo(x - 28, y + 8); g.closePath(); g.fill(); g.lineWidth = 3; g.stroke(); }
 }
 
-// ------------------------------------------------------------------ Botto: een robotje met zijn eigen gezicht, als priester
+// ------------------------------------------------------------------ Botto: een robotje met zijn eigen gezicht en het wapen van zijn klasse
 // Ontwerpmaat 320 x 320, voeten op y = 287.
-// s: { loop (0..1 of -1), adem, rug, kijk (-1..1), tover (0..1), pijn, neer, dans, blij, praat, lucht, lw, hoed }
+// s: { loop (0..1 of -1), adem, rug, kijk (-1..1), tover (0..1), pijn, neer, dans, blij, praat, lucht, lw, hoed, wapen: klasse van Botto of niets }
 export function tekenBotto(g, s) {
   const lw = s.lw ?? 5, loopt = s.loop >= 0, f = loopt ? s.loop * TAU : 0, adem = Math.sin((s.adem || 0) * TAU), rug = !!s.rug;
   const kijk = klem(s.kijk || 0, -1, 1) * (rug ? -1 : 1), tv = s.tover || 0, dans = s.dans ? (s.adem || 0) * TAU * 4 : 0;
@@ -245,29 +253,39 @@ export function tekenBotto(g, s) {
     lid([[cx + k * 16, ly + 30], [cx + k * 20, (ly + 30 + v[1]) / 2 + 2], v]);
     vul(() => g.roundRect(v[0] - 14 + k * 3, v[1] - 9, 28, 18, 6), HEX.CREAM);
   }
-  // armen (de rechter houdt de staf vast)
+  // armen (de rechter houdt het wapen van zijn klasse vast; zonder klasse heeft hij niets)
   const sch = [[cx - 38, ly - 22], [cx + 38, ly - 22]];
   let handen = [[sch[0][0] - 20, sch[0][1] + 44 + (loopt ? Math.sin(f) * 10 : adem * 2)], [sch[1][0] + 24, sch[1][1] + 30]];
   if (tv > 0) handen = [[sch[0][0] - 30, sch[0][1] - 40 * Math.sin(tv * Math.PI)], [sch[1][0] + 26, sch[1][1] - 10 - 34 * Math.sin(tv * Math.PI)]];
   if (s.dans) handen = [[sch[0][0] - 34, sch[0][1] - 30 + 30 * Math.sin(dans)], [sch[1][0] + 34, sch[1][1] - 30 - 30 * Math.sin(dans)]];
   if (s.wijs) handen[0] = [sch[0][0] - 50, sch[0][1] - 20];
-  const staf = () => { if (s.neer) return; const [hx, hy] = handen[1];
+  const staf = () => { const [hx, hy] = handen[1];
     for (const [k, w] of [[HEX.INK, 8 + 2 * lw * 0.8], ['#8a5a3c', 8]]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); g.moveTo(hx + 3, hy + 64); g.lineTo(hx - 3, hy - 96); g.stroke(); }
     const gx = hx - 4, gy = hy - 108;
     if (tv > 0) { g.fillStyle = HEX.ZON; g.beginPath(); g.arc(gx, gy, 24 + 12 * Math.sin(tv * Math.PI), 0, TAU); g.fill(); }
     vul(() => { for (let i = 0; i < 8; i++) { const a = i * TAU / 8, r = i % 2 ? 11 : 19; i ? g.lineTo(gx + Math.cos(a) * r, gy + Math.sin(a) * r) : g.moveTo(gx + Math.cos(a) * r, gy + Math.sin(a) * r); } g.closePath(); }, tv > 0 ? HEX.CREAM : HEX.ZON, 4); };
-  if (rug) staf();
+  const schild = () => { const [hx, hy] = handen[1];   // wachter: een rond schild
+    vul(() => g.arc(hx + 8, hy + 2, 40, 0, TAU), HEX.BLAUW); vul(() => g.arc(hx + 8, hy + 2, 26, 0, TAU), HEX.CREAM, 4); vul(() => g.arc(hx + 8, hy + 2, 10, 0, TAU), tv > 0 ? HEX.CREAM : HEX.ZON, 4); };
+  const kanon = () => { const [hx, hy] = handen[1];   // kanonnier: een dikke loop om zijn arm
+    vul(() => g.roundRect(hx - 20, hy - 50, 46, 70, 12), '#5d6b7a'); vul(() => g.roundRect(hx - 24, hy - 62, 54, 18, 7), '#8d93a6', 4); vul(() => g.roundRect(hx - 20, hy - 8, 46, 12, 4), HEX.KORAAL, 3);
+    if (tv > 0) { g.fillStyle = HEX.ZON; g.beginPath(); g.arc(hx + 3, hy - 70, 12 + 14 * Math.sin(tv * Math.PI), 0, TAU); g.fill(); } };
+  const sleutel = () => { const [hx, hy] = handen[1];   // knutselaar: een grote moersleutel
+    for (const [k, w] of [[HEX.INK, 12 + 2 * lw * 0.8], ['#8d93a6', 12]]) { g.strokeStyle = k; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(hx + 2, hy + 30); g.lineTo(hx - 2, hy - 62); g.stroke(); }
+    vul(() => { g.arc(hx - 3, hy - 78, 22, Math.PI * 1.75, Math.PI * 1.25); g.lineTo(hx - 3, hy - 76); g.closePath(); }, tv > 0 ? HEX.ZON : '#8d93a6'); };
+  const wapen = () => { if (s.neer) return; ({ priester: staf, wachter: schild, kanonnier: kanon, knutselaar: sleutel })[s.wapen]?.(); };
+  if (rug) wapen();
   lid([sch[0], [(sch[0][0] + handen[0][0]) / 2 - 6, (sch[0][1] + handen[0][1]) / 2 + 4], handen[0]]); vul(() => g.roundRect(handen[0][0] - 12, handen[0][1] - 12, 24, 24, 6), HEX.CREAM);
   // lijf
   vul(() => g.roundRect(cx - 38, ly - 40, 76, 76, 20), HEX.CREAM);
   if (rug) { vul(() => g.roundRect(cx - 20, ly - 26, 40, 46, 8), HEX.KORAAL, 4); g.strokeStyle = HEX.INK; g.lineWidth = 3; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(cx - 11, ly - 14 + i * 11); g.lineTo(cx + 11, ly - 14 + i * 11); g.stroke(); } }
+  else if (s.wapen !== 'priester') vul(() => g.arc(cx + kijk * 5, ly - 4, 11, 0, TAU), s.wapen ? HEX.ZON : HEX.BLAUW, 3);   // een lampje op zijn borst
   else {   // priesterstola met een zonnetje
     g.save(); g.beginPath(); g.roundRect(cx - 38, ly - 40, 76, 76, 20); g.clip(); g.fillStyle = HEX.BLAUW; g.fillRect(cx - 15 + kijk * 5, ly - 40, 30, 76); g.restore();
     g.lineWidth = 3; g.strokeStyle = HEX.INK; g.beginPath(); g.moveTo(cx - 15 + kijk * 5, ly - 38); g.lineTo(cx - 15 + kijk * 5, ly + 34); g.moveTo(cx + 15 + kijk * 5, ly - 38); g.lineTo(cx + 15 + kijk * 5, ly + 34); g.stroke();
     vul(() => g.arc(cx + kijk * 5, ly - 4, 9, 0, TAU), HEX.ZON, 3);
   }
   lid([sch[1], [(sch[1][0] + handen[1][0]) / 2 + 6, (sch[1][1] + handen[1][1]) / 2 + 4], handen[1]]);
-  if (!rug) staf();
+  if (!rug) wapen();
   vul(() => g.roundRect(handen[1][0] - 12, handen[1][1] - 12, 24, 24, 6), HEX.CREAM);
   // hoofd: antenne, boutjes, scherm met zijn gezicht
   const hx = cx + kijk * 6, knik = s.pijn ? 0.12 : s.dans ? Math.sin(dans) * 0.12 : kijk * 0.04;
