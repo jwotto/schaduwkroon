@@ -176,8 +176,8 @@ const KAMERS = {
       bouw(k) {
         let x = k.cx(2) + 2, z = k.cz(4), n = 0; const eind = k.cx(w - 3) - 2, tempo = c.rr(0.34, 0.46) * (1 + 0.12 * ['dubbel', 'sprint', 'muur'].filter(kan).length);
         while (x + 5 < eind - 1.5) { x += c.rr(4.6, 5.6); z = klem(z + c.rr(-3, 3), k.cz(2), k.cz(h - 3)); const groep = n++ % 2, vast = n % 3 === 0;
-          if (vast) { platform(x, k.y, z, 3.2, 3.2, c.kl.plat, { h: 0.7, rand: true }); if (c.r() < 0.3) k.raap('stof', x, z, k.y + 0.1); }
-          else platform(x, k.y, z, 3.4, 3.4, c.kl.beweeg, { h: 0.5, los: true, werk: (b, t) => { const f = (t * tempo + groep * 0.5) % 1, aan = f < 0.62; b.aan = aan; b.mesh.visible = aan && (f < 0.5 || Math.floor(t * 14) % 2 === 0); } }); }
+          if (vast) { platform(x, k.y, z, 3.2, 3.2, c.kl.plat, { h: 0.7, rand: true }); (k.knip ||= []).push({ x, z, b: null }); if (c.r() < 0.3) k.raap('stof', x, z, k.y + 0.1); }
+          else (k.knip ||= []).push({ x, z, b: platform(x, k.y, z, 3.4, 3.4, c.kl.beweeg, { h: 0.5, los: true, werk: (b, t) => { const f = (t * tempo + groep * 0.5) % 1, aan = f < 0.62; b.aan = aan; b.mesh.visible = aan && (f < 0.5 || Math.floor(t * 14) % 2 === 0); } }) }); }
         if (c.r() < 0.6) { const bx = (k.cx(2) + eind) / 2, bz = c.r() < 0.5 ? k.cz(1) : k.cz(h - 2); platform(bx, k.y + 2.4, bz, 2.6, 2.6, c.kl.rand, { h: 0.7, rand: true }); k.bonus(bx, bz, k.y + 2.5); }
       } };
   },
@@ -332,7 +332,7 @@ function klaarDoel() {
 }
 export function doelTekst() {
   if (!E) return ''; const m = E.m;
-  const w = wensTekst(), met = t => w ? t + ' · ' + w : t;
+  const w = wensTekst(), met = t => w ? t + '\n' + w : t;   // het doel op de eerste regel, de wens van Botto eronder
   if (E.klaar) return 'Doel gehaald, zoek het portaal';
   if (m.doel === 'kristal') return met(`Kristallen ${E.kristal} van ${m.n}`);
   if (m.doel === 'jacht') return met(E.jacht < m.n ? `${VIJAND[m.soort].naam} ${E.jacht} van ${m.n}` : 'Versla de aanvoerder');

@@ -313,3 +313,5 @@ body.pad, body.pad * { cursor:none !important; }
 @media (max-width:1560px) and (min-width:900px) { #chat { bottom:calc(env(safe-area-inset-bottom) + 11.5rem); width:min(22rem, 34vw); } }
 
 .standrij { display:flex; align-items:center; gap:0.5rem; } .standrij .zegen { flex:1; } .zegen.nu { box-shadow:3px 3px 0 var(--blauw); }
+
+#zone { white-space:pre-line; text-align:right; line-height:1.25; }

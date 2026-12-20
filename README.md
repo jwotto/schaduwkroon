@@ -141,7 +141,7 @@ git add versie.txt
 missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules zelf laad je in de testbrowser met
 `import('./js/expeditie.js')` en dergelijke.
 
-- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 39 tests): bewegen, vechten, klassen,
+- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 41 tests): bewegen, vechten, klassen,
   knoppen, expedities en alle vijf de doelen, kerkers, de stad, ambachten, Botto, uitrusting, huis, opslaan, geluid en
   alle schermen. Elke test zegt wat er mis is. Draai hem na elke wijziging; alles moet slagen.
 - **`tools/test/voortgang.js` meet of het interessant blijft** (`await voortgangTest(80)`): een bot speelt tachtig expedities
@@ -149,7 +149,7 @@ missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules 
   Richtlijn: in elk blok van tien expedities tientallen nieuwe dingen, nooit meer dan twee expedities zonder iets
   nieuws, en geen goud of grondstoffen die zich opstapelen.
 - `tools/test/speel.py` start het spel in de testbrowser en voert stappen uit (klikken, JavaScript, schermafbeelding).
-- `tools/test/klimbot.js` beklimt platformkamers echt (`klimBot(kamer)`): klimkamer, toren en schacht moeten altijd te halen zijn met de bewegingen die de speler heeft.
+- `tools/test/klimbot.js` beklimt platformkamers echt (`klimBot(kamer)`): klimkamer, toren en schacht moeten altijd te halen zijn met de bewegingen die de speler heeft. `knipperBot(kamer)` steekt een knipperkamer over.
 - `tools/test/vechtbot.js` is een testbot die hele expedities vecht (`vechtBot({ wereld, gevaar, level, klasse, zeldzaam, vaardig })`), om de moeilijkheid af te stellen. Richtlijn: een bot die de helft ontwijkt haalt gevaar 1 tot 3 met twee of drie drankjes en gaat op baasmissies meestal neer zonder zegens en talenten.
 - `tools/test/bot.js` is de oude testbot voor losse gevechten (werkt niet meer op het eiland).
 

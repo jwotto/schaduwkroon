@@ -19,3 +19,19 @@ window.klimBot = function (k, maxSec = 45) {
   for (const h in I.houd) I.houd[h] = false;
   return { gehaald: nr >= doel.length, sec: Math.round(t), bij: nr + ' van ' + doel.length, hoogte: +(sp.pos.y - k.y).toFixed(1) };
 };
+// Knipperplatforms: de bot wacht tot het volgende platform er net staat en springt dan. De platforms draaien hier mee op de speltijd.
+window.knipperBot = async function (k, maxSec = 60) {
+  const w = await import('../../js/wereld.js'), s = __spel, G = s.G, I = s.I, sp = G.speler, dt = 1 / 60;
+  for (const h in I.houd) I.houd[h] = false; s.naar(k.cx(2), k.cz(4), k.y + 0.2); s.sim(0.3, dt);
+  const doel = [...k.knip, { x: k.cx(k.w - 3), z: k.cz(4), b: null }]; let nr = 0, t = 0, vallen = 0, vorigY = sp.pos.y;
+  const tik = () => { for (const b of w.bewegers) if (b.werk) b.werk(b, G.tijd, dt); s.sim(dt, dt); t += dt; if (sp.pos.y > vorigY + 5 || Math.hypot(sp.pos.x - sp.veilig.x, sp.pos.z - sp.veilig.z) < 0.01 && sp.pos.y - vorigY > 2) vallen++; vorigY = sp.pos.y; };
+  while (t < maxSec && nr < doel.length) { const d = doel[nr], dx = d.x - sp.pos.x, dz = d.z - sp.pos.z, af = Math.hypot(dx, dz);
+    if (af < 1.3 && sp.opGrond) { nr++; I.houd.op = false; continue; }
+    G.cam.yaw = Math.atan2(dx, dz);
+    // staat hij stil op een platform: wachten tot het doel er is en er nog even blijft
+    if (sp.opGrond && d.b && !(d.b.aan && d.b.mesh.visible && !(sp.doos && sp.doos.los && !sp.doos.mesh.visible))) { I.houd.op = false; tik(); continue; }
+    I.houd.op = true; if (sp.opGrond && af > 2.2) I.druk.spring = true;
+    tik(); if (sp.pos.y < k.y - 6) { I.houd.op = false; for (let i = 0; i < 40; i++) tik(); nr = Math.max(0, nr - 1); vallen++; }
+  }
+  for (const h in I.houd) I.houd[h] = false; return { gehaald: nr >= doel.length, sec: Math.round(t), vallen };
+};
