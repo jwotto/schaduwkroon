@@ -325,7 +325,8 @@ op('vijandDood', (v, o) => {
   if (!def.dier && !v.hulpje) { const voor = boekRang(v.soort); S.boek[v.soort] = (S.boek[v.soort] || 0) + 1; const na = boekRang(v.soort); if (na > voor) stuur('mijlpaal', 'JAGERSBOEK', `${def.naam}, rang ${na}. Voor altijd ${na * 3}% meer schade tegen deze soort.`); }
   const verschil = S.level - v.lvl; if (verschil > 4) xp *= 0.15; else if (verschil > 2) xp *= 0.6;
   if (S.aan.hoofd?.effect === 'wijs') xp *= 1.1;
-  krijgXp(xp); if (xp >= 1) getal(v3(sp.pos.x, sp.pos.y + 2.8, sp.pos.z), '+' + Math.round(xp) + ' xp', 'xp');
+  // ervaring valt als blauwe sterretjes uit de vijand en vliegt daarna naar je toe
+  if (xp < 1) krijgXp(xp); else { const n = def.baas ? 8 : klem(Math.round(Math.sqrt(xp) / 3), 1, 5), van = v3(v.pos.x, v.pos.y + 0.6, v.pos.z); for (let i = 0; i < n; i++) buitStuk(van, { xp: xp / n }, buitPlaatje('xp'), 0, 0.6); }
   stuur('gedood', v.soort, v);
   if (def.splits && !v.hulpje) for (let i = 0; i < 2; i++) { const w = maakVijand(def.splits, v.pos.x + rnd(-1, 1), v.pos.z + rnd(-1, 1), v.lvl, { hulpje: true, y: v.pos.y + 1, kerkerVan: v.kerkerVan }); w.staat = 'jaag'; }
   if (def.baas) stuur('baasEind', v, true);
@@ -342,12 +343,19 @@ op('vijandDood', (v, o) => {
   if (v.extraBuit) for (const u of v.extraBuit) items.push(maakUniek(u, kl));
   laatVallen(v.pos, { goud, items, spul });
 });
+const tmpXp = new THREE.Vector3();
 function werkBuit(dt) {
-  const sp = G.speler;
+  const sp = G.speler; let xpNu = 0;
   for (let i = buit.length - 1; i >= 0; i--) {
     const b = buit[i]; b.t += dt; const d = b.pos.distanceTo(sp.pos);
     const VAL = 0.55, LIG = 0.5;   // eerst vallen (een boogje), dan even liggen, dan naar je toe glijden
     if (b.t < VAL) { const u = b.t / VAL; b.pos.lerpVectors(b.van, b.naar, u); b.mesh.position.set(b.pos.x, b.pos.y + Math.sin(u * Math.PI) * 2.2, b.pos.z); if (b.t + dt >= VAL) { b.pos.copy(b.naar); sfx('stap', { vol: 0.2, toon: 7 }); } continue; }
+    if (b.xp) {   // ervaring komt altijd bij je aan, hoe ver je ook weg bent
+      if (d > 60 || b.t > 20) { krijgXp(b.xp); scene.remove(b.mesh); b.mesh.material.dispose(); buit.splice(i, 1); continue; }
+      if (b.t > VAL + 0.25 && !sp.dood) b.pos.lerp(tmpXp.set(sp.pos.x, sp.pos.y + 0.9, sp.pos.z), Math.min(1, dt * (4 + (b.t - VAL) * 6)));
+      b.mesh.position.copy(b.pos); b.mesh.position.y += 0.15;
+      if (b.pos.distanceTo(tmpXp.set(sp.pos.x, sp.pos.y + 0.9, sp.pos.z)) < 1.2 && b.t > VAL + 0.25 && !sp.dood) { krijgXp(b.xp); xpNu += b.xp; sfx('munt', { vol: 0.22, toon: 9 }); scene.remove(b.mesh); b.mesh.material.dispose(); buit.splice(i, 1); }
+      continue; }
     if (b.t > VAL + LIG && d < 9 && !sp.dood) b.pos.lerp(sp.pos, Math.min(1, dt * (d < 3 ? 12 : 4.5)));
     b.mesh.position.set(b.pos.x, b.pos.y + 0.12 + Math.abs(Math.sin(b.t * 4)) * 0.12, b.pos.z);
     if (b.kleur >= 1 && Math.random() < dt * 6) stoot(v3(b.pos.x, b.pos.y + 0.8, b.pos.z), 1, parseInt(ZELDZAAM[b.kleur].kleur.slice(1), 16), 0.5, 3, 0.6, 0.2);
@@ -358,6 +366,7 @@ function werkBuit(dt) {
       sfx(b.kleur >= 3 ? 'buitEpisch' : b.items?.length ? 'buit' : 'munt', { vol: 0.6 }); scene.remove(b.mesh); b.mesh.material.dispose(); buit.splice(i, 1);
     } else if (b.t > 180) { scene.remove(b.mesh); b.mesh.material.dispose(); buit.splice(i, 1); }
   }
+  if (xpNu >= 1) getal(v3(sp.pos.x, sp.pos.y + 2.8, sp.pos.z), '+' + Math.round(xpNu) + ' xp', 'xp');
 }
 // valstrik van de boogschutter
 const klemmen = [];

@@ -41,6 +41,19 @@ export const bouwGrens = id => id === 'stadhuis' ? MAX_GEBOUW : Math.min(MAX_GEB
 
 // ------------------------------------------------------------------ het bouwwerk zelf: groeit per niveau
 const bouwsels = {};
+// een naambord boven elk gebouw: een plat plaatje dat altijd naar je toe gekeerd staat, zodat je ziet wat wat is
+const naamborden = {};
+function naambord(id, x, y, z, L) {
+  const g = GEBOUWEN[id], tekst = g[0] + (L ? '' : ' (nog bouwen)'), kleur = '#' + g[3].toString(16).padStart(6, '0'); let n = naamborden[id];
+  if (!n) { const cv = document.createElement('canvas'); cv.height = 128; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+    n = naamborden[id] = { cv, tex, sp: new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, alphaTest: 0.4 })) }; n.sp.center.set(0.5, 0); scene.add(n.sp); }
+  const c = n.cv.getContext('2d'), font = '700 64px Fredoka, sans-serif'; c.font = font; const breed = Math.ceil(c.measureText(tekst).width) + 96;
+  if (n.cv.width !== breed) { n.cv.width = breed; n.tex.dispose(); }
+  c.clearRect(0, 0, breed, 128); c.beginPath(); c.roundRect(6, 14, breed - 12, 100, 26); c.fillStyle = L ? '#fffefb' : '#e2dfd2'; c.fill(); c.lineWidth = 10; c.strokeStyle = '#1a1a2e'; c.stroke();
+  c.beginPath(); c.roundRect(20, 28, 22, 72, 10); c.fillStyle = kleur; c.fill(); c.lineWidth = 5; c.stroke();
+  c.font = font; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#1a1a2e'; c.fillText(tekst, 58, 67);
+  n.tex.needsUpdate = true; n.sp.scale.set(breed / 128 * 1.15, 1.15, 1); n.sp.position.set(x, y + (L ? 3.3 + L * 0.95 : 2.6), z);
+}
 function tekenGebouw(id) {
   const g = GEBOUWEN[id], L = geb(id), vl = id === 'boerderij' || id === 'steiger' ? vlotPlek(id) : null, [x, z] = vl ? [vl.x + (id === 'boerderij' ? 5 : -2.5), vl.z + (id === 'boerderij' ? -vl.d / 2 + 2.4 : -2.5)] : g[2], y = vl ? vl.y : hoogte(x, z); if (bouwsels[id]) { scene.remove(bouwsels[id]); bouwsels[id].geometry.dispose(); bouwsels[id] = null; }
   const delen = [[cil(0.09, 0.09, 2.2, 5), 0x6b4a32], [doos(1.5, 0.9, 0.12, 0, 1.5, 0), 0xfffefb], [doos(1.3, 0.2, 0.14, 0, 1.95, 0), g[3]]];   // een bord: hier komt iets
@@ -51,6 +64,7 @@ function tekenGebouw(id) {
     if (L >= 4) delen.push([doos(0.35, 0.35, 0.05, -b * 0.25, 0.9, b / 2 + 0.03), 0x9fd8ff], [doos(0.35, 0.35, 0.05, b * 0.25, 1.5, b / 2 + 0.03), 0x9fd8ff]);
     if (L >= 5) delen.push([bol(0.3, 1, 0, 3.9 + L * 0.65, 0), K.ZON]); }
   const m = new THREE.Mesh(vorm(delen), MAT); m.position.set(x, y, z); scene.add(m); bouwsels[id] = m;
+  naambord(id, x, y, z, L);
 }
 export function bouw(id) {
   S.stad.gebouwen[id] = geb(id) + 1; tekenGebouw(id); const [x, z] = GEBOUWEN[id][2], p = v3(x, hoogte(x, z) + 1.5, z);
