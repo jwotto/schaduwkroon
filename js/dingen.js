@@ -1,5 +1,6 @@
 // Dingen die je kunt gebruiken (praten, pakken, openen), hun modellen, en schatkisten.
-import { THREE, scene, MAT, camera, vorm, doos, cil, kegel, bol } from './render.js';
+import { THREE, scene, MAT, vorm, doos, cil, kegel, bol } from './render.js';
+import { plaatjeIn } from './buitplaatjes.js';
 import { K, klem, rnd, stuur } from './basis.js';
 import { hoogte, rondToe } from './wereld.js';
 import { G, S } from './staat.js';
@@ -10,10 +11,11 @@ import { sfx } from './geluid.js';
 
 const HOUT = 0x8a5a3c, DONKER = 0x5e3d2a, STEEN = 0x8d93a6;
 // ------------------------------------------------------------------ dingen die je kunt gebruiken (E)
-// o: { id, x, z, y?, model (geometrie), tekst, r, als(), doe(ding), draai, zweef, schaal }
+// o: { id, x, z, y?, model (geometrie) of plaatje (soort uit buitplaatjes, met maat), tekst, r, als(), doe(ding), schaal }
 export function ding(o) {
   const d = { r: 3, ...o }; d.y = o.y ?? hoogte(o.x, o.z); d.pos = v3(d.x, d.y, d.z);
-  if (o.model) { d.mesh = new THREE.Mesh(o.model, MAT); d.mesh.position.copy(d.pos); if (o.rot) d.mesh.rotation.y = o.rot; if (o.schaal) d.mesh.scale.setScalar(o.schaal); scene.add(d.mesh); }
+  if (o.plaatje) d.mesh = plaatjeIn(scene, o.plaatje, d.x, d.y, d.z, o.maat || 1.2, o.scherp || 1);   // een plat plaatje dat altijd naar je toe staat
+  else if (o.model) { d.mesh = new THREE.Mesh(o.model, MAT); d.mesh.position.copy(d.pos); if (o.rot) d.mesh.rotation.y = o.rot; if (o.schaal) d.mesh.scale.setScalar(o.schaal); scene.add(d.mesh); }
   if (o.bots) rondToe(d.x, d.z, o.bots, d.y + (o.botsHoog || 1.2));
   G.dingen.push(d); return d;
 }
@@ -31,7 +33,6 @@ const M = {
   stekels: vorm([0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => [kegel(0.28, 1.3, 4, (i % 3 - 1) * 1.1, 0, (Math.floor(i / 3) - 1) * 1.1), 0xc9d2e3, 1])),
   stekelplaat: vorm([[doos(3.6, 0.12, 3.6), 0x4a4f7a, 0], ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => [cil(0.12, 0.12, 0.08, 5, (i % 3 - 1) * 1.1, 0.1, (Math.floor(i / 3) - 1) * 1.1), K.INK, 0])]),
   fakkel: vorm([[cil(0.1, 0.12, 2.2, 5), DONKER], [kegel(0.28, 0.7, 5, 0, 2.1, 0), 0xff9a3c, 1], [kegel(0.15, 0.45, 5, 0, 2.15, 0), K.ZON, 0]]),
-  portaal: vorm([[new THREE.TorusGeometry(1.7, 0.25, 6, 20).scale(1, 1, 0.25).translate(0, 2.2, 0), 0x9a6bff, 0], [cil(1.5, 1.5, 0.04, 20).rotateX(Math.PI / 2).translate(0, 2.2, 0), K.ZON, 0]]),
   bord: vorm([[cil(0.1, 0.1, 2, 5), DONKER], [doos(1.6, 0.6, 0.12, 0, 1.6, 0), 0xd9b98a]]),
 };
 // een schatkist: eenmalig open te maken
@@ -43,6 +44,4 @@ export function kist(id, x, z, y, lvl, zeldzaam, o = {}) {
       laatVallen(v3(dd.pos.x, dd.pos.y + 0.5, dd.pos.z + 1.3), { goud: Math.round(lvl * rnd(8, 14)), items, spul: o.spul || (Math.random() < 0.5 ? [['drank' + klem(Math.ceil(lvl / 7), 1, 3), 2]] : []) }); stuur('kistOpen', id); } });
   return d;
 }
-// een portaal staat altijd plat naar je toe gekeerd, van welke kant je ook komt
-werkers.push(() => { for (const d of G.dingen) if (d.mesh && d.mesh.geometry === M.portaal && d.mesh.visible) d.mesh.rotation.y = Math.atan2(camera.position.x - d.pos.x, camera.position.z - d.pos.z); });
 export { M as MODEL };

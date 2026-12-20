@@ -70,7 +70,7 @@ export function bouwOefenkamer() {
     for (const [c, lijst] of Object.entries(m)) for (const [x, z] of lijst) {
       if (k.legenda[c]) plek(k.legenda[c], x, z, k.lvl + (Math.random() < 0.4 ? 1 : 0), { kerker: naam, y: y + 1, extra: { kerkerVan: naam } });
       else if (c === 'K') kist(naam + x + '_' + z, x, z, y, k.lvl + 1);
-      else if (c === 'I') ding({ id: 'uit_' + naam, x, z, y, model: M.portaal, tekst: 'Verlaat de kerker', r: 2.6, doe: uitKerker });
+      else if (c === 'I') ding({ id: 'uit_' + naam, x, z, y, plaatje: 'portaal', maat: 4.4, scherp: 3, tekst: 'Verlaat de kerker', r: 2.6, doe: uitKerker });
     }
     if (k.extra) k.extra(ox, oz, y);
     // fakkels langs de muren (alleen voor de sfeer)

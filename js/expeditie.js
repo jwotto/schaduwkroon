@@ -9,6 +9,7 @@ import { maakVijand, wisVijanden, laatVallen, monsterStem } from './vijanden.js'
 import { schadeVijand } from './spel.js';
 import { stoot, ring, flits, getal, v3, schadeSpeler, zetSpeler, wisGevaren, wisProjectielen, genees, herreken, kan, cameraNu } from './spel.js';
 import { ding, dingWeg, werkers, MODEL } from './dingen.js';
+import { plaatjeIn } from './buitplaatjes.js';
 import { kerkers } from './oefenkamer.js';
 import { sfx } from './geluid.js';
 import { wensTekst } from './maat.js';
@@ -223,11 +224,10 @@ const KAMERS = {
 // ------------------------------------------------------------------ bouwen
 let E = null;   // de lopende expeditie: { m, kamers, dingen, meshes, gevaren, rapers, ... }
 export const expeditie = () => E;
-const M_KRISTAL = vorm([[kegel(0.45, 1.1, 5).translate(0, 0.9, 0), 0xf9b3d5], [kegel(0.45, 0.6, 5).rotateX(Math.PI).translate(0, 0.35, 0), 0xe08ab8]]);
-const M_STOF = vorm([[doos(0.6, 0.45, 0.6), 0xb8935f], [doos(0.66, 0.1, 0.66, 0, 0.45, 0), 0x8a6f4d]]);
 const M_KRAT = vorm([[doos(1.3, 1.2, 1.3), 0xb8935f], [doos(1.4, 0.16, 1.4, 0, 0.3, 0), 0x6b4a32], [doos(1.4, 0.16, 1.4, 0, 0.85, 0), 0x6b4a32]]);
 const M_KOOI = vorm([[doos(2.4, 0.25, 2.4), 0x4a4f7a], [doos(2.4, 0.25, 2.4, 0, 2.9, 0), 0x4a4f7a], ...[-1, -0.33, 0.33, 1].flatMap(a => [[cil(0.07, 0.07, 2.7, 5, a, 0.25, 1.1), 0x8d93a6], [cil(0.07, 0.07, 2.7, 5, a, 0.25, -1.1), 0x8d93a6], [cil(0.07, 0.07, 2.7, 5, 1.1, 0.25, a), 0x8d93a6], [cil(0.07, 0.07, 2.7, 5, -1.1, 0.25, a), 0x8d93a6]])]);
-const M_HART = vorm([[bol(0.3, 0, -0.2, 0.75, 0), K.KORAAL], [bol(0.3, 0, 0.2, 0.75, 0), K.KORAAL], [kegel(0.42, 0.6, 4).rotateX(Math.PI).translate(0, 0.35, 0), K.KORAAL]]);
+// wat je opraapt is een plat plaatje: een hartje, een kristal of een kratje grondstof
+const zetRaper = (wat, x, y, z) => { const sp = plaatjeIn(scene, wat === 'hart' ? 'hart' : wat === 'kristal' ? 'kristal' : 'krat', x, y, z, wat === 'kristal' ? 1.3 : 0.9, 2); sp.eigenGeo = false; E.meshes.push(sp); return sp; };
 const M_POT = vorm([[cil(0.42, 0.3, 0.75, 7), 0xc98a5a], [cil(0.3, 0.42, 0.2, 7, 0, 0.75, 0), 0xa86f45], [cil(0.34, 0.34, 0.08, 7, 0, 0.95, 0), 0x8a5a3c]]);
 const M_KNALVAT = vorm([[cil(0.55, 0.55, 1.1, 8), K.KORAAL], [cil(0.58, 0.58, 0.14, 8, 0, 0.2, 0), K.INK], [cil(0.58, 0.58, 0.14, 8, 0, 0.8, 0), K.INK], [doos(0.4, 0.4, 0.06, 0, 0.35, 0.55), K.ZON]]);
 const M_ZAAG = vorm([[cil(1.3, 1.3, 0.12, 12), 0xc9d2e3], [cil(0.3, 0.3, 0.2, 8), 0x4a4f7a], ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [kegel(0.22, 0.5, 3).rotateZ(-Math.PI / 2).translate(1.45, 0, 0).rotateY(i * TAU / 8), 0xc9d2e3])]);
@@ -276,12 +276,12 @@ export function startExpeditie(m) {
       // een blok van tegel tot tegel, bovenkant op hoogte hh
       plat(i, j, hh, bi = 1, bj = 1, o = {}) { return platform(k.cx(i), Y0 + hh, k.cz(j), bi * TG * (o.dun ? 0.6 : 1), bj * TG * (o.dun ? 0.6 : 1), o.kleur || c.kl.plat, { h: o.dun ? 0.7 : hh, punt: !!o.dun, rand: o.rand }); },
       vijand(soort_, i, j, o = {}) { k.wacht.push([soort_, k.cx(i), k.cz(j), o]); },
-      portaal(i, j) { voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, model: MODEL.portaal, tekst: () => E.klaar ? 'Terug naar Bottopia' : 'Veilig terug naar Bottopia (je houdt wat je hebt)', r: 2.8, doe: () => stuur('expeditieVraag', E.klaar) }); },
-      uitgang(i, j) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, model: MODEL.portaal, tekst: 'Missie geslaagd: terug naar Bottopia', r: 3, als: () => E.klaar, doe: () => eindeExpeditie('klaar') }); E.uitgang = d; d.mesh.visible = false; },
+      portaal(i, j) { voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, plaatje: 'portaal', maat: 4.4, scherp: 3, tekst: () => E.klaar ? 'Terug naar Bottopia' : 'Veilig terug naar Bottopia (je houdt wat je hebt)', r: 2.8, doe: () => stuur('expeditieVraag', E.klaar) }); },
+      uitgang(i, j) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, plaatje: 'portaal', maat: 4.4, scherp: 3, tekst: 'Missie geslaagd: terug naar Bottopia', r: 3, als: () => E.klaar, doe: () => eindeExpeditie('klaar') }); E.uitgang = d; d.mesh.visible = false; },
       kampvuur(i, j) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, model: MODEL.vuur, tekst: 'Rust uit bij het vuur', r: 3, als: () => !d.op, doe: () => stuur('rustKeuze', d) }); },
       kist(i, j, hh, z_) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0 + hh + 0.05, model: MODEL.kist, tekst: 'Open de schatkist', r: 2.8, als: () => !d.op && k.schoon, doe: () => { d.op = true; d.mesh.geometry = MODEL.kistOpen; sfx('kist'); stuur('kratOpen'); stoot(v3(d.x, d.y + 1, d.z), 18, [K.ZON, K.CREAM], 4, 6); laatVallen(v3(d.x + 1.6, d.y, d.z), { goud: Math.round(m.lvl * rnd(10, 16)), items: [...(Math.random() < 0.3 + 0.1 * T('a_geluk') + (G.speler.stats.effecten.r_klaver ? 0.2 : 0) ? [willekeurigRelikwie(m.lvl + 1)] : []), verrijk(maakItem(c.rk(['wapen', 'borst', 'hoofd', 'schouders', 'benen', 'ring', 'handen', 'voeten']), m.lvl + 1, Math.min(4, Math.random() < 0.25 + 0.15 * T('a_geluk') ? z_ + 1 : z_), S.klasse), c.W.id, { vloek: m.gevaar >= 3 ? 0.12 : 0 })] }); geefStof(c.W.stof, 3 + m.gevaar, d); } }); },
       stofKrat(i, j) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, model: M_KRAT, tekst: 'Breek de krat open', r: 2.4, als: () => !d.op, doe: () => { d.op = true; d.mesh.visible = false; sfx('kist', { toon: -4 }); stuur('kratOpen'); stoot(v3(d.x, d.y + 0.7, d.z), 14, [0xb8935f, 0x6b4a32], 5, 5); geefStof('steen', 2 + Math.ceil(m.gevaar / 2), d); geefStof('hout', 1 + Math.ceil(m.gevaar / 2), d); if (Math.random() < 0.4) geefStof(c.W.stof, 1 + Math.ceil(m.gevaar / 3), d); if (Math.random() < 0.15) geefStof('onderdeel', 1, d); } }); },
-      raap(wat, x, z, yy) { E.rapers.push({ wat, x, z, y: yy, mesh: zetMesh(wat === 'kristal' ? M_KRISTAL : M_STOF, x, yy, z) }); },
+      raap(wat, x, z, yy) { E.rapers.push({ wat, x, z, y: yy, mesh: zetRaper(wat, x, yy, z) }); },
       bonus(x, z, yy) { if (kristalKamers.has(nr) && !k.heeftKristal) { k.heeftKristal = true; k.raap('kristal', x, z, yy); } else k.raap(c.r() < 0.14 && (S.botto?.geheugen || 0) < 12 && !E.geheugen ? (E.geheugen = 'geheugen') : c.r() < 0.25 ? 'onderdeel' : c.r() < 0.5 ? 'goud' : 'stof', x, z, yy); },
       stekel(i, j, fase) { const x = k.cx(i), z = k.cz(j); bouw(x, z, MODEL.stekelplaat.clone().translate(x, Y0 + 0.02, z)); E.stekels.push({ x, z, y: Y0, fase, mesh: zetMesh(MODEL.stekels, x, Y0 - 1.4, z) }); },
       lava(tot) { const mesh = new THREE.Mesh(new THREE.BoxGeometry((k.w - 2) * TG, 0.5, (k.h - 2) * TG), new THREE.MeshBasicMaterial({ color: c.kl.lava || 0xff7a3c })); mesh.position.set(X0 + k.w * TG / 2, Y0 - 0.6, Z0 + k.h * TG / 2); mesh.visible = false; scene.add(mesh); E.meshes.push(mesh); E.lava.push({ k, mesh, y: Y0 - 0.6, y0: Y0 - 0.6, top: Y0 + tot }); },
@@ -363,7 +363,7 @@ op('gedood', (soort, v) => {
   if (!v.hulpje && !v.def.pop) { run.reeks = (run.reeks || 0) + 1; run.besteReeks = Math.max(run.besteReeks || 0, run.reeks); if (run.reeks % 5 === 0) { getal(v3(G.speler.pos.x, G.speler.pos.y + 2.6, G.speler.pos.z), 'REEKS ' + run.reeks + '!', 'krit'); sfx('reeks', { toon: Math.min(12, run.reeks / 5) }); } }
   const reeksF = 1 + Math.min(1, (run.reeks || 0) * 0.05);
   // af en toe een hartje: weinig, maar net genoeg om een krap gevecht spannend te houden
-  if (!v.hulpje && Math.random() < (v.kampioen || v.def.elite ? 1 : 0.06)) E.rapers.push({ wat: 'hart', x: v.pos.x, z: v.pos.z, y: v.pos.y - (v.def.vlieg || 0) + 0.1, mesh: zetMesh(M_HART, v.pos.x, v.pos.y + 0.2, v.pos.z) });
+  if (!v.hulpje && Math.random() < (v.kampioen || v.def.elite ? 1 : 0.06)) E.rapers.push({ wat: 'hart', x: v.pos.x, z: v.pos.z, y: v.pos.y - (v.def.vlieg || 0) + 0.1, mesh: zetRaper('hart', v.pos.x, v.pos.y + 0.2, v.pos.z) });
   if (!v.hulpje && Math.random() < (v.def.baas ? 1 : v.def.elite ? 0.5 : v.kampioen ? 0.35 : 0.012)) stuur('runeGevonden', v.pos);
   if (v.kampioen) sfx('kampioen'); if ((v.kampioen || v.def.elite) && Math.random() < 0.3) geefStof('kristal', 1, { x: v.pos.x, y: v.pos.y, z: v.pos.z });
   if (v.kampioen && !v.eind) { geefStof('onderdeel', 1, { x: v.pos.x, y: v.pos.y, z: v.pos.z }); const g_ = Math.round(m.lvl * 14 * reeksF); S.goud += g_; run.goud += g_; getal(v3(v.pos.x, v.pos.y + 2, v.pos.z), '+' + g_ + ' goud', 'genees'); }
@@ -426,9 +426,9 @@ werkers.push(dt => {
         if (d < 3.6 && sp.onkwetsbaar <= 0) schadeSpeler(sp.stats.maxLeven * 0.18, { puur: true });
         for (const q of E.potten) if (q.knal && q.lont <= 0 && Math.hypot(q.x - p.x, q.z - p.z) < 5) q.lont = 0.35; } }   // vaten steken elkaar aan
     else if (dichtbij && druk) { if (p.knal) { p.lont = 0.9; sfx('lont'); } else { scene.remove(p.mesh); E.potten.splice(i, 1); stoot(v3(p.x, p.y + 0.5, p.z), 12, [0xc98a5a, 0xa86f45, K.CREAM], 5, 5, 0.9); sfx('pot');
-        const x = Math.random(); if (x < 0.65) { const g_ = Math.max(1, Math.round(E.m.lvl * rnd(1.5, 4) * (1 + 0.4 * Z('goud')))); S.goud += g_; S.run.goud += g_; getal(v3(p.x, p.y + 1.2, p.z), '+' + g_, 'genees'); sfx('munt', { vol: 0.5 }); } else if (x < 0.75) E.rapers.push({ wat: 'hart', x: p.x, z: p.z, y: p.y + 0.1, mesh: zetMesh(M_HART, p.x, p.y + 0.2, p.z) }); else if (x < 0.85) geefStof(Math.random() < 0.5 ? 'hout' : 'steen', 1, { x: p.x, y: p.y, z: p.z }); } } }
+        const x = Math.random(); if (x < 0.65) { const g_ = Math.max(1, Math.round(E.m.lvl * rnd(1.5, 4) * (1 + 0.4 * Z('goud')))); S.goud += g_; S.run.goud += g_; getal(v3(p.x, p.y + 1.2, p.z), '+' + g_, 'genees'); sfx('munt', { vol: 0.5 }); } else if (x < 0.75) E.rapers.push({ wat: 'hart', x: p.x, z: p.z, y: p.y + 0.1, mesh: zetRaper('hart', p.x, p.y + 0.2, p.z) }); else if (x < 0.85) geefStof(Math.random() < 0.5 ? 'hout' : 'steen', 1, { x: p.x, y: p.y, z: p.z }); } } }
   // dingen die je oppakt door eroverheen te lopen
-  for (let i = E.rapers.length - 1; i >= 0; i--) { const r = E.rapers[i]; r.mesh.rotation.y = t * 2; r.mesh.position.y = r.y + 0.15 + Math.sin(t * 3 + i) * 0.12;
+  for (let i = E.rapers.length - 1; i >= 0; i--) { const r = E.rapers[i]; r.mesh.position.y = r.y + 0.15 + Math.sin(t * 3 + i) * 0.12;
     if (Math.abs(sp.pos.x - r.x) < 1.5 && Math.abs(sp.pos.z - r.z) < 1.5 && Math.abs(sp.pos.y - r.y) < 2.2) {
       scene.remove(r.mesh); E.rapers.splice(i, 1); stoot(v3(r.x, r.y + 0.8, r.z), 14, [K.ZON, K.CREAM, K.BUBBLEGUM], 4, 5);
       if (r.wat === 'hart') { genees(sp.stats.maxLeven * 0.06); sfx('hart'); }
