@@ -13,7 +13,7 @@ const cache = new Map();
 function beeld(soort, rug, stand, fase, groot) {
   const sleutel = `${soort}|${rug ? 1 : 0}|${stand}|${fase}`; let tex = cache.get(sleutel);
   if (tex) return tex;
-  const maat = groot ? 320 : 192, cv = document.createElement('canvas'); cv.width = cv.height = maat;
+  const maat = groot ? 448 : 256, cv = document.createElement('canvas'); cv.width = cv.height = maat;
   const g = cv.getContext('2d'); g.scale(maat / 256, maat / 256);
   const p = { loop: 0, adem: 0.2, aanval: 0, pijn: 0, rug, lw: groot ? 5 : 6, fase };
   const [soortStand, nr] = stand.split(':');
