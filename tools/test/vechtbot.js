@@ -10,7 +10,8 @@ window.vechtBot = async function (o) {
   if (!m) return { ...o, fout: 'geen missie gevonden' };
   ex.startExpeditie(m); const E = ex.expeditie(), sp = G.speler; sp.onkwetsbaar = 0; I.soort = 'pad'; const dt = 1 / 30, melee = klasse === 'avonturier' || klasse === 'krijger';
   uit.missie = `w${wereld} g${gevaar} L${m.lvl} ${m.doel}`; uit.leven = sp.stats.maxLeven; uit.aanval = sp.stats.aanval; let drank = 0, rollen = 0;
-  for (const k of E.kamers.filter(k => k.soort === 'gevecht' || k.soort === 'eind')) {
+  for (const k of E.kamers.filter(k => k.soort === 'gevecht' || k.soort === 'eind' || k.soort === 'rust')) {
+    if (k.soort === 'rust') { sp.hp = Math.min(sp.stats.maxLeven, sp.hp + sp.stats.maxLeven * 0.6); s.S.run.drank = Math.max(s.S.run.drank, 2); uit.kamers.push('kampvuur'); continue; }   // bij het kampvuur rust hij uit, zoals een speler zou doen
     for (const h in I.houd) I.houd[h] = false; s.naar(k.cx(2), k.cz(k.def.rIn), k.y + 0.2); s.sim(0.4, dt); const hp0 = sp.hp; let t = 0;
     while (t < 100 && !sp.dood && !(k.schoon && !G.vijanden.some(v => !v.dood && !v.weg))) {
       const lev = G.vijanden.filter(v => !v.dood && !v.weg && !v.def.pop).sort((a, b) => a.pos.distanceTo(sp.pos) - b.pos.distanceTo(sp.pos)), v = lev[0];

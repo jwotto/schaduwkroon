@@ -75,7 +75,7 @@ export function maakMissies() {
     let doel = rk(['kristal', 'jacht', 'zegel', 'red', 'kristal', 'jacht']);
     if (i === 0 && top >= BAAS_GEVAAR && !S.vlaggen['baasweg_' + wereld]) doel = 'baas';
     if (i === 1 && Object.keys(S.stad?.bewoners || {}).length < 21) doel = 'red';   // zolang er bewoners vermist zijn hangt er altijd een bevrijdingsmissie
-    const m = { wereld, gevaar, doel, zaad: S.missieZaad * 31 + i * 7 + 5, thema: ri(0, W.themas.length - 1), kamers: 5 + Math.min(6, gevaar) + (doel === 'baas' ? 1 : 0) };
+    const m = { wereld, gevaar, doel, zaad: S.missieZaad * 31 + i * 7 + 5, thema: ri(0, W.themas.length - 1), kamers: 5 + Math.min(6, gevaar) };
     if (doel === 'kristal') m.n = 3 + Math.min(2, Math.floor(gevaar / 2)); if (doel === 'jacht') { m.soort = rk(W.zwak); m.n = 5 + gevaar * 2; }
     if (gevaar >= 3 && r() < 0.35 + 0.1 * gevaar) m.eigen = rk(Object.keys(EIGEN)); if (gevaar >= 6 && r() < 0.5) { let e2; do e2 = rk(Object.keys(EIGEN)); while (e2 === m.eigen); m.eigen2 = e2; }
     m.naam = `De ${rk(BIJV)} ${W.themas[m.thema].naam} ${rk(VAN)}`;
@@ -105,7 +105,7 @@ const KAMERS = {
         const vrij = []; for (let i = 3; i < w - 1; i++) for (let j = 1; j < h - 1; j++) if (!zuil.has(i + ',' + j) && !gat.has(i + ',' + j)) vrij.push([i, j]);
         const pak = () => vrij.splice(Math.floor(c.r() * vrij.length), 1)[0] || [w - 3, mid];
         if (balkon) for (const j of [1.5, h - 2.5]) { k.plat(w - 2.5, j, 2.9, 2, 2, { rand: true }); k.vijand(c.rk(c.W.schut), w - 2.5, j, { y: k.y + 3.5 }); }
-        const n = Math.min(12, 3 + Math.min(6, c.gevaar) + (k.nr > 3 && c.gevaar > 1 ? 1 : 0) + (c.eigen('druk') ? 2 : 0));
+        const n = Math.min(12, 3 + Math.ceil(Math.min(9, c.gevaar) * 0.75) + (k.nr > 3 && c.gevaar > 1 ? 1 : 0) + (c.eigen('druk') ? 2 : 0));   // loopt rustig op: gevaar 1 vier, gevaar 4 zes of zeven, gevaar 8 negen of tien
         for (let a = 0; a < n; a++) { const [i, j] = pak(), x = c.r(); k.vijand(c.jacht && c.r() < 0.6 ? c.jacht : x < 0.6 ? c.rk(c.W.zwak) : x < 0.85 ? c.rk(c.W.schut) : c.rk(c.W.sterk), i, j); }
         if (c.gevaar >= 3 && c.r() < 0.4) { const [i, j] = pak(); k.vijand(c.W.elite, i, j, { schaal: 1.1 }); }
         else if (k.nr > 1 && c.r() < 0.3) { const [i, j] = pak(); k.vijand(c.rk(c.W.zwak), i, j, { schaal: 1.45, hpF: 2.6, kampioen: true, naam: c.rk(['Dikke', 'Boze', 'Stinkende', 'Chagrijnige', 'Schele', 'Ongewassen', 'Luidruchtige']) + ' ' + c.rk(['Henk', 'Truus', 'Kevin', 'Sjaak', 'Bep', 'Ronnie', 'Greet']) }); }   // een kampioen: groot, taai, met een naam en extra buit
@@ -247,7 +247,7 @@ export function startExpeditie(m) {
   // welke kamers, in welke volgorde: vechten en platformstukken wisselen elkaar af, met halverwege een rustplek en ergens een schatkamer
   const platform_ = ['eilanden', 'klim', 'tunnel', 'knipper', 'eilanden', 'tunnel']; if (kan('muur')) platform_.push('schacht', 'schacht'); if (m.gevaar >= 2) platform_.push('knipper'); if (m.gevaar >= 2 && kan('dubbel')) platform_.push('toren', 'toren');   // de toren vraagt om de dubbele sprong
   const rij = ['start']; let vorige = '';
-  const n = m.kamers, rustOp = Math.round(n * 0.55), schatOp = c.ri(2, n - 2);
+  const n = m.kamers, rustOp = m.doel === 'baas' ? n - 1 : Math.round(n * 0.55), schatOp = c.ri(2, n - 2);   // voor een baas is er altijd een kampvuur vlak voor de laatste kamer
   for (let i = 1; i < n; i++) {
     if (i === rustOp) { rij.push('rust'); continue; }
     if (i === schatOp && i !== n - 1) { rij.push('schat'); continue; }
