@@ -118,14 +118,14 @@ const KAMERS = {
     const w = 11 + c.ri(0, 3), h = 9, lava = !!c.kl.lava && c.r() < 0.4;
     return { w, h, rIn: 4, rOut: 4, uitY: 0, soort: 'platform', teken: (i, j) => i <= 2 || i >= w - 3 ? '.' : lava ? '^' : ' ',
       bouw(k) {
-        let x = k.cx(2) + 2, z = k.cz(4), y = lava ? 0.9 : 0; const eind = k.cx(w - 3) - 2, zMin = k.cz(1.5), zMax = k.cz(h - 2.5), lang = c.gevaar >= 3 && kan('dubbel');   // verre sprongen alleen voor wie de dubbele sprong heeft
+        let x = k.cx(2) + 2, z = k.cz(4), y = lava ? 0.9 : 0; const eind = k.cx(w - 3) - 2, zMin = k.cz(1.5), zMax = k.cz(h - 2.5), lang = kan('dubbel') && c.gevaar >= 2, ver = kan('sprint') && kan('dubbel');   // wat je hebt geleerd maakt de kamers lastiger: bredere gaten met de dubbele sprong, nog bredere met de luchtsprint
         for (let n = 0; n < 12; n++) {
-          const licht = !kan('dubbel'), stap = c.rr(5.2, lang ? 8.2 : licht ? 6.1 : 6.8); if (x + stap > eind - 2.5) break;   // zonder dubbele sprong blijven de gaten klein en de treden laag
-          x += stap; z = klem(z + c.rr(licht ? -3 : -4.5, licht ? 3 : 4.5), zMin, zMax); y = klem(y + c.rr(-0.9, licht ? 0.7 : 1.3), lava ? 0.9 : -0.5, 3.2);
+          const licht = !kan('dubbel'), sprintGat = ver && n > 0 && c.r() < 0.3, stap = sprintGat ? c.rr(14, 15.5) : c.rr(lang ? 6.2 : 5.2, lang ? 9 : licht ? 6.1 : 6.8); if (x + stap > eind - 2.5) break;   // zonder dubbele sprong blijven de gaten klein en de treden laag
+          x += stap; z = klem(z + c.rr(licht ? -3 : -4.5, licht ? 3 : 4.5), zMin, zMax); y = klem(y + (sprintGat ? c.rr(-0.6, 0.2) : c.rr(-0.9, licht ? 0.7 : lang ? 2.2 : 1.3)), lava ? 0.9 : -0.5, 4.5);
           const s = c.rr(2.8, 3.8), soort = c.r();
-          (k.pad ||= [{ x: k.cx(2) + 2, y: 0, z: k.cz(4), s: 4, vast: true }]).push({ x, y, z, s, vast: !(soort < 0.28 && n > 0) });
-          if (soort < 0.28 && n > 0) { const as = c.r() < 0.5, amp = c.rr(1.8, 3), snel = c.rr(0.8, 1.4), f = c.r() * 6; platform(x, k.y + y, z, s, s, c.kl.beweeg, { h: 0.7, los: true, werk: (b, t) => b.zetPos(b.x0 + (as ? 0 : Math.sin(t * snel + f) * amp), b.y0, b.z0 + (as ? Math.sin(t * snel + f) * amp : 0)) }); }
-          else platform(x, k.y + y, z, s, s, c.kl.plat, { h: 0.7, rand: soort > 0.7 });
+          (k.pad ||= [{ x: k.cx(2) + 2, y: 0, z: k.cz(4), s: 4, vast: true }]).push({ x, y, z, s, vast: !(soort < 0.28 && n > 0 && !sprintGat), sprint: sprintGat });
+          if (soort < 0.28 && n > 0 && !sprintGat) { const as = c.r() < 0.5, amp = c.rr(1.8, 3), snel = c.rr(0.8, 1.4), f = c.r() * 6; platform(x, k.y + y, z, s, s, c.kl.beweeg, { h: 0.7, los: true, werk: (b, t) => b.zetPos(b.x0 + (as ? 0 : Math.sin(t * snel + f) * amp), b.y0, b.z0 + (as ? Math.sin(t * snel + f) * amp : 0)) }); }
+          else platform(x, k.y + y, z, sprintGat ? s + 0.8 : s, sprintGat ? s + 0.8 : s, sprintGat ? c.kl.rand : c.kl.plat, { h: 0.7, rand: sprintGat || soort > 0.7 });
           if (c.r() < 0.22) k.raap('stof', x, z, k.y + y + 0.1);
         }
         // een zijpad met iets moois: verder springen dan nodig
@@ -134,7 +134,7 @@ const KAMERS = {
       } };
   },
   klim(c) {
-    const n = 3 + (c.gevaar >= 2 ? 1 : 0), stapH = 2.75, w = 5 + n * 2, h = 9;
+    const n = 3 + (c.gevaar >= 2 ? 1 : 0), stapH = kan('dubbel') ? 3.7 : 2.75, w = 5 + n * 2, h = 9;   // met de dubbele sprong zijn de treden hoger: springen, nog eens springen, vastpakken
     return { w, h, rIn: 4, rOut: 4, uitY: n * stapH, soort: 'platform', muurHoog: n * stapH + 8, teken: () => '.',
       bouw(k) {
         for (let a = 0; a < n; a++) { const kant = a % 2 ? 6 : 2, hh = (a + 1) * stapH; (k.route ||= []).push([k.cx(2.5 + a * 2), k.y + hh, k.cz(kant)]); k.plat(2.5 + a * 2, kant, hh, 2, 3, { rand: true }); if (a === 1 && c.gevaar >= 2) k.vijand(c.rk(c.W.schut), 2.5 + a * 2, kant, { y: k.y + hh + 0.5 }); if (c.r() < 0.3) k.raap('stof', k.cx(2.5 + a * 2), k.cz(kant), k.y + hh + 0.1); }
@@ -174,7 +174,7 @@ const KAMERS = {
     const w = 11 + c.ri(0, 2), h = 9;
     return { w, h, rIn: 4, rOut: 4, uitY: 0, soort: 'platform', teken: (i) => i <= 2 || i >= w - 3 ? '.' : ' ',
       bouw(k) {
-        let x = k.cx(2) + 2, z = k.cz(4), n = 0; const eind = k.cx(w - 3) - 2, tempo = c.rr(0.34, 0.46);
+        let x = k.cx(2) + 2, z = k.cz(4), n = 0; const eind = k.cx(w - 3) - 2, tempo = c.rr(0.34, 0.46) * (1 + 0.12 * ['dubbel', 'sprint', 'muur'].filter(kan).length);
         while (x + 5 < eind - 1.5) { x += c.rr(4.6, 5.6); z = klem(z + c.rr(-3, 3), k.cz(2), k.cz(h - 3)); const groep = n++ % 2, vast = n % 3 === 0;
           if (vast) { platform(x, k.y, z, 3.2, 3.2, c.kl.plat, { h: 0.7, rand: true }); if (c.r() < 0.3) k.raap('stof', x, z, k.y + 0.1); }
           else platform(x, k.y, z, 3.4, 3.4, c.kl.beweeg, { h: 0.5, los: true, werk: (b, t) => { const f = (t * tempo + groep * 0.5) % 1, aan = f < 0.62; b.aan = aan; b.mesh.visible = aan && (f < 0.5 || Math.floor(t * 14) % 2 === 0); } }); }

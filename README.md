@@ -31,7 +31,8 @@ Het spel bewaart zelf je voortgang (in de browser, per apparaat).
 - **De stad:** twaalf gebouwen met vijf niveaus (bouwen bij Jaimy), bewoners die je bevrijdt, en een eiland dat groeit.
 - **Ambachten:** boeren, mijnen, vissen, koken en smeden, elk met een eigen niveau.
 - **Klassen:** tot level 10 ben je avonturier, daarna boogschutter, zwaardvechter of magiër. Geen hoogste level.
-- **Bewegingen** leer je bij Meester Do: dubbele sprong, muursprong, luchtsprint en grondstamp.
+- **Bewegingen** leer je bij Meester Do: dubbele sprong, muursprong, luchtsprint en grondstamp. Wat je leert maakt de
+  platformkamers ook lastiger: bredere gaten, hogere treden, gaten die alleen met een sprint te halen zijn.
 - **Uitrusting:** sets per wereld met bonussen en een eigen uiterlijk, lichte en zware stukken, vervloekte stukken,
   mantels en amuletten die een regel veranderen, runen voor in de vakjes, versterken en verven in de smederij, en een
   kleedkamer in je huis.

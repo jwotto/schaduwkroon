@@ -20,6 +20,7 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Kamers: gevechtskamers (deuren dicht tot alles verslagen is), eilanden boven een afgrond, klimkamers met randen,
   tunnels met lage balken en zaagbladen (bukken of glijden), knipperende platforms, een toren waar de lava omhoog
   komt, een schacht voor de muursprong, schatkamers en de eindkamer.
+- Wat de speler leert maakt de kerkers ook lastiger: met de dubbele sprong worden gaten breder en treden hoger, met de luchtsprint komen er gaten die alleen met een sprint te halen zijn (die platforms hebben een lichte rand), en knipperende platforms gaan sneller.
 - Bewegen: springen, bukken (tik tijdens rennen is glijden), ontwijken (opzij is een zijsprong, vooruit een rol),
   lange sprong (bukken en springen tijdens het rennen), randen met een lichte bies vastpakken. Bij Meester Do leer je
   voor goud en grondstoffen: dubbele sprong (level 2), muursprong (4), luchtsprint (6) en grondstamp (8).
