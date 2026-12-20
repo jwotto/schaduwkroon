@@ -2,7 +2,7 @@
 // met een eigen doel per missie, zegens onderweg en een einde als je neergaat.
 import { THREE, scene, MAT, vorm, doos, cil, kegel, bol } from './render.js';
 import { K, TAU, klem, rnd, zaad, stuur, op, tint } from './basis.js';
-import { platform, bouw, bouwKerker, bouwLos, losBlok, zetVanger, ruimExpeditie, botst, grond } from './wereld.js';
+import { platform, bouw, bouwKerker, bouwLos, losBlok, zetVanger, ruimExpeditie, botst, grond, puntVast } from './wereld.js';
 import { G, S, T, bewaar, krijgStof, krijgXp, inTas, Z, geb } from './staat.js';
 import { maakItem, maakUniek, xpQuest, VIJAND, verrijk, BAASBUIT, KLASSEN, willekeurigRelikwie } from './data.js';
 import { maakVijand, wisVijanden, laatVallen, monsterStem } from './vijanden.js';
@@ -314,7 +314,7 @@ export function startExpeditie(m) {
     minX = Math.min(minX, ox); maxX = Math.max(maxX, ox + w * TG); minZ = Math.min(minZ, oz); maxZ = Math.max(maxZ, oz + h * TG);
     oz += (def.rOut < 0 ? 0 : def.rOut) * TG; ox += w * TG; y += def.uitY;
   });
-  bouwLos(); zetVanger(null);
+  bouwLos(); zetVanger(null); ontklem();
   const eerste = E.kamers[0];
   kerkers.expeditie = { naam: m.naam, lucht: c.kl.lucht, kaart: [], gebied: { minX: minX - 20, maxX: maxX + 20, minZ: minZ - 20, maxZ: maxZ + 20 }, y: OY, start: [eerste.cx(1), eerste.cz(3)], deuren: [], poorten: [], zone: m.wereld, lvl: m.lvl, baas: 'geen' };
   // het kaartje: elke kamer als vlak, met een kleur per soort. Waar je al was is licht, wat nog komt donker
@@ -331,6 +331,15 @@ export function startExpeditie(m) {
   if (T('a_zegen')) setTimeout(() => stuur('zegenKeuze'), 1200);
 }
 function zetMesh(geo, x, y, z) { const mesh = new THREE.Mesh(geo, MAT); mesh.position.set(x, y, z); scene.add(mesh); E.meshes.push(mesh); mesh.eigenGeo = false; return mesh; }
+// zit dit punt in een blok of platform? (ronde botsvormen tellen niet mee: een kist heeft er zelf een)
+const inBlok = (x, z, y) => [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]].some(([dx, dz]) => puntVast(x + dx, y + 0.3, z + dz, 99) || puntVast(x + dx, y + 0.9, z + dz, 99));
+// als de hele kerker staat: alles wat in een blok of platform terecht is gekomen (pot, kist, kristal, kampvuur) komt erbovenop te staan
+function ontklem() {
+  const omhoog = (x, z, y) => { if (!inBlok(x, z, y)) return y; for (let h = y + 0.25; h < y + 14; h += 0.25) if (!inBlok(x, z, h)) return h + 0.05; return y; };
+  for (const r of E.rapers) { const y = omhoog(r.x, r.z, r.y); if (y !== r.y) { r.y = y; r.mesh.position.y = y; } }
+  for (const p of E.potten) { const y = omhoog(p.x, p.z, p.y); if (y !== p.y) { p.y = y; p.mesh.position.y = y; } }
+  for (const d of E.dingen) { const y = omhoog(d.x, d.z, d.y); if (y !== d.y) { d.y = y; d.pos.y = y; if (d.mesh) d.mesh.position.y = y; } }
+}
 function voegDing(o) { const d = ding({ id: 'exp' + E.dingen.length, ...o }); E.dingen.push(d); return d; }
 function geefStof(naam, n, bij) { n = Math.max(1, Math.round(n * (1 + 0.4 * Z('stof') + 0.08 * T('a_stof') + (S.botto?.klasse === 'knutselaar' ? 0.25 : 0) + (G.speler?.stats.effecten.r_koning ? 0.5 : 0) + (S.meubels?.plant ? 0.05 : 0)))); krijgStof(naam, n); const p = bij ? v3(bij.x, (bij.y ?? G.speler.pos.y) + 1.6, bij.z) : G.speler.pos; getal(p, `+${n} ${STOF[naam][0].toLowerCase()}`, 'genees'); stuur('stof', naam, n); }
 function roep(k, soort, x, z, o = {}) {

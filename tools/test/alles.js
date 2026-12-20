@@ -134,6 +134,15 @@ window.testAlles = async function (alleen) {
       if (raakt) fout.push(id + (rug ? ' (rug)' : '')); }
     return alles([n + ' plaatjes getekend', n >= 40], ['niets raakt de rand' + (fout.length ? ', behalve ' + fout.join(', ') : ''), fout.length === 0]);
   });
+  await T('kerker: niets staat in een blok of platform (potten, kisten, kristallen, kampvuren)', () => {
+    const in_ = (x, z, y) => [[0, 0], [0.3, 0], [-0.3, 0], [0, 0.3], [0, -0.3]].some(([dx, dz]) => w.puntVast(x + dx, y + 0.3, z + dz, 99) || w.puntVast(x + dx, y + 0.9, z + dz, 99)); let n = 0; const klem = {};
+    S().moves = { dubbel: 1, muur: 1, sprint: 1, stamp: 1 };
+    for (let z = 1; z < 7; z++) for (const top of [1, 3, 5]) { S().vrij = { 0: top, 1: top, 2: top }; S().missieZaad = z * 5 + top; for (const mis of ex.maakMissies().slice(0, 3)) { ex.startExpeditie(mis); const E = ex.expeditie();
+      for (const [soort, o] of [...E.rapers.map(r => [r.wat, r]), ...E.potten.map(p => ['pot', p]), ...E.dingen.filter(d => d.mesh).map(d => ['ding', d])]) { n++; if (in_(o.x, o.z, o.y)) { const k = E.kamers.find(k => o.x > k.ox && o.x < k.ox + k.w * 4), sl = soort + ' in ' + (k ? k.type : '?'); klem[sl] = (klem[sl] || 0) + 1; } }
+      ex.sluitExpeditie(); S().run = null; } }
+    S().moves = {}; S().vrij = { 0: 1 }; const fout = Object.entries(klem).map(e => e.join(' ')).join(', ');
+    return alles([n + ' voorwerpen nagekeken', n > 400], ['niets in een blok' + (fout ? ', behalve ' + fout : ''), !fout]);
+  });
   await T('schermen: alle schermen openen zonder fout', async () => { rijk(); for (const x of sd.BEWONERS) S().stad.bewoners[x[0]] = true; S().stad.gebouwen = Object.fromEntries(Object.keys(sb.GEBOUWEN).map(k => [k, 3])); S().meubels = { kast: true }; const r = []; for (const sc of ['missiebord', 'bouwScherm', 'keukenScherm', 'smeedScherm', 'marktScherm', 'visScherm', 'movesScherm', 'stadScherm', 'bottoScherm', 'huisScherm', 'kleedScherm']) { leeg(); b.stuur(sc); await wacht(40); r.push([sc.replace('Scherm', ''), !!document.querySelector('#schermen h1')]); } leeg(); b.stuur('zaaiScherm', 0); r.push(['zaai', !!document.querySelector('#schermen h1')]); leeg(); S().vrij = { 0: 1 }; ex.startExpeditie(missie({})); b.stuur('zegenKeuze'); r.push(['zegen', document.querySelectorAll('#schermen .zegen').length >= 3]); leeg(); ex.eindeExpeditie('terug'); await wacht(400); r.push(['afloop', /THUIS/.test(document.querySelector('#schermen h1')?.textContent || '')]); leeg(); return alles(...r); });
   thuis();
   return uit;
