@@ -103,9 +103,9 @@ const prijs = k => Object.entries(k).map(([n, a]) => n === 'goud' ? `<span class
 op('movesScherm', () => {
   const k = kaartEl('smal', `<h1>BEWEGINGEN</h1><p>Wat je hier leert, houd je voor altijd. Proberen kan in de oefenkamer.</p><div class="zegens"></div><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>`);
   toon('moves', k); const lijst = k.querySelector('.zegens'); let eerst = true;
-  for (const [id, [naam, tekst, lvl, kost]] of Object.entries(MOVES)) { const heb = !!S.moves[id], b = el('button', 'zegen' + (heb ? ' heb' : ''), `${svg('spring')}<div><b>${naam}${heb ? ' ✓' : ''}</b><span>${tekst}</span>${heb ? '' : `<span class="mloon" style="border:0;padding:0.2rem 0 0">${S.level < lvl ? 'Vanaf level ' + lvl : prijs(kost)}</span>`}</div>`);
+  for (const [id, [naam, tekst, lvl, kost]] of Object.entries(MOVES)) { const heb = !!S.moves[id], b = el('button', 'zegen' + (heb ? ' heb' : S.level >= lvl && kanBetalen(kost) ? ' kan' : ' nietkan'), `${svg('spring')}<div><b>${naam}${heb ? ' ✓' : ''}</b><span>${tekst}</span>${heb ? '' : `<span class="mloon" style="border:0;padding:0.2rem 0 0">${S.level < lvl ? 'Vanaf level ' + lvl : prijs(kost)}</span>`}</div>`);
     if (!heb && eerst) { b.dataset.eerst = 1; eerst = false; }
-    b.onclick = () => { if (heb) return; if (S.level < lvl) return stuur('melding', 'Daar ben je nog niet sterk genoeg voor'); if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } S.moves[id] = true; sfx('zegen'); bewaar(); banier(naam.toUpperCase(), 'Geleerd! ' + tekst, 4.5); sluit(); }; lijst.appendChild(b); }
+    b.onclick = () => { if (heb) return; if (S.level < lvl) return stuur('melding', 'Daar ben je nog niet sterk genoeg voor'); if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } S.moves[id] = true; sfx('zegen'); bewaar(); banier(naam.toUpperCase(), 'Geleerd! ' + tekst, 4.5); stuur('movesScherm'); }; lijst.appendChild(b); }
 });
 // ------------------------------------------------------------------ hoe staat de stad ervoor
 op('stadScherm', () => {
@@ -119,16 +119,18 @@ op('stadScherm', () => {
 });
 
 // ------------------------------------------------------------------ bouwen bij Jaimy
+let laatstGekocht = null, netGekocht = false;   // wat je net kocht: het scherm blijft open en de aandacht blijft daar
 op('bouwScherm', () => {
+  if (!netGekocht) laatstGekocht = null; netGekocht = false;
   const k = kaartEl('breed', `<h1>BOUWEN</h1><p>Elk gebouw heeft vijf niveaus. Andere gebouwen mogen één niveau hoger dan het stadhuis.</p><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="missies"></div>`);
   toon('bouw', k); const lijst = k.querySelector('.missies'); let eerst = true;
-  { const kost = offerKost(), kan = kanBetalen(kost), b = el('button', 'missie' + (kan ? ' kan' : ''), `<div class="mkop" style="${kop(0x38c789)}"><b>Altaar van de Schildpad</b><span>gunst ${gunst()} · zonder einde</span></div><div class="mdoel"><span>Offer goud en grondstoffen. Elke gunst geeft 1% meer leven en schade. Elke vijfde gunst groeit het eiland.</span></div><div class="mloon">${prijs(kost)}</div>`);
-    b.onclick = () => { if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } sluit(true); offer(); }; lijst.appendChild(b); }
+  { const kost = offerKost(), kan = kanBetalen(kost), b = el('button', 'missie' + (kan ? ' kan' : ' nietkan'), `<div class="mkop" style="${kop(0x38c789)}"><b>Altaar van de Schildpad</b><span>gunst ${gunst()} · zonder einde</span></div><div class="mdoel"><span>Offer goud en grondstoffen. Elke gunst geeft 1% meer leven en schade. Elke vijfde gunst groeit het eiland.</span></div><div class="mloon">${prijs(kost)}</div>`);
+    b.onclick = () => { if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } offer(); laatstGekocht = 'altaar'; netGekocht = true; stuur('bouwScherm'); }; if (laatstGekocht === 'altaar') { b.dataset.eerst = 1; eerst = false; } lijst.appendChild(b); }
   for (const [id, g] of Object.entries(GEBOUWEN)) { const L = geb(id), mag = magBouwen(id), vol = L >= MAX_GEBOUW, grens = L >= bouwGrens(id), kost = vol ? null : bouwKost(id), kanNu = mag && !vol && !grens && kanBetalen(kost);
-    const b = el('button', 'missie' + (kanNu ? ' kan' : ''), `<div class="mkop" style="${kop(g[3])}"><b>${g[0]}</b><span>${'●'.repeat(L)}${'○'.repeat(MAX_GEBOUW - L)} niveau ${L}</span></div><div class="mdoel"><span>${g[4]}</span></div>
+    const b = el('button', 'missie' + (kanNu ? ' kan' : ' nietkan'), `<div class="mkop" style="${kop(g[3])}"><b>${g[0]}</b><span>${'●'.repeat(L)}${'○'.repeat(MAX_GEBOUW - L)} niveau ${L}</span></div><div class="mdoel"><span>${g[4]}</span></div>
       <div class="mloon">${!mag ? 'Eerst ' + NPCS[g[1]].naam + ' terughalen' : vol ? 'Helemaal af' : grens ? 'Eerst het stadhuis hoger' : prijs(kost)}</div>`);
-    if (kanNu && eerst) { b.dataset.eerst = 1; eerst = false; }
-    b.onclick = () => { if (!mag || vol || grens) return sfx('fout', { vol: 0.5 }); if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } sluit(true); bouw(id); }; lijst.appendChild(b); }
+    if (laatstGekocht ? laatstGekocht === id : kanNu && eerst) { b.dataset.eerst = 1; eerst = false; }
+    b.onclick = () => { if (!mag || vol || grens) return sfx('fout', { vol: 0.5 }); if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } bouw(id); laatstGekocht = id; netGekocht = true; stuur('bouwScherm'); }; lijst.appendChild(b); }
 });
 // ------------------------------------------------------------------ zaaien
 const etenRij = () => Object.keys(VOEDSEL).filter(n => eten(n) > 0).map(n => `<span class="stof" style="--kl:${VOEDSEL[n][1]}">${eten(n)} ${VOEDSEL[n][0].toLowerCase()}</span>`).join('') || '<span class="stof">nog niets</span>';
@@ -166,7 +168,7 @@ op('smeedScherm', () => {
   toon('smeed', k); const lijst = k.querySelector('.zegens'); let eerst = true;
   { const rij = el('div', 'verfrij', '<b>Verf je kleren</b>'); for (const [kl, kl2] of [[null, null], ['#ff5757', '#fff069'], ['#0061e0', '#fffefb'], ['#38c789', '#fff069'], ['#fff069', '#ff5757'], ['#f9b3d5', '#0061e0'], ['#1a1a2e', '#ff5757'], ['#fffefb', '#0061e0']]) { const b = el('button', 'verf' + (S.verf === kl ? ' aan' : ''), kl ? '' : '✕'); b.style.background = kl || 'var(--cream)'; b.title = kl ? 'Deze kleur' : 'Geen verf: de kleur van je uitrusting'; b.setAttribute('aria-label', b.title); b.onclick = () => { S.verf = kl; S.verf2 = kl2; stuur('uiterlijk'); sfx('klik'); bewaar(); stuur('smeedScherm'); }; rij.appendChild(b); } k.insertBefore(rij, lijst); }
   for (const slot of SLOTS) { const it = S.aan[slot]; if (!it) continue; const p = it.plus || 0, vol = p >= versterkMax(), kost = versterkKost(it), kan = !vol && kanBetalen(kost);
-    const b = el('button', 'zegen' + (vol ? ' heb' : ''), `${svg('zwaard')}<div><b style="color:${it.z ? ZELDZAAM[it.z].kleur : 'var(--ink)'}">${it.naam}${p ? ' +' + p : ''}</b><span class="mloon" style="border:0;padding:0.2rem 0 0">${vol ? (geb('smederij') >= 5 && p >= 5 ? 'Beter wordt het niet' : 'Hoger kan pas met een betere smederij') : 'Naar +' + (p + 1) + ': ' + prijs(kost)}</span></div>`);
+    const b = el('button', 'zegen' + (vol ? ' heb' : kan ? ' kan' : ' nietkan'), `${svg('zwaard')}<div><b style="color:${it.z ? ZELDZAAM[it.z].kleur : 'var(--ink)'}">${it.naam}${p ? ' +' + p : ''}</b><span class="mloon" style="border:0;padding:0.2rem 0 0">${vol ? (geb('smederij') >= 5 && p >= 5 ? 'Beter wordt het niet' : 'Hoger kan pas met een betere smederij') : 'Naar +' + (p + 1) + ': ' + prijs(kost)}</span></div>`);
     if (kan && eerst) { b.dataset.eerst = 1; eerst = false; } b.onclick = () => { if (vol) return sfx('fout', { vol: 0.5 }); if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } versterk(it); stuur('smeedScherm'); }; lijst.appendChild(b);
     const nv = runeVakken(it); if (nv) { it.runen ||= []; const rij = el('div', 'runerij', `<b>Vakjes</b>` + Array.from({ length: nv }, (_, i) => `<span class="rune${it.runen[i] ? ' vol' : ''}" title="${it.runen[i] ? RUNEN[it.runen[i]][1] : 'leeg'}">${it.runen[i] ? RUNEN[it.runen[i]][0].replace('rune', '') : '·'}</span>`).join(''));
       if (it.runen.length < nv) for (const [t, n] of Object.entries(S.runen || {})) if (n > 0) { const rb = el('button', 'knop twee mini', `${RUNEN[t][0]} (${n})`); rb.title = RUNEN[t][1]; rb.onclick = () => { it.runen.push(t); S.runen[t]--; sfx('ontgrendel', { vol: 0.5 }); stuur('stats'); bewaar(); stuur('smeedScherm'); }; rij.appendChild(rb); }
@@ -204,11 +206,11 @@ op('bottoScherm', () => {
     l.onclick = () => stap(-1); r.onclick = () => stap(1); gd.appendChild(rij); }
   const dl = k.querySelector('#bDelen');
   for (const [id, d] of Object.entries(DELEN)) { const L = deel(id), vol = L >= 5, kost = vol ? null : deelKost(id), kan = inStad && !vol && kanBetalen(kost);
-    const knop = el('button', 'zegen' + (vol ? ' heb' : ''), `${svg('robot')}<div><b>${d[0]} ${'●'.repeat(L)}${'○'.repeat(5 - L)}</b><span>${d[1]}</span><span class="mloon" style="border:0;padding:0.2rem 0 0">${vol ? 'Beter wordt het niet' : prijs(kost)}</span></div>`);
+    const knop = el('button', 'zegen' + (vol ? ' heb' : kan ? ' kan' : ' nietkan'), `${svg('robot')}<div><b>${d[0]} ${'●'.repeat(L)}${'○'.repeat(5 - L)}</b><span>${d[1]}</span><span class="mloon" style="border:0;padding:0.2rem 0 0">${vol ? 'Beter wordt het niet' : prijs(kost)}</span></div>`);
     knop.onclick = () => { if (vol) return; if (!inStad) return stuur('melding', 'Dat kan alleen thuis in Bottopia'); if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } b.deel[id] = L + 1; sfx('levelOp', { toon: 5 }); bewaar(); stuur('bottoZegt', ['Oeh, dat kietelt.', 'Ik voel me als nieuw. Bijna.', 'Zit er nu een schroef los of juist vast?'][Math.floor(Math.random() * 3)]); stuur('bottoScherm'); }; dl.appendChild(knop); }
   const bk = k.querySelector('#bKlas');
   if (bk) for (const [id, c] of Object.entries(BOTTO_KLASSEN)) { const heb = b.klasse === id, kost = b.klasse ? { goud: 150, onderdeel: 4 } : { goud: 0 };
-    const knop = el('button', 'zegen' + (heb ? ' heb' : ''), `${svg(c[2])}<div><b>${c[0]}${heb ? ' ✓' : ''}</b><span>${c[1]}</span>${b.klasse && !heb ? `<span class="mloon" style="border:0;padding:0.2rem 0 0">Ombouwen: ${prijs(kost)}</span>` : ''}</div>`);
+    const knop = el('button', 'zegen' + (heb ? ' heb' : kanBetalen(kost) ? ' kan' : ' nietkan'), `${svg(c[2])}<div><b>${c[0]}${heb ? ' ✓' : ''}</b><span>${c[1]}</span>${b.klasse && !heb ? `<span class="mloon" style="border:0;padding:0.2rem 0 0">Ombouwen: ${prijs(kost)}</span>` : ''}</div>`);
     knop.onclick = () => { if (heb) return; if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Ombouwen kost onderdelen en goud'); } b.klasse = id; sfx('levelOp'); bewaar(); banier('BOTTO IS NU ' + c[0].toUpperCase(), c[1], 5); sluit(); }; bk.appendChild(knop); }
 });
 
@@ -221,7 +223,7 @@ op('huisScherm', () => {
   toon('huis', k); k.querySelector('#hStad').onclick = () => stuur('stadScherm'); const kb = k.querySelector('#hKast'); if (kb) kb.onclick = () => stuur('kleedScherm');
   const lijst = k.querySelector('.zegens'); let eerst = true;
   for (const [id, m] of Object.entries(MEUBELS)) { const heb = !!S.meubels[id], mag = geb('huis') >= m[2], kan = !heb && mag && kanBetalen(m[3]);
-    const b = el('button', 'zegen' + (heb ? ' heb' : ''), `${svg('ster')}<div><b>${m[0]}${heb ? ' ✓' : ''}</b><span>${m[1]}</span>${heb ? '' : `<span class="mloon" style="border:0;padding:0.2rem 0 0">${mag ? prijs(m[3]) : 'Vanaf huis niveau ' + m[2]}</span>`}</div>`);
+    const b = el('button', 'zegen' + (heb ? ' heb' : kan ? ' kan' : ' nietkan'), `${svg('ster')}<div><b>${m[0]}${heb ? ' ✓' : ''}</b><span>${m[1]}</span>${heb ? '' : `<span class="mloon" style="border:0;padding:0.2rem 0 0">${mag ? prijs(m[3]) : 'Vanaf huis niveau ' + m[2]}</span>`}</div>`);
     if (kan && eerst) { b.dataset.eerst = 1; eerst = false; }
     b.onclick = () => { if (heb || !mag) return sfx('fout', { vol: 0.5 }); if (!betaal(m[3])) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } S.meubels[id] = true; sfx('kopen'); stuur('stats'); bewaar(); banier(m[0].toUpperCase(), 'Staat mooi. ' + m[1], 4); stuur('huisScherm'); }; lijst.appendChild(b); }
 });

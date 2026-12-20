@@ -206,7 +206,7 @@ kijkVersie(); setInterval(kijkVersie, 45000);
 setInterval(() => {
   if (!nieuweVersie) return;
   if (!gestart) return location.reload();
-  const sp = G.speler, rustig = !sp.dood && !G.kerker && !S.run && sp.gevecht <= 0 && !G.baas && $('dialoog').classList.contains('verborgen') && !typt();
+  const sp = G.speler, rustig = !sp.dood && !G.kerker && !S.run && sp.gevecht <= 0 && !G.baas && $('dialoog').classList.contains('verborgen') && !schermOpen() && !typt();   // nooit verversen terwijl er een scherm openstaat (zoals de uitslag na een expeditie)
   if (!versieGemeld) { versieGemeld = true; banier('NIEUWE VERSIE', rustig ? 'Het spel ververst zo vanzelf. Je voortgang is bewaard.' : 'Het spel ververst zodra het rustig is.', 4); }
   if (rustig && (versieGemeld === true ? (versieGemeld = Date.now()) : Date.now() - versieGemeld > 4500)) { S.pos = [sp.veilig.x, sp.veilig.y, sp.veilig.z]; bewaar(); try { sessionStorage.setItem('schaduwkroon-verder', '1'); } catch {} location.reload(); }
 }, 1000);

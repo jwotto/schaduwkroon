@@ -2,7 +2,7 @@
 // met een eigen doel per missie, zegens onderweg en een einde als je neergaat.
 import { THREE, scene, MAT, vorm, doos, cil, kegel, bol } from './render.js';
 import { K, TAU, klem, rnd, zaad, stuur, op, tint } from './basis.js';
-import { platform, bouw, bouwKerker, bouwLos, losBlok, zetVanger, ruimExpeditie, botst } from './wereld.js';
+import { platform, bouw, bouwKerker, bouwLos, losBlok, zetVanger, ruimExpeditie, botst, grond } from './wereld.js';
 import { G, S, T, bewaar, krijgStof, krijgXp, inTas, Z, geb } from './staat.js';
 import { maakItem, maakUniek, xpQuest, VIJAND, verrijk, BAASBUIT, KLASSEN, willekeurigRelikwie } from './data.js';
 import { maakVijand, wisVijanden, laatVallen, monsterStem } from './vijanden.js';
@@ -281,7 +281,8 @@ export function startExpeditie(m) {
       kampvuur(i, j) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, model: MODEL.vuur, tekst: 'Rust uit bij het vuur', r: 3, als: () => !d.op, doe: () => stuur('rustKeuze', d) }); },
       kist(i, j, hh, z_) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0 + hh + 0.05, model: MODEL.kist, tekst: 'Open de schatkist', r: 2.8, als: () => !d.op && k.schoon, doe: () => { d.op = true; d.mesh.geometry = MODEL.kistOpen; sfx('kist'); stuur('kratOpen'); stoot(v3(d.x, d.y + 1, d.z), 18, [K.ZON, K.CREAM], 4, 6); laatVallen(v3(d.x + 1.6, d.y, d.z), { goud: Math.round(m.lvl * rnd(10, 16)), items: [...(Math.random() < 0.3 + 0.1 * T('a_geluk') + (G.speler.stats.effecten.r_klaver ? 0.2 : 0) ? [willekeurigRelikwie(m.lvl + 1)] : []), verrijk(maakItem(c.rk(['wapen', 'borst', 'hoofd', 'schouders', 'benen', 'ring', 'handen', 'voeten']), m.lvl + 1, Math.min(4, Math.random() < 0.25 + 0.15 * T('a_geluk') ? z_ + 1 : z_), S.klasse), c.W.id, { vloek: m.gevaar >= 3 ? 0.12 : 0 })] }); geefStof(c.W.stof, 3 + m.gevaar, d); } }); },
       stofKrat(i, j) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, model: M_KRAT, tekst: 'Breek de krat open', r: 2.4, als: () => !d.op, doe: () => { d.op = true; d.mesh.visible = false; sfx('kist', { toon: -4 }); stuur('kratOpen'); stoot(v3(d.x, d.y + 0.7, d.z), 14, [0xb8935f, 0x6b4a32], 5, 5); geefStof('steen', 2 + Math.ceil(m.gevaar / 2), d); geefStof('hout', 1 + Math.ceil(m.gevaar / 2), d); if (Math.random() < 0.4) geefStof(c.W.stof, 1 + Math.ceil(m.gevaar / 3), d); if (Math.random() < 0.15) geefStof('onderdeel', 1, d); } }); },
-      raap(wat, x, z, yy) { E.rapers.push({ wat, x, z, y: yy, mesh: zetRaper(wat, x, yy, z) }); },
+      // wat je opraapt ligt nooit in een blok of platform: zit er iets op die plek, dan komt het erbovenop te liggen
+      raap(wat, x, z, yy) { for (let n = 0; n < 6 && botst(x, z, yy + 0.2, 0.35, 1.2); n++) yy = Math.max(yy + 0.5, grond(x, z, yy + 4, 4).y + 0.1); E.rapers.push({ wat, x, z, y: yy, mesh: zetRaper(wat, x, yy, z) }); },
       bonus(x, z, yy) { if (kristalKamers.has(nr) && !k.heeftKristal) { k.heeftKristal = true; k.raap('kristal', x, z, yy); } else k.raap(c.r() < 0.14 && (S.botto?.geheugen || 0) < 12 && !E.geheugen ? (E.geheugen = 'geheugen') : c.r() < 0.25 ? 'onderdeel' : c.r() < 0.5 ? 'goud' : 'stof', x, z, yy); },
       stekel(i, j, fase) { const x = k.cx(i), z = k.cz(j); bouw(x, z, MODEL.stekelplaat.clone().translate(x, Y0 + 0.02, z)); E.stekels.push({ x, z, y: Y0, fase, mesh: zetMesh(MODEL.stekels, x, Y0 - 1.4, z) }); },
       lava(tot) { const mesh = new THREE.Mesh(new THREE.BoxGeometry((k.w - 2) * TG, 0.5, (k.h - 2) * TG), new THREE.MeshBasicMaterial({ color: c.kl.lava || 0xff7a3c })); mesh.position.set(X0 + k.w * TG / 2, Y0 - 0.6, Z0 + k.h * TG / 2); mesh.visible = false; scene.add(mesh); E.meshes.push(mesh); E.lava.push({ k, mesh, y: Y0 - 0.6, y0: Y0 - 0.6, top: Y0 + tot }); },
@@ -405,6 +406,9 @@ werkers.push(dt => {
       stuur('banier', 'KAMER SCHOON: ' + cijfer, (cijfer === 'S' ? 'Niet één keer geraakt! ' : cijfer === 'A' ? 'Vlot gedaan. ' : 'Gehaald. ') + '+' + bonus + ' goud', 2.6); sfx('kamer' + cijfer); if (cijfer === 'S') stoot(v3(sp.pos.x, sp.pos.y + 1, sp.pos.z), 30, [K.ZON, K.CREAM, K.BUBBLEGUM], 7, 9); } for (const b of k.deuren) { b.zet(false); stoot(v3(b.mesh.position.x, b.mesh.position.y + 2, b.mesh.position.z), 12, K.CREAM, 4, 4); } if (k.deuren.length) { sfx('deur'); stuur('melding', 'De weg is vrij'); }
     if (k.soort === 'gevecht' && !E.c.eigen('kaal') && E.kamers.filter(x => x.soort === 'gevecht' && x.schoon).length % 2 === 0) setTimeout(() => { if (E && !G.speler.dood) stuur('zegenKeuze'); }, 900);
     if (k.soort === 'eind' && E.m.doel === 'kristal' && E.kristal >= E.m.n) klaarDoel();
+    // nog kristallen gemist? Dan liggen de laatste hier, zodat je nooit vastloopt zonder portaal
+    else if (k.soort === 'eind' && E.m.doel === 'kristal') { const mist = E.m.n - E.kristal; for (const r of [...E.rapers]) if (r.wat === 'kristal') { scene.remove(r.mesh); E.rapers.splice(E.rapers.indexOf(r), 1); }
+      for (let i = 0; i < mist; i++) k.raap('kristal', sp.pos.x + Math.sin(i * 2.1) * 3, sp.pos.z + Math.cos(i * 2.1) * 3, sp.pos.y + 0.1); stuur('bottoZegt', 'Kijk nou. De kristallen die we misten liggen gewoon hier. Pak ze, dan gaat het portaal open.'); stuur('banier', 'NOG ' + mist + (mist === 1 ? ' KRISTAL' : ' KRISTALLEN'), 'Ze liggen hier in de laatste kamer.', 3.5); }
   }
   for (const k of E.kamers) if (k.actief && !k.schoon && k.deuren.length && k.deuren[0].aan) sluitVrij(k);
   // stekels komen om de paar tellen omhoog

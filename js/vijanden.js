@@ -118,7 +118,12 @@ const leeft = v => !v.dood && !v.weg && v.verdoofd <= 0 && v.bevroren <= 0;
 // ------------------------------------------------------------------ aanvallen
 function begin(v, a) {
   if (Math.random() < 0.35) monsterStem(v, 0.3, 2);   // af en toe een kreet bij een aanval
-  const doel = doelVan(v), sp = doel.pos, h = naarDoel(v), eigenY = v.pos.y - (v.def.vlieg || 0);
+  const doel = doelVan(v), sp = doel.pos, eigenY = v.pos.y - (v.def.vlieg || 0);
+  // slim mikken: een deel van de aanvallen (een op de acht op gevaar 1, de helft vanaf gevaar 5, bazen en kampioenen vaker) komt neer waar je naartoe loopt, niet waar je nu staat.
+  // Rondjes om een monster rennen is dus niet meer veilig; stilstaan of omkeren op het goede moment wel.
+  const gevaar_ = S.run?.m?.gevaar || 1, slim = doel === G.speler && Math.random() < (v.def.baas || v.def.elite || v.kampioen ? 0.6 : Math.min(0.5, 0.03 + 0.09 * gevaar_));   // hoe gevaarlijker de missie, hoe vaker
+  const mik = t => { if (!slim) return sp; let lx = (G.speler.vx || 0) * t * 0.8, lz = (G.speler.vz || 0) * t * 0.8; const l = Math.hypot(lx, lz); if (l > 6) { lx *= 6 / l; lz *= 6 / l; } return { x: sp.x + lx, y: sp.y, z: sp.z + lz }; };
+  const naar = t => { const m = mik(t); return Math.atan2(m.x - v.pos.x, m.z - v.pos.z); }, h = naar(a.wind * 0.7);
   v.staat = 'aanval'; v.aanval = { a, t: 0, klaar: a.wind + 0.45 }; v.richting = h; v.cd[a.t + (a.naam || '')] = a.cd * 0.78 * rnd(0.85, 1.15) * (v.fase ? 0.8 : 1); v.gevaren = [];
   const G_ = o => { const g = gevaar({ van: 'vijand', y0: eigenY, ...o }); v.gevaren.push(g); return g; };
   const plas = (g, soort) => { if (!a.plas) return {}; return { blijf: a.plas, plas: soort, tik: gg => { if (inGevaar(gg, G.speler.pos.x, G.speler.pos.z) && Math.abs(G.speler.pos.y - gg.rand.position.y) < 2.5) schadeSpeler(schadeVan(v, a) * 0.22, { lvl: v.lvl, ver: true }); } }; };
@@ -126,16 +131,16 @@ function begin(v, a) {
   switch (a.t) {
     case 'mep': { const af = a.r * 0.55; G_({ vorm: 'cirkel', x: v.pos.x + Math.sin(h) * af, z: v.pos.z + Math.cos(h) * af, y: eigenY, r: a.r, wind: a.wind, raak: g => { if (!leeft(v)) return; raakIn(g, v, a); sfx('zwaard', { vol: 0.4, toon: -6 }); ring(v3(g.x, g.rand.position.y, g.z), a.r, K.KORAAL, 0.3, 0.05); if (a.r > 3) stuur('schud', 0.15); } }); break; }
     case 'sprong': {
-      const A = v.aanval; A.van = v.pos.clone(); A.naar = v3(sp.x, grond(sp.x, sp.z, sp.y + 1, 2).y + (v.def.vlieg || 0), sp.z); A.klaar = a.wind + 0.3 + 0.45;
-      G_({ vorm: 'cirkel', x: sp.x, z: sp.z, y: sp.y, r: a.r, wind: a.wind + 0.3, ...plas(null, plasSoort), raak: g => { if (v.dood || v.weg) return; raakIn(g, v, a); stoot(v.pos, 8, K.CREAM, 5, 2); sfx('land'); } }); break;
+      const A = v.aanval; A.van = v.pos.clone(); const m = mik(a.wind + 0.3); A.naar = v3(m.x, grond(m.x, m.z, sp.y + 1, 2).y + (v.def.vlieg || 0), m.z); A.klaar = a.wind + 0.3 + 0.45;
+      G_({ vorm: 'cirkel', x: m.x, z: m.z, y: sp.y, r: a.r, wind: a.wind + 0.3, ...plas(null, plasSoort), raak: g => { if (v.dood || v.weg) return; raakIn(g, v, a); stoot(v.pos, 8, K.CREAM, 5, 2); sfx('land'); } }); break;
     }
     case 'storm': { v.aanval.klaar = a.wind + 0.45 + 0.6; v.aanval.geraakt = false; G_({ vorm: 'lijn', x: v.pos.x, z: v.pos.z, y: eigenY, richting: h, lang: a.lang, breed: a.breed, wind: a.wind }); sfx('lading', { vol: 0.4 }); break; }
     case 'schot': v.aanval.klaar = a.wind + 0.4; break;
-    case 'bom': { const x = sp.x + rnd(-1, 1), z = sp.z + rnd(-1, 1); v.aanval.klaar = a.wind + 0.4;
+    case 'bom': { const m = mik(a.wind + a.vlucht), x = m.x + rnd(-1, 1), z = m.z + rnd(-1, 1); v.aanval.klaar = a.wind + 0.4;
       G_({ vorm: 'cirkel', x, z, y: sp.y, r: a.r, wind: a.wind + a.vlucht, ...plas(null, plasSoort), raak: g => { raakIn(g, v, a); stoot(v3(g.x, g.rand.position.y + 0.5, g.z), 16, a.naam === 'rotsblok' ? [0x8d93a6, K.CREAM] : [0xff9a3c, K.ZON], 6, 5); sfx('explosie', { vol: 0.5 }); } });
       v.aanval.bom = { x, z, y: sp.y }; break; }
     case 'cirkel': {
-      for (let i = 0; i < a.n; i++) { const ang = rnd(TAU), d = i ? rnd(2.5, v.def.baas ? 10 : 6.5) : 0, x = sp.x + Math.cos(ang) * d, z = sp.z + Math.sin(ang) * d;
+      const m = mik(a.wind); for (let i = 0; i < a.n; i++) { const ang = rnd(TAU), d = i ? rnd(2.5, v.def.baas ? 10 : 6.5) : 0, x = m.x + Math.cos(ang) * d, z = m.z + Math.sin(ang) * d;
         G_({ vorm: 'cirkel', x, z, y: sp.y, r: a.r, wind: a.wind + i * 0.2, ...plas(null, plasSoort), raak: g => { raakIn(g, v, a); stoot(v3(g.x, g.rand.position.y + 0.4, g.z), 10, { gif: 0x6fd13f, schaduw: 0x9a6bff, vuur: 0xff9a3c }[plasSoort] || K.ZON, 4, 6); sfx(a.naam === 'bliksem' ? 'bliksem' : 'vuurbal', { vol: 0.35 }); } }); }
       v.aanval.klaar = a.wind + 0.5; break;
     }
@@ -299,8 +304,10 @@ const reeks = { n: 0, t: 0 };
 const buitSoort = it => it.relikwie ? (it.slot === 'mantel' ? 'mantel' : 'ster') : it.rommel ? 'rommel' : it.slot === 'wapen' ? ({ jager: 'boog', magier: 'staf' }[S.klasse] || 'zwaard') : it.slot;
 function buitStuk(pos, inhoud, tex, kleur, maat) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, alphaTest: 0.4 })); sp.scale.setScalar(maat); sp.center.set(0.5, 0.1); sp.position.copy(pos); scene.add(sp);
-  const a = Math.random() * TAU, ver = 1.2 + Math.random() * 1.6, naar = v3(pos.x + Math.sin(a) * ver, pos.y, pos.z + Math.cos(a) * ver);
-  if (botst(naar.x, naar.z, pos.y + 0.3, 0.3)) naar.copy(pos); naar.y = Math.max(grond(naar.x, naar.z, pos.y + 1.5, 3).y, pos.y - 6);   // niet in een muur en niet in een afgrond
+  // zoek een vrije landingsplek in de buurt: niet in een muur, niet in een platform en niet in een afgrond
+  const naar = pos.clone(); naar.y = Math.max(grond(pos.x, pos.z, pos.y + 1.5, 3).y, pos.y - 6);
+  for (let poging = 0; poging < 6; poging++) { const a = Math.random() * TAU, ver = 1.2 + Math.random() * 1.6, x = pos.x + Math.sin(a) * ver, z = pos.z + Math.cos(a) * ver, y = grond(x, z, pos.y + 1.5, 3).y;
+    if (y > pos.y - 3 && !botst(x, z, y + 0.1, 0.35, 1.2)) { naar.set(x, y, z); break; } }
   buit.push({ pos: pos.clone(), van: pos.clone(), naar, mesh: sp, t: 0, kleur, ...inhoud });
 }
 export function laatVallen(pos, o) {   // o: { goud, items: [], spul: [[naam, n]] }

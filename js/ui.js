@@ -429,10 +429,11 @@ let padStil = 0;
 // met de controller: sta je op een voorwerp of vaardigheid, dan zie je meteen wat het is (zonder eerst op A te drukken)
 document.addEventListener('focusin', e => { const t = e.target; { const vak = t.closest && t.closest(VAKKEN); if (vak && open) padPlek = { scherm: open, vak: vak.id ? '#' + vak.id : '.' + vak.className.split(' ')[0], idx: [...vak.querySelectorAll('button:not(.leeg):not(:disabled)')].indexOf(t) }; } if (I.soort === 'pad' && t.matches && t.matches('.ding:not(.leeg), .tn') && !t.classList.contains('gekozen')) t.click(); });
 let padOpen = null, padWacht = 0;
+const PAD_WACHT = { dialoog: 0.4, expeinde: 1.1, expvraag: 0.5, zegen: 0.7, rust: 0.6, dood: 0.8 };   // schermen met een uitslag of een keuze wachten wat langer
 export function padMenu(dt) {
   const m = pad.menu; padStil -= dt;
   document.body.classList.toggle('pad', I.soort === 'pad');
-  if (open !== padOpen) { padOpen = open; padWacht = open === 'dialoog' ? 0.4 : 0.1; }   // net geopend: eerst even niets aannemen, zodat je de tekst kunt lezen
+  if (open !== padOpen) { padOpen = open; padWacht = PAD_WACHT[open] ?? 0.35; }   // net geopend: eerst even niets aannemen, zodat je het scherm niet per ongeluk wegdrukt met de knop die je net indrukte
   if (padWacht > 0) { padWacht -= dt; for (const k in m) delete m[k]; return; }
   const wortel = open === 'dialoog' ? $('dialoog') : $('schermen').lastElementChild; if (!wortel) { for (const k in m) delete m[k]; return; }
   if ((m[4] || m[5]) && TABS.some(t => t[0] === open) && wortel.querySelector('.tabbalk')) { const i = TABS.findIndex(t => t[0] === open); sfx('klik', { vol: 0.4 }); naarTab(TABS[(i + (m[5] ? 1 : TABS.length - 1)) % TABS.length][0]); for (const k in m) delete m[k]; return; }
