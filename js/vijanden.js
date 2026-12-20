@@ -1,9 +1,10 @@
 // Vijanden: plaatjes (uit monsters.js, vooraf getekend per stand), waar ze opduiken, hoe ze denken en aanvallen, en wat ze laten vallen.
-import { THREE, scene, MAT, vorm, bol, cil, schaduwGeo, schaduwMat } from './render.js';
+import { THREE, scene, schaduwGeo, schaduwMat } from './render.js';
+import { buitPlaatje } from './buitplaatjes.js';
 import { K, TAU, klem, lerp, rnd, rndInt, kies, hoekVerschil, naarHoek, stuur, op, zaad, HEX } from './basis.js';
-import { hoogte, grond, botstMuur, steilheid, masker, zichtlijn } from './wereld.js';
+import { hoogte, grond, botst, botstMuur, steilheid, masker, zichtlijn } from './wereld.js';
 import { G, S, T, krijgXp, inTas, tasVol, boekRang, BOEK_TRAP } from './staat.js';
-import { VIJAND, KAMPEN, ROMMEL, vijandLeven, vijandSchade, xpVijand, rolBuit, maakItem, maakUniek, ZELDZAAM } from './data.js';
+import { VIJAND, KAMPEN, ROMMEL, vijandLeven, vijandSchade, xpVijand, rolBuit, maakItem, maakUniek, ZELDZAAM, SPUL } from './data.js';
 import { MONSTERS } from './monsters.js';
 import { gevaar, golf, inGevaar, projectiel, schadeSpeler, schadeVijand, stoot, getal, v3, alleVijandenBij, ring, flits } from './spel.js';
 import { sfx } from './geluid.js';
@@ -292,14 +293,21 @@ function tekenVijand(v, dt, loopt) {
 }
 
 // ------------------------------------------------------------------ verslagen: ervaring en buit
-const buitGeo = vorm([[bol(0.42, 0, 0, 0.38, 0).scale(1, 0.85, 1), 0x8a5a3c], [cil(0.16, 0.24, 0.24, 6, 0, 0.66, 0), 0xe8c66a]]);
 export const buit = [];
 const reeks = { n: 0, t: 0 };
+// elk stuk buit is een eigen plat plaatje: het springt uit de vijand, valt op de grond en glijdt daarna naar je toe
+const buitSoort = it => it.relikwie ? (it.slot === 'mantel' ? 'mantel' : 'ster') : it.rommel ? 'rommel' : it.slot === 'wapen' ? ({ jager: 'boog', magier: 'staf' }[S.klasse] || 'zwaard') : it.slot;
+function buitStuk(pos, inhoud, tex, kleur, maat) {
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, alphaTest: 0.4 })); sp.scale.setScalar(maat); sp.center.set(0.5, 0.1); sp.position.copy(pos); scene.add(sp);
+  const a = Math.random() * TAU, ver = 1.2 + Math.random() * 1.6, naar = v3(pos.x + Math.sin(a) * ver, pos.y, pos.z + Math.cos(a) * ver);
+  if (botst(naar.x, naar.z, pos.y + 0.3, 0.3)) naar.copy(pos); naar.y = Math.max(grond(naar.x, naar.z, pos.y + 1.5, 3).y, pos.y - 6);   // niet in een muur en niet in een afgrond
+  buit.push({ pos: pos.clone(), van: pos.clone(), naar, mesh: sp, t: 0, kleur, ...inhoud });
+}
 export function laatVallen(pos, o) {   // o: { goud, items: [], spul: [[naam, n]] }
-  const kleur = Math.max(0, ...o.items?.map(i => i.z) || [0]);
-  const mesh = new THREE.Mesh(buitGeo, MAT); mesh.position.copy(pos); scene.add(mesh);
-  buit.push({ pos: pos.clone(), mesh, t: 0, ...o, kleur });
-  if (kleur >= 2) stoot(v3(pos.x, pos.y + 1, pos.z), 12, parseInt(ZELDZAAM[kleur].kleur.slice(1), 16), 3, 7);
+  if (o.goud) buitStuk(pos, { goud: o.goud }, buitPlaatje('munt'), 0, o.goud >= 40 ? 1.0 : 0.75);
+  for (const it of o.items || []) { const z = it.z || 0; buitStuk(pos, { items: [it] }, buitPlaatje(buitSoort(it), it.kl, it.kl2, z >= 1 ? ZELDZAAM[z].kleur : null), z, 1.15 + 0.1 * z);
+    if (z >= 2) stoot(v3(pos.x, pos.y + 1, pos.z), 12, parseInt(ZELDZAAM[z].kleur.slice(1), 16), 3, 7); }
+  for (const [naam, n] of o.spul || []) buitStuk(pos, { spul: [[naam, n]] }, buitPlaatje(SPUL[naam]?.icoon, SPUL[naam]?.kl, SPUL[naam]?.kl), 0, 0.9);
 }
 op('vijandDood', (v, o) => {
   if (v.dood) return; v.dood = true; v.doodT = 0; for (const g of v.gevaren || []) if (!g.gedaan) g.weg = true;
@@ -338,15 +346,17 @@ function werkBuit(dt) {
   const sp = G.speler;
   for (let i = buit.length - 1; i >= 0; i--) {
     const b = buit[i]; b.t += dt; const d = b.pos.distanceTo(sp.pos);
-    if (b.t > 0.5 && d < 8 && !sp.dood) { b.pos.lerp(sp.pos, Math.min(1, dt * (d < 3 ? 12 : 4))); }
-    b.mesh.position.set(b.pos.x, b.pos.y + 0.2 + Math.abs(Math.sin(b.t * 5)) * 0.25, b.pos.z); b.mesh.rotation.y += dt * 2;
+    const VAL = 0.55, LIG = 0.5;   // eerst vallen (een boogje), dan even liggen, dan naar je toe glijden
+    if (b.t < VAL) { const u = b.t / VAL; b.pos.lerpVectors(b.van, b.naar, u); b.mesh.position.set(b.pos.x, b.pos.y + Math.sin(u * Math.PI) * 2.2, b.pos.z); if (b.t + dt >= VAL) { b.pos.copy(b.naar); sfx('stap', { vol: 0.2, toon: 7 }); } continue; }
+    if (b.t > VAL + LIG && d < 9 && !sp.dood) b.pos.lerp(sp.pos, Math.min(1, dt * (d < 3 ? 12 : 4.5)));
+    b.mesh.position.set(b.pos.x, b.pos.y + 0.12 + Math.abs(Math.sin(b.t * 4)) * 0.12, b.pos.z);
     if (b.kleur >= 1 && Math.random() < dt * 6) stoot(v3(b.pos.x, b.pos.y + 0.8, b.pos.z), 1, parseInt(ZELDZAAM[b.kleur].kleur.slice(1), 16), 0.5, 3, 0.6, 0.2);
-    if (d < 1.6 && b.t > 0.5 && !sp.dood) {
+    if (d < 1.6 && b.t > VAL + LIG && !sp.dood) {
       if (b.goud) { S.goud += b.goud; stuur('buit', { goud: b.goud }); }
       for (const it of b.items || []) { if (inTas(it)) stuur('buit', { item: it }); else { S.goud += Math.max(1, Math.round((it.prijs || 4) * 0.25)); stuur('buit', { vol: it }); } }
       for (const [naam, n] of b.spul || []) { inTas({ spul: naam, n }); stuur('buit', { spul: naam, n }); }
-      sfx(b.kleur >= 3 ? 'buitEpisch' : b.items?.length ? 'buit' : 'munt', { vol: 0.6 }); scene.remove(b.mesh); buit.splice(i, 1);
-    } else if (b.t > 180) { scene.remove(b.mesh); buit.splice(i, 1); }
+      sfx(b.kleur >= 3 ? 'buitEpisch' : b.items?.length ? 'buit' : 'munt', { vol: 0.6 }); scene.remove(b.mesh); b.mesh.material.dispose(); buit.splice(i, 1);
+    } else if (b.t > 180) { scene.remove(b.mesh); b.mesh.material.dispose(); buit.splice(i, 1); }
   }
 }
 // valstrik van de boogschutter

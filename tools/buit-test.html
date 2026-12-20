@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>body{margin:0;background:#33b97f;display:flex;flex-wrap:wrap;gap:6px;padding:8px}canvas{width:128px;height:128px}</style></head><body><script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script><script type="module">
+// proefvel: alle buitplaatjes, gewoon en met de gloed van elke zeldzaamheid
+import { buitPlaatje, BUIT_SOORTEN } from '../js/buitplaatjes.js';
+const STOF = [['#8a5a3c', '#e8c66a'], ['#2f6b4f', '#e8c66a'], ['#8d93a6', '#c9d2e3'], ['#e8b84a', '#ff5757'], ['#5b3797', '#f9b3d5']], GLOED = [null, '#38c789', '#0061e0', '#9a6bff', '#ff9a3c'];
+BUIT_SOORTEN.forEach((s, i) => { const [kl, kl2] = s === 'drank' ? ['#ff5757', '#ff5757'] : s === 'fles' ? ['#38c789', '#38c789'] : STOF[i % 5]; document.body.appendChild(buitPlaatje(s, kl, kl2, GLOED[i % 5]).image); });
+</script></body></html>
