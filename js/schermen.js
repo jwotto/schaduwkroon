@@ -199,7 +199,8 @@ op('marktScherm', () => {
 // ------------------------------------------------------------------ de boom van Botto: een eigen pagina, van boven naar beneden
 // Bovenaan Botto zelf, daaronder vier takken met onderdelen (die bouw je in met grondstoffen) en een tak met zijn vaardigheden (die leert hij met zijn eigen punten).
 // Je ziet alleen wat hij al heeft en de eerstvolgende stap.
-op('bottoBoom', () => {
+op('bottoBoom', houd => {
+  const oud = houd && document.querySelector('#scherm_bottoboom .vkaart'), schuif = oud ? [oud.scrollLeft, oud.scrollTop] : null;
   const b = B(), inStad = !S.run, k = kaartEl('breed schermvullend'), ids = Object.keys(DELEN), eigen = (BOOM[S.klasse] || []).filter(t => vanBotto(t));
   k.innerHTML = `<h1>BOTTO</h1><div class="rij" style="justify-content:space-between;margin-bottom:0.4rem;flex-wrap:wrap;gap:0.3rem"><span class="voorraad" style="margin:0"><span class="goud">${S.goud}</span> ${voorraadRij()}</span><span><button class="knop twee mini" id="bZelf">${b.zelfKiezen ? 'Botto kiest zelf: aan' : 'Botto kiest zelf: uit'}</button>${b.punten > 0 ? ' <button class="knop mini" id="bNu">Laat hem nu kiezen</button>' : ''} <b class="vpunten${b.punten > 0 ? ' heeft' : ''}">${'●'.repeat(Math.min(b.punten || 0, 12))} ${b.punten || 0} ${b.punten === 1 ? 'punt' : 'punten'}</b></span></div><div class="vwrap"><div class="vkaart groot"><div class="vveld"></div></div><div class="vinfo verborgen" id="bInfo"></div></div>`;
   toon('bottoboom', k);
@@ -216,8 +217,8 @@ op('bottoBoom', () => {
   veld.innerHTML = `<svg width="${BREED}" height="${HOOG}" style="position:absolute;left:0;top:0">${lijnen}</svg><div class="vmidden" style="left:${BREED / 2}px;top:${TOP}px;background:var(--cream)"><canvas width="128" height="128"></canvas></div>`;
   tekenKop(veld.querySelector('canvas'), null, true);
   const vonken = (x, y) => { for (let i = 0; i < 10; i++) { const v = el('i', 'vvonk'); v.style.left = x + 'px'; v.style.top = y + 'px'; v.style.setProperty('--dx', Math.cos(i * 0.63) * 70 + 'px'); v.style.setProperty('--dy', Math.sin(i * 0.63) * 70 + 'px'); v.style.background = KL[i % 5]; veld.appendChild(v); } };
-  const koop = id => { const L = deel(id); if (L >= 5) return; if (!inStad) return stuur('melding', 'Dat kan alleen thuis in Bottopia'); if (!betaal(deelKost(id))) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } b.deel[id] = L + 1; sfx('levelOp', { toon: 5 }); bewaar(); stuur('bottoZegt', ['Oeh, dat kietelt.', 'Ik voel me als nieuw. Bijna.', 'Zit er nu een schroef los of juist vast?'][Math.floor(Math.random() * 3)]); laatsteDeel = id; netGeleerd = id + L; stuur('bottoBoom'); };
-  const leer = t => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); laatsteDeel = t.id; netGeleerd = t.id; stuur('bottoBoom'); } };
+  const koop = id => { const L = deel(id); if (L >= 5) return; if (!inStad) return stuur('melding', 'Dat kan alleen thuis in Bottopia'); if (!betaal(deelKost(id))) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } b.deel[id] = L + 1; sfx('levelOp', { toon: 5 }); bewaar(); stuur('bottoZegt', ['Oeh, dat kietelt.', 'Ik voel me als nieuw. Bijna.', 'Zit er nu een schroef los of juist vast?'][Math.floor(Math.random() * 3)]); laatsteDeel = id; netGeleerd = id + L; stuur('bottoBoom', true); };
+  const leer = t => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); laatsteDeel = t.id; netGeleerd = t.id; stuur('bottoBoom', true); } };
   ids.forEach((id, a) => { const d = DELEN[id], L = deel(id);
     for (let n = 0; n <= Math.min(4, L); n++) { const heb = n < L, kost = heb ? null : deelKost(id), kan = !heb && inStad && kanBetalen(kost), sleutel = id + n;
       const knop = el('button', 'tn vn ' + (heb ? 'vol' : kan ? 'kan' : 'dicht') + (bottoZicht && !bottoZicht.has(sleutel) ? ' nieuw' : '') + (netGeleerd === sleutel ? ' net' : ''), svg(ICOON[id] || 'robot') + `<em>${n + 1}</em>`); knop.style.left = kx(a) + 'px'; knop.style.top = ry(n) + 'px'; knop.style.setProperty('--tak', KL[a]); knop.title = d[0] + ' ' + (n + 1); knop.dataset.sl = sleutel; if (id === laatsteDeel && !heb) knop.dataset.eerst = 1;
@@ -233,7 +234,8 @@ op('bottoBoom', () => {
   { const naam = el('div', 'vtak klein', '<b>Vaardigheden</b>'); naam.style.left = kx(ids.length) + 'px'; naam.style.top = TOP + 56 + 'px'; naam.style.setProperty('--tak', KL[4]); veld.appendChild(naam); }
   if (netGeleerd) { const kn = veld.querySelector(`[data-sl="${netGeleerd}"]`); if (kn) vonken(parseFloat(kn.style.left), parseFloat(kn.style.top)); netGeleerd = null; }
   bottoZicht = new Set([...veld.querySelectorAll('.tn')].map(x => x.dataset.sl));
-  requestAnimationFrame(() => { kaart.scrollLeft = (veld.offsetWidth - kaart.clientWidth) / 2; });
+  if (schuif) { kaart.scrollLeft = schuif[0]; kaart.scrollTop = schuif[1]; } else requestAnimationFrame(() => { kaart.scrollLeft = (veld.offsetWidth - kaart.clientWidth) / 2; });
+  if (houd) setTimeout(() => (veld.querySelector('[data-eerst]') || veld.querySelector('.tn.kan'))?.focus({ preventScroll: true }), 0);
 });
 let bottoZicht = null, netGeleerd = null;
 let laatsteDeel = null;   // het onderdeel dat je net inbouwde houdt de aandacht
@@ -242,7 +244,7 @@ op('bottoScherm', () => {
   k.innerHTML = `<h1>BOTTO</h1><div class="rij" style="justify-content:space-between;margin-bottom:0.4rem"><b>${kl ? kl[0] : 'Hulpje'}, level ${b.lvl}${b.lvl >= grens ? ' (max)' : ` · ${b.xp} / ${bottoXpNodig(b.lvl)}`}</b><b>Band ${b.band.lvl}</b></div>
     <div class="rij" style="justify-content:flex-start;margin:0.5rem 0"><button class="knop" id="bBoom" data-eerst>Onderdelen en vaardigheden${b.punten > 0 ? ' · ' + b.punten + (b.punten === 1 ? ' punt' : ' punten') : ''}</button></div>
     <div class="rij" id="bPraat" style="justify-content:flex-start;gap:0.4rem;flex-wrap:wrap"></div>
-    ${b.lvl >= 10 && inStad ? `<h2>${kl ? 'Iets anders worden' : 'Wat wordt Botto?'}</h2><div class="zegens" id="bKlas"></div>` : ''}
+    ${b.lvl >= 10 && inStad ? `<h2>${kl ? 'Rol van Botto (wisselen kan altijd)' : 'Kies een rol voor Botto'}</h2><div class="zegens" id="bKlas"></div>` : ''}
     <h2>Gedrag</h2><div class="okeuzes" id="bGedrag"></div>
     <details class="vouw"><summary>Geheugen (${b.geheugen} van ${GEHEUGEN.length})</summary><div class="toetsen">${GEHEUGEN.slice(0, b.geheugen).map((t, i) => `<b>${i + 1}</b><span>${t}</span>`).join('') || '<b></b><span>Nog niets.</span>'}</div></details>
     <details class="vouw"><summary>Logboek</summary><div class="toetsen">${b.log.map(t => `<b>·</b><span>${t}</span>`).join('') || '<b></b><span>Nog leeg.</span>'}</div></details>`;

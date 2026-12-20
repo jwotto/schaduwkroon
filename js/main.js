@@ -158,7 +158,7 @@ function lus() {
   for (let i = schichten.length - 1; i >= 0; i--) { schichten[i][1] -= dt; if (schichten[i][1] <= 0) { scene.remove(schichten[i][0]); schichten[i][0].geometry.dispose(); schichten.splice(i, 1); } }
   werkSchildpad(nu / 1000);
   werkWereld(camera.position, sp.pos, dt, G.tijd, G.kerker ? kerkers[G.kerker].lucht : null);
-  renderer.render(scene, camera);
+  if (!document.querySelector('.kaart.schermvullend')) renderer.render(scene, camera);   // achter een schermvullende pagina (de bomen) hoeft de wereld niet getekend te worden: dat houdt het menu soepel
   werkHud(dt, prompt); wisKijk();
 }
 // één stap van het spel (ook los te draaien om snel te testen)

@@ -36,7 +36,7 @@ export function bottoGenees(nu) {
 }
 export function bottoSchild() { const b = G.botto, sp = G.speler; if (b.neer || b.cd.schild > 0) return false; b.cd.schild = 28; b.tover = 0.001; b.toverSoort = 'schild'; return true; }
 export function bottoMerk(v) { if (!v || v.dood) return false; v.merk = 8; G.bottoDoel = v; sfx('markeer'); stoot(v3(v.pos.x, v.pos.y + v.def.hoog, v.pos.z), 10, K.ZON, 3, 4); return true; }
-op('bottoPijn', n => { const b = G.botto; if (!b || b.neer) return; b.hp -= n * 0.6; b.pijnT = 0.3; if (b.hp <= 0) { b.hp = 0; b.neer = true; b.neerT = 14; zeg(kies(LIJN.neer)); sfx('spelerDood', { vol: 0.4, toon: 7 }); } });
+op('bottoPijn', n => { const b = G.botto; if (!b || b.neer) return; b.hp -= n * (B().klasse === 'wachter' ? 0.35 : 0.6); b.pijnT = 0.3; if (b.hp <= 0) { b.hp = 0; b.neer = true; b.neerT = B().klasse === 'wachter' ? 6 : 14; zeg(kies(LIJN.neer)); sfx('spelerDood', { vol: 0.4, toon: 7 }); } });
 export function bottoOpstaan() { const b = G.botto; b.neer = false; b.hp = b.maxHp; stoot(v3(b.pos.x, b.pos.y + 1, b.pos.z), 14, K.ZON, 3, 5); }
 
 export function werkBotto(dt) {
@@ -60,6 +60,10 @@ export function werkBotto(dt) {
     if (mikt && S.bottoVolg && (inBeeld(b.plek[0], b.plek[1]) || inBeeld(b.pos.x, b.pos.z)) && !(b.opzijT > G.tijd)) { b.opzijT = G.tijd + 0.8; b.kant = b.kant || 1; const zijkant = G.cam.yaw + b.kant * Math.PI / 2; b.plek = kiesPlek(sp.pos.x, sp.pos.z, 3.5, 6, zijkant, 0.7); b.plekT = 2.5; }
     const plekVer = Math.hypot(b.plek[0] - sp.pos.x, b.plek[1] - sp.pos.z);
     if (!S.bottoVolg && b.blijfPos) b.plek = [b.blijfPos.x, b.blijfPos.z];
+    else if (doel && B().klasse === 'wachter') {   // de wachter gaat vooraan staan: tussen jou en de vijand die het dichtst bij je is
+      if (b.plekT <= 0) { b.plekT = 0.5; let dichtst = doel, dd = 1e9; for (const v of G.vijanden) { if (v.dood || v.weg || v.def.dier || v.def.pop || v.staat !== 'jaag' && v.staat !== 'aanval') continue; const a = v.pos.distanceTo(sp.pos); if (a < dd) { dd = a; dichtst = v; } }
+        b.plek = kiesPlek(dichtst.pos.x, dichtst.pos.z, 1.8, 2.8, Math.atan2(sp.pos.x - dichtst.pos.x, sp.pos.z - dichtst.pos.z), 0.35); }
+    }
     else if (doel) {   // in een gevecht: een eigen plek, schuin naast de vijand, niet er bovenop
       if (b.plekT <= 0 || plekVer > 16 || Math.hypot(b.pos.x - doel.pos.x, b.pos.z - doel.pos.z) < 4.5 && b.plekT < 1.2) { b.plekT = rnd(1.8, 3.2); const h = Math.atan2(sp.pos.x - doel.pos.x, sp.pos.z - doel.pos.z) + (b.kant ||= Math.random() < 0.5 ? 1 : -1) * rnd(0.6, 1.2); b.plek = kiesPlek(doel.pos.x, doel.pos.z, 7, 10, h, 0.25); if (Math.random() < 0.3) b.kant *= -1; }
     } else if (sp.loopt) {   // onderweg: hij loopt mee naar waar je heen gaat, schuin voor of naast je, met wat ruimte
@@ -104,7 +108,9 @@ export function werkBotto(dt) {
         sfx('tover', { vol: 0.25, toon: 9 });
       }
       // wachter: roept de vijanden bij jou in de buurt naar zich toe
-      if (BS.klasse === 'wachter' && gevecht && krachtMag && !(b.cd.lok > 0)) { b.cd.lok = 9; let n = 0; for (const v of G.vijanden) if (!v.dood && !v.weg && !v.def.baas && (v.staat === 'jaag' || v.staat === 'aanval') && v.pos.distanceTo(sp.pos) < 13 && n < 4) { v.doelBotto = true; n++; } if (n) { ring(b.pos, 5, K.BLAUW, 0.5); sfx('baasBrul', { toon: 12, vol: 0.3 }); getal(b.pos, 'hé, hierzo!', 'botto'); } }
+      // wachter (de tank): lokt om de paar tellen alle vijanden in de buurt naar zich toe. Ze blijven zes tellen op hem gericht, ook als jij ze raakt
+      if (BS.klasse === 'wachter' && gevecht && !(b.cd.lok > 0)) { b.cd.lok = 6; let n = 0; for (const v of G.vijanden) if (!v.dood && !v.weg && !v.def.baas && !v.def.dier && !v.def.pop && (v.staat === 'jaag' || v.staat === 'aanval') && (v.pos.distanceTo(sp.pos) < 16 || v.pos.distanceTo(b.pos) < 12) && n < 6) { v.doelBotto = true; v.lokT = G.tijd + 6; n++; stoot(v3(v.pos.x, v.pos.y + 2.2, v.pos.z), 5, K.BLAUW, 2, 3, 0.6); getal(v.pos, '!', 'botto'); }
+        if (n) { ring(b.pos, 7, K.BLAUW, 0.6); ring(b.pos, 4, K.CREAM, 0.4); flits(v3(b.pos.x, b.pos.y + 1.4, b.pos.z), 2.4, 0x7ab4ff, 0.3); sfx('baasBrul', { toon: 12, vol: 0.35 }); getal(b.pos, kies(['HIER! BIJ MIJ!', 'KOM MAAR OP!', 'IK BEN VAN BLIK!']), 'botto'); zegSoms(['Ik hou ze bezig, sla jij maar.', 'Ze zijn van mij. Jij pakt ze van achteren.'], 0.2); } }
       // knutselaar: gooit een bom op zijn doelwit
       if (BS.klasse === 'knutselaar' && doel && krachtMag && !(b.cd.bom > 0) && doel.pos.distanceTo(b.pos) < 26) { b.cd.bom = 11; const bx = doel.pos.x, bz = doel.pos.z, bdmg = sp.stats.aanval * 1.1 * bottoSchade();
         gevaar({ van: 'botto', vorm: 'cirkel', x: bx, z: bz, y: doel.pos.y, r: 3.4, wind: 0.8, raak: g => { stoot(v3(g.x, doel.pos.y + 0.6, g.z), 30, [0xff9a3c, K.ZON, K.CREAM], 9, 8, 1.3); sfx('explosie', { vol: 0.5 }); stuur('schud', 0.2); for (const w of G.vijanden) if (!w.dood && !w.weg && Math.hypot(w.pos.x - g.x, w.pos.z - g.z) < 3.6) schadeVijand(w, bdmg, { vast: true, botto: true }); } }); getal(b.pos, 'bom!', 'botto'); }

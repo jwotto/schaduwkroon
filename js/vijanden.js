@@ -100,7 +100,7 @@ function zetOp(v, nx, nz) {
   }
   return ok;
 }
-const doelVan = v => (v.doelBotto && G.botto && !G.botto.neer) ? G.botto : G.speler;
+const doelVan = v => ((v.doelBotto || v.lokT > G.tijd) && G.botto && !G.botto.neer) ? G.botto : G.speler;
 const naarDoel = v => { const d = doelVan(v); return Math.atan2(d.pos.x - v.pos.x, d.pos.z - v.pos.z); };
 const schadeVan = (v, a) => vijandSchade(v.lvl) * v.def.dmg * (a.f || 1) * (v.fase ? 1 + 0.12 * v.fase : 1);
 // raak de speler (en Botto) als die in het gevaar staat
@@ -225,7 +225,7 @@ function dierSchrik(v, t) { v.staat = 'vlucht'; v.t = t; if (G.tijd > (v.stemNa 
 export function monsterStem(v, vol = 0.5, extra = 0) { const naam = MSTEM[v.soort]; if (!naam || v.def.pop || G.tijd < stemT) return; stemT = G.tijd + 0.12;
   const toon_ = TOONVAN[v.soort] ??= ([...v.soort].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 9) - 4; sfx(naam, { vol, toon: toon_ - (v.schaal > 1.2 ? 4 : 0) + extra }); }
 function waak(v) { if (v.staat === 'rust' || v.staat === 'terug') { monsterStem(v, 0.55); v.staat = 'jaag'; v.t = 0; if (v.kampioen && !v.gezien) { v.gezien = true; stuur('kampioen', v); } if (v.def.baas) { sfx('baasBrul'); stuur('baasBegin', v); } } }
-op('vijandGeraakt', v => { if (v.def.dier) { dierSchrik(v, weiVan(v) ? 2.5 : 4); return; } if (v.def.pop) return; waak(v); v.doelBotto = v.geraaktDoor === 'botto' && !v.spelerRaakte; if (v.geraaktDoor === 'speler') v.spelerRaakte = true;
+op('vijandGeraakt', v => { if (v.def.dier) { dierSchrik(v, weiVan(v) ? 2.5 : 4); return; } if (v.def.pop) return; waak(v); v.doelBotto = v.lokT > G.tijd || v.geraaktDoor === 'botto' && !v.spelerRaakte;   // wie door de wachter is gelokt blijft op Botto gericht if (v.geraaktDoor === 'speler') v.spelerRaakte = true;
   for (const w of G.vijanden) if (w !== v && !w.dood && w.staat === 'rust' && !w.def.dier && !w.def.pop && w.pos.distanceTo(v.pos) < (v.lvl < 4 ? 6 : 9)) waak(w); });
 function werkVijand(v, dt) {
   const sp = G.speler, def = v.def;

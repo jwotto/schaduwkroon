@@ -5,8 +5,8 @@ import { xpVijand, BOOM } from './data.js';
 import { sfx } from './geluid.js';
 
 export const BOTTO_KLASSEN = {
-  wachter: ['Wachter', 'Roept vijanden naar zich toe en kan veel hebben. Jij krijgt lucht.', 'schild'], kanonnier: ['Kanonnier', 'Schiet veel harder. Elk vierde schot ontploft.', 'vuur'],
-  knutselaar: ['Knutselaar', 'Gooit om de zoveel tijd een bom, vindt een kwart meer grondstoffen en maakt vallen half zo pijnlijk.', 'tandwiel'], priester: ['Priester', 'Geneest je als het misgaat en geeft af en toe een schild. Schiet zachter.', 'hart'],
+  wachter: ['Wachter', 'De tank. Gaat vooraan staan, lokt vijanden naar zich toe en kan veel hebben.', 'schild'], kanonnier: ['Kanonnier', 'De schade. Schiet veel harder en elk vierde schot ontploft.', 'vuur'],
+  knutselaar: ['Knutselaar', 'De handige. Gooit bommen, vindt meer grondstoffen en maakt vallen half zo pijnlijk.', 'tandwiel'], priester: ['Priester', 'De genezer. Geneest je en geeft een schild. Schiet zachter.', 'hart'],
 };
 export const DELEN = { kern: ['Kern', '12% meer schade per niveau.', ['hout', 'ijzer', 'glas', 'schaduwsteen', 'kristal']], armen: ['Armen', 'Schiet 8% sneller per niveau.', ['steen', 'ijzer', 'zijde', 'glas', 'kristal']],
   pantser: ['Pantser', '25% meer leven per niveau en hij staat sneller weer op.', ['steen', 'ijzer', 'ijzer', 'schaduwsteen', 'kristal']], antenne: ['Antenne', 'Jij doet 3% meer schade op de vijand waar Botto op schiet, per niveau.', ['zijde', 'glas', 'glas', 'schaduwsteen', 'kristal']] };

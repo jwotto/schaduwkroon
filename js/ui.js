@@ -52,9 +52,17 @@ export const typt = () => document.activeElement && (document.activeElement.tagN
 const TABS = [['instel', 'Pauze', 'tandwiel'], ['tas', 'Tas', 'tas'], ['boom', 'Krachten', 'boom'], ['quests', 'Botto', 'robot'], ['kaart', 'Kaart', 'kaart']];
 const naarTab = id => ({ instel: () => instelScherm(), tas: () => tasScherm(), boom: () => boomScherm(), quests: () => questScherm(), kaart: () => kaartScherm() })[id]();
 let padPlek = null;   // waar stond de controller het laatst (scherm, vak, hoeveelste)
+// de knop waar je het laatst op drukte in een scherm: welk scherm, de hoeveelste knop, wat erop stond en hoe ver het scherm geschoven was.
+// Tekent het scherm zich daarna opnieuw (na kopen, verkopen, bouwen), dan blijf je op die knop staan en verspringt er niets.
+let laatsteDruk = null; const knopSleutel = b => (b.title || b.textContent || '').trim().slice(0, 36);
+document.addEventListener('click', e => { const knop = e.target.closest && e.target.closest('button'), sch = knop && knop.closest('.scherm'); if (!sch || knop.classList.contains('sluit') || knop.classList.contains('tab')) return; laatsteDruk = { scherm: sch.id.replace('scherm_', ''), idx: [...sch.querySelectorAll('button')].indexOf(knop), tekst: knopSleutel(knop), top: sch.scrollTop, t: performance.now() }; }, true);
 const VAKKEN = '#koop, #verkoop, #tasgrid, #aangrid, .boom, .qlijst, .lijst';
 function toon(naam, kaart, o = {}) {
-  const vorig = open, plek = padPlek && { ...padPlek }; sluit(true); open = naam;
+  const vorig = open, plek = padPlek && { ...padPlek };
+  // wordt hetzelfde scherm opnieuw getekend (iets gekocht, verkocht, gebouwd)? Onthoud dan waar je stond: dezelfde knop en dezelfde plek in het scherm
+  // (de knop waar je net op drukte is onthouden in laatsteDruk, ook als het scherm tussendoor even dicht was)
+  const onthoud = laatsteDruk && laatsteDruk.scherm === naam && performance.now() - laatsteDruk.t < 900 ? laatsteDruk : null;
+  sluit(true); open = naam;
   if (TABS.some(t => t[0] === naam) && G.modus === 'spel' && !o.geenTabs) {
     const balk = el('div', 'tabbalk', '<kbd class="padhint">LB</kbd>' + TABS.map(([id, tekst, ic]) => `<button class="tab${id === naam ? ' aan' : ''}" data-tab-id="${id}">${svg(ic)}<span>${tekst}</span></button>`).join('') + '<kbd class="padhint">RB</kbd>');
     balk.querySelectorAll('.tab').forEach(b => b.onclick = () => { if (b.dataset.tabId !== open) naarTab(b.dataset.tabId); });
@@ -64,6 +72,8 @@ function toon(naam, kaart, o = {}) {
   const s = el('div', 'scherm' + (o.vol ? ' vol' : '')); s.id = 'scherm_' + naam; s.appendChild(kaart);
   if (!o.vast) { const x = el('button', 'sluit', '✕'); x.setAttribute('aria-label', 'Sluiten'); x.onclick = () => sluit(); kaart.appendChild(x); s.addEventListener('pointerdown', e => { if (e.target === s) sluit(); }); }
   $('schermen').appendChild(s); document.body.classList.add('menu'); G.pauze = true; laatLos(); sfx('open', { vol: 0.5 });
+  // het scherm vult zijn knoppen pas na deze functie: daarom direct daarna (nog voor er iets getekend wordt) terug naar dezelfde knop en dezelfde schuifstand
+  if (onthoud) { queueMicrotask(() => { if (!s.isConnected) return; s.scrollTop = onthoud.top; const kn = [...s.querySelectorAll('button')], opPlek = kn[onthoud.idx], opTekst = kn.filter(b => knopSleutel(b) === onthoud.tekst), doel = opPlek && knopSleutel(opPlek) === onthoud.tekst ? opPlek : opTekst.length === 1 ? opTekst[0] : opPlek || opTekst[0]; if (doel && !doel.disabled) doel.focus({ preventScroll: true }); else padFocus(s, naam); s.scrollTop = onthoud.top; requestAnimationFrame(() => { if (s.isConnected) s.scrollTop = onthoud.top; }); }); return s; }
   setTimeout(() => { if (I.soort !== 'pad') return;
     // hetzelfde scherm opnieuw getekend (iets verkocht, aangedaan, geleerd): blijf staan waar je stond
     if (vorig === naam && plek && plek.scherm === naam) { const vak = s.querySelector(plek.vak), l = vak ? [...vak.querySelectorAll('button:not(.leeg):not(:disabled)')] : []; if (l.length) return l[Math.max(0, Math.min(plek.idx, l.length - 1))].focus(); const ander = s.querySelector('#verkoop .ding:not(.leeg), #koop .ding, #tasgrid .ding:not(.leeg)'); if (ander) return ander.focus(); }
@@ -151,6 +161,9 @@ function boomScherm(gekozen) {
   k.innerHTML = `<h1>VAARDIGHEDEN</h1><div class="rij" style="justify-content:space-between;margin-bottom:0.5rem"><b>${kl.naam}, level ${S.level}</b><b class="vpunten${S.punten ? ' heeft' : ''}">${'●'.repeat(Math.min(S.punten, 12))}${S.punten > 12 ? ' +' + (S.punten - 12) : ''} ${S.punten} ${S.punten === 1 ? 'punt' : 'punten'}</b></div><div class="vwrap"><div class="vkaart groot"><div class="vveld"></div></div><div class="vinfo verborgen" id="info"></div></div>`;
   toon('boom', k);
   const info = k.querySelector('#info'), kaart = k.querySelector('.vkaart'), veld = k.querySelector('.vveld');
+  // bij leren wordt alleen de boom opnieuw getekend: het scherm blijft openstaan en verspringt niet, dat houdt het soepel
+  const teken = eerste => {
+  k.querySelector('.vpunten').outerHTML = `<b class="vpunten${S.punten ? ' heeft' : ''}">${'●'.repeat(Math.min(S.punten, 12))}${S.punten > 12 ? ' +' + (S.punten - 12) : ''} ${S.punten} ${S.punten === 1 ? 'punt' : 'punten'}</b>`;
   // een boom van boven naar beneden: bovenaan begin je, dan het algemene deel (dat neem je mee), dan de poort van je klasse en daaronder de takken van je klasse.
   // Je ziet alleen wat je kunt bereiken: de rest verschijnt pas als je het stuk ervoor leert.
   const algemeen = takken.map((n, t) => ALGEMEEN_TAKKEN.includes(n) ? t : -1).filter(t => t >= 0), vanKlasse = takken.map((n, t) => n && n !== 'Botto' && !ALGEMEEN_TAKKEN.includes(n) ? t : -1).filter(t => t >= 0), heeftKlasse = S.klasse !== 'avonturier';
@@ -177,14 +190,16 @@ function boomScherm(gekozen) {
     // aanwijzen (met de stick of de muis) laat zien wat het is, drukken leert het meteen
     const wijs = () => { veld.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); b.classList.add('gekozen'); kies(t); };
     b.onfocus = wijs; b.onmouseenter = wijs;
-    b.onclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); boomNet = t.id; boomScherm(t); } else { wijs(); if (T(t.id) < t.max) sfx('fout', { vol: 0.4 }); } }; veld.appendChild(b); }
+    b.onclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); boomNet = t.id; gekozen = t; teken(false); setTimeout(bewaar, 250); } else { wijs(); if (T(t.id) < t.max) sfx('fout', { vol: 0.4 }); } }; veld.appendChild(b); }
   // de naam van elke tak boven zijn eerste vaardigheid
   for (const t of [...algemeen, ...(heeftKlasse ? vanKlasse : [])]) { const d = el('div', 'vtak klein', `<b>${takken[t]}</b>`); d.style.left = KOLOM * (kolom(t) + 0.5) + 'px'; d.style.top = (algemeen.includes(t) ? TOP : POORT) + 56 + 'px'; d.style.setProperty('--tak', kleurVan(t)); veld.appendChild(d); }
   boomZicht = new Set(boomdeel.map(t => t.id)); if (boomNet) { const [x, y] = plek(alle.find(t => t.id === boomNet)); for (let i = 0; i < 10; i++) { const v = el('i', 'vvonk'); v.style.left = x + 'px'; v.style.top = y + 'px'; v.style.setProperty('--dx', Math.cos(i * 0.63) * 70 + 'px'); v.style.setProperty('--dy', Math.sin(i * 0.63) * 70 + 'px'); v.style.background = [HEX.ZON, HEX.KORAAL, HEX.MINT, HEX.BUBBLEGUM][i % 4]; veld.appendChild(v); } boomNet = null; }
   // begin bovenaan, of bij wat je net koos
-  { const doel = gekozen && veld.querySelector(`[data-tid="${gekozen.id}"]`), cy = doel ? plek(gekozen)[1] : 0; requestAnimationFrame(() => { kaart.scrollLeft = (veld.offsetWidth - kaart.clientWidth) / 2; kaart.scrollTop = Math.max(0, cy - kaart.clientHeight / 2); }); }
-  if (I.soort === 'pad') setTimeout(() => (gekozen && veld.querySelector(`[data-tid="${gekozen.id}"]`) || veld.querySelector('.tn.kan') || veld.querySelector('.tn'))?.focus({ preventScroll: !gekozen }), 60);
+  if (eerste) { const doel = gekozen && veld.querySelector(`[data-tid="${gekozen.id}"]`), cy = doel ? plek(gekozen)[1] : 0; requestAnimationFrame(() => { kaart.scrollLeft = (veld.offsetWidth - kaart.clientWidth) / 2; kaart.scrollTop = Math.max(0, cy - kaart.clientHeight / 2); }); }
+  if (I.soort === 'pad' || !eerste) setTimeout(() => (gekozen && veld.querySelector(`[data-tid="${gekozen.id}"]`) || veld.querySelector('.tn.kan') || veld.querySelector('.tn'))?.focus({ preventScroll: true }), eerste ? 60 : 0);
   if (gekozen) { veld.querySelector(`[data-tid="${gekozen.id}"]`)?.classList.add('gekozen'); kies(gekozen); }
+  };
+  teken(true);
 }
 
 const questScherm = () => stuur('bottoScherm');   // het tabblad Botto
