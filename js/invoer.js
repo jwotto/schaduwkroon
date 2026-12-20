@@ -13,12 +13,12 @@ export const tik = k => { I.druk[k] = true; };
 export const ACTIES = [
   ['vuur', 'Aanval'], ['vuur2', 'Tweede aanval'], ['speciaal', 'Verdedigen en richten'], ['spring', 'Springen'], ['rol', 'Ontwijken (opzij of rollen)'], ['buk', 'Bukken, in de lucht grondstamp'],
   ['gebruik', 'Praten, pakken, gebruiken'], ['drank', 'Geneesdrankje'], ['vast', 'Vijand vastzetten'], ['wissel', 'Krachten (vasthouden)'], ['v1', 'Kracht 1'], ['v2', 'Kracht 2'], ['v3', 'Kracht 3'], ['v4', 'Kracht 4'], ['ult', 'Ultieme kracht'],
-  ['kaart', 'Kaart'], ['tas', 'Tas'], ['boom', 'Vaardigheden'], ['quests', 'Quests'], ['praat', 'Typen tegen Botto'], ['bottoStand', 'Botto: houding wisselen'], ['bottoVolg', 'Botto: volgen of wachten'], ['markeer', 'Botto: markeer vijand'], ['paard', 'Paard'],
+  ['zoom', 'Camera dichterbij of verder'], ['kaart', 'Kaart'], ['tas', 'Tas'], ['boom', 'Vaardigheden'], ['quests', 'Quests'], ['praat', 'Typen tegen Botto'], ['bottoStand', 'Botto: houding wisselen'], ['bottoVolg', 'Botto: volgen of wachten'], ['markeer', 'Botto: markeer vijand'], ['paard', 'Paard'],
 ];
 const LOOP = [['op', 'Vooruit'], ['neer', 'Achteruit'], ['links', 'Links'], ['rechts', 'Rechts']];
 export const TOETS_ACTIES = [...LOOP, ...ACTIES.filter(a => a[0] !== 'wissel')];
 export const PAD_INDELING = {
-  nieuw: { naam: 'Standaard', k: { vuur: 'b7', vuur2: 'b5', speciaal: 'b6', wissel: 'b4', spring: 'b0', buk: 'b1', gebruik: 'b2', rol: 'b3', drank: 'b13', vast: 'b11', kaart: 'b8', v1: 'w+b0', v2: 'w+b1', v3: 'w+b2', v4: 'w+b3', ult: 'w+b7' } },
+  nieuw: { naam: 'Standaard', k: { vuur: 'b7', vuur2: 'b5', speciaal: 'b6', wissel: 'b4', spring: 'b0', buk: 'b1', gebruik: 'b2', rol: 'b3', drank: 'b13', vast: 'b11', kaart: 'b8', zoom: 'b12', v1: 'w+b0', v2: 'w+b1', v3: 'w+b2', v4: 'w+b3', ult: 'w+b7' } },
   schouder: { naam: 'Springen op LB', k: { vuur: 'b7', speciaal: 'b6', spring: 'b4', rol: 'b5', vuur2: 'b1', gebruik: 'b2', ult: 'b3', drank: 'b0', buk: 'b10', vast: 'b11', kaart: 'b8', v1: 'b14', v2: 'b12', v3: 'b15', v4: 'b13' } },
   oud: { naam: 'Zoals vroeger', k: { vuur: 'b7', speciaal: 'b6', spring: 'b0', rol: 'b1', gebruik: 'b2', v3: 'b3', v1: 'b4', v2: 'b5', v4: 'b15', ult: 'b12', drank: 'b13', bottoStand: 'b14', buk: 'b10', vast: 'b11', kaart: 'b8' } },
 };

@@ -412,7 +412,8 @@ function werkSpeler(dt) {
   // rondkijken
   const gev = 0.0024 * (I.soort === 'toetsen' ? (cam.zoom > 0.5 ? 0.6 : 1) * (S && (window.__gevoel || 1)) : 1);
   cam.yaw -= I.kijkX * gev; cam.pitch = klem(cam.pitch + I.kijkY * gev * (window.__omY ? -1 : 1), -0.95, 1.25);
-  if (I.wiel) cam.afstand = klem(cam.afstand + I.wiel * 0.8, 3.5, 13);
+  if (I.wiel) cam.afstand = klem(cam.afstand + I.wiel * 0.8, 3.5, 14);
+  if (nam('zoom')) { cam.afstand = cam.afstand < 6 ? 8 : cam.afstand < 10.5 ? 12.5 : 4.8; stuur('melding', cam.afstand < 6 ? 'Camera dichtbij' : cam.afstand < 10.5 ? 'Camera gewoon' : 'Camera ver'); }
   for (const k in sp.cd) if (sp.cd[k] > 0) sp.cd[k] -= dt;
   for (const k in sp.buffs) if (sp.buffs[k].t > 0) sp.buffs[k].t -= dt;
   sp.onkwetsbaar -= dt; sp.pijnT -= dt; sp.gevecht -= dt; sp.vuurCd -= dt; sp.rolCd -= dt; sp.schietT -= dt; sp.vast -= dt; sp.traag -= dt; sp.drankCd -= dt;
