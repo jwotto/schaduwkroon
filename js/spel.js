@@ -1,8 +1,8 @@
 // Het spel zelf: de speler (lopen, springen, rollen, richten, vaardigheden), de camera, projectielen, gevaar op de grond en schade.
 import { THREE, scene, camera, MAT, vorm, doos, kegel, bol, maakPlaatje, schaduwGeo, schaduwMat, ditherMat } from './render.js';
 import { K, HEX, TAU, klem, lerp, rnd, hoekVerschil, naarHoek, stuur, op, kies } from './basis.js';
-import { hoogte, grond, botst, plafond, puntVast, zoneOp, kust, steilheid, kerkerGebieden } from './wereld.js';
-import { ZONES, P } from './plekken.js';
+import { hoogte, grond, botst, plafond, puntVast, kust, steilheid, kerkerGebieden } from './wereld.js';
+import { P } from './plekken.js';
 export const STADRAND = 80;
 import { geb } from './staat.js';
 import { G, S, T, Z, stats, telSpul, uitTas, boekRang, KOP_TRAP, vLevel } from './staat.js';
@@ -557,8 +557,7 @@ function werkSpeler(dt) {
     const h = hoogte(nx, nz);
     if (h > sp.pos.y + 0.12 && (h - hoogte(sp.pos.x, sp.pos.z)) / Math.max(0.02, Math.hypot(nx - sp.pos.x, nz - sp.pos.z)) > 1.45 && steilheid(nx, nz) > 1.15) return false;
     if (kust(nx, nz) > 1.2) return false;
-    if (S.v >= 2) { const hn = hoogte(nx, nz); if (hn < 0.25 && !grond(nx, nz, sp.pos.y + 0.6, 1.4).doos && !(hn > hoogte(sp.pos.x, sp.pos.z) + 0.001)) { if (G.tijd > gateT) { gateT = G.tijd + 6; stuur('stadsrand'); } return false; } return true; }   // Bottopia is een eiland: het water in ga je niet
-    const zn = zoneOp(nx, nz); if (zn > S.scherven && zn > zoneOp(sp.pos.x, sp.pos.z)) { if (G.tijd > gateT) { gateT = G.tijd + 4; stuur('grens', zn); } return false; }
+    { const hn = hoogte(nx, nz); if (hn < 0.25 && !grond(nx, nz, sp.pos.y + 0.6, 1.4).doos && !(hn > hoogte(sp.pos.x, sp.pos.z) + 0.001)) { if (G.tijd > gateT) { gateT = G.tijd + 6; stuur('stadsrand'); } return false; } }   // Bottopia is een eiland: het water in ga je niet
     return true;
   };
   if (nam('spring')) sp.buffer = 0.13;

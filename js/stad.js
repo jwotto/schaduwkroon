@@ -2,7 +2,7 @@
 import { K, stuur, op, kies } from './basis.js';
 import { P } from './plekken.js';
 import { G, S, bewaar, stof } from './staat.js';
-import { NPCS, zetPraatHaak } from './quests.js';
+import { NPCS, zetPraatHaak } from './dorpelingen.js';
 import { ding, MODEL } from './kaart.js';
 import { vlotPlek } from './schildpad.js';
 import { sfx } from './geluid.js';
@@ -10,7 +10,7 @@ import { sfx } from './geluid.js';
 const D = P.dorp, bij = (dx, dz) => [D[0] + dx, D[1] + dz];
 // de bewoners die je kunt bevrijden, in deze volgorde. [id, plek in de stad, wat het oplevert]
 export const BEWONERS = [
-  ['smid', bij(9.5, 10.5), 'De smederij gaat open: uitrusting kopen en verkopen.'], ['oma', bij(-10.5, 8.5), 'De kruidenkraam gaat open.'], ['boer', [P.boerderij[0] + 3, P.boerderij[1] - 3], 'De boerderij komt weer tot leven.'],
+  ['smid', bij(9.5, 10.5), 'De smederij gaat open: uitrusting kopen en verkopen.'], ['oma', bij(-10.5, 8.5), 'De kruidenkraam gaat open.'], ['boer', bij(-25, 52), 'De boerderij komt weer tot leven.'],
   ['mo1', bij(12.5, -4), 'Mo zet zijn kraam neer: ringen, rollen en bananen.'], ['wilma', bij(-13, -7), 'De keuken van de herberg gaat open.'], ['borin', bij(-24, -17), 'Borin opent de mijn.'], ['pimpel', bij(19, -10), 'De bibliotheek gaat open.'],
   ['kai', [P.oefenveld[0] + 5, P.oefenveld[1] + 9], 'Kai helpt Meester Do op het oefenveld.'], ['zafira', bij(1, 26), 'Zafira bouwt een arena.'], ['finn', bij(-5, 25), 'Finn maakt pijlen en praatjes.'], ['stina', bij(25, 14), 'Stina zorgt voor de dieren.'],
   ['abel', bij(-25, 12), 'Abel graaft de halve stad op.'], ['layla', bij(-16, 15), 'Layla ruikt naar kruiden.'], ['daan', bij(2, -26), 'Daan houdt de wacht. Soort van.'], ['otto', bij(-8, -24), 'Oude Otto mompelt wijsheden.'], ['bard', bij(0, 9), 'Bard Bas zingt. Helaas.'],
@@ -27,12 +27,11 @@ export function betaal(k) { if (!kanBetalen(k)) return false; for (const [n, a] 
 
 // voor de dorpelingen worden gemaakt: wie is er, en waar staat hij
 export function stadVoor() {
-  if (S.v < 2) return;
   S.stad ||= { gebouwen: {}, bewoners: {} }; S.stad.bewoners ||= {};
   const plek = Object.fromEntries(BEWONERS.map(b => [b[0], b[1]]));
   for (const [id, def] of Object.entries(NPCS)) {
     if (THUIS.has(id)) continue;
-    if (plek[id]) { def.p = plek[id]; def.als = () => !!S.stad.bewoners[id]; } else def.als = () => false;
+    def.p = plek[id]; def.als = () => !!S.stad.bewoners[id];
   }
   // iedereen een eigen lijf, kop en iets in de hand
   const UITERLIJK = { jaimy: { ding: 'hamer', breed: 1.12, wangen: true }, trainer: { neus: 1.3, lang: 1.08, breed: 0.9 }, wachter: { buik: 1.15, breed: 1.2, neus: 1.4, ding: 'vlag', dingKleur: '#0061e0' }, burgemeester: { hoed: 'hoge', hoedKleur: '#fff069', buik: 1.25, bril: true },
@@ -42,6 +41,7 @@ export function stadVoor() {
     layla: { hoed: 'tulband', hoedKleur: '#f9b3d5', ding: 'mand', lang: 1.04 }, daan: { lang: 1.2, breed: 1.15, neus: 1.2 }, otto: { lang: 0.86, breed: 1.05, bril: true, ding: 'boek', dingKleur: '#ff5757', neus: 1.5 }, bard: { ding: 'luit', hoed: 'muts', hoedKleur: '#f9b3d5', lang: 1.06, breed: 0.85 },
     brom: { lang: 0.76, breed: 1.45, buik: 1.3, hoed: 'koksmuts', neus: 1.5, wangen: true }, mirte: { lang: 1.1, breed: 0.88, hoed: 'bloem', hoedKleur: '#38c789' }, hilde: { lang: 0.8, breed: 1.35, hoed: 'hoge', hoedKleur: '#0061e0', neus: 1.3 }, noor: { hoed: 'tulband', hoedKleur: '#fff069', ding: 'zak', lang: 1.08 }, vera: { lang: 1.14, breed: 1.05, ding: 'vlag', dingKleur: '#fff069' } };
   for (const [id, u] of Object.entries(UITERLIJK)) if (NPCS[id]) NPCS[id].look = { ...NPCS[id].look, ...u };
+  { const v = vlotPlek('boerderij'); NPCS.boer.p = [v.x - 5, v.z - v.d / 2 + 2.5]; NPCS.boer.y = v.y; }   // Boer Teun staat op zijn vlot
   NPCS.wachter.p = bij(7.5, 10); NPCS.trainer.praat = ['Benen los, hoofd erbij. Wat wil je leren?', 'Een goede sprong begint in je hoofd. En eindigt hopelijk niet op je hoofd.'];
   NPCS.jaimy.praat = ['Welkom in Bottopia. Of wat ervan over is. Breng me hout en steen, dan bouwen we het weer op.', 'Botto, niet aan de blaasbalg zitten.'];
   NPCS.burgemeester.praat = ['Bottopia was ooit de mooiste stad van Aldoria. Nu hebben we vooral een put.', 'Elke bewoner die je terugbrengt is er een. Ik hou de telling bij.'];
@@ -49,7 +49,6 @@ export function stadVoor() {
   NPCS.pien.praat = ['Botto woonde hier vroeger! Hij weet het alleen niet meer.', 'Kun jij al een salto? Ik wel. Bijna.', 'De monsters hebben mijn pop niet. Die heb ik zelf verstopt.'];
 }
 export function richtStadIn() {
-  if (S.v < 2) return;
   ding({ id: 'missiebord', x: D[0] + 5, z: D[1] + 9, model: MODEL.bord, tekst: 'Bekijk het missiebord', r: 3.4, schaal: 1.6, bots: 0.8, als: () => !G.kerker, doe: () => stuur('missiebord') });
   zetPraatHaak(n => {
     const def = n.def, opties = [];

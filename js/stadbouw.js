@@ -20,7 +20,7 @@ export const GEBOUWEN = {
   oefenveld: ['Oefenveld', null, [P.oefenveld[0] + 2, P.oefenveld[1] + 12], K.BUBBLEGUM, '4% meer schade per niveau.', ['hout', 'steen', 'ijzer', 'glas', 'schaduwsteen']],
   smederij: ['Smederij', 'smid', bij(13, 14), K.BLAUW, 'Uitrusting versterken tot +1 per niveau.', ['steen', 'ijzer', 'ijzer', 'glas', 'schaduwsteen']],
   kruidentuin: ['Kruidentuin', 'oma', bij(-14, 10), K.MINT, 'Drankjes genezen 6% meer per niveau. Op niveau 2 en 4 een veldfles erbij.', ['hout', 'zijde', 'zijde', 'glas', 'kristal']],
-  boerderij: ['Boerderij', 'boer', [P.boerderij[0] + 9, P.boerderij[1] - 6], K.ZON, 'Land bijkopen: het vlot wordt groter, met twee akkers erbij per niveau en nieuwe gewassen.', ['hout', 'hout', 'steen', 'ijzer', 'glas']],
+  boerderij: ['Boerderij', 'boer', [P.dorp[0] - 13, P.dorp[1] + 34], K.ZON, 'Land bijkopen: het vlot wordt groter, met twee akkers erbij per niveau en nieuwe gewassen.', ['hout', 'hout', 'steen', 'ijzer', 'glas']],
   keuken: ['Keuken', 'wilma', bij(-16, -9), K.KORAAL, 'Nieuwe recepten per niveau. Een maaltijd werkt de hele volgende expeditie.', ['hout', 'steen', 'zijde', 'ijzer', 'glas']],
   mijn: ['Mijn', 'borin', bij(-22, -20), K.INK, 'Een ader erbij per niveau. IJzer vanaf niveau 2, kristal vanaf niveau 4.', ['hout', 'steen', 'ijzer', 'ijzer', 'schaduwsteen']],
   steiger: ['Visvlot', null, [P.vijver[0] - 9, P.vijver[1]], K.MINT, 'Vissen in zee, vanaf het vlot aan de oostkant. Elk niveau maakt het groene vak groter en de vis beter.', ['hout', 'hout', 'zijde', 'ijzer', 'glas']],

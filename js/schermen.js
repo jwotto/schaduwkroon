@@ -14,7 +14,7 @@ import { geb, krijgStof } from './staat.js';
 import { SLOTS, SLOT_NAAM, RUNEN, runeVakken, MEUBELS } from './data.js';
 import { uiterlijk } from './spel.js';
 import { B, BOTTO_KLASSEN, DELEN, GEDRAG, GEHEUGEN, bottoGrens, bottoXpNodig, deel, deelKost } from './maat.js';
-import { NPCS } from './quests.js';
+import { NPCS } from './dorpelingen.js';
 import { I } from './invoer.js';
 import { praat } from './botto.js';
 import { EIGEN } from './expeditie.js';

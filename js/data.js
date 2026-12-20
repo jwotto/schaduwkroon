@@ -309,27 +309,8 @@ export const ROMMEL = {
   ondood: ['Oud bot', 'Stoffig zwachtel', 'Gebarsten schedel'], magie: ['Gloeiende as', 'Schimmenstof', 'Vonkje in een fles'], slijm: ['Klodder slijm'], elite: ['Zware goudklomp'], baas: ['Trofee'],
 };
 
-// ------------------------------------------------------------------ waar lopen ze rond? [soort, plek, straal, aantal, level]
-export const KAMPEN = [
-  // De Groene Marken
-  ['oefenpop', P.oefenveld, 5, 4, 1], ['kip', P.boerderij, 9, 7, 1], ['konijn', P.bloemenwei, 24, 6, 1], ['hert', [-30, 170], 20, 3, 1],
-  ['wolf', P.wolvenveld, 34, 9, 1], ['wolf', [-20, 118], 24, 4, 2], ['everzwijn', P.zwijnenbos, 24, 8, 2], ['everzwijn', [88, 160], 16, 4, 3],
-  ['goblin', P.goblinveld, 16, 7, 3], ['goblinboog', P.goblinveld, 16, 3, 3], ['bandiet', P.molen, 12, 6, 3], ['goblin', P.wachttoren, 12, 4, 3],
-  ['goblin', P.goblinkamp, 16, 5, 4], ['goblinboog', P.goblinkamp, 16, 4, 4], ['wolf', P.runestenen, 16, 4, 2], ['everzwijn', [40, 252], 14, 3, 2],
-  // Het Schemerwoud
-  ['spin', P.spinnenbos, 28, 10, 5], ['gifspin', P.spinnenbos, 28, 6, 5], ['schemerwolf', P.wolvenbos, 28, 9, 6], ['boomgeest', P.entenbos, 22, 6, 7], ['boomgeest', P.oudeboom, 22, 4, 7],
-  ['heks', P.moeras, 20, 5, 7], ['gifspin', P.moeras, 20, 5, 6], ['spin', P.cocon, 18, 6, 6], ['spin', P.zwammenbos, 24, 6, 6], ['schemerwolf', [-200, 148], 18, 5, 6], ['spin', [-244, 52], 14, 5, 8],
-  ['hert', [-140, 120], 16, 3, 5],
-  // De Donderbergen
-  ['ork', P.orkenkamp, 20, 8, 9], ['orksjamaan', P.orkenkamp, 16, 3, 9], ['harpij', P.harpijnest, 24, 8, 10], ['steengolem', P.golemveld, 24, 6, 11], ['trol', P.trollenrots, 4, 1, 11],
-  ['ork', P.pas, 18, 6, 10], ['orksjamaan', P.pas, 14, 2, 10], ['ork', [-72, -140], 14, 5, 11], ['harpij', [-40, -104], 14, 4, 11], ['steengolem', [-6, -112], 12, 3, 12], ['ork', P.klimroute, 10, 3, 9],
-  // De Gloeiende Zanden
-  ['schorpioen', P.schorpioenduin, 28, 10, 13], ['skelet', P.ruines, 24, 8, 14], ['mummie', P.ruines, 20, 5, 14], ['zandworm', P.wormveld, 24, 5, 15], ['djinn', P.tempel, 14, 5, 15],
-  ['schorpioen', P.karavaan, 30, 7, 13], ['skelet', P.piramide, 26, 7, 15], ['mummie', P.sfinx, 14, 4, 14], ['djinn', [240, 46], 14, 3, 15], ['schorpioen', [140, 60], 20, 5, 13], ['zandworm', [206, -88], 12, 2, 15],
-  // De Schaduwlanden
-  ['skelet', P.kerkhof, 22, 8, 17], ['botmagier', P.kerkhof, 20, 4, 17], ['doodsridder', P.wachtpost, 22, 7, 18], ['imp', P.impveld, 22, 9, 18], ['schim', P.schimmenveld, 22, 8, 19],
-  ['demon', P.zegel2, 5, 1, 19], ['doodsridder', P.zegel1, 9, 3, 18], ['botmagier', P.zegel3, 9, 3, 19], ['schim', P.luchtbrug, 14, 4, 19], ['imp', [110, -226], 12, 4, 18],
-];
+// ------------------------------------------------------------------ wat er op het eiland rondloopt (geen monsters: alleen dieren en oefenpoppen) [soort, plek, straal, aantal, level]
+export const KAMPEN = [['oefenpop', P.oefenveld, 5, 4, 1], ['kip', [-22, 240], 9, 7, 1], ['konijn', [-58, 195], 24, 6, 1], ['hert', [-30, 170], 20, 3, 1]];
 
 // ------------------------------------------------------------------ de algemene boom: voor iedereen, ook als je later een klasse kiest (takken 4, 5 en 6)
 export const ALGEMEEN_TAKKEN = ['Lenig', 'Taai', 'Handig'];

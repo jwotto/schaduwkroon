@@ -18,7 +18,7 @@ export let S = null;
 export function nieuwSpel(o = {}) {
   const klasse = 'avonturier';
   S = {
-    v: 2, naam: o.naam || 'Jantje Willie', look: o.look || null, moves: {}, voorraad: {}, vrij: { 0: 1 }, missieZaad: 1, stad: { gebouwen: {}, bewoners: {} }, run: null, klasse, level: 1, xp: 0, goud: 15, tas: [], aan: {}, talenten: {}, punten: 0, quests: {}, vlaggen: {}, scherven: 0,
+    v: 2, naam: o.naam || 'Jantje Willie', look: o.look || null, moves: {}, voorraad: {}, vrij: { 0: 1 }, missieZaad: 1, stad: { gebouwen: {}, bewoners: {} }, run: null, klasse, level: 1, xp: 0, goud: 15, tas: [], aan: {}, talenten: {}, punten: 0, vlaggen: {}, scherven: 0,
     boek: {}, kop: 0, pos: null, rust: 'dorp', bottoStand: 'gewoon', bottoVolg: true, speeltijd: 0, paard: false, gedood: 0, kisten: {}, winkel: {},
   };
   S.aan.wapen = maakItem('wapen', 1, 0, klasse);

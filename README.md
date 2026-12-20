@@ -111,7 +111,7 @@ Geen bouwstap: `index.html` laadt de modules uit `js/` rechtstreeks (three.js 0.
 | `js/spel.js` | de speler (alle bewegingen), de camera, richten, projectielen, gevaar op de grond, schade |
 | `js/vijanden.js` | hoe vijanden denken en aanvallen, bazen met fases, buit |
 | `js/botto.js` | Botto in het spel: meelopen, vechten per klasse, praten |
-| `js/quests.js` | dorpelingen en gesprekken; de quests van de oude game staan er nog in maar zijn uitgeschakeld |
+| `js/dorpelingen.js` | de dorpelingen: wie ze zijn, hoe ze eruitzien en wat ze zeggen |
 | `js/ui.js` | balken, kaartje, tas, vaardighedenboom, instellingen en knoppen kiezen |
 | `js/geluid.js` | alle geluidjes, gemaakt met synths in Super Nintendo-stijl (geen muziek). Elke beweging, elke dorpeling (een eigen gebabbel) en elk monster (een eigen stem) heeft een geluid |
 | `js/wolk.js` | spelstanden delen via de eigen server: opsturen, ophalen, de nieuwste wint |
@@ -119,8 +119,9 @@ Geen bouwstap: `index.html` laadt de modules uit `js/` rechtstreeks (three.js 0.
 | `botto/` | wie Botto in het spel is en de spelgids voor het taalmodel |
 | `tools/` | voorbeeldpagina's en testscripts |
 
-De open wereld van de oude game (Aldoria met vijf gebieden en 47 quests) is weg: buiten het eiland is alles zee. De
-code ervan staat nog in `quests.js`, `kaart.js` en `plekken.js`, omdat de stad en de dorpelingen erop voortbouwen.
+De open wereld van de oude game (vijf gebieden, 47 quests, vier vaste kerkers) is helemaal weggehaald, ook uit de
+code. Buiten het eiland is alles zee. Alleen de vorm en de kleur van het land komen nog uit de oude gebieden in
+`plekken.js`, omdat het eiland daaruit is gesneden.
 
 ## Verversen bij een update
 
@@ -151,7 +152,6 @@ missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules 
 - `tools/test/speel.py` start het spel in de testbrowser en voert stappen uit (klikken, JavaScript, schermafbeelding).
 - `tools/test/klimbot.js` beklimt platformkamers echt (`klimBot(kamer)`): klimkamer, toren en schacht moeten altijd te halen zijn met de bewegingen die de speler heeft. `knipperBot(kamer)` steekt een knipperkamer over.
 - `tools/test/vechtbot.js` is een testbot die hele expedities vecht (`vechtBot({ wereld, gevaar, level, klasse, zeldzaam, vaardig })`), om de moeilijkheid af te stellen. Richtlijn: een bot die de helft ontwijkt haalt gevaar 1 tot 3 met twee of drie drankjes en gaat op baasmissies meestal neer zonder zegens en talenten.
-- `tools/test/bot.js` is de oude testbot voor losse gevechten (werkt niet meer op het eiland).
 
 Voor een wijziging klaar is:
 

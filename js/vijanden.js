@@ -52,7 +52,6 @@ export const plekken = [];
 export function initPlekken() {
   const r = zaad(4242);
   KAMPEN.forEach(([soort, p, straal, n, lvl], k) => {
-    if (S.v >= 2 && !(VIJAND[soort].dier || VIJAND[soort].pop) || S.v >= 2 && Math.hypot(p[0] - 0, p[1] - 200) > 60) return;   // in Bottopia lopen geen monsters rond, alleen kippen, konijnen en oefenpoppen
     for (let i = 0; i < n; i++) {
       let x = p[0], z = p[1];
       for (let poging = 0; poging < 10; poging++) { const a = r() * TAU, d = Math.sqrt(r()) * straal; x = p[0] + Math.cos(a) * d; z = p[1] + Math.sin(a) * d; if (hoogte(x, z) > 1 && steilheid(x, z) < 0.8) break; }
