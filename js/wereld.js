@@ -103,8 +103,17 @@ function inVakken(minX, maxX, minZ, maxZ, ding) {
 }
 export const bewegers = [];   // dozen die bewegen of aan/uit kunnen (deuren, liften)
 // doos: { minX, maxX, minY, maxY, minZ, maxZ, veer?, schade?, aan? }
-export function doosToe(b) { b.aan = b.aan ?? true; if (b.los) bewegers.push(b); else inVakken(b.minX, b.maxX, b.minZ, b.maxZ, b); return b; }
-export function rondToe(x, z, r, top, plat = true) { inVakken(x - r, x + r, z - r, z + r, { rond: true, aan: true, x, z, r, top, plat }); }   // plat = je kunt erbovenop staan
+// een expeditie wordt elke keer opnieuw gebouwd: alles wat tijdens het bouwen bijkomt krijgt een merk en kan daarna in één keer weg
+let vanger = null;
+export const zetVanger = v => { vanger = v; };
+export function ruimExpeditie(meshes) {
+  for (const [s, l] of vakken) { const r = l.filter(d => !d.exp); if (r.length !== l.length) { if (r.length) vakken.set(s, r); else vakken.delete(s); } }
+  for (let i = bewegers.length - 1; i >= 0; i--) if (bewegers[i].exp) { if (bewegers[i].mesh) scene.remove(bewegers[i].mesh); bewegers.splice(i, 1); }
+  for (let i = kerkerGebieden.length - 1; i >= 0; i--) if (kerkerGebieden[i].exp) { scene.remove(kerkerGebieden[i].mesh); kerkerGebieden[i].mesh.geometry.dispose(); kerkerGebieden.splice(i, 1); }
+  for (const m of meshes || []) { scene.remove(m); m.geometry.dispose(); }
+}
+export function doosToe(b) { b.aan = b.aan ?? true; if (vanger) b.exp = true; if (b.los) bewegers.push(b); else inVakken(b.minX, b.maxX, b.minZ, b.maxZ, b); return b; }
+export function rondToe(x, z, r, top, plat = true) { inVakken(x - r, x + r, z - r, z + r, { rond: true, aan: true, x, z, r, top, plat, exp: !!vanger }); }   // plat = je kunt erbovenop staan
 const gezien = new Set();
 function elkDing(x, z, r, f) {
   gezien.clear();
@@ -182,6 +191,7 @@ export function bouw(x, z, geo) {
   const st = stukken.get(s); if (st && st.klaar) { st.klaar = false; }   // opnieuw bouwen
 }
 const los = [];   // kerker-geometrie
+export function bouwLos() { if (!los.length) return; const m = new THREE.Mesh(samen(los.splice(0)), MAT); m.matrixAutoUpdate = false; m.frustumCulled = false; scene.add(m); if (vanger) vanger.push(m); }
 const gc = new THREE.Color();
 function kleurVan(x, z, h, ny, mask, cel) {
   const dz = (ruis(x / 9, z / 9) - 0.5) * 0.09;
@@ -307,7 +317,7 @@ export let zichtFactor = grof ? 0.72 : 1;
 // elke beeldje: stukken land bouwen/tonen, lucht kleuren, platforms bewegen
 let bouwBeurt = 0;
 export function werkWereld(cam, speler, dt, tijd, kerkerLucht) {
-  if (los.length) { const m = new THREE.Mesh(samen(los.splice(0)), MAT); m.matrixAutoUpdate = false; m.frustumCulled = false; scene.add(m); }   // losse kerkeronderdelen (platforms, balken, stekelplaten, fakkels) in één keer tekenen
+  if (los.length) bouwLos();   // losse kerkeronderdelen (platforms, balken, stekelplaten, fakkels) in één keer tekenen
   const [ci, cj] = stukVan(cam.x, cam.z), bereik = Math.ceil(ZICHT.ver * zichtFactor / (STUK * CEL)) + 1;
   let gebouwd = 0;
   for (const st of stukken.values()) { const zicht = Math.hypot(st.x - cam.x, st.z - cam.z) < ZICHT.ver * zichtFactor + STUK * CEL * 0.75; if (st.grond) st.grond.visible = zicht; if (st.spul) st.spul.visible = zicht; }
@@ -380,7 +390,7 @@ export function bouwKerker(def) {
     : verf(doos(T, 1.2, T, x, oy - 1.2, z), (t, m, n) => n.y > 0.5 ? kl.vloer[c] : tint(kl.vloer[c], 0.7), true));
   if (muur.length) { const m = samen(muur); delen.push(verf(m.clone(), (t, mm, n) => n.y > 0.5 ? kl.rand : kl.muur)); delen.push(rand_(m, 1.5)); }
   const mesh = new THREE.Mesh(samen(delen), MAT); mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; scene.add(mesh);
-  const gebied = { minX: ox - 20, maxX: ox + rijen[0].length * T + 20, minZ: oz - 20, maxZ: oz + rijen.length * T + 20, zone: def.zone, lucht: def.lucht, y: oy, mesh, naam: def.naam };
+  const gebied = { exp: !!vanger, minX: ox - 20, maxX: ox + rijen[0].length * T + 20, minZ: oz - 20, maxZ: oz + rijen.length * T + 20, zone: def.zone, lucht: def.lucht, y: oy, mesh, naam: def.naam };
   kerkerGebieden.push(gebied);
   return { merken, gebied, y: oy, T };
 }

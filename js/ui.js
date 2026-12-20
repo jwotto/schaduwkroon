@@ -494,4 +494,4 @@ export function padMenu(dt) {
   if (m[1] || m[9]) { if (open !== 'start' && open !== 'klasse' && open !== 'verhaal' && open !== 'dood') { if (open === 'dialoog') $('dialoog').querySelector('.dopties .knop:last-child')?.click(); else sluit(); } }
   for (const k in m) delete m[k];
 }
-export { tasScherm, boomScherm, questScherm, kaartScherm };
+export { tasScherm, boomScherm, questScherm, kaartScherm, el, svg, toon, kaartEl };

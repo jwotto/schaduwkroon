@@ -48,6 +48,11 @@ export const BOEK_TRAP = [10, 25, 50], KOP_TRAP = [10, 30, 75, 150, 300];
 export const boekRang = soort => { const n = S.boek[soort] || 0; return n >= 50 ? 3 : n >= 25 ? 2 : n >= 10 ? 1 : 0; };
 export const kopRang = () => KOP_TRAP.filter(t => S.kop >= t).length;
 export const T = id => (S && S.talenten[id]) || 0;
+// zegens: tijdelijke krachten die alleen tijdens deze expeditie gelden
+export const Z = id => (S && S.run && S.run.zegens[id]) || 0;
+// grondstoffen (hout, steen, ijzer…): geen plek in je tas, gewoon een voorraad
+export function krijgStof(naam, n = 1) { S.voorraad ||= {}; S.voorraad[naam] = (S.voorraad[naam] || 0) + n; if (S.run) S.run.buit[naam] = (S.run.buit[naam] || 0) + n; }
+export const stof = naam => (S.voorraad && S.voorraad[naam]) || 0;
 export function puntenInTak(tak) { let n = 0; for (const k of BOOM[S.klasse]) if (k.tak === tak) n += T(k.id); return n; }
 export const RIJ_EIS = [0, 3, 5, 7, 9];   // zoveel punten in de tak heb je nodig voor rij 1 tot en met 5
 export function kanTalent(k) { return S.punten > 0 && T(k.id) < k.max && puntenInTak(k.tak) >= RIJ_EIS[k.rij]; }
@@ -58,15 +63,16 @@ export function wisTalenten() { let n = 0; for (const v of Object.values(S.talen
 export function stats() {
   const kl = KLASSEN[S.klasse], L = S.level, g = { aanval: 0, leven: 0, pantser: 0, krit: 0, haast: 0 }, effecten = {};
   for (const s of SLOTS) { const it = S.aan[s]; if (!it) continue; for (const [k, v] of Object.entries(it.st)) g[k] += v; if (it.effect) effecten[it.effect] = true; }
+  if (S.run) for (const k of ['brand', 'gif', 'roof', 'licht', 'doorn', 'web', 'driesprong']) if (S.run.zegens[k]) effecten[k] = true;
   const levenT = 1 + 0.05 * T('j_leven') + 0.06 * T('k_leven') + 0.06 * T('m_leven');
   return {
-    maxLeven: Math.round(((90 + 22 * L) * kl.levenF + g.leven) * levenT),
+    maxLeven: Math.round(((90 + 22 * L) * kl.levenF + g.leven) * levenT * (1 + 0.2 * Z('leven'))),
     aanval: 10 + 4 * L + g.aanval,
     pantser: Math.round(g.pantser * kl.pantserF * (1 + 0.08 * T('k_pantser'))),
-    krit: 5 + g.krit + 4 * (T('j_krit') + T('k_krit') + T('m_krit')) + kopRang(),
-    haast: g.haast / 100,
-    snelheid: 1 + 0.03 * (T('j_voet') + T('k_voet') + T('m_voet')) + (effecten.snel ? 0.08 : 0),
-    schade: 1 + 0.05 * T('k_schade'),
+    krit: 10 * Z('krit') + 5 + g.krit + 4 * (T('j_krit') + T('k_krit') + T('m_krit')) + kopRang(),
+    haast: g.haast / 100 + 0.12 * Z('haast'),
+    snelheid: 0.08 * Z('snel') + 1 + 0.03 * (T('j_voet') + T('k_voet') + T('m_voet')) + (effecten.snel ? 0.08 : 0),
+    schade: (1 + 0.05 * T('k_schade')) * (1 + 0.15 * Z('schade')),
     effecten,
   };
 }

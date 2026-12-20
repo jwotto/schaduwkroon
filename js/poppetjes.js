@@ -70,11 +70,16 @@ export function tekenMens(g, o, p) {
   const span = p.span || 0, zwaai = p.zwaai || 0;
   if (o.wapen === 'boog' && (span > 0 || p.boogKlaar)) {
     // boog links (van het figuur gezien ver naar voren gehouden), rechterhand trekt de pees naar het oor
-    if (rug) {   // van achteren: je schiet het beeld in. De boog staat rechtop voor je, smal omdat je er van opzij tegenaan kijkt, en je rechterhand trekt naar je wang
-      const bx = romp[0] - 30, by = romp[1] - 56, trek = span * 30;
-      handen = [[bx, by + 2], [romp[0] + 26 + trek * 0.25, romp[1] - 58 + trek * 0.5]];
-      naTekenen = () => { g.save(); g.translate(bx, by); g.scale(0.42, 1.08); tekenBoog(g, -62 * 0.55 - 10, 0, 62, 0, o, lw, false); g.restore();
-        if (span > 0) { g.strokeStyle = HEX.INK; g.lineWidth = 5; g.beginPath(); g.moveTo(handen[1][0], handen[1][1]); g.lineTo(bx + 2, by - 6 - span * 4); g.stroke(); g.fillStyle = HEX.KORAAL; g.beginPath(); g.arc(bx + 2, by - 8 - span * 4, 6 + (span >= 0.98 ? 3 : 0), 0, TAU); g.fill(); g.lineWidth = 3; g.stroke(); } };
+    if (rug) {   // van achteren: je schiet het beeld in. Je kijkt dan tegen de zijkant van de boog aan: een rechte lat links naast je hoofd. Je linkerarm houdt hem vast, je rechterelleboog steekt naar buiten met de hand bij je wang
+      const bx = romp[0] - 50 * breed, by = romp[1] - 58, trek = span * 12;
+      handen = [[bx + 2, by + 6], [romp[0] + 30 + trek, romp[1] - 62 + trek * 0.3]];
+      naTekenen = () => { g.save(); g.translate(bx, by); g.rotate(-0.1);
+        if (o.wapenGloed) { g.strokeStyle = o.wapenGloed; g.lineWidth = 20; g.beginPath(); g.moveTo(0, -70); g.lineTo(0, 70); g.stroke(); }
+        for (const [k, w] of [[HEX.INK, 9 + 2 * lw * 0.8], [o.wapenKleur || '#8a5a3c', 9]]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); g.moveTo(-3, -74); g.quadraticCurveTo(3, 0, -3, 74); g.stroke(); }
+        vul(() => g.roundRect(-7, -12, 14, 24, 5), o.wapenKleur2 || HEX.CREAM, 3);
+        if (span > 0) { g.fillStyle = span >= 0.98 ? HEX.ZON : HEX.CREAM; g.beginPath(); g.arc(0, -2, 5 + span * 5, 0, TAU); g.fill(); g.lineWidth = 3; g.strokeStyle = HEX.INK; g.stroke(); }
+        g.restore();
+        if (span > 0) { const h = handen[1]; g.fillStyle = HEX.KORAAL; g.beginPath(); g.moveTo(h[0] + 16, h[1] - 8); g.lineTo(h[0] + 2, h[1] - 14); g.lineTo(h[0] + 4, h[1] + 2); g.closePath(); g.fill(); g.lineWidth = 3; g.strokeStyle = HEX.INK; g.stroke(); } };
     } else {
     const bx = romp[0] - 58, by = romp[1] - 44, trek = span * 44;
     handen = [[bx, by], [bx + 14 + trek, by - 2]];

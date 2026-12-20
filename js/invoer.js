@@ -18,7 +18,7 @@ export const ACTIES = [
 const LOOP = [['op', 'Vooruit'], ['neer', 'Achteruit'], ['links', 'Links'], ['rechts', 'Rechts']];
 export const TOETS_ACTIES = [...LOOP, ...ACTIES.filter(a => a[0] !== 'wissel')];
 export const PAD_INDELING = {
-  nieuw: { naam: 'Standaard', k: { vuur: 'b7', vuur2: 'b5', speciaal: 'b6', wissel: 'b4', spring: 'b0', buk: 'b1', gebruik: 'b2', rol: 'b3', drank: 'b13', vast: 'b11', kaart: 'b8', zoom: 'b12', v1: 'w+b0', v2: 'w+b1', v3: 'w+b2', v4: 'w+b3', ult: 'w+b7' } },
+  nieuw: { naam: 'Standaard', k: { vuur: 'b7', vuur2: 'b5', speciaal: 'b6', wissel: 'b4', spring: 'b0', buk: 'b1', rol: 'b2', gebruik: 'b3', drank: 'b13', vast: 'b11', kaart: 'b8', zoom: 'b12', v1: 'w+b0', v2: 'w+b1', v3: 'w+b2', v4: 'w+b3', ult: 'w+b7' } },
   schouder: { naam: 'Springen op LB', k: { vuur: 'b7', speciaal: 'b6', spring: 'b4', rol: 'b5', vuur2: 'b1', gebruik: 'b2', ult: 'b3', drank: 'b0', buk: 'b10', vast: 'b11', kaart: 'b8', v1: 'b14', v2: 'b12', v3: 'b15', v4: 'b13' } },
   oud: { naam: 'Zoals vroeger', k: { vuur: 'b7', speciaal: 'b6', spring: 'b0', rol: 'b1', gebruik: 'b2', v3: 'b3', v1: 'b4', v2: 'b5', v4: 'b15', ult: 'b12', drank: 'b13', bottoStand: 'b14', buk: 'b10', vast: 'b11', kaart: 'b8' } },
 };
