@@ -633,8 +633,7 @@ function stampKlap() {
 export function duw(v, van, kracht) { const d = Math.hypot(v.pos.x - van.x, v.pos.z - van.z) || 1; v.duwX = (v.pos.x - van.x) / d * kracht * 4; v.duwZ = (v.pos.z - van.z) / d * kracht * 4; }
 function drink() {
   const sp = G.speler; if (sp.drankCd > 0) { stuur('melding', 'Nog even wachten'); return; }
-  if (S.run) {   // op expeditie heb je een paar veldflessen, meer niet
-    if (S.run.drank <= 0) { stuur('melding', 'Je drankjes voor deze expeditie zijn op'); sfx('fout'); return; }
+  if (S.run && S.run.drank > 0) {   // op expeditie drink je eerst je veldflessen; zijn die op, dan gaan de drankjes uit je tas eraan
     if (sp.hp >= sp.stats.maxLeven) { stuur('melding', 'Je leven is al vol'); return; }
     S.run.drank--; genees(sp.stats.maxLeven * (0.45 + 0.06 * geb('kruidentuin'))); sp.drankCd = 6; sfx('drankje'); stoot(sp.pos, 12, K.KORAAL, 3, 5); return;
   }
