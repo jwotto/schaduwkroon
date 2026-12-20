@@ -379,8 +379,9 @@ werkers.push(dt => {
       if (k.soort === 'eind') { const b = k.vijanden.find(v => v.def.baas); if (b) { G.baas = b; sfx('baasBrul'); } }
       stuur('kamer', k); } }
   for (const k of E.kamers) if (k.actief && k.komt && k.komt.length) { const levend = k.vijanden.filter(v => !v.dood && !v.weg && !v.eind).length;
+    const tweedeGolf = levend <= 2 && !k.komt.some(x => !x.laat) && k.vijanden.some(v => !v.eind);   // de hele tweede groep komt tegelijk, zodra de eerste is uitgedund
     for (let i = k.komt.length - 1; i >= 0; i--) { const o = k.komt[i];
-      if (o.laat && levend <= 2 && !k.komt.some(x => !x.laat) && k.vijanden.some(v => !v.eind)) { o.laat = false; o.t = t + 1.0 + Math.random() * 0.4; meld(o.w[1], o.w[2], k.y); if (!k.golfGemeld) { k.golfGemeld = true; stuur('melding', 'Er komen er nog meer'); sfx('golf'); } }
+      if (o.laat && tweedeGolf) { o.laat = false; o.t = t + 1.0 + Math.random() * 0.4; meld(o.w[1], o.w[2], k.y); if (!k.golfGemeld) { k.golfGemeld = true; stuur('melding', 'Er komen er nog meer'); sfx('golf'); } }
       else if (!o.laat && t >= o.t) { roep(k, ...o.w); k.komt.splice(i, 1); } } }
   for (const k of E.kamers) if (k.actief && !k.schoon && !(k.komt && k.komt.length) && !k.vijanden.some(v => !v.dood && !v.weg) && !(k.soort === 'eind' && E.m.doel === 'zegel' && E.zegels < 3)) {
     k.schoon = true; stuur('kamerSchoon', k);

@@ -1,6 +1,6 @@
 // Invoer: toetsenbord en muis (muis vast in het scherm), controller en aanraakscherm, samengebracht in één stand.
 import { klem } from './basis.js';
-import { instel } from './staat.js';
+import { instel, bewaarInstel } from './staat.js';
 
 // houd = knoppen die je ingedrukt houdt, druk = één keer indrukken (wordt door het spel opgehaald met nam())
 export const I = { x: 0, z: 0, kijkX: 0, kijkY: 0, houd: {}, druk: {}, soort: 'toetsen', muisVast: false, hulp: 0 };
