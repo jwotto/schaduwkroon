@@ -41,11 +41,11 @@ druk op de knop die je wilt; zat die knop al ergens op, dan wisselen de twee van
 | Tweede aanval (snel schot, zware klap, ijsstraal) | RB | muiswiel indrukken |
 | Verdedigen, bij boog en staf ook richten | LT | rechtermuisknop |
 | Springen | A | spatie |
-| Ontwijken: opzij of achteruit is een zijsprong, vooruit een rol, in de lucht een sprint | B | shift |
-| Bukken (tik tijdens rennen: glijden, in de lucht: grondstamp) | linkerstick indrukken | C |
+| Ontwijken: opzij of achteruit is een zijsprong, vooruit een rol, in de lucht een sprint | X | shift |
+| Bukken (tik tijdens rennen: glijden, in de lucht: grondstamp) | B | C |
 | Krachten | LB vasthouden en dan A, B, X of Y. Ultieme kracht: LB en RT | Q R F V, ultieme kracht X |
-| Geneesdrankje | Y | Z |
-| Praten, pakken, gebruiken | X | E |
+| Geneesdrankje | pijltje omlaag | Z |
+| Praten, pakken, gebruiken | Y | E |
 | Vijand vastzetten | rechterstick indrukken | T |
 | Kaart | View | M |
 | Schermen | Start: pauze met tabbladen (LB en RB wisselen) | Tab tas, K vaardigheden, L quests, Esc pauze |
