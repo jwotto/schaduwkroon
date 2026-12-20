@@ -187,6 +187,34 @@ export function tekenMens(g, o, p) {
     vul(ovaal(kx, ky - 32, 62, 13), hk); g.strokeStyle = hk2; g.lineWidth = 6; g.beginPath(); g.moveTo(kx - 36, ky - 44); g.lineTo(kx + 36, ky - 44); g.stroke();
   } else if (helm === 'band') { g.strokeStyle = HEX.INK; g.lineWidth = 12 + lw; g.beginPath(); g.arc(kx, ky, 45, Math.PI * 1.12, Math.PI * 1.88); g.stroke(); g.strokeStyle = hk; g.lineWidth = 11; g.stroke(); }
   if (p.uitroep) { g.font = '700 64px Fredoka, sans-serif'; g.textAlign = 'center'; g.lineWidth = 10; g.strokeStyle = HEX.INK; g.fillStyle = p.uitroep === '?' ? HEX.ZON : HEX.ZON; g.strokeText(p.uitroep, 128, 44); g.fillText(p.uitroep, 128, 44); }
+  // ---- eigen trekjes, zodat dorpelingen er echt verschillend uitzien: buik, neus, bril, hoed en wat ze bij zich hebben
+  if (o.buik && !rug) { vul(ovaal(romp[0], romp[1] + 14, 44 * breed * o.buik, 34), shirt); }
+  if (!rug) {
+    if (o.neus) vul(ovaal(kx + kijk * 9, ky + 4, 9 * o.neus, 11 * o.neus), o.neusKleur || tintHex(huid, 0.88), 3.5);
+    if (o.wangen) { g.fillStyle = 'rgba(255,87,87,0.45)'; for (const sx of [-26, 26]) { g.beginPath(); g.arc(kx + sx + kijk * 6, ky + 12, 9, 0, TAU); g.fill(); } }
+    if (o.bril) { g.strokeStyle = HEX.INK; g.lineWidth = 4.5; for (const sx of [-17, 17]) { g.beginPath(); g.arc(kx + sx + kijk * 8, ky - 6, 13, 0, TAU); g.fillStyle = 'rgba(255,254,251,0.55)'; g.fill(); g.stroke(); } g.beginPath(); g.moveTo(kx - 4 + kijk * 8, ky - 6); g.lineTo(kx + 4 + kijk * 8, ky - 6); g.stroke(); }
+  }
+  if (o.hoed === 'koksmuts') { vul(() => g.roundRect(kx - 34, ky - 62, 68, 24, 6), HEX.CREAM); vul(ovaal(kx - 22, ky - 74, 22, 20), HEX.CREAM); vul(ovaal(kx + 22, ky - 74, 22, 20), HEX.CREAM); vul(ovaal(kx, ky - 84, 24, 22), HEX.CREAM); }
+  else if (o.hoed === 'strohoed') { vul(ovaal(kx, ky - 40, 76, 16), '#f2c14e'); vul(() => { g.moveTo(kx - 38, ky - 42); g.quadraticCurveTo(kx - 34, ky - 84, kx, ky - 84); g.quadraticCurveTo(kx + 34, ky - 84, kx + 38, ky - 42); g.closePath(); }, '#f2c14e'); vul(() => g.rect(kx - 37, ky - 52, 74, 9), HEX.KORAAL, 3); }
+  else if (o.hoed === 'tulband') { vul(ovaal(kx, ky - 44, 54, 30), o.hoedKleur || HEX.CREAM); vul(ovaal(kx, ky - 60, 34, 20), o.hoedKleur || HEX.CREAM, 4); vul(ovaal(kx, ky - 46, 9, 11), HEX.ZON, 3); }
+  else if (o.hoed === 'muts') { vul(() => { g.moveTo(kx - 48, ky - 26); g.quadraticCurveTo(kx - 46, ky - 86, kx, ky - 86); g.quadraticCurveTo(kx + 46, ky - 86, kx + 48, ky - 26); g.closePath(); }, o.hoedKleur || HEX.KORAAL); vul(() => g.roundRect(kx - 52, ky - 36, 104, 16, 7), HEX.CREAM); vul(ovaal(kx, ky - 90, 13, 13), HEX.CREAM); }
+  else if (o.hoed === 'hoge') { vul(ovaal(kx, ky - 44, 62, 12), HEX.INK, 0); vul(() => g.roundRect(kx - 36, ky - 104, 72, 62, 6), HEX.INK, 0); vul(() => g.rect(kx - 36, ky - 60, 72, 10), o.hoedKleur || HEX.KORAAL, 0); }
+  else if (o.hoed === 'bloem') { for (let a = 0; a < 5; a++) vul(ovaal(kx + 34 + Math.cos(a * 1.257) * 11, ky - 44 + Math.sin(a * 1.257) * 11, 8, 8), o.hoedKleur || HEX.BUBBLEGUM, 3); vul(ovaal(kx + 34, ky - 44, 6, 6), HEX.ZON, 3); }
+  if (o.ding) { const hx = romp[0] + 54 * breed, hy = romp[1] + 34; g.save(); g.translate(hx, hy);
+    const steel = (lang, kl = '#8a5a3c', rot = 0.15) => { g.rotate(rot); vul(() => g.roundRect(-4, -lang, 8, lang + 26, 3), kl); };
+    if (o.ding === 'hamer') { steel(64); vul(() => g.roundRect(-24, -82, 48, 26, 5), '#8d93a6'); }
+    else if (o.ding === 'houweel') { steel(84); vul(() => { g.moveTo(-40, -70); g.quadraticCurveTo(0, -104, 40, -70); g.quadraticCurveTo(0, -88, -40, -70); }, '#c9d2e3'); }
+    else if (o.ding === 'hooivork') { steel(96, '#8a5a3c', 0.05); for (const a of [-14, 0, 14]) vul(() => g.roundRect(a - 3, -128, 6, 36, 2), '#c9d2e3', 3); vul(() => g.roundRect(-18, -98, 36, 6, 2), '#c9d2e3', 3); }
+    else if (o.ding === 'pollepel') { steel(56, '#b8935f', 0.3); vul(ovaal(0, -64, 14, 18), '#b8935f'); }
+    else if (o.ding === 'bezem') { steel(92, '#b8935f', -0.1); vul(() => { g.moveTo(-18, 26); g.lineTo(18, 26); g.lineTo(12, -2); g.lineTo(-12, -2); g.closePath(); }, HEX.ZON); }
+    else if (o.ding === 'hengel') { g.rotate(0.5); vul(() => g.roundRect(-3, -130, 6, 150, 3), '#8a5a3c'); g.strokeStyle = HEX.INK; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, -130); g.lineTo(26, -70); g.stroke(); vul(ovaal(26, -64, 6, 8), HEX.KORAAL, 3); }
+    else if (o.ding === 'boek') { g.rotate(-0.15); vul(() => g.roundRect(-20, -22, 40, 50, 4), o.dingKleur || HEX.BLAUW); vul(() => g.rect(-14, -14, 28, 6), HEX.CREAM, 0); }
+    else if (o.ding === 'mand') { vul(() => { g.moveTo(-26, 0); g.lineTo(26, 0); g.lineTo(20, 34); g.lineTo(-20, 34); g.closePath(); }, '#b8935f'); g.strokeStyle = HEX.INK; g.lineWidth = lw; g.beginPath(); g.arc(0, 0, 24, Math.PI, TAU); g.stroke(); for (const a of [-12, 4, 14]) vul(ovaal(a, -4, 8, 8), a === 4 ? HEX.KORAAL : HEX.MINT, 3); }
+    else if (o.ding === 'luit') { g.rotate(-0.6); vul(ovaal(0, 14, 22, 28), '#b8935f'); vul(() => g.roundRect(-5, -60, 10, 60, 3), '#8a5a3c'); vul(ovaal(0, 12, 7, 7), HEX.INK, 0); }
+    else if (o.ding === 'kip') { vul(ovaal(0, 10, 24, 20), HEX.CREAM); vul(ovaal(16, -8, 12, 12), HEX.CREAM); vul(() => { g.moveTo(26, -8); g.lineTo(38, -4); g.lineTo(26, 0); g.closePath(); }, HEX.ZON, 3); vul(ovaal(16, -22, 6, 7), HEX.KORAAL, 3); }
+    else if (o.ding === 'vlag') { steel(110, '#8a5a3c', 0); vul(() => { g.moveTo(4, -110); g.lineTo(56, -96); g.lineTo(4, -80); g.closePath(); }, o.dingKleur || HEX.KORAAL); }
+    else if (o.ding === 'zak') { vul(ovaal(0, 14, 26, 28), '#d9cfae'); vul(() => g.roundRect(-10, -22, 20, 12, 4), '#d9cfae'); g.fillStyle = HEX.INK; g.font = '700 26px sans-serif'; g.textAlign = 'center'; g.fillText('?', 0, 24); }
+    g.restore(); }
   g.restore();
 }
 function tekenBoog(g, x, y, r, trek, o, lw, pijl) {

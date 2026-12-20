@@ -80,6 +80,19 @@ export function bouwHoogte() {
   for (const v of VIJVERS) { const oever = H[idx(Math.round(naarRooster(v.p[0])), Math.round(naarRooster(v.p[1])))]; v.waterY = oever - 0.55;   // een ondiepe kom met eigen water, geen put tot zeeniveau
     stempel(v.p, v.r + 4, (o, d) => { H[o] = lerp(H[o], oever, glad(v.r + 4, v.r, d)); }); stempel(v.p, v.r, (o, d) => { H[o] = lerp(H[o], oever - 1.25, glad(v.r, v.r * 0.55, d)); MASK[o] = 2; }); }
 }
+// ------------------------------------------------------------------ het eiland van Bottopia: alles buiten een paar cirkels wordt zee, en het land kan later groeien
+let H0 = null, eiland = null, zeeFilter = false;
+export const zetZeeFilter = aan => { zeeFilter = aan; };   // tijdens het inrichten: wat in zee zou komen te staan wordt overgeslagen
+export const inZee = (x, z) => !!eiland && x < KERKER_X && hoogte(x, z) < -1;
+export function vormEiland(cirkels) {
+  if (!H0) H0 = H.slice(); eiland = cirkels;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i * CEL - WERELD, z = j * CEL - WERELD, o = idx(i, j); let d = 1e9;
+    for (const [cx, cz, r] of cirkels) d = Math.min(d, Math.hypot(x - cx, z - cz) - r);
+    d += (ruis(x / 11, z / 11) - 0.5) * 2.5;   // een grillig randje
+    if (d >= 0) { H[o] = -7; continue; }
+    const s = glad(0, 1, Math.min(1, -d / 6)); H[o] = lerp(-7, Math.max(2.6, H0[o]), s); }
+  for (const [sl, st] of stukken) if (st.klaar) { st.planten = null; bouwStuk(Math.floor(sl / 100), sl % 100); }
+}
 export const vlakteHoogte = p => VLAKTES.find(v => v.p === p)?.h;
 
 // hoogte van de grond (zelfde driehoeken als het getekende land)
@@ -112,8 +125,8 @@ export function ruimExpeditie(meshes) {
   for (let i = kerkerGebieden.length - 1; i >= 0; i--) if (kerkerGebieden[i].exp) { scene.remove(kerkerGebieden[i].mesh); kerkerGebieden[i].mesh.geometry.dispose(); kerkerGebieden.splice(i, 1); }
   for (const m of meshes || []) { scene.remove(m); m.geometry.dispose(); }
 }
-export function doosToe(b) { b.aan = b.aan ?? true; if (vanger) b.exp = true; if (b.los) bewegers.push(b); else inVakken(b.minX, b.maxX, b.minZ, b.maxZ, b); return b; }
-export function rondToe(x, z, r, top, plat = true) { inVakken(x - r, x + r, z - r, z + r, { rond: true, aan: true, x, z, r, top, plat, exp: !!vanger }); }   // plat = je kunt erbovenop staan
+export function doosToe(b) { b.aan = b.aan ?? true; if (zeeFilter && !b.los && inZee((b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2)) return b; if (vanger) b.exp = true; if (b.los) bewegers.push(b); else inVakken(b.minX, b.maxX, b.minZ, b.maxZ, b); return b; }
+export function rondToe(x, z, r, top, plat = true) { if (zeeFilter && inZee(x, z)) return; inVakken(x - r, x + r, z - r, z + r, { rond: true, aan: true, x, z, r, top, plat, exp: !!vanger }); }   // plat = je kunt erbovenop staan
 const gezien = new Set();
 function elkDing(x, z, r, f) {
   gezien.clear();
@@ -276,6 +289,7 @@ function plantStuk(ci, cj) {
   for (const stap of [5.5, 7, 8, 9]) {
     for (let gx = Math.ceil(x0 / stap); gx * stap < x0 + L; gx++) for (let gz = Math.ceil(z0 / stap); gz * stap < z0 + L; gz++) {
       const x = gx * stap + (hash2(gx * 3 + 1, gz) - 0.5) * stap * 0.8, z = gz * stap + (hash2(gx, gz * 5 + 2) - 0.5) * stap * 0.8;
+      if (eiland && H[idx(klem(Math.round(naarRooster(x)), 0, N - 1), klem(Math.round(naarRooster(z)), 0, N - 1))] < 1.2) continue;   // geen bomen in zee of op het strand
       const nr = zoneOp(x, z), B = BEGROEIING[nr]; if (B.stap !== stap) continue;
       const dichtheid = B.kans * (0.45 + ruis(x / 38 + nr * 7, z / 38) * 1.1);
       if (hash2(gx * 7 + 3, gz * 11 + 5) > dichtheid) continue;
@@ -342,7 +356,7 @@ export function alleStukkenNu(x, z) { bouwBeurt = 0; }
 
 // ------------------------------------------------------------------ bouwstenen voor de kaart
 const plaats = (g, x, y, z, rot = 0, sch = 1) => g.clone().applyMatrix4(m4.compose(p4.set(x, y, z), q4.setFromAxisAngle(OP, rot), s4.setScalar(sch)));
-export function zet(geo, x, z, rot = 0, sch = 1, y) { const h = y ?? hoogte(x, z); bouw(x, z, plaats(geo, x, h, z, rot, sch)); return h; }
+export function zet(geo, x, z, rot = 0, sch = 1, y) { const h = y ?? hoogte(x, z); if (zeeFilter && y === undefined && inZee(x, z)) return h; bouw(x, z, plaats(geo, x, h, z, rot, sch)); return h; }
 // een blok waar je op kunt staan (boven op y), met een rotspunt eronder als het zweeft
 export function platform(x, y, z, w, d, kleur = K.MINT, o = {}) {
   const h = o.h ?? 0.8, delen = [[doos(w, h, d, 0, -h, 0), (t, m, n) => n.y > 0.5 ? kleur : tint(kleur, 0.8)]];

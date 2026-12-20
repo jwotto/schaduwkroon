@@ -39,7 +39,7 @@ function tekenGebouw(id) {
     if (L >= 2) delen.push([cil(0.06, 0.06, 1.6, 5, 0, 2.2 + L * 0.65, 0), 0x6b4a32], [doos(0.7, 0.4, 0.05, 0.38, 3.3 + L * 0.65, 0), g[3]]);
     if (L >= 3) delen.push([doos(0.9, 0.7 + L * 0.2, 0.9, b / 2 + 0.5, 0, 0), 0xeadfc4], [kegel(0.7, 0.6, 4, b / 2 + 0.5, 0.7 + L * 0.2, 0).rotateY(0), g[3]]);
     if (L >= 4) delen.push([doos(0.35, 0.35, 0.05, -b * 0.25, 0.9, b / 2 + 0.03), 0x9fd8ff], [doos(0.35, 0.35, 0.05, b * 0.25, 1.5, b / 2 + 0.03), 0x9fd8ff]);
-    if (L >= 5) delen.push([bol(0.3, 0, 3.9 + L * 0.65, 0), K.ZON]); }
+    if (L >= 5) delen.push([bol(0.3, 1, 0, 3.9 + L * 0.65, 0), K.ZON]); }
   const m = new THREE.Mesh(vorm(delen), MAT); m.position.set(x, y, z); scene.add(m); bouwsels[id] = m;
 }
 export function bouw(id) {

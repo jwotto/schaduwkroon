@@ -17,6 +17,8 @@ import { eindeExpeditie, doelTekst, expeditie } from './expeditie.js';
 import { ontwerpScherm } from './schermen.js';
 import { stadVoor, richtStadIn } from './stad.js';
 import { richtBouwIn } from './stadbouw.js';
+import { zetSchildpad, werkSchildpad, stadKleur } from './schildpad.js';
+import { zetZeeFilter } from './wereld.js';
 import { ding, MODEL } from './kaart.js';
 import { maakItem, maakUniek, MAX_LEVEL } from './data.js';
 
@@ -59,7 +61,8 @@ async function opstarten() {
 }
 function begin(nieuw) {
   sluit(true); document.body.classList.remove('opstart'); G.modus = 'spel'; gestart = true;
-  maakSpeler(); richtIn(Q); initPlekken(); stadVoor(); maakNpcs(); richtQuestsIn(); zetGrijs(); richtStadIn(); richtBouwIn();
+  if (zetSchildpad()) maakKaartBeeld();   // eerst het eiland op maat, dan pas inrichten: wat in zee zou staan komt er niet
+  zetZeeFilter(S.v >= 2); maakSpeler(); richtIn(Q); initPlekken(); stadVoor(); maakNpcs(); richtQuestsIn(); zetZeeFilter(false); zetGrijs(); stadKleur(); richtStadIn(); richtBouwIn();
   zetPlekkenStand(S.terug); zetVoorBewaar(() => { S.terug = plekkenStand(); });
   if (S.rustKerker) { G.kerker = null; S.rustKerker = null; }
   if (S.run) { S.voorraad ||= {}; for (const [n, a] of Object.entries(S.run.buit || {})) S.voorraad[n] = Math.max(0, (S.voorraad[n] || 0) - Math.ceil(a / 2)); S.run = null; S.missieZaad = (S.missieZaad || 1) + 1; setTimeout(() => stuur('melding', 'Je expeditie is afgebroken. De helft van wat je vond is kwijt.'), 2500); }   // het spel ging dicht midden in een expeditie
@@ -108,6 +111,8 @@ op('level', L => { if (L === 2) setTimeout(() => tip('boom', 'VAARDIGHEIDSPUNT',
 op('gedood', (soort, v) => { if (!v.def.pop && !v.def.dier) setTimeout(() => tip('kop', 'TIP', 'Een schot op het hoofd doet veel meer schade.'), 2500); });
 op('reis', v => { zetSpeler(v.x + 2, v.z + 2); G.botto.pos.copy(G.speler.pos); S.rust = v.id; sfx('teleport'); stoot(G.speler.pos, 20, [K.ZON, K.CREAM], 5, 6); wisVijanden(); banier(v.naam, ZONES[zoneOp(v.x, v.z)].naam, 2.2); });
 op('kerkerUit', () => { zoneNu = -1; });
+const groeiEiland = () => setTimeout(() => { if (!G.kerker && zetSchildpad(true)) maakKaartBeeld(); stadKleur(); }, 400);
+op('stats', groeiEiland); op('expeditieEinde', groeiEiland);
 op('kerkerIn', (naam, k) => { if (naam === 'expeditie') k.doelTekst = doelTekst; });
 op('uitleg', (groot, f) => banier(groot, f(a => knopNaam(a) || '(geen knop)'), 6));
 op('oefen', () => { if (G.kerker === 'oefen') uitKerker(); else if (G.kerker) stuur('melding', 'Eerst de kerker uit'); else { inKerker('oefen'); if (!heeftTouch) vraagVast(); } });
@@ -140,6 +145,7 @@ function lus() {
   if (!G.pauze) tik(dt);
   else werkEffecten(0);
   for (let i = schichten.length - 1; i >= 0; i--) { schichten[i][1] -= dt; if (schichten[i][1] <= 0) { scene.remove(schichten[i][0]); schichten[i][0].geometry.dispose(); schichten.splice(i, 1); } }
+  werkSchildpad(nu / 1000);
   werkWereld(camera.position, sp.pos, dt, G.tijd, G.kerker ? kerkers[G.kerker].lucht : null);
   renderer.render(scene, camera);
   werkHud(dt, prompt); wisKijk();

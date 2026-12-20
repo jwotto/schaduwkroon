@@ -548,7 +548,7 @@ function werkSpeler(dt) {
     const h = hoogte(nx, nz);
     if (h > sp.pos.y + 0.12 && (h - hoogte(sp.pos.x, sp.pos.z)) / Math.max(0.02, Math.hypot(nx - sp.pos.x, nz - sp.pos.z)) > 1.45 && steilheid(nx, nz) > 1.15) return false;
     if (kust(nx, nz) > 1.2) return false;
-    if (S.v >= 2) { const d1 = Math.hypot(nx - P.dorp[0], nz - P.dorp[1]); if (d1 > STADRAND && d1 > Math.hypot(sp.pos.x - P.dorp[0], sp.pos.z - P.dorp[1])) { if (G.tijd > gateT) { gateT = G.tijd + 5; stuur('stadsrand'); } return false; } return true; }
+    if (S.v >= 2) { const hn = hoogte(nx, nz); if (hn < 0.25 && hn < hoogte(sp.pos.x, sp.pos.z)) { if (G.tijd > gateT) { gateT = G.tijd + 6; stuur('stadsrand'); } return false; } return true; }   // Bottopia is een eiland: het water in ga je niet
     const zn = zoneOp(nx, nz); if (zn > S.scherven && zn > zoneOp(sp.pos.x, sp.pos.z)) { if (G.tijd > gateT) { gateT = G.tijd + 4; stuur('grens', zn); } return false; }
     return true;
   };

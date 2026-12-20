@@ -33,6 +33,14 @@ export function stadVoor() {
     if (THUIS.has(id)) continue;
     if (plek[id]) { def.p = plek[id]; def.als = () => !!S.stad.bewoners[id]; } else def.als = () => false;
   }
+  // iedereen een eigen lijf, kop en iets in de hand
+  const UITERLIJK = { jaimy: { ding: 'hamer', breed: 1.12, wangen: true }, trainer: { neus: 1.3, lang: 1.08, breed: 0.9 }, wachter: { buik: 1.15, breed: 1.2, neus: 1.4, ding: 'vlag', dingKleur: '#0061e0' }, burgemeester: { hoed: 'hoge', hoedKleur: '#fff069', buik: 1.25, bril: true },
+    pien: { lang: 0.72, breed: 0.85, hoed: 'bloem', wangen: true, ding: 'kip' }, smid: { ding: 'hamer', buik: 1.2, lang: 1.1 }, oma: { bril: true, ding: 'mand', lang: 0.84, breed: 1.1, wangen: true }, boer: { hoed: 'strohoed', ding: 'hooivork', lang: 1.12, breed: 0.92, neus: 1.3 },
+    mo1: { hoed: 'tulband', hoedKleur: '#ff5757', ding: 'zak', breed: 1.1 }, wilma: { hoed: 'koksmuts', ding: 'pollepel', buik: 1.3, breed: 1.25, wangen: true }, borin: { lang: 0.74, breed: 1.4, ding: 'houweel', neus: 1.6, hoed: 'muts', hoedKleur: '#0061e0' }, pimpel: { bril: true, ding: 'boek', lang: 1.14, breed: 0.8, neus: 1.2 },
+    kai: { lang: 1.05, breed: 0.85, hoed: 'muts', hoedKleur: '#38c789' }, zafira: { lang: 1.15, breed: 1.05, ding: 'vlag', dingKleur: '#ff5757' }, finn: { lang: 0.95, breed: 0.82, hoed: 'bloem', hoedKleur: '#fff069', neus: 1.2 }, stina: { hoed: 'strohoed', ding: 'bezem', wangen: true }, abel: { bril: true, ding: 'houweel', hoed: 'strohoed', lang: 0.92 },
+    layla: { hoed: 'tulband', hoedKleur: '#f9b3d5', ding: 'mand', lang: 1.04 }, daan: { lang: 1.2, breed: 1.15, neus: 1.2 }, otto: { lang: 0.86, breed: 1.05, bril: true, ding: 'boek', dingKleur: '#ff5757', neus: 1.5 }, bard: { ding: 'luit', hoed: 'muts', hoedKleur: '#f9b3d5', lang: 1.06, breed: 0.85 },
+    brom: { lang: 0.76, breed: 1.45, buik: 1.3, hoed: 'koksmuts', neus: 1.5, wangen: true }, mirte: { lang: 1.1, breed: 0.88, hoed: 'bloem', hoedKleur: '#38c789' }, hilde: { lang: 0.8, breed: 1.35, hoed: 'hoge', hoedKleur: '#0061e0', neus: 1.3 }, noor: { hoed: 'tulband', hoedKleur: '#fff069', ding: 'zak', lang: 1.08 }, vera: { lang: 1.14, breed: 1.05, ding: 'vlag', dingKleur: '#fff069' } };
+  for (const [id, u] of Object.entries(UITERLIJK)) if (NPCS[id]) NPCS[id].look = { ...NPCS[id].look, ...u };
   NPCS.wachter.p = bij(7.5, 10); NPCS.trainer.praat = ['Benen los, hoofd erbij. Wat wil je leren?', 'Een goede sprong begint in je hoofd. En eindigt hopelijk niet op je hoofd.'];
   NPCS.jaimy.praat = ['Welkom in Bottopia. Of wat ervan over is. Breng me hout en steen, dan bouwen we het weer op.', 'Botto, niet aan de blaasbalg zitten.'];
   NPCS.burgemeester.praat = ['Bottopia was ooit de mooiste stad van Aldoria. Nu hebben we vooral een put.', 'Elke bewoner die je terugbrengt is er een. Ik hou de telling bij.'];
@@ -68,4 +76,4 @@ op('bewonerVrij', () => {
   stuur('banier', def.naam.toUpperCase() + ' IS VRIJ', volgende[2], 5.5); sfx('levelOp'); bewaar();
 });
 export const aantalBewoners = () => 5 + Object.keys(S.stad.bewoners).length;
-op('stadsrand', () => stuur('bottoZegt', kies(['Verder is alles grijs en vol monsters. Daarvoor hebben we het missiebord.', 'Niet de stad uit zonder missie. Regels van Wout.', 'Daar begint de schaduw. Ik krijg er roest van.'])));
+op('stadsrand', () => stuur('bottoZegt', kies(['Niet het water in. Ik roest, en de schildpad houdt niet van gespetter.', 'Verder is het alleen maar zee. Voor de rest hebben we het missiebord.', 'Zwemmen? Ik ben van blik. Ik blijf hier.', 'De schildpad zwemt voor ons. Wij hoeven dat niet te doen.'])));
