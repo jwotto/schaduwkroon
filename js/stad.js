@@ -10,13 +10,13 @@ import { sfx } from './geluid.js';
 const D = P.dorp, bij = (dx, dz) => [D[0] + dx, D[1] + dz];
 // de bewoners die je kunt bevrijden, in deze volgorde. [id, plek in de stad, wat het oplevert]
 export const BEWONERS = [
-  ['smid', bij(9.5, 10.5), 'De smederij gaat open: uitrusting kopen en verkopen.'], ['oma', bij(-10.5, 8.5), 'De kruidenkraam gaat open.'], ['boer', bij(-25, 52), 'De boerderij komt weer tot leven.'],
-  ['mo1', bij(12.5, -4), 'Mo zet zijn kraam neer: ringen, rollen en bananen.'], ['wilma', bij(-13, -7), 'De keuken van de herberg gaat open.'], ['borin', bij(-24, -17), 'Borin opent de mijn.'], ['pimpel', bij(19, -10), 'De bibliotheek gaat open.'],
-  ['kai', [P.oefenveld[0] + 5, P.oefenveld[1] + 9], 'Kai helpt Meester Do op het oefenveld.'], ['zafira', bij(1, 26), 'Zafira bouwt een arena.'], ['finn', bij(-5, 25), 'Finn maakt pijlen en praatjes.'], ['stina', bij(25, 14), 'Stina zorgt voor de dieren.'],
-  ['abel', bij(-25, 12), 'Abel graaft de halve stad op.'], ['layla', bij(-16, 15), 'Layla ruikt naar kruiden.'], ['daan', bij(2, -26), 'Daan houdt de wacht. Soort van.'], ['otto', bij(-8, -24), 'Oude Otto mompelt wijsheden.'], ['bard', bij(0, 9), 'Bard Bas zingt. Helaas.'],
-  ['brom', bij(-9, -5), 'Brouwer Brom brouwt.'], ['mirte', bij(27, -4), 'Mirte kent elk bos.'], ['hilde', bij(10, -24), 'Thane Hilde vindt Bottopia "knus".'], ['noor', bij(-27, -4), 'Noor zoekt haar karavaan.'], ['vera', bij(8, 12), 'Kapitein Vera neemt het missiebord over.'],
+  ['smid', bij(9.5, 12), 'De smederij gaat open: uitrusting kopen en verkopen.'], ['oma', bij(-10.5, 9.5), 'De kruidenkraam gaat open.'], ['boer', bij(-25, 52), 'De boerderij komt weer tot leven.'],
+  ['mo1', bij(11.8, -3.6), 'Mo zet zijn kraam neer: ringen, rollen en bananen.'], ['wilma', bij(-13, -6.5), 'De keuken gaat open.'], ['borin', bij(-24.5, -17), 'Borin opent de mijn.'], ['pimpel', bij(19.5, -10.5), 'De bibliotheek gaat open.'],
+  ['kai', [P.oefenveld[0] + 5, P.oefenveld[1] + 9], 'Kai helpt Meester Do op het oefenveld.'], ['zafira', bij(30, -26), 'Zafira droomt van een arena.'], ['finn', bij(27, -17), 'Finn maakt pijlen en praatjes.'], ['stina', bij(12.8, 21.6), 'Stina zorgt voor de dieren in het weitje.'],
+  ['abel', bij(-25, 12), 'Abel graaft de halve stad op.'], ['layla', bij(-16, 15), 'Layla ruikt naar kruiden.'], ['daan', bij(4.8, -32.5), 'Daan houdt de wacht bij de boog.'], ['otto', bij(-7, 7.6), 'Oude Otto zit op het plein na te denken.'], ['bard', bij(1.5, -6.5), 'Bard Bas zingt bij het kampvuur. Helaas.'],
+  ['brom', bij(-11.5, -3.5), 'Brouwer Brom brouwt.'], ['mirte', bij(31, 3), 'Mirte kijkt uit over zee.'], ['hilde', bij(12.5, -24.5), 'Thane Hilde vindt Bottopia "knus".'], ['noor', bij(-28, -1.5), 'Noor stuurt de schildpad. Zegt ze.'], ['vera', bij(2.5, 8.2), 'Kapitein Vera neemt het missiebord over.'],
 ];
-const THUIS = new Set(['jaimy', 'trainer', 'wachter', 'burgemeester', 'pien']);
+const THUIS = new Set(['jaimy', 'trainer', 'wachter', 'burgemeester', 'mees']);
 // bewegingen die je bij Meester Do leert
 export const MOVES = {
   dubbel: ['Dubbele sprong', 'In de lucht nog een keer springen.', 2, { goud: 30, hout: 6 }], muur: ['Muursprong', 'Van muur naar muur omhoog springen. Opent schachten in de kerkers.', 4, { goud: 90, hout: 12, steen: 8 }],
@@ -35,18 +35,14 @@ export function stadVoor() {
   }
   // iedereen een eigen lijf, kop en iets in de hand
   const UITERLIJK = { jaimy: { ding: 'hamer', breed: 1.12, wangen: true }, trainer: { neus: 1.3, lang: 1.08, breed: 0.9 }, wachter: { buik: 1.15, breed: 1.2, neus: 1.4, ding: 'vlag', dingKleur: '#0061e0' }, burgemeester: { hoed: 'hoge', hoedKleur: '#fff069', buik: 1.25, bril: true },
-    pien: { lang: 0.72, breed: 0.85, hoed: 'bloem', wangen: true, ding: 'kip' }, smid: { ding: 'hamer', buik: 1.2, lang: 1.1 }, oma: { bril: true, ding: 'mand', lang: 0.84, breed: 1.1, wangen: true }, boer: { hoed: 'strohoed', ding: 'hooivork', lang: 1.12, breed: 0.92, neus: 1.3 },
+    mees: { lang: 0.7, breed: 0.88, hoed: 'emmer', wangen: true, ding: 'houtzwaard' }, smid: { ding: 'hamer', buik: 1.2, lang: 1.1 }, oma: { bril: true, ding: 'mand', lang: 0.84, breed: 1.1, wangen: true }, boer: { hoed: 'strohoed', ding: 'hooivork', lang: 1.12, breed: 0.92, neus: 1.3 },
     mo1: { hoed: 'tulband', hoedKleur: '#ff5757', ding: 'zak', breed: 1.1 }, wilma: { hoed: 'koksmuts', ding: 'pollepel', buik: 1.3, breed: 1.25, wangen: true }, borin: { lang: 0.74, breed: 1.4, ding: 'houweel', neus: 1.6, hoed: 'muts', hoedKleur: '#0061e0' }, pimpel: { bril: true, ding: 'boek', lang: 1.14, breed: 0.8, neus: 1.2 },
-    kai: { lang: 1.05, breed: 0.85, hoed: 'muts', hoedKleur: '#38c789' }, zafira: { lang: 1.15, breed: 1.05, ding: 'vlag', dingKleur: '#ff5757' }, finn: { lang: 0.95, breed: 0.82, hoed: 'bloem', hoedKleur: '#fff069', neus: 1.2 }, stina: { hoed: 'strohoed', ding: 'bezem', wangen: true }, abel: { bril: true, ding: 'houweel', hoed: 'strohoed', lang: 0.92 },
-    layla: { hoed: 'tulband', hoedKleur: '#f9b3d5', ding: 'mand', lang: 1.04 }, daan: { lang: 1.2, breed: 1.15, neus: 1.2 }, otto: { lang: 0.86, breed: 1.05, bril: true, ding: 'boek', dingKleur: '#ff5757', neus: 1.5 }, bard: { ding: 'luit', hoed: 'muts', hoedKleur: '#f9b3d5', lang: 1.06, breed: 0.85 },
-    brom: { lang: 0.76, breed: 1.45, buik: 1.3, hoed: 'koksmuts', neus: 1.5, wangen: true }, mirte: { lang: 1.1, breed: 0.88, hoed: 'bloem', hoedKleur: '#38c789' }, hilde: { lang: 0.8, breed: 1.35, hoed: 'hoge', hoedKleur: '#0061e0', neus: 1.3 }, noor: { hoed: 'tulband', hoedKleur: '#fff069', ding: 'zak', lang: 1.08 }, vera: { lang: 1.14, breed: 1.05, ding: 'vlag', dingKleur: '#fff069' } };
+    kai: { lang: 1.05, breed: 0.85, haarStijl: 'stekels' }, zafira: { lang: 1.15, breed: 1.05, ding: 'vlag', dingKleur: '#ff5757', haarStijl: 'vlechten' }, finn: { lang: 0.95, breed: 0.82, hoed: 'bloem', hoedKleur: '#fff069', neus: 1.2 }, stina: { hoed: 'strohoed', ding: 'bezem', wangen: true, haarStijl: 'bob' }, abel: { bril: true, ding: 'houweel', hoed: 'strohoed', lang: 0.92 },
+    layla: { hoed: 'tulband', hoedKleur: '#f9b3d5', ding: 'mand', lang: 1.04 }, daan: { lang: 1.2, breed: 1.15, neus: 1.2, haarStijl: 'hanenkam' }, otto: { lang: 0.86, breed: 1.05, bril: true, ding: 'boek', dingKleur: '#ff5757', neus: 1.5 }, bard: { ding: 'luit', hoed: 'muts', hoedKleur: '#f9b3d5', lang: 1.06, breed: 0.85 },
+    brom: { lang: 0.76, breed: 1.45, buik: 1.3, neus: 1.5, wangen: true, ding: 'kroes', haarStijl: 'krullen' }, mirte: { lang: 1.1, breed: 0.88, hoed: 'bloem', hoedKleur: '#38c789', ding: 'kijker', haarStijl: 'vlechten' }, hilde: { lang: 0.8, breed: 1.35, hoed: 'hoge', hoedKleur: '#0061e0', neus: 1.3 }, noor: { hoed: 'tulband', hoedKleur: '#fff069', ding: 'zak', lang: 1.08 }, vera: { lang: 1.14, breed: 1.05, ding: 'vlag', dingKleur: '#fff069' } };
   for (const [id, u] of Object.entries(UITERLIJK)) if (NPCS[id]) NPCS[id].look = { ...NPCS[id].look, ...u };
   { const v = vlotPlek('boerderij'); NPCS.boer.p = [v.x - 5, v.z - v.d / 2 + 2.5]; NPCS.boer.y = v.y; }   // Boer Teun staat op zijn vlot
-  NPCS.wachter.p = bij(7.5, 10); NPCS.trainer.praat = ['Benen los, hoofd erbij. Wat wil je leren?', 'Een goede sprong begint in je hoofd. En eindigt hopelijk niet op je hoofd.'];
-  NPCS.jaimy.praat = ['Welkom in Bottopia. Of wat ervan over is. Breng me hout en steen, dan bouwen we het weer op.', 'Botto, niet aan de blaasbalg zitten.'];
-  NPCS.burgemeester.praat = ['Bottopia was ooit de mooiste stad van de zee. Nu hebben we vooral een put.', 'Elke bewoner die je terugbrengt is er een. Ik hou de telling bij.'];
-  NPCS.wachter.praat = ['Het missiebord hangt hier. Ik lees ze niet, ik hang ze alleen op.', 'Als je neergaat, sleept Botto je terug. Ik help met kijken.'];
-  NPCS.pien.praat = ['Botto woonde hier vroeger! Hij weet het alleen niet meer.', 'Kun jij al een salto? Ik wel. Bijna.', 'De monsters hebben mijn pop niet. Die heb ik zelf verstopt.'];
+  NPCS.wachter.p = bij(7.6, 10.2); NPCS.burgemeester.p = bij(-10.5, -11.8); NPCS.jaimy.p = bij(-3.5, -13); NPCS.mees.p = bij(-3.5, 5.5);
 }
 export function richtStadIn() {
   ding({ id: 'missiebord', x: D[0] + 5, z: D[1] + 9, model: MODEL.bord, tekst: 'Bekijk het missiebord', r: 3.4, schaal: 1.6, bots: 0.8, als: () => !G.kerker, doe: () => stuur('missiebord') });
