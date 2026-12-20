@@ -55,7 +55,7 @@ export function praatMet(n) {
 }
 
 // ------------------------------------------------------------------ dorpelingen in de wereld
-const NPC_GROOT = 1.4;
+const NPC_GROOT = 1;   // dorpelingen zijn even groot als jij (met eigen lengte per persoon)
 export function maakNpcs() {
   for (const [id, def] of Object.entries(NPCS)) {
     const look = def.look, pl = maakPlaatje(256, 320, 2.32 * (look.lang || 1) * NPC_GROOT, 2.9 * NPC_GROOT, 300);

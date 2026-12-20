@@ -31,7 +31,7 @@ function nood(g, soort) {   // staat het plaatje er nog niet: een bolletje met o
 
 // ------------------------------------------------------------------ een vijand maken en weghalen
 export function maakVijand(soort, x, z, lvl, o = {}) {
-  const def = VIJAND[soort], m = MONSTERS[def.plaatje || soort] || { b: def.hoog * 1.1, h: def.hoog * 1.1 }, schaal = o.schaal || def.schaal || 1;
+  const def = VIJAND[soort], m = MONSTERS[def.plaatje || soort] || { b: def.hoog * 1.1, h: def.hoog * 1.1 }, schaal = (o.schaal || def.schaal || 1) * (def.dier || def.pop || def.baas ? 1 : 1.5);   // monsters zijn flink groter getekend, zodat ze indruk maken
   const v = { soort, plaatje: def.plaatje || soort, def, lvl, schaal, pos: v3(x, 0, z), thuis: [x, z], richting: rnd(TAU), staat: 'rust', t: rnd(3), cd: {}, pijnT: 0, bevroren: 0, verdoofd: 0, traag: 0, merk: 0,
     loop: rnd(1), duwX: 0, duwZ: 0, fase: 0, popT: 0, ...o };
   v.maxHp = v.hp = Math.round(vijandLeven(lvl) * def.hp * (o.hpF || 1));
