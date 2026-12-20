@@ -2,15 +2,16 @@
 import { KLASSEN, BOOM, SLOTS, xpNodig, zetItemNr, maakItem, MAX_LEVEL } from './data.js';
 import { stuur } from './basis.js';
 
-const SLEUTEL = 'schaduwkroon-spel-1';
+const SLEUTEL = 'bottopia-spel-2';
 export const G = {
   tijd: 0, modus: 'start', pauze: false, speler: null, botto: null, vijanden: [], npcs: [], dingen: [],
   cam: { yaw: 0, pitch: 0.28, afstand: 7.5, zoom: 0 }, richt: { punt: null, vijand: null, grond: null }, kerker: null, baas: null,
 };
 export let S = null;
-export function nieuwSpel(klasse) {
+export function nieuwSpel(o = {}) {
+  const klasse = 'avonturier';
   S = {
-    v: 1, klasse, level: 1, xp: 0, goud: 15, tas: [], aan: {}, talenten: {}, punten: 0, quests: {}, vlaggen: {}, scherven: 0,
+    v: 2, naam: o.naam || 'Jantje Willie', look: o.look || null, moves: {}, voorraad: {}, vrij: { 0: 1 }, missieZaad: 1, stad: { gebouwen: {}, bewoners: {} }, run: null, klasse, level: 1, xp: 0, goud: 15, tas: [], aan: {}, talenten: {}, punten: 0, quests: {}, vlaggen: {}, scherven: 0,
     boek: {}, kop: 0, pos: null, rust: 'dorp', bottoStand: 'gewoon', bottoVolg: true, speeltijd: 0, paard: false, gedood: 0, kisten: {}, winkel: {},
   };
   S.aan.wapen = maakItem('wapen', 1, 0, klasse);
@@ -27,8 +28,8 @@ export function bewaar() {
 export function laad() {
   try {
     const d = JSON.parse(localStorage.getItem(SLEUTEL));
-    if (!d || d.v !== 1 || !KLASSEN[d.klasse]) return null;
-    S = d; S.boek ||= {}; S.kop ||= 0;
+    if (!d || d.v !== 2 || !KLASSEN[d.klasse]) return null;
+    S = d; S.boek ||= {}; S.kop ||= 0; S.moves ||= {}; S.voorraad ||= {}; S.vrij ||= { 0: 1 }; S.stad ||= { gebouwen: {}, bewoners: {} };
     let hoogste = 0; for (const it of [...S.tas, ...Object.values(S.aan)]) if (it && it.id) hoogste = Math.max(hoogste, it.id);
     zetItemNr(hoogste + 1);
     return S;
@@ -51,9 +52,11 @@ export const T = id => (S && S.talenten[id]) || 0;
 // zegens: tijdelijke krachten die alleen tijdens deze expeditie gelden
 export const Z = id => (S && S.run && S.run.zegens[id]) || 0;
 // grondstoffen (hout, steen, ijzer…): geen plek in je tas, gewoon een voorraad
+// op welk level krijg je een kracht (slot 0 tot 3) of je ultieme kracht (slot 4)? Dat verschilt per klasse
+export const vLevel = slot => { const kl = KLASSEN[S.klasse]; return slot === 4 ? (kl.ultLevel ?? 22) : (kl.vLevels || [10, 12, 15, 18])[slot]; };
 export function krijgStof(naam, n = 1) { S.voorraad ||= {}; S.voorraad[naam] = (S.voorraad[naam] || 0) + n; if (S.run) S.run.buit[naam] = (S.run.buit[naam] || 0) + n; }
 export const stof = naam => (S.voorraad && S.voorraad[naam]) || 0;
-export function puntenInTak(tak) { let n = 0; for (const k of BOOM[S.klasse]) if (k.tak === tak) n += T(k.id); return n; }
+export function puntenInTak(tak) { if (!BOOM[S.klasse]) return 0; let n = 0; for (const k of BOOM[S.klasse]) if (k.tak === tak) n += T(k.id); return n; }
 export const RIJ_EIS = [0, 3, 5, 7, 9];   // zoveel punten in de tak heb je nodig voor rij 1 tot en met 5
 export function kanTalent(k) { return S.punten > 0 && T(k.id) < k.max && puntenInTak(k.tak) >= RIJ_EIS[k.rij]; }
 export function kiesTalent(k) { if (!kanTalent(k)) return false; S.talenten[k.id] = T(k.id) + 1; S.punten--; stuur('stats'); return true; }
@@ -64,21 +67,21 @@ export function stats() {
   const kl = KLASSEN[S.klasse], L = S.level, g = { aanval: 0, leven: 0, pantser: 0, krit: 0, haast: 0 }, effecten = {};
   for (const s of SLOTS) { const it = S.aan[s]; if (!it) continue; for (const [k, v] of Object.entries(it.st)) g[k] += v; if (it.effect) effecten[it.effect] = true; }
   if (S.run) for (const k of ['brand', 'gif', 'roof', 'licht', 'doorn', 'web', 'driesprong']) if (S.run.zegens[k]) effecten[k] = true;
-  const levenT = 1 + 0.05 * T('j_leven') + 0.06 * T('k_leven') + 0.06 * T('m_leven');
+  const levenT = 1 + 0.05 * T('j_leven') + 0.06 * T('k_leven') + 0.06 * T('m_leven') + 0.05 * T('a_leven');
   return {
     maxLeven: Math.round(((90 + 22 * L) * kl.levenF + g.leven) * levenT * (1 + 0.2 * Z('leven'))),
     aanval: 10 + 4 * L + g.aanval,
     pantser: Math.round(g.pantser * kl.pantserF * (1 + 0.08 * T('k_pantser'))),
     krit: 10 * Z('krit') + 5 + g.krit + 4 * (T('j_krit') + T('k_krit') + T('m_krit')) + kopRang(),
     haast: g.haast / 100 + 0.12 * Z('haast'),
-    snelheid: 0.08 * Z('snel') + 1 + 0.03 * (T('j_voet') + T('k_voet') + T('m_voet')) + (effecten.snel ? 0.08 : 0),
+    snelheid: 0.03 * T('a_voet') + 0.08 * Z('snel') + 1 + 0.03 * (T('j_voet') + T('k_voet') + T('m_voet')) + (effecten.snel ? 0.08 : 0),
     schade: (1 + 0.05 * T('k_schade')) * (1 + 0.15 * Z('schade')),
     effecten,
   };
 }
 export function krijgXp(n) {
   if (S.level >= MAX_LEVEL) return;
-  S.xp += Math.round(n);
+  S.xp += Math.round(n * (1 + 0.05 * T('a_xp')));
   while (S.level < MAX_LEVEL && S.xp >= xpNodig(S.level)) { S.xp -= xpNodig(S.level); S.level++; S.punten++; stuur('level', S.level); }
   if (S.level >= MAX_LEVEL) S.xp = 0;
   stuur('xp');

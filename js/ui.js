@@ -6,7 +6,9 @@ import { ZONES, WERELD, P, WEGEN } from './plekken.js';
 import { boekRang, BOEK_TRAP, KOP_TRAP, kopRang, RIJ_EIS, heeftVorige, haalVorigeTerug } from './staat.js';
 import { G, S, T, stats, bewaar, kanTalent, kiesTalent, wisTalenten, puntenInTak, trekAan, uitTas, inTas, isBeter, score, TAS_MAX, instel, bewaarInstel, telSpul } from './staat.js';
 import { VIJAND } from './data.js';
-import { KLASSEN, VAARDIG, BOOM, V_LEVELS, ULT_LEVEL, SLOTS, SLOT_NAAM, ZELDZAAM, SPUL, xpNodig, maakItem, MAX_LEVEL } from './data.js';
+import { ALGEMEEN_TAKKEN } from './data.js';
+import { vLevel } from './staat.js';
+import { KLASSEN, VAARDIG, BOOM, SLOTS, SLOT_NAAM, ZELDZAAM, SPUL, xpNodig, maakItem, MAX_LEVEL } from './data.js';
 import { I, pad, laatLos, vraagVast, heeftTouch, tik, ACTIES, TOETS_ACTIES, PAD_INDELING, padKnoppen, toetsen, zetKnop, zetIndeling, knopNaam, vangKnop, stopVang, vangt } from './invoer.js';
 import { tekenMens, tekenBotto, JAN } from './poppetjes.js';
 import { uiterlijk, vaardigheidKlaar, buff, genees } from './spel.js';
@@ -134,7 +136,7 @@ function gebruikSpul(it) {
 
 // ------------------------------------------------------------------ vaardighedenboom
 function boomScherm(gekozen) {
-  const kl = KLASSEN[S.klasse], k = kaartEl('breed'), takken = [...kl.takken, 'Botto'];
+  const kl = KLASSEN[S.klasse], k = kaartEl('breed'), takken = [...kl.takken, 'Botto', ...ALGEMEEN_TAKKEN];
   k.innerHTML = `<h1>VAARDIGHEDEN</h1><div class="rij" style="justify-content:space-between;margin-bottom:0.5rem"><b>${kl.naam}, level ${S.level}</b><b style="color:${S.punten ? 'var(--koraal)' : 'inherit'}">Punten over: ${S.punten}</b></div><div class="boom"></div><div class="info" id="info"></div>
     <h2>Je krachten</h2><div class="toetsen" id="krachten"></div>`;
   toon('boom', k);
@@ -142,11 +144,11 @@ function boomScherm(gekozen) {
   const kies = t => { gekozen = t; const r = T(t.id), kan = kanTalent(t), eis = RIJ_EIS[t.rij] - puntenInTak(t.tak);
     info.innerHTML = `<b>${t.naam}</b> <small>rang ${r}/${t.max}</small><p>${t.tekst}</p>${eis > 0 ? `<p class="min">Nog ${eis} punt${eis > 1 ? 'en' : ''} in ${takken[t.tak]} nodig.</p>` : ''}<div class="rij"></div>`;
     if (r < t.max) { const b = el('button', 'knop mini blauw', 'Leren (1 punt)'); b.disabled = !kan; b.onclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); boomScherm(t); } }; info.querySelector('.rij').appendChild(b); } };
-  takken.forEach((naam, tak) => { const d = el('div', 'tak', `<h2>${naam}<small>${puntenInTak(tak)} punten</small></h2>`);
+  takken.forEach((naam, tak) => { if (!naam) return; const d = el('div', 'tak', `<h2>${naam}<small>${puntenInTak(tak)} punten</small></h2>`);
     for (let rij = 0; rij < 5; rij++) { const r = el('div', 'trij'); for (const t of BOOM[S.klasse].filter(x => x.tak === tak && x.rij === rij)) { const rang = T(t.id), b = el('button', 'tn ' + (rang >= t.max ? 'vol' : rang ? 'heeft' : puntenInTak(tak) < RIJ_EIS[rij] ? 'dicht' : '') + (kanTalent(t) ? ' kan' : ''), svg(talentIcoon(t.id)) + `<em>${rang}/${t.max}</em>`); b.title = t.naam; b.onclick = () => { boom.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); b.classList.add('gekozen'); kies(t); }; b.ondblclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); boomScherm(t); } }; r.appendChild(b); } d.appendChild(r); }
     boom.appendChild(d); });
   const kr = k.querySelector('#krachten'), rij = (toets, naam, lvl) => { const v = VAARDIG[naam]; kr.innerHTML += `<b>${toets} · ${v.naam}${lvl && S.level < lvl ? ` (level ${lvl})` : ''}</b><span>${v.tekst}</span>`; };
-  rij(knopNaam('vuur'), kl.basis); rij(knopNaam('vuur2'), kl.tweede); rij(knopNaam('speciaal'), kl.speciaal); kl.v.forEach((n, i) => rij(knopNaam('v' + (i + 1)), n, V_LEVELS[i])); rij(knopNaam('ult'), kl.ult, ULT_LEVEL);
+  rij(knopNaam('vuur'), kl.basis); rij(knopNaam('vuur2'), kl.tweede); rij(knopNaam('speciaal'), kl.speciaal); kl.v.forEach((n, i) => rij(knopNaam('v' + (i + 1)), n, vLevel(i))); rij(knopNaam('ult'), kl.ult, vLevel(4) < 9999 ? vLevel(4) : 0);
   // jagersboek: blijvende bonussen
   const soorten = Object.entries(S.boek).filter(([s]) => VIJAND[s]).sort((a, b) => b[1] - a[1]);
   const jb = el('div', '', `<h2>Jagersboek</h2><p>Hoe meer je van een soort verslaat, hoe meer schade je ertegen doet (10, 25 en 50 stuks, telkens 3%). Kopschoten ${S.kop}, dat geeft ${kopRang()}% kritiek${kopRang() < KOP_TRAP.length ? ' (volgende bij ' + KOP_TRAP[kopRang()] + ')' : ''}.</p><div class="boek">${soorten.map(([s, n]) => `<span class="r${boekRang(s)}"><b>${VIJAND[s].naam}</b> ${n}${boekRang(s) < 3 ? '/' + BOEK_TRAP[boekRang(s)] : ''} · +${boekRang(s) * 3}%</span>`).join('') || '<span>Nog leeg. Ga op jacht.</span>'}</div>`);
@@ -272,7 +274,7 @@ op('trainer', wat => {
 // ------------------------------------------------------------------ start, klasse kiezen, verhaal, neer, einde, instellingen
 const LOOKS = { jager: { ...JAN, wapen: 'boog', koker: '#8a5a3c', helm: 'kap', helmKleur: '#2f6b4f', cape: '#2f6b4f', shirt: '#3d8a5f', shirt2: '#e8c66a' }, krijger: { ...JAN, wapen: 'zwaard', schild: '#0061e0', helm: 'hoorn', helmKleur: '#8d93a6', shirt: '#8d93a6', shirt2: '#c9d2e3', schouder: '#c9d2e3', schouderStijl: 'rand', broek: '#4a4f7a' }, magier: { ...JAN, wapen: 'staf', helm: 'punthoed', helmKleur: '#5b3797', shirt: '#5b3797', shirt2: '#f9b3d5', broek: '#5b3797', cape: '#7a4fc4', wapenGloed: '#f9b3d5' } };
 export function startScherm(heeft, f) {
-  const k = el('div', 'startinhoud', `<h1 class="titel">BOTTOPIA</h1><p class="ondertitel">Een avontuur van Jantje Willie en Botto</p><div class="helden"><canvas id="sJan" width="256" height="320"></canvas><canvas id="sBotto" width="320" height="320" style="aspect-ratio:1;height:auto"></canvas></div><div class="rij"></div>`);
+  const k = el('div', 'startinhoud', `<h1 class="titel">BOTTOPIA</h1><p class="ondertitel">Bouw de stad van Botto weer op</p><div class="helden"><canvas id="sJan" width="256" height="320"></canvas><canvas id="sBotto" width="320" height="320" style="aspect-ratio:1;height:auto"></canvas></div><div class="rij"></div>`);
   toon('start', k, { vol: true, vast: true }); G.pauze = true;
   tekenPop(k.querySelector('#sJan'), LOOKS.jager, { juich: 1, adem: 0.1 }); { const g = k.querySelector('#sBotto').getContext('2d'); tekenBotto(g, { loop: -1, adem: 0.3, blij: true, tover: 0.5, lw: 6 }); }
   const rij = k.querySelector('.rij');
@@ -282,13 +284,13 @@ export function startScherm(heeft, f) {
   const inst = el('button', 'knop twee icoonknop', svg('tandwiel')); inst.title = 'Besturing en instellingen'; inst.setAttribute('aria-label', 'Besturing en instellingen'); inst.onclick = () => instelScherm(() => startScherm(heeft, f)); rij.appendChild(inst);
 }
 export function klasseScherm(wissel, f) {
-  const k = kaartEl('', `<h1>${wissel ? 'EEN ANDERE KLASSE' : 'WIE BEN JIJ?'}</h1><p>${wissel ? 'Je houdt je level en je spullen. Je wapens worden omgesmeed en je vaardigheidspunten krijg je terug.' : 'Kies hoe Jantje Willie vecht. Je kunt later altijd wisselen bij Meester Do.'}</p><div class="klassen"></div>`);
+  const k = kaartEl('', `<h1>${wissel ? (S.klasse === 'avonturier' ? 'WAT WORD JE?' : 'EEN ANDERE KLASSE') : 'WIE BEN JIJ?'}</h1><p>${wissel ? 'Je houdt je level en je spullen. Je wapens worden omgesmeed en je vaardigheidspunten krijg je terug. Je nieuwe krachten komen op level 10, 12, 15 en 18, je ultieme kracht op 22.' : 'Kies hoe Jantje Willie vecht. Je kunt later altijd wisselen bij Meester Do.'}</p><div class="klassen"></div>`);
   toon('klasse', k, { vast: !wissel }); const kg = k.querySelector('.klassen');
-  for (const [id, kl] of Object.entries(KLASSEN)) { const b = el('button', 'klas', `<canvas width="256" height="320"></canvas><div><b>${kl.naam}</b><small>${kl.kort}</small></div>`); if (id === 'jager') b.dataset.eerst = 1;
+  for (const [id, kl] of Object.entries(KLASSEN)) { if (id === 'avonturier') continue; const b = el('button', 'klas', `<canvas width="256" height="320"></canvas><div><b>${kl.naam}</b><small>${kl.kort}</small></div>`); if (id === 'jager') b.dataset.eerst = 1;
     b.onclick = () => { if (wissel) { if (id === S.klasse) return sluit(); S.klasse = id; for (const it of [...S.tas, ...Object.values(S.aan)]) if (it && it.slot === 'wapen') { const nieuw = maakItem('wapen', it.ilvl, it.z, id, { tier: it.tier }); if (!it.effect) it.naam = nieuw.naam; } wisTalenten(); G.speler.bron = id === 'krijger' ? 0 : 100; stuur('uiterlijk'); stuur('klasse'); bewaar(); sluit(); stuur('melding', 'Je bent nu ' + kl.naam); } else f(id); }; kg.appendChild(b); tekenPop(b.querySelector('canvas'), LOOKS[id]); }
 }
 export function verhaalScherm(f) {
-  const blz = [['Lang geleden hield de Zonnekroon het duister buiten Aldoria. Tot de Schaduwkoning Morvath hem in vijf scherven sloeg.', 'kroon'], ['Zijn handlangers namen elk een scherf mee. Sindsdien is het land grauw en trekken goblins, orks en ondoden rond.', 'zwaard'], ['En dan vallen er op een dag twee vreemdelingen uit de lucht, midden in het dorp Eikenrode. Jantje Willie, met een boog die hij nog nooit heeft vastgehad. En Botto, een robot die ineens priester blijkt te zijn. Ze hebben geen idee hoe ze hier komen, of hoe deze wereld werkt.', 'robot']];
+  const blz = [['Bottopia was de vrolijkste stad van Aldoria. Gebouwd door een robot die Botto heette, en door iedereen die hij onderweg had opgepikt.', 'robot'], ['Tot de Schaduwkoning Morvath de Zonnekroon in vijf scherven sloeg. Het land werd grauw, de bewoners werden meegenomen en van Bottopia bleef een put en een paar scheve huizen over.', 'kroon'], [`Botto zelf raakte zijn geheugen kwijt. En dan val jij, ${S.naam}, op een dag zomaar uit de lucht. Midden in zijn stad. Met een zwaard dat je nog nooit hebt vastgehad.`, 'zwaard'], ['Het plan: expedities de kerkers in, bewoners terughalen, de stad opbouwen en de scherven terugvinden. Botto gaat mee. Hij weet alleen niet meer hoe iets werkt.', 'ster']];
   let nr = 0; const k = kaartEl('smal verhaal'); toon('verhaal', k, { vast: true });
   const teken = () => { k.innerHTML = `<div style="display:flex;justify-content:center;margin-bottom:0.5rem"><div style="width:5rem;height:5rem;background:var(--zon);border:4px solid var(--ink);border-radius:1.2rem;box-shadow:4px 4px 0 var(--ink);padding:0.6rem;box-sizing:border-box">${svg(blz[nr][1])}</div></div><p>${blz[nr][0]}</p><div class="rij" style="margin-top:0.8rem"><button class="knop" data-eerst>${nr < blz.length - 1 ? 'Verder' : 'Op avontuur!'}</button></div>`;
     k.querySelector('.knop').onclick = () => { sfx('klik'); if (++nr >= blz.length) { sluit(true); f(); } else teken(); }; if (I.soort === 'pad') k.querySelector('.knop').focus(); };
@@ -349,7 +351,7 @@ export function bouwHud() {
   const mk = $('menuknoppen'); mk.innerHTML = '';
   for (const [id, icoon, titel, f] of [['tas', 'tas', 'Tas (Tab)', () => tasScherm()], ['boom', 'boom', 'Vaardigheden (K)', () => boomScherm()], ['quests', 'quest', 'Quests (L)', questScherm], ['kaart', 'kaart', 'Kaart (M)', kaartScherm], ['praat', 'praat', 'Praat met Botto (Enter)', () => chatOpen()], ['instel', 'tandwiel', 'Instellingen (Esc)', () => instelScherm()]]) { const b = el('button', 'mk', svg(icoon)); b.id = 'mk_' + id; b.title = titel; b.setAttribute('aria-label', titel); b.onclick = e => { e.stopPropagation(); if (open === id) sluit(); else f(); }; mk.appendChild(b); }
   $('kaartje').onclick = kaartScherm; $('prompt').onclick = () => tik('gebruik'); $('bottoFrame').style.pointerEvents = 'auto'; $('bottoFrame').onclick = wisselStand;
-  $('bronBalk').style.background = $('bronBalk2').style.background = kl.bronKleur; tekenKoppen();
+  $('bronBalk').style.background = $('bronBalk2').style.background = kl.bronKleur; tekenKoppen(); { const nm = document.querySelector('#spelerFrame .naamregel b'); if (nm) nm.textContent = S.naam || 'Jantje Willie'; }
 }
 function tekenKoppen() { tekenKop($('kopJan'), uiterlijk()); tekenKop($('kopBotto'), null, true); }
 op('uiterlijk', () => setTimeout(tekenKoppen, 0)); op('klasse', () => bouwHud());
@@ -369,7 +371,7 @@ function chatDicht() { $('chatvorm').classList.add('verborgen'); $('chatin').blu
 let meldT = 0; op('melding', t => { const m = $('melding'); m.textContent = t; m.classList.add('aan'); meldT = G.tijd + 2 + t.length * 0.03; });
 let banT = 0; const banRij = [];
 export function banier(groot, klein, duur = 3.2) { banRij.push([groot, klein || '', duur]); }
-op('level', L => { banier('LEVEL ' + L, 'Je hebt een vaardigheidspunt erbij. Druk op K.'); sfx('levelOp'); const kl = KLASSEN[S.klasse], i = V_LEVELS.indexOf(L); if (i >= 0) banier('NIEUWE KRACHT', VAARDIG[kl.v[i]].naam + ' (toets ' + 'QRFC'[i] + ')'); if (L === ULT_LEVEL) banier('ULTIEME KRACHT', VAARDIG[kl.ult].naam + ' (toets X)'); });
+op('level', L => { banier('LEVEL ' + L, L === 10 && S.klasse === 'avonturier' ? 'Je mag een klasse kiezen bij Meester Do!' : 'Je hebt een vaardigheidspunt erbij.'); sfx('levelOp'); const kl = KLASSEN[S.klasse], i = [0, 1, 2, 3].find(x => vLevel(x) === L); if (i !== undefined) banier('NIEUWE KRACHT', VAARDIG[kl.v[i]].naam + ' (' + knopNaam('v' + (i + 1)) + ')'); if (L === vLevel(4)) banier('ULTIEME KRACHT', VAARDIG[kl.ult].naam + ' (' + knopNaam('ult') + ')'); });
 op('quest', (q, wat, gekregen) => { if (wat === 'nieuw') banier(q.naam, 'Nieuwe quest', 2.4); else if (wat === 'klaar') stuur('melding', `${q.naam}: klaar! Terug naar ${NPCS[q.inlever || q.gever].naam}`); else if (wat === 'af') { banier('QUEST GEDAAN', q.naam, 2.6); for (const it of gekregen || []) buitRegel(`<b class="z${it.z || 0}">${it.naam}</b>`); } });
 op('questTel', (q, i) => { const dd = q.doel[i], s = S.quests[q.id]; if (dd.t !== 'item') stuur('melding', `${dd.tekst}${dd.n > 1 ? ` ${s.d[i]}/${dd.n}` : ''}`); });
 op('scherf', n => { banier('DE KLEUR KEERT TERUG', ZONES[n - 1].naam + ' is bevrijd. Scherf ' + n + ' van 5.', 5); });
@@ -409,7 +411,7 @@ export function werkHud(dt, prompt) {
     const n = S.run ? S.run.drank : ['drank1', 'drank2', 'drank3'].reduce((a, d) => a + telSpul(d), 0); for (const id of ['drankN', 'drankN2']) if ($(id)) $(id).textContent = n;
     $('mk_boom')?.classList.toggle('let', S.punten > 0);
     const bf = []; for (const [k, v] of Object.entries(sp.buffs)) if (v.t > 0) bf.push(`<span>${{ schade: 'schade', taai: 'steenhuid', snel: 'snel', woede: 'woede', laatste: 'verzet' }[k] || k} ${Math.ceil(v.t)}</span>`); if (sp.paard) bf.push('<span>te paard</span>'); if (sp.vast > 0) bf.push('<span style="background:var(--koraal)">vast</span>'); if (sp.gifT > 0) bf.push('<span style="background:#6fd13f">gif</span>'); $('buffs').innerHTML = bf.join('');
-    $('zone').textContent = G.kerker ? (kerkers[G.kerker].doelTekst ? kerkers[G.kerker].doelTekst() : kerkers[G.kerker].naam) : ZONES[zoneOp(sp.pos.x, sp.pos.z)].naam;
+    $('zone').textContent = G.kerker ? (kerkers[G.kerker].doelTekst ? kerkers[G.kerker].doelTekst() : kerkers[G.kerker].naam) : S.v >= 2 ? 'Bottopia' : ZONES[zoneOp(sp.pos.x, sp.pos.z)].naam;
   }
   // kruisje
   const kr = $('kruis'); kr.classList.toggle('raak', !!G.richt.vijand && !G.richt.vijand.def.dier); kr.classList.toggle('vol', sp.span >= 0.98); $('spanBoog').style.strokeDashoffset = 125.7 * (1 - sp.span);
@@ -494,4 +496,4 @@ export function padMenu(dt) {
   if (m[1] || m[9]) { if (open !== 'start' && open !== 'klasse' && open !== 'verhaal' && open !== 'dood') { if (open === 'dialoog') $('dialoog').querySelector('.dopties .knop:last-child')?.click(); else sluit(); } }
   for (const k in m) delete m[k];
 }
-export { tasScherm, boomScherm, questScherm, kaartScherm, el, svg, toon, kaartEl };
+export { tasScherm, boomScherm, questScherm, kaartScherm, el, svg, toon, kaartEl, tekenPop };

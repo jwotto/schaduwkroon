@@ -2,7 +2,7 @@
 import { K, HEX, rnd, rndInt, kies, klem } from './basis.js';
 import { P } from './plekken.js';
 
-export const MAX_LEVEL = 20;
+export const MAX_LEVEL = 9999;   // geen hoogste level meer
 export const xpNodig = L => Math.round((13 + 2.3 * L) * (12 + 5 * L));
 export const xpVijand = L => 12 + 5 * L;
 export const xpQuest = L => 8 * (12 + 5 * L);
@@ -12,6 +12,12 @@ export const vijandSchade = L => (6 + 4.6 * L) * 1.55;   // vijanden slaan hard:
 // ------------------------------------------------------------------ klassen
 // knoppen: basis = linkermuisknop, speciaal = rechtermuisknop, v1..v4 = Q R F C, ult = X
 export const KLASSEN = {
+  // tot level 10 ben je avonturier: een zwaard, een slinger en van elke klasse een kracht om te proeven
+  avonturier: {
+    naam: 'Avonturier', kort: 'Nog van alles een beetje. Op level 10 kies je bij Meester Do wat je echt wordt.', wapen: 'zwaard', stijl: 'krijger', bron: 'Adem', bronKleur: '#38c789', levenF: 1.1, pantserF: 1.1,
+    basis: 'houw', tweede: 'slinger', speciaal: 'verdedig', v: ['stormloop', 'vriespijl', 'vorstnova', 'strijdkreet'], ult: 'klassekeuze', vLevels: [2, 4, 6, 8], ultLevel: 99999,
+    takken: ['', '', ''],
+  },
   jager: {
     naam: 'Boogschutter', kort: 'Span je boog, richt zelf en schiet van ver. Kopschoten doen extra pijn.', wapen: 'boog', bron: 'Focus', bronKleur: HEX.ZON, levenF: 1, pantserF: 1,
     basis: 'schot', tweede: 'snelschot', speciaal: 'verdedig', v: ['splijtpijl', 'pijlenregen', 'explosiefpijl', 'vriespijl'], ult: 'stormsalvo',
@@ -32,6 +38,8 @@ export const V_LEVELS = [2, 4, 7, 10], ULT_LEVEL = 13;
 
 // vaardigheden: kost = bron, cd = seconden wachten
 export const VAARDIG = {
+  slinger: { naam: 'Slinger', icoon: 'pijl', tekst: 'Een steen uit je slinger. Niet hard, wel ver.' },
+  klassekeuze: { naam: 'Nog geen klasse', icoon: 'ster', tekst: 'Op level 10 kies je bij Meester Do of je boogschutter, zwaardvechter of magiër wordt. Dan krijg je ook een ultieme kracht.' },
   verdedig: { naam: 'Verdedigen', icoon: 'schild', tekst: 'Houd ingedrukt om klappen van voren op te vangen. Elke klap kost verdediging, is die op dan sta je even open. Druk je precies op tijd, dan geef je een tegenstoot: geen schade en de vijand is verdoofd. Met boog en staf zoom je ook in.' },
   snelschot: { naam: 'Snel schot', icoon: 'pijl', tekst: 'Een pijl zonder te spannen. Minder schade, maar meteen. Kost Focus.' },
   zwareklap: { naam: 'Zware klap', icoon: 'zwaard', tekst: 'Een trage, brede klap die veel schade doet en vijanden wegslaat.' },
@@ -321,3 +329,17 @@ export const KAMPEN = [
   ['skelet', P.kerkhof, 22, 8, 17], ['botmagier', P.kerkhof, 20, 4, 17], ['doodsridder', P.wachtpost, 22, 7, 18], ['imp', P.impveld, 22, 9, 18], ['schim', P.schimmenveld, 22, 8, 19],
   ['demon', P.zegel2, 5, 1, 19], ['doodsridder', P.zegel1, 9, 3, 18], ['botmagier', P.zegel3, 9, 3, 19], ['schim', P.luchtbrug, 14, 4, 19], ['imp', [110, -226], 12, 4, 18],
 ];
+
+// ------------------------------------------------------------------ de algemene boom: voor iedereen, ook als je later een klasse kiest (takken 4, 5 en 6)
+export const ALGEMEEN_TAKKEN = ['Lenig', 'Taai', 'Handig'];
+const ALGEMEEN = [
+  t('a_voet', 4, 0, 5, 'Rappe benen', '3% sneller lopen per rang.'), t('a_rol', 4, 1, 3, 'Soepele heupen', 'Ontwijken kan 10% eerder opnieuw per rang.'),
+  t('a_glij', 4, 1, 2, 'Gladde zolen', 'Je glijdt verder en je lange sprong komt verder.'), t('a_sprong', 4, 2, 3, 'Veerkracht', 'Je springt 4% hoger per rang.'), t('a_val', 4, 3, 1, 'Kattenrug', 'In een afgrond vallen kost nog maar de helft.'),
+  t('a_leven', 5, 0, 5, 'Stevig ontbijt', '5% meer leven per rang.'), t('a_wacht', 5, 1, 3, 'Schrap zetten', 'Je verdediging houdt 15% meer klappen tegen per rang.'),
+  t('a_tegen', 5, 1, 3, 'Terug naar afzender', 'Je tegenstoot doet 25% meer schade per rang.'), t('a_fles', 5, 2, 2, 'Extra veldfles', 'Een geneesdrankje erbij op elke expeditie.'), t('a_tweede', 5, 3, 1, 'Nog niet', 'Eén keer per expeditie sta je vanzelf weer op met 30% leven.'),
+  t('a_stof', 6, 0, 5, 'Diepe zakken', '8% meer grondstoffen per rang.'), t('a_goud', 6, 1, 3, 'Neus voor goud', '10% meer goud per rang.'),
+  t('a_xp', 6, 1, 3, 'Snelle leerling', '5% meer ervaring per rang.'), t('a_zegen', 6, 2, 1, 'Gezegend', 'Je begint elke expeditie met een zegen.'), t('a_geluk', 6, 3, 2, 'Geluksvogel', 'Kisten geven vaker iets zeldzaams.'),
+];
+BOOM.avonturier = [...BOTTO_TAK];
+for (const k in BOOM) BOOM[k].push(...ALGEMEEN);
+NAAM.avonturier = NAAM.krijger;

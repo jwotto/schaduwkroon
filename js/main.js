@@ -14,7 +14,8 @@ import { Q, maakNpcs, werkNpcs, richtQuestsIn, praatMet, zetGrijs, spelStaat, QU
 import { bouwHud, werkHud, startScherm, klasseScherm, verhaalScherm, openScherm, schermOpen, sluit, typt, maakKaartBeeld, banier, padMenu, chatOpen, pasInstelToe, instelScherm } from './ui.js';
 import { startGeluid, sfx } from './geluid.js';
 import { eindeExpeditie, doelTekst, expeditie } from './expeditie.js';
-import './schermen.js';
+import { ontwerpScherm } from './schermen.js';
+import { stadVoor, richtStadIn } from './stad.js';
 import { ding, MODEL } from './kaart.js';
 import { maakItem, maakUniek, MAX_LEVEL } from './data.js';
 
@@ -51,21 +52,20 @@ async function opstarten() {
     history.replaceState(null, '', location.pathname); bewaar(); setTimeout(() => banier('HERSTELD', `Level ${S.level}, ${S.scherven} van de 5 scherven`, 4), 800); return lus(); } }
   startScherm(heeftSpel(), keuze => {
     if (keuze === 'verder' && laad()) return begin(false);
-    wisSpel(); klasseScherm(false, klasse => { nieuwSpel(klasse); verhaalScherm(() => begin(true)); });
+    wisSpel(); ontwerpScherm(o => { nieuwSpel(o); verhaalScherm(() => begin(true)); });
   });
   lus();
 }
 function begin(nieuw) {
   sluit(true); document.body.classList.remove('opstart'); G.modus = 'spel'; gestart = true;
-  maakSpeler(); richtIn(Q); initPlekken(); maakNpcs(); richtQuestsIn(); zetGrijs();
+  maakSpeler(); richtIn(Q); initPlekken(); stadVoor(); maakNpcs(); richtQuestsIn(); zetGrijs(); richtStadIn();
   zetPlekkenStand(S.terug); zetVoorBewaar(() => { S.terug = plekkenStand(); });
   if (S.rustKerker) { G.kerker = null; S.rustKerker = null; }
   if (S.run) { S.voorraad ||= {}; for (const [n, a] of Object.entries(S.run.buit || {})) S.voorraad[n] = Math.max(0, (S.voorraad[n] || 0) - Math.ceil(a / 2)); S.run = null; S.missieZaad = (S.missieZaad || 1) + 1; setTimeout(() => stuur('melding', 'Je expeditie is afgebroken. De helft van wat je vond is kwijt.'), 2500); }   // het spel ging dicht midden in een expeditie
-  ding({ id: 'missiebord', x: P.dorp[0] + 5, z: P.dorp[1] + 9, model: MODEL.bord, tekst: 'Bekijk het missiebord', r: 3.4, schaal: 1.6, bots: 0.8, als: () => !G.kerker, doe: () => stuur('missiebord') });
   const start = S.pos || [P.dorp[0] + 2, null, P.dorp[1] + 6]; zetSpeler(start[0], start[2], start[1] ?? undefined);
   G.cam.yaw = Math.PI; maakBotto(); bouwHud(); koppelBotto({ hint: () => Q.hint(), staat: spelStaat }); zoekServer();
   S.vlaggen.vuur_dorp = true;
-  if (nieuw) { setTimeout(() => zeg('Waar zijn we nou weer beland? Die man daar heeft een uitroepteken boven zijn hoofd. Zullen we hem eens aanspreken?'), 2500); tipT = 1; }
+  if (nieuw) { setTimeout(() => zeg('Dit komt me bekend voor. Geen idee waarom. Zullen we bij dat bord kijken? Daar hangen missies.'), 2500); tipT = 1; setTimeout(() => banier('BOTTOPIA', 'Jouw stad. Nou ja, wat ervan over is.', 4), 600); }
   else setTimeout(() => zeg(kies(['Daar zijn we weer. Waar waren we gebleven?', 'Ik was even in slaapstand. Verder?'])), 2000);
   if (!heeftTouch) vraagVast();
   bewaar();
@@ -73,7 +73,7 @@ function begin(nieuw) {
 // uitleg in het begin, afhankelijk van waar je mee speelt
 const TIPS = [[3, () => I.soort === 'pad' ? ['BESTURING', `Linkerstick lopen · rechterstick kijken · ${knopNaam('vuur')} aanvallen`] : heeftTouch ? ['BESTURING', 'Links slepen is lopen · rechts slepen is kijken'] : ['BESTURING', 'WASD lopen · muis kijken · klik om aan te vallen']],
   [9, () => heeftTouch && I.soort === 'touch' ? ['KNOPPEN', 'Groene knop springen · roze knop rollen'] : ['SPRINGEN EN ONTWIJKEN', `${knopNaam('spring')} springen · ${knopNaam('rol')} ontwijken · ${knopNaam('speciaal')} verdedigen`]],
-  [15, () => ['OEFENKAMER', 'Via pauze kom je in de oefenkamer, met alle nieuwe bewegingen']],
+  [15, () => ['HET MISSIEBORD', 'Kies een expeditie op het bord. Meester Do leert je nieuwe bewegingen.']],
   [15, () => ['VOLG HET PIJLTJE', 'Bovenin zie je waar je heen moet']]];
 
 // ------------------------------------------------------------------ dingen gebruiken en met mensen praten
@@ -154,7 +154,7 @@ function tik(dt) {
     zoekPrompt();
     // gebied wisselen
     const zn = G.kerker ? 9 : zoneOp(sp.pos.x, sp.pos.z);
-    if (zn !== zoneNu) { if (zn < 5 && zoneNu !== -1 || zn < 5 && zoneNu === -1 && S.speeltijd < 5) banier(ZONES[zn].naam, `level ${ZONES[zn].lvl[0]} tot ${ZONES[zn].lvl[1]}${zn >= S.scherven ? ' · in de greep van de schaduw' : ''}`, 2.6); zoneNu = zn; }
+    if (zn !== zoneNu) { if (S.v < 2 && (zn < 5 && zoneNu !== -1 || zn < 5 && zoneNu === -1 && S.speeltijd < 5)) banier(ZONES[zn].naam, `level ${ZONES[zn].lvl[0]} tot ${ZONES[zn].lvl[1]}${zn >= S.scherven ? ' · in de greep van de schaduw' : ''}`, 2.6); zoneNu = zn; }
     // kampvuren ontdekken
     if (!G.kerker) for (const k of kampvuren) if (!S.vlaggen['vuur_' + k.id] && Math.hypot(k.x - sp.pos.x, k.z - sp.pos.z) < 16) { S.vlaggen['vuur_' + k.id] = true; stuur('melding', 'Kampvuur ontdekt: ' + k.naam); sfx('ontgrendel'); }
     // uitleg in het begin

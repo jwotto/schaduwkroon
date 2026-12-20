@@ -169,11 +169,12 @@ const RAADSELS = [
 const rapers = {};   // quest-id + doel -> lijst dingen
 export const Q = {
   staat: id => S.quests[id], actief: id => S.quests[id]?.st === 'bezig' || S.quests[id]?.st === 'klaar', bezig: id => S.quests[id]?.st === 'bezig', af: id => S.quests[id]?.st === 'af', def: id => QM[id],
-  kan(q) { return !S.quests[q.id] && (q.na || []).every(n => Q.af(n)) && S.level >= q.lvl - 3; },
+  kan(q) { if (S.v >= 2) return false; return !S.quests[q.id] && (q.na || []).every(n => Q.af(n)) && S.level >= q.lvl - 3; },
   lijst: () => QUESTS.filter(q => Q.actief(q.id)),
   gevolgd() { const l = Q.lijst(); return l.find(q => q.id === S.volg) || l[0] || null; },
   // waar moet je heen voor de gevolgde quest?
   doelPlek() {
+    if (S.v >= 2) return null;
     const q = Q.gevolgd();
     if (!q) { const n = volgendeGever(); return n ? { p: NPCS[n.gever].p, tekst: 'Praat met ' + NPCS[n.gever].naam } : null; }
     const s = S.quests[q.id];
@@ -185,13 +186,14 @@ export const Q = {
   },
   // waar moet je zijn voor élke lopende quest? (voor het kaartje en de grote kaart)
   doelen() {
+    if (S.v >= 2) return [];
     const volg = Q.gevolgd(), lijst = Q.lijst(); return [volg, ...lijst.filter(x => x !== volg)].filter(Boolean).map((q, nr) => {
       const s = S.quests[q.id]; if (s.st === 'klaar') return { q, nr: nr + 1, p: NPCS[q.inlever || q.gever].p, tekst: 'Terug naar ' + NPCS[q.inlever || q.gever].naam, klaar: true, volg: q === volg };
       const i = q.doel.findIndex((dd, k) => s.d[k] < dd.n), dd = q.doel[i]; if (!dd) return null; let p = dd.waar;
       if (dd.t === 'gebruik' || dd.t === 'raap') { let best = 1e9; for (const o of G.dingen) if (o.quest === q.id + ':' + i && (!o.als || o.als())) { const a = Math.hypot(o.x - G.speler.pos.x, o.z - G.speler.pos.z); if (a < best) { best = a; p = [o.x, o.z]; } } }
       return p ? { q, nr: nr + 1, p, tekst: dd.tekst, volg: q === volg } : null; }).filter(Boolean);
   },
-  hint() { const q = Q.gevolgd(); if (q && S.quests[q.id].st === 'klaar') return `We zijn klaar met "${q.naam}". Terug naar ${NPCS[q.inlever || q.gever].naam}!`; if (q) return q.hint; const n = volgendeGever(); return n ? `${NPCS[n.gever].naam} heeft iets voor ons. Kijk op je kompas.` : null; },
+  hint() { if (S.v >= 2) return S.run ? 'We zitten op expeditie. Doel: ' + (S.run.m.doel) + '.' : 'Het missiebord in Bottopia heeft nieuwe expedities. Of we bouwen iets bij Jaimy.'; const q = Q.gevolgd(); if (q && S.quests[q.id].st === 'klaar') return `We zijn klaar met "${q.naam}". Terug naar ${NPCS[q.inlever || q.gever].naam}!`; if (q) return q.hint; const n = volgendeGever(); return n ? `${NPCS[n.gever].naam} heeft iets voor ons. Kijk op je kompas.` : null; },
   neem(q) {
     S.quests[q.id] = { st: 'bezig', d: q.doel.map(() => 0) };
     const g = q.geef || {};
@@ -264,7 +266,9 @@ op('vlag', () => { for (const q of Q.lijst()) Q.check(q); });
 op('gebruikt', id => { for (const q of Q.lijst()) q.doel.forEach((dd, i) => { if (dd.t === 'gebruik' && dd.id === id) Q.tel(q.id, i); }); });
 
 // ------------------------------------------------------------------ praten met dorpelingen
+let praatHaak = null; export const zetPraatHaak = f => { praatHaak = f; };
 export function praatMet(n) {
+  if (praatHaak && praatHaak(n)) { sfx('npc', { toon: (n.def.naam.length % 5) - 2 }); return; }
   const def = n.def; sfx('npc', { toon: (def.naam.length % 5) - 2 });
   // een doel "praat met"
   for (const q of Q.lijst()) q.doel.forEach((dd, i) => { if (dd.t === 'praat' && dd.npc === n.id) Q.tel(q.id, i); });
@@ -288,9 +292,10 @@ function raadsel(n, nr) {
 }
 
 // ------------------------------------------------------------------ dorpelingen in de wereld
+const NPC_GROOT = 1.4;   // dorpelingen zijn flink groter dan vroeger
 export function maakNpcs() {
   for (const [id, def] of Object.entries(NPCS)) {
-    const look = def.kopie ? NPCS[def.kopie].look : def.look, pl = maakPlaatje(128, 160, 2.32 * (look.lang || 1), 2.9, 150);
+    const look = def.kopie ? NPCS[def.kopie].look : def.look, pl = maakPlaatje(128, 160, 2.32 * (look.lang || 1) * NPC_GROOT, 2.9 * NPC_GROOT, 150);
     const [x, z] = def.p, n = { id, def, look, pl, x, z, pos: v3(x, hoogte(x, z), z), tekenT: rnd(0.2), richting: 0, teken: '' };
     pl.sp.position.copy(n.pos); scene.add(pl.sp); G.npcs.push(n);
     if (!def.als) rondToe(x, z, 0.55, n.pos.y + 2.2);
@@ -311,7 +316,7 @@ export function werkNpcs(dt) {
   for (const n of G.npcs) {
     const d = Math.hypot(n.x - sp.pos.x, n.z - sp.pos.z), zicht = d < 120 && (!n.def.als || n.def.als()) && !G.kerker;
     n.pl.sp.visible = zicht; n.zichtbaar = zicht; n.merk.visible = zicht && !!n.teken; if (!zicht) continue;
-    if (n.teken) { n.merk.material.map = merkTex(n.teken); n.merk.position.set(n.x, n.pos.y + 3.8 * (n.look.lang || 1) + Math.sin(G.tijd * 3 + n.x) * 0.15, n.z); }
+    if (n.teken) { n.merk.material.map = merkTex(n.teken); n.merk.position.set(n.x, n.pos.y + 3.8 * NPC_GROOT * (n.look.lang || 1) + Math.sin(G.tijd * 3 + n.x) * 0.15, n.z); }
     if (merk) { n.teken = QUESTS.some(q => S.quests[q.id]?.st === 'klaar' && (q.inlever || q.gever) === n.id) ? '?' : QUESTS.some(q => q.gever === n.id && Q.kan(q)) ? '!' : ''; }
     n.tekenT -= dt; if (d > 50 || n.tekenT > 0 && !n.vers) continue;
     n.tekenT = 0.14; n.vers = false;
