@@ -272,7 +272,7 @@ op('trainer', wat => {
 // ------------------------------------------------------------------ start, klasse kiezen, verhaal, neer, einde, instellingen
 const LOOKS = { jager: { ...JAN, wapen: 'boog', koker: '#8a5a3c', helm: 'kap', helmKleur: '#2f6b4f', cape: '#2f6b4f', shirt: '#3d8a5f', shirt2: '#e8c66a' }, krijger: { ...JAN, wapen: 'zwaard', schild: '#0061e0', helm: 'hoorn', helmKleur: '#8d93a6', shirt: '#8d93a6', shirt2: '#c9d2e3', schouder: '#c9d2e3', schouderStijl: 'rand', broek: '#4a4f7a' }, magier: { ...JAN, wapen: 'staf', helm: 'punthoed', helmKleur: '#5b3797', shirt: '#5b3797', shirt2: '#f9b3d5', broek: '#5b3797', cape: '#7a4fc4', wapenGloed: '#f9b3d5' } };
 export function startScherm(heeft, f) {
-  const k = el('div', 'startinhoud', `<h1 class="titel">DE<br>SCHADUWKROON</h1><p class="ondertitel">Een avontuur van Jantje Willie en Botto</p><div class="helden"><canvas id="sJan" width="256" height="320"></canvas><canvas id="sBotto" width="320" height="320" style="aspect-ratio:1;height:auto"></canvas></div><div class="rij"></div>`);
+  const k = el('div', 'startinhoud', `<h1 class="titel">BOTTOPIA</h1><p class="ondertitel">Een avontuur van Jantje Willie en Botto</p><div class="helden"><canvas id="sJan" width="256" height="320"></canvas><canvas id="sBotto" width="320" height="320" style="aspect-ratio:1;height:auto"></canvas></div><div class="rij"></div>`);
   toon('start', k, { vol: true, vast: true }); G.pauze = true;
   tekenPop(k.querySelector('#sJan'), LOOKS.jager, { juich: 1, adem: 0.1 }); { const g = k.querySelector('#sBotto').getContext('2d'); tekenBotto(g, { loop: -1, adem: 0.3, blij: true, tover: 0.5, lw: 6 }); }
   const rij = k.querySelector('.rij');

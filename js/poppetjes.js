@@ -18,7 +18,7 @@ export function tekenMens(g, o, p) {
   g.save();
   g.lineCap = g.lineJoin = 'round';
   if (lang !== 1) { g.translate(128, 300); g.scale(1, lang); g.translate(-128, -300); }
-  const bob = loopt ? -6 * Math.abs(Math.sin(f)) : adem * 1.5, spr = p.spring || 0;
+  const zak = p.zak || 0, bob = (loopt ? -6 * Math.abs(Math.sin(f)) * (1 - zak * 0.6) : adem * 1.5) + zak * 46, spr = p.spring || 0;   // zak: door de knieën (bukken, landen, grondstamp)
   const lean = kijk * 5 + (loopt ? Math.sin(f) * 2.5 : 0);
   const romp = [128 + lean, 192 + bob - spr * 8 + (p.pijn ? 4 : 0)], kop = [128 + lean * 1.6 + kijk * 5, 110 + bob * 1.2 - spr * 8 + (p.pijn ? 7 : 0)];
   const lijn = (a, c, b, kl, dik) => { for (const [k, w] of [[HEX.INK, dik + 2 * lw], [kl, dik]]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); g.moveTo(...a); g.quadraticCurveTo(...c, ...b); g.stroke(); } };
@@ -40,7 +40,7 @@ export function tekenMens(g, o, p) {
     if (p.zit) v = [128 + s * 30, 286];
     voeten.push(v);
     const heup = [romp[0] + s * 17 * breed, romp[1] + 40];
-    lijn(heup, [(heup[0] + v[0]) / 2 + s * (4 + til * 8 + spr * 12), (heup[1] + v[1]) / 2 - 4], [v[0], v[1] - 8], broek, 24 * breed);
+    lijn(heup, [(heup[0] + v[0]) / 2 + s * (4 + til * 8 + spr * 12 + zak * 30), (heup[1] + v[1]) / 2 - 4], [v[0], v[1] - 8], broek, 24 * breed);
     vul(() => g.roundRect(v[0] - 17 + s * 3 + kijk * 4, v[1] - 12, 34, 18, 7), schoen);
   }
   // romp
@@ -93,6 +93,10 @@ export function tekenMens(g, o, p) {
   if (p.blok && o.schild && !rug) handen[0] = [sch[0][0] + 20, sch[0][1] + 20];
   if (p.wijs) handen[1] = [sch[1][0] + 52, sch[1][1] - 26];
   if (p.juich) handen = [[sch[0][0] - 34, sch[0][1] - 62 + 8 * Math.sin((p.adem || 0) * TAU * 3)], [sch[1][0] + 34, sch[1][1] - 62 - 8 * Math.sin((p.adem || 0) * TAU * 3)]];
+  if (p.pose === 'hang' || p.pose === 'duik') handen = [[sch[0][0] - 4, sch[0][1] - 74], [sch[1][0] + 4, sch[1][1] - 74]];   // armen recht omhoog: aan een rand hangen, of gestrekt door de lucht
+  if (p.pose === 'muur') { const i = p.reik > 0 ? 1 : 0; handen[i] = [sch[i][0] + (i ? 44 : -44), sch[i][1] - 34]; }   // één hand tegen de muur
+  if (p.pose === 'stamp') handen = [[sch[0][0] - 30, sch[0][1] - 50], [sch[1][0] + 30, sch[1][1] - 50]];
+  if (p.pose === 'buk') handen = [[sch[0][0] - 8, sch[0][1] + 34], [sch[1][0] + 8, sch[1][1] + 34]];
   for (let i = 0; i < 2; i++) {
     const s = i ? 1 : -1, h = handen[i];
     lijn(sch[i], [(sch[i][0] + h[0]) / 2 + s * 10, (sch[i][1] + h[1]) / 2 + 6], h, shirt, 16 * Math.min(1.15, breed));

@@ -231,10 +231,10 @@ const OEFEN_KAART = (() => { const rijen = [];
     rijen.push(s); }
   return rijen; })();
 function bouwOefen(ox, oz, y) {
-  const cx = i => ox + i * 4 + 2, cz = j => oz + j * 4 + 2, mid = cz(5), MINT = 0x7fd6b0, STEEN_ = 0x6f7895, ZON_ = 0xf2c14e, PAARS = 0x9a6bff;
+  const cx = i => ox + i * 4 + 2, cz = j => oz + j * 4 + 2, mid = cz(5), MINT = 0x7fd6b0, STEEN_ = 0x8f7fc0, ZON_ = 0xf2c14e, PAARS = 0x9a6bff;
   // lage balken: eronderdoor bukken, of er met een glijpartij onderdoor
-  platform(cx(16), y + 4.2, mid, 2.4, 36, STEEN_, { h: 3.05, punt: false, muur: true });
-  platform(cx(18), y + 4.2, mid, 5, 36, STEEN_, { h: 3.05, punt: false, muur: true });
+  platform(cx(16), y + 4.2, mid, 2.4, 36, STEEN_, { h: 3.05, punt: false });
+  platform(cx(18), y + 4.2, mid, 5, 36, STEEN_, { h: 3.05, punt: false });
   // randen om vast te pakken: elke trede is te hoog voor een gewone sprong
   platform(cx(20), y + 2.9, mid, 4, 10, MINT, { h: 2.9, punt: false, rand: true });
   platform(cx(22), y + 6.3, mid, 4, 10, MINT, { h: 6.3, punt: false, rand: true });
@@ -242,15 +242,15 @@ function bouwOefen(ox, oz, y) {
   kist('oefen_rand', cx(24), mid, y + 9.6, 2, 2);
   // de schacht: van muur naar muur omhoog springen
   const sz = cz(2);
-  platform(cx(27), y + 13, sz - 2.3, 12, 1.2, STEEN_, { h: 13, punt: false, muur: true });
-  platform(cx(27), y + 13, sz + 2.3, 12, 1.2, STEEN_, { h: 13, punt: false, muur: true });
-  platform(cx(27) - 6.6, y + 13, sz, 1.2, 5.8, STEEN_, { h: 13, punt: false, muur: true });
+  platform(cx(27), y + 13, sz - 2.3, 12, 1.2, STEEN_, { h: 13, punt: false });
+  platform(cx(27), y + 13, sz + 2.3, 12, 1.2, STEEN_, { h: 13, punt: false });
+  platform(cx(27) - 6.6, y + 13, sz, 1.2, 5.8, STEEN_, { h: 13, punt: false });
   platform(cx(29) + 2.2, y + 9, sz, 4.4, 5.8, ZON_, { h: 9, punt: false, rand: true });
   kist('oefen_schacht', cx(29) + 2.6, sz, y + 9, 2, 3);
   // bewegende platforms over de afgrond
   platform(cx(32), y, mid, 4, 4, PAARS, { h: 0.7, los: true, werk: (b, t) => b.zetPos(b.x0, b.y0, b.z0 + Math.sin(t * 0.9) * 7) });
   platform(cx(33.5), y + 0.6, mid, 3.4, 3.4, MINT, { h: 0.7, rand: true });
-  platform(cx(35), y + 1.2, mid, 4, 4, PAARS, { h: 0.7, los: true, werk: (b, t) => b.zetPos(b.x0 + Math.sin(t * 0.8) * 3.4, b.y0 + Math.sin(t * 0.8 + 1) * 1.2, b.z0) });
+  platform(cx(35) + 1, y + 1.2, mid, 4, 4, PAARS, { h: 0.7, los: true, werk: (b, t) => b.zetPos(b.x0 + Math.sin(t * 0.8) * 2.6, b.y0 + Math.sin(t * 0.8 + 1) * 1.2, b.z0) });
   platform(cx(33.5), y, mid + 12, 3, 3, 0xf9b3d5, { h: 0.7, veer: 19 });   // een veer, voor wie valt en het nog eens wil
   ding({ id: 'oefen_klasse', x: cx(3), z: cz(2), y, model: M.hendel, tekst: 'Probeer een andere klasse', r: 3, doe: () => stuur('trainer', 'klasse') });
   // uitleg per stuk, met de knoppen die jij hebt ingesteld

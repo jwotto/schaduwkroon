@@ -1,6 +1,6 @@
-# De Schaduwkroon
+# Bottopia
 
-Een avontuur van Jantje Willie en Botto. Een 3D fantasy-RPG van Studio Wotto, gemaakt met three.js, in de tekenstijl van
+Heette eerst De Schaduwkroon (de repo en het adres heten nog zo). Bottopia is de plek waar Botto woont. Een avontuur van Jantje Willie en Botto. Een 3D fantasy-RPG van Studio Wotto, gemaakt met three.js, in de tekenstijl van
 [Botto werkt zich omhoog](https://github.com/jwotto/banaan-klimt): platte getekende figuren met een inktrand in een
 hoekige 3D-wereld.
 

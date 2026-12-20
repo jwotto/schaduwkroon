@@ -336,7 +336,7 @@ export function zet(geo, x, z, rot = 0, sch = 1, y) { const h = y ?? hoogte(x, z
 // een blok waar je op kunt staan (boven op y), met een rotspunt eronder als het zweeft
 export function platform(x, y, z, w, d, kleur = K.MINT, o = {}) {
   const h = o.h ?? 0.8, delen = [[doos(w, h, d, 0, -h, 0), (t, m, n) => n.y > 0.5 ? kleur : tint(kleur, 0.8)]];
-  if (o.rand) delen.push([doos(w + 0.18, 0.2, d + 0.18, 0, -0.2, 0), K.CREAM]);   // lichte bies: deze rand kun je vastpakken
+  if (o.rand) for (const [bw, bd, bx, bz] of [[w + 0.3, 0.15, 0, d / 2 + 0.075], [w + 0.3, 0.15, 0, -d / 2 - 0.075], [0.15, d, w / 2 + 0.075, 0], [0.15, d, -w / 2 - 0.075, 0]]) delen.push([doos(bw, 0.3, bd, bx, -0.3, bz), K.CREAM]);   // lichte bies: deze rand kun je vastpakken
   if (o.punt !== false && !o.los) delen.push([kegel(Math.min(w, d) * 0.42, Math.min(w, d) * 0.6, 4).rotateX(Math.PI).rotateY(Math.PI / 4).translate(0, -h - Math.min(w, d) * 0.3, 0), o.puntKleur ?? K.KORAAL]);
   const geo = vorm(delen), b = { minX: x - w / 2, maxX: x + w / 2, minY: y - h, maxY: y, minZ: z - d / 2, maxZ: z + d / 2, veer: o.veer, los: o.los, rand: o.rand, muur: o.muur, w, d, h };
   if (o.los) {   // beweegt: eigen mesh

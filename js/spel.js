@@ -156,7 +156,7 @@ export function maakSpeler() {
   const sp = G.speler = {
     pos: v3(0, 0, 0), vy: 0, opGrond: true, richting: Math.PI, sprongen: 0, kojoot: 0, buffer: 0, rolT: 0, rolCd: 0, rolRicht: [0, 1], onkwetsbaar: 0,
     hp: st.maxLeven, bron: S.klasse === 'krijger' ? 0 : 100, span: 0, vuurCd: 0, cd: {}, buffs: {}, gevecht: 0, dood: false, schild: 0, vast: 0, traag: 0, gifT: 0, gifDps: 0,
-    buk: false, glijT: 0, glijCd: 0, wacht: 100, wachtBreek: 0, wachtT: 0, blokT: 0, muurT: 0, muurN: null, muurVorig: null, hang: null, hangCd: 0, luchtDash: false, stampt: false, stampLand: 0, ax: 0, az: 0, vaartT: 0, vaartDuur: 1, rolDuur: 0.42, rolAfst: 7.6, rolSoort: 'rol', vuur2Cd: 0,
+    buk: false, glijT: 0, glijCd: 0, wacht: 100, wachtBreek: 0, wachtT: 0, blokT: 0, muurT: 0, muurN: null, muurVorig: null, muurLos: 0, lang: false, saltoT: 0, landT: 0, hang: null, hangCd: 0, luchtDash: false, stampt: false, stampLand: 0, ax: 0, az: 0, vaartT: 0, vaartDuur: 1, rolDuur: 0.42, rolAfst: 7.6, rolSoort: 'rol', vuur2Cd: 0,
     loop: 0, loopt: false, pijnT: 0, zwaai: 0, combo: 0, kanaal: null, veilig: v3(), veiligT: 0, schietT: 0, treffers: 0, kritNu: false, doos: null, paard: false, drankCd: 0, stats: st,
   };
   scene.add(plaatje.sp, spSchaduw);
@@ -439,7 +439,7 @@ function werkSpeler(dt) {
   }
   let snel = SNEL * st.snelheid * (1 + heeftBuff('snel'));
   sp.blokt = false; sp.richt = false;
-  sp.wachtBreek -= dt; sp.wachtT -= dt; sp.vuur2Cd -= dt; sp.glijCd -= dt; sp.hangCd -= dt;
+  sp.saltoT -= dt; sp.landT -= dt; sp.wachtBreek -= dt; sp.wachtT -= dt; sp.vuur2Cd -= dt; sp.glijCd -= dt; sp.hangCd -= dt;
   if (sp.wachtT <= 0) sp.wacht = Math.min(100, sp.wacht + 26 * dt);
   const bezig = sp.kanaal?.soort;
   // ---- aanvallen
@@ -525,6 +525,7 @@ function werkSpeler(dt) {
   if (sp.vast > 0) vx = vz = 0;
   if (sp.rolT > 0) { sp.rolT -= dt; vx = sp.rolRicht[0] * sp.rolAfst / sp.rolDuur; vz = sp.rolRicht[1] * sp.rolAfst / sp.rolDuur; if (sp.rolSoort === 'sprint') sp.vy = Math.max(sp.vy, 0); }
   if (bezig === 'stormloop' || bezig === 'klap' || sp.stampt) vx = vz = 0;
+  if (sp.muurLos > 0) { sp.muurLos -= dt; vx = vz = 0; if (sp.opGrond) sp.muurLos = 0; }   // net van de muur af: je vliegt vanzelf naar de overkant
   if (sp.vaartT > 0) { sp.vaartT -= dt; const f = Math.min(1, sp.vaartT / sp.vaartDuur * 1.6); vx += sp.ax * f; vz += sp.az * f; }   // losse vaart van een muursprong of lange sprong
   if (sp.doos && sp.doos.los && sp.doos.dx !== undefined) { sp.pos.x += sp.doos.dx; sp.pos.z += sp.doos.dz; sp.pos.y += Math.max(0, sp.doos.dy); }
   let muurRaak = null;
@@ -547,7 +548,7 @@ function werkSpeler(dt) {
     sp.pos.y = b.maxY - 1.5; sp.richting = Math.atan2(-h.n[0], -h.n[1]);
     const duwt = loopt ? -(wx * h.n[0] + wz * h.n[1]) / lw : 0; h.t = duwt > 0.7 ? h.t + dt : 0;
     if (!b.aan || bukDruk || duwt < -0.7 && sp.buffer <= 0) { sp.hang = null; sp.hangCd = 0.35; }
-    else if (sp.buffer > 0 && duwt < -0.3) { sp.hang = null; sp.hangCd = 0.3; sp.buffer = 0; sp.vy = SPRONG * 0.95; sp.sprongen = 1; vaart(h.n[0] * 8.5, h.n[1] * 8.5, 0.32); sfx('sprong', { toon: 3, vol: 0.5 }); }
+    else if (sp.buffer > 0 && duwt < -0.3) { sp.hang = null; sp.hangCd = 0.3; sp.buffer = 0; sp.vy = SPRONG * 0.95; sp.sprongen = 1; vaart(h.n[0] * 11, h.n[1] * 11, 0.36); sp.muurLos = 0.3; sfx('sprong', { toon: 3, vol: 0.5 }); }
     else if (sp.buffer > 0 || h.t > 0.22) { sp.hang = null; sp.buffer = 0; sp.pos.y = b.maxY + 0.02; sp.pos.x -= h.n[0] * 0.8; sp.pos.z -= h.n[1] * 0.8; sp.opGrond = true; sp.doos = b; sfx('land', { vol: 0.4 }); stoot(sp.pos, 4, K.CREAM, 2, 1, 0.6); }
   } else {
   const stapX = vx * dt, stapZ = vz * dt;
@@ -555,7 +556,7 @@ function werkSpeler(dt) {
   if (stapZ && mag(sp.pos.x, sp.pos.z + stapZ, false)) sp.pos.z += stapZ;
   if (muurRaak && !sp.opGrond && !G.speler.paard) {
     const b = muurRaak.b, dy = b.maxY - sp.pos.y;
-    if (sp.pos.y + 0.9 < b.maxY) { sp.muurT = 0.15; sp.muurN = muurRaak.n; }   // alleen tegen het zichtbare stuk muur
+    if (sp.pos.y + 0.9 < b.maxY) { sp.muurT = 0.24; sp.muurN = muurRaak.n; }   // alleen tegen het zichtbare stuk muur
     // een rand met een lichte bies kun je vastpakken
     if (b.rand && sp.vy < 3 && sp.hangCd <= 0 && !sp.stampt && sp.rolT <= 0 && dy > 0.7 && dy < 2.0 && !bezig
       && !botst(sp.pos.x - muurRaak.n[0] * 0.8, sp.pos.z - muurRaak.n[1] * 0.8, b.maxY + 0.05, 0.35, 1.0)) { sp.hang = { b, n: muurRaak.n, t: 0 }; sp.vy = 0; sp.vaartT = 0; sfx('land', { vol: 0.35, toon: 5 }); }
@@ -566,25 +567,26 @@ function werkSpeler(dt) {
     if (sp.buffer > 0 && sp.vast <= 0) {
       const sprong = (vy, n, geluid, toon = 0) => { sp.vy = vy; sp.sprongen = n; sp.opGrond = false; sp.kojoot = 0; sp.buffer = 0; sfx(geluid, { vol: 0.5, toon }); };
       if (sp.opGrond || sp.kojoot > 0) {
-        if ((sp.buk || sp.glijT > 0) && loopt && !botst(sp.pos.x, sp.pos.z, sp.pos.y, 0.4, 1.8)) { const d = sp.glijT > 0 ? sp.glijRicht : [wx / lw, wz / lw]; sprong(SPRONG * 0.8, 9, 'sprong', -3); vaart(d[0] * 9.5, d[1] * 9.5, 0.8); sp.glijT = 0; sp.buk = false; stoot(sp.pos, 6, K.CREAM, 3, 1, 0.7); }   // lange sprong: laag en ver
+        if ((sp.buk || sp.glijT > 0) && loopt && !botst(sp.pos.x, sp.pos.z, sp.pos.y, 0.4, 1.8)) { const d = sp.glijT > 0 ? sp.glijRicht : [wx / lw, wz / lw]; sprong(SPRONG * 0.8, 9, 'sprong', -3); vaart(d[0] * 9.5, d[1] * 9.5, 0.8); sp.lang = true; sp.rolRicht = d; sp.glijT = 0; sp.buk = false; stoot(sp.pos, 6, K.CREAM, 3, 1, 0.7); }   // lange sprong: laag en ver
         else if (G.tijd < sp.stampLand) { sprong(SPRONG * 1.27, 1, 'dubbelsprong', 4); stoot(sp.pos, 8, K.ZON, 3, 2, 0.8); }   // meteen na een grondstamp: extra hoog
         else if (!botst(sp.pos.x, sp.pos.z, sp.pos.y, 0.4, 1.8) || !sp.buk) sprong(SPRONG, 1, 'sprong');
       }
       else if (sp.muurT > 0 && kan('muur') && sp.muurN && !(sp.muurVorig && sp.muurVorig[0] * sp.muurN[0] + sp.muurVorig[1] * sp.muurN[1] > 0.5)) {   // muursprong: niet twee keer achter elkaar van dezelfde kant
-        sprong(SPRONG * 0.98, 1, 'dubbelsprong', -2); vaart(sp.muurN[0] * 8.5, sp.muurN[1] * 8.5, 0.34); sp.muurVorig = sp.muurN; sp.muurT = 0; sp.stampt = false; sp.richting = Math.atan2(sp.muurN[0], sp.muurN[1]);
+        sprong(SPRONG * 0.98, 1, 'dubbelsprong', -2); vaart(sp.muurN[0] * 11, sp.muurN[1] * 11, 0.36); sp.muurLos = 0.3; sp.saltoT = 0; sp.muurVorig = sp.muurN; sp.muurT = 0; sp.stampt = false; sp.richting = Math.atan2(sp.muurN[0], sp.muurN[1]);
         stoot(tmp.set(sp.pos.x - sp.muurN[0] * 0.4, sp.pos.y + 0.6, sp.pos.z - sp.muurN[1] * 0.4), 7, K.CREAM, 3, 1, 0.8);
       }
-      else if (sp.sprongen < maxSprong && !sp.stampt) { sprong(SPRONG * 0.92, sp.sprongen + 1, 'dubbelsprong'); stoot(sp.pos, 6, K.CREAM, 3, 0.5, 0.7); }
+      else if (sp.sprongen < maxSprong && !sp.stampt) { sprong(SPRONG * 0.92, sp.sprongen + 1, 'dubbelsprong'); sp.saltoT = 0.38; stoot(sp.pos, 6, K.CREAM, 3, 0.5, 0.7); }
     }
     sp.vy -= ZW * dt;
-    if (sp.muurT > 0 && sp.vy < -4.2 && kan('muur') && !sp.stampt && loopt) { sp.vy = -4.2; if (Math.random() < 0.3) stoot(tmp.set(sp.pos.x, sp.pos.y + 0.3, sp.pos.z), 1, K.CREAM, 1, 0.5, 0.5); }   // langs de muur glijden
+    if (sp.muurT > 0 && sp.vy < -4.2 && kan('muur') && !sp.stampt && (loopt || sp.vaartT > 0)) { sp.vy = -4.2; if (Math.random() < 0.3) stoot(tmp.set(sp.pos.x, sp.pos.y + 0.3, sp.pos.z), 1, K.CREAM, 1, 0.5, 0.5); }   // langs de muur glijden
     const wasOp = sp.opGrond; let ny = sp.pos.y + sp.vy * dt;
     if (sp.vy > 0) { const pl = plafond(sp.pos.x, sp.pos.z, sp.pos.y); if (ny + 1.9 > pl) { ny = pl - 1.9; sp.vy = 0; } }
     const g = grond(sp.pos.x, sp.pos.z, sp.pos.y, wasOp ? 0.65 : 0.25, 0.3, true);
     let vloer = g.y; if (inWater) vloer = Math.max(vloer, -1.3);
     if (wasOp && sp.vy <= 0 && ny > vloer && sp.pos.y - vloer < 0.7) ny = vloer;   // een helling af of een klein opstapje omlaag: je blijft gewoon lopen
     if (ny <= vloer) {
-      if (!wasOp && sp.vy < -9) { sfx('land', { vol: 0.5 }); stoot(sp.pos, 5, K.CREAM, 3, 1, 0.7); }
+      if (!wasOp && sp.vy < -9) { sfx('land', { vol: 0.5 }); stoot(sp.pos, 5, K.CREAM, 3, 1, 0.7); sp.landT = 0.16; }
+      sp.lang = false; sp.saltoT = 0;
       ny = vloer; sp.opGrond = true; sp.sprongen = 0; sp.doos = g.doos; sp.muurVorig = null; sp.luchtDash = false;
       if (sp.stampt) { sp.stampt = false; sp.stampLand = G.tijd + 0.28; sp.pos.y = ny; stampKlap(); }
       if (g.doos && g.doos.veer && sp.vy < -1) { sp.vy = g.doos.veer; sp.opGrond = false; sp.sprongen = 1; sfx('dubbelsprong', { toon: 5 }); } else sp.vy = 0;
@@ -625,12 +627,25 @@ function werkPlaatje(dt) {
   const naarCam = Math.atan2(camera.position.x - sp.pos.x, camera.position.z - sp.pos.z), d = hoekVerschil(sp.richting, naarCam);
   if (sp.rug === undefined) sp.rug = true; if (Math.cos(d) < -0.15) sp.rug = true; else if (Math.cos(d) > 0.15) sp.rug = false;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 256, 320);
-  if (sp.rolT > 0 && sp.rolSoort !== 'rol' && !sp.draai) { const zij = Math.sin(hoekVerschil(Math.atan2(sp.rolRicht[0], sp.rolRicht[1]), naarCam)); g.translate(128, 300); g.rotate(zij * 0.4); g.translate(-128, -300 - Math.sin((1 - sp.rolT / sp.rolDuur) * Math.PI) * 26); }
-  else if (sp.rolT > 0 || sp.draai) { g.translate(128, 200); g.rotate(sp.draai ? 0 : (1 - sp.rolT / sp.rolDuur) * TAU * (sp.rug ? 1 : -1)); if (sp.rolT > 0) g.scale(0.8, 0.8); g.translate(-128, -200); }
-  else if (sp.buk) { g.translate(128, 300); if (sp.glijT > 0) g.rotate(sp.rug ? 0.5 : -0.5); g.scale(1.1, sp.glijT > 0 ? 0.55 : 0.66); g.translate(-128, -300); }
-  else if (sp.stampt) { g.translate(128, 300); g.scale(0.85, 1.12); g.translate(-128, -300); }
+  // een eigen houding bij elke beweging
+  const zijVan = r => Math.sin(hoekVerschil(Math.atan2(r[0], r[1]), naarCam)) >= 0 ? 1 : -1, om = (x, y, f) => { g.translate(x, y); f(); g.translate(-x, -y); };
+  const lucht = !sp.opGrond && !sp.paard, muurGlij = lucht && sp.muurT > 0 && sp.vy < 0 && sp.muurN && !sp.stampt && sp.rolT <= 0;
+  let pose = null, zak = 0, reik = 0, spring = lucht ? 1 : 0, rug = sp.draai ? Math.sin(sp.draai) > 0 : sp.rug;
   if (sp.dood) { g.translate(128, 300); g.rotate(-1.45); g.translate(-150, -280); }
-  tekenMens(g, look, { loop: sp.loopt && sp.opGrond && !sp.paard ? sp.loop : -1, adem: (G.tijd * 0.4) % 1, rug: sp.draai ? Math.sin(sp.draai) > 0 : sp.rug, kijk: -Math.sin(d) * (sp.rug ? -1 : 1) * 0.8, spring: sp.opGrond || sp.paard ? 0 : 1, juich: sp.hang ? 1 : 0,
+  else if (sp.hang) { pose = 'hang'; rug = true; spring = 0; om(128, 120, () => g.rotate(Math.sin(G.tijd * 3) * 0.05)); }
+  else if (sp.draai) {}
+  else if (sp.rolT > 0 && sp.rolSoort === 'rol') om(128, 200, () => { g.rotate((1 - sp.rolT / sp.rolDuur) * TAU * (sp.rug ? 1 : -1)); g.scale(0.8, 0.8); })
+  else if (sp.rolT > 0 && sp.rolSoort === 'sprint') { pose = 'duik'; om(128, 200, () => g.rotate(zijVan(sp.rolRicht) * -1.25)); }
+  else if (sp.rolT > 0) { const u = 1 - sp.rolT / sp.rolDuur; zak = 0.3; om(128, 300, () => { g.rotate(zijVan(sp.rolRicht) * -0.45 * Math.sin(u * Math.PI)); g.translate(0, -Math.sin(u * Math.PI) * 30); }); }   // zijsprong
+  else if (sp.stampt) { pose = 'stamp'; zak = 0.55; om(128, 300, () => g.scale(0.88, 1.1)); }
+  else if (sp.glijT > 0) { pose = 'buk'; zak = 0.5; om(128, 290, () => g.rotate(zijVan(sp.glijRicht) * 1.0)); }
+  else if (sp.buk) { pose = 'buk'; zak = 1; }
+  else if (lucht && sp.lang) { pose = 'duik'; om(128, 200, () => g.rotate(zijVan(sp.rolRicht) * -1.0)); }
+  else if (lucht && sp.muurLos > 0 && sp.muurN) { pose = 'duik'; om(128, 200, () => g.rotate(zijVan(sp.muurN) * -0.7)); }   // muursprong: gestrekt naar de overkant
+  else if (lucht && sp.saltoT > 0) { zak = 0.6; om(128, 200, () => g.rotate((1 - sp.saltoT / 0.38) * TAU * (sp.rug ? 1 : -1))); }   // dubbele sprong: een salto
+  else if (muurGlij) { pose = 'muur'; reik = -zijVan(sp.muurN); zak = 0.25; om(128, 300, () => g.rotate(reik * 0.12)); }
+  else if (sp.landT > 0) zak = 0.5 * sp.landT / 0.16;
+  tekenMens(g, look, { loop: sp.loopt && sp.opGrond && !sp.paard ? sp.loop : -1, adem: (G.tijd * 0.4) % 1, rug, kijk: -Math.sin(d) * (sp.rug ? -1 : 1) * 0.8, spring, pose, zak, reik,
     span: sp.span, boogKlaar: sp.schietT > 0 && S.klasse === 'jager', zwaai: sp.zwaai, pijn: sp.pijnT > 0 || sp.dood, blok: sp.blokt, zit: sp.paard, lw: 5 });
   plaatje.tex.needsUpdate = true;
   plaatje.sp.position.set(sp.pos.x, sp.pos.y + (sp.paard ? 1.05 : 0), sp.pos.z);
