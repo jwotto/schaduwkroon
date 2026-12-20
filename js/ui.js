@@ -104,7 +104,8 @@ function itemInfo(it, o = {}) {
   const setTekst = it.set ? `<div class="setinfo"><b>Set: ${SETS[it.set][0]} (${heb} van 6 aan)</b>${SETS[it.set][1].map((t, i) => `<span class="${heb >= (i + 1) * 2 ? 'aan' : ''}">${(i + 1) * 2} stukken: ${t}</span>`).join('')}</div>` : '';
   return `<b class="z${it.z}">${it.naam}${it.plus ? ' +' + it.plus : ''}</b> <small>${ZELDZAAM[it.z].naam} · ${SLOT_NAAM[it.slot]} · niveau ${it.ilvl}${it.gewicht ? ' · ' + GEWICHT[it.gewicht][0].toLowerCase() + ' (' + GEWICHT[it.gewicht][1] + ')' : ''}</small>${verschil}<div class="st">${st}</div>${setTekst}${it.tekst ? `<i>${it.tekst}</i>` : ''}` + (o.prijs ? `<span class="goud">${o.prijs}</span>` : '');
 }
-function tekenPop(cv, look, p = {}) { const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.scale(cv.width / 256, cv.height / 320); tekenMens(g, look, { loop: -1, adem: 0.2, lw: 5, ...p }); }
+// een heel poppetje in een vak: met marge boven en opzij, zodat hoeden en wapens er altijd helemaal op staan
+function tekenPop(cv, look, p = {}) { const g = cv.getContext('2d'), s = Math.min(cv.width / 340, cv.height / 425); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.translate((cv.width - 256 * s) / 2, cv.height - 322 * s); g.scale(s, s); tekenMens(g, look, { loop: -1, adem: 0.2, lw: 5, ...p }); }
 function tekenKop(cv, look, botto) { const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
   if (botto) { g.scale(cv.width / 150, cv.height / 150); g.translate(-85, -48); tekenBotto(g, { loop: -1, adem: 0.2, wapen: S?.botto?.klasse, lw: 5 }); } else { g.scale(cv.width / 128, cv.height / 128); g.translate(-64, -46); tekenMens(g, look, { loop: -1, adem: 0.2, lw: 5 }); } }
 
@@ -230,7 +231,7 @@ op('dialoog', d => {
   sluit(true); open = 'dialoog'; G.pauze = true; document.body.classList.add('menu'); laatLos();
   const box = $('dialoog'), n = d.n; const gekozen = null; box.classList.remove('verborgen');
   const k = kaartEl('', `<canvas width="208" height="260"></canvas><h1>${n.def.naam}<small>${n.def.titel || ''}</small></h1><p class="dtekst">${d.tekst}</p>`); box.innerHTML = ''; box.appendChild(k);
-  const cv = k.querySelector('canvas'), g = cv.getContext('2d'); g.scale(208 / 128, 260 / 160); g.translate(-64, -40); tekenMens(g, n.look, { loop: -1, adem: 0.2, praat: true, lw: 5 });
+  const cv = k.querySelector('canvas'), g = cv.getContext('2d'); g.scale(208 / 176, 208 / 176); g.translate(-40, 44); tekenMens(g, n.look, { loop: -1, adem: 0.2, praat: true, lw: 5 });   // kop en schouders, met ruimte voor een hoge hoed
   const op_ = el('div', 'dopties'); d.opties.forEach((o, i) => { const b = el('button', 'knop' + (o.hoofd ? '' : ' twee'), o.t + (heeftTouch ? '' : ` <kbd>${i + 1}</kbd>`)); if (o.hoofd || i === 0) b.dataset.eerst = 1; b.onclick = () => { sluit(true); o.f(gekozen); if (open === null && G.modus === 'spel' && !heeftTouch) vraagVast(); }; op_.appendChild(b); }); k.appendChild(op_);
   if (I.soort === 'pad') setTimeout(() => op_.querySelector('.knop')?.focus(), 30);
   n.praat = G.tijd + 2; n.vers = true;

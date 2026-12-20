@@ -34,8 +34,15 @@ op('banier', (a, b, c) => banier(a, b, c));
 op('missiebord', () => {
   const ms = maakMissies(), k = kaartEl('', `<h1>MISSIEBORD</h1><p>Kies een expeditie. Elke kerker is anders opgebouwd. Ga je neer, dan ben je de helft kwijt van wat je daar vond.</p><div class="missies"></div><p class="voorraad vast"><b>In de stad</b> ${voorraadRij()}</p>`);
   toon('missiebord', k); const lijst = k.querySelector('.missies');
-  ms.forEach((m, i) => { const W = WERELDEN[m.wereld], d = DOELEN[m.doel];
-    const b = el('button', 'missie' + (m.dag ? ' dag' : ''), `<div class="mkop" style="${m.dag ? kop(0x1a1a2e) : kop(W.kleur)}"><b>${m.naam}</b><span>${W.naam} · level ${m.lvl}${m.dag ? (S.dagKlaar === m.dag ? ' · vandaag al gehaald' : ' · vandaag dubbel goud') : ''}</span></div>
+  // wat levert deze missie op voor het verhaal? Een bewoner of een schildplaat is belangrijk, de rest is een gewone missie.
+  const volgende = BEWONERS.find(x => !S.stad.bewoners[x[0]]);
+  const soort = m => m.doel === 'red' && volgende ? ['verhaal', 'BELANGRIJK', `Je bevrijdt ${NPCS[volgende[0]].naam}. ${volgende[2]}`]
+    : m.doel === 'baas' ? ['verhaal', 'BELANGRIJK', `Versla de baas en breng een schildplaat van Dobber terug. Het eiland groeit en er gaat een nieuwe wereld open.`]
+    : m.dag ? ['extra', 'KERKER VAN DE DAG', 'Elke dag een andere. Voor het record en dubbel goud.']
+    : m.gevaar >= (S.vrij[m.wereld] || 1) && m.gevaar < 9 ? ['stap', 'VOORUITGANG', `Haal je deze, dan kom je dichter bij gevaar ${m.gevaar + 1} in deze wereld.`]
+    : ['gewoon', 'GEWONE MISSIE', 'Voor goud, grondstoffen en ervaring.'];
+  ms.forEach((m, i) => { const W = WERELDEN[m.wereld], d = DOELEN[m.doel], [srt, merk, uitleg] = soort(m);
+    const b = el('button', 'missie msoort-' + srt + (m.dag ? ' dag' : ''), `<div class="mmerk"><b>${srt === 'verhaal' ? '★ ' : ''}${merk}</b><span>${uitleg}</span></div><div class="mkop" style="${m.dag ? kop(0x1a1a2e) : kop(W.kleur)}"><b>${m.naam}</b><span>${W.naam} · level ${m.lvl}${m.dag ? (S.dagKlaar === m.dag ? ' · vandaag al gehaald' : ' · vandaag dubbel goud') : ''}</span></div>
       <div class="mdoel">${schedels(m.gevaar)}<b>${d.naam}</b><span>${d.tekst(m)}</span>${[m.eigen, m.eigen2].filter(Boolean).map(e => `<span class="eigen"><b>${EIGEN[e][0]}.</b> ${EIGEN[e][1]}</span>`).join('')}</div>
       <div class="mloon"><span class="goud">${m.goud}</span><span class="stof" style="--kl:${STOF[W.stof][1]}">${m.stof} ${STOF[W.stof][0].toLowerCase()}</span><span>${m.kamers + 1} kamers</span>${m.doel === 'baas' ? '<span class="baasmerk">schildplaat van Dobber</span>' : ''}</div>`);
     if (i === 0) b.dataset.eerst = 1; b.onclick = () => { sluit(true); startExpeditie(m); if (!heeftTouch) vraagVast(); }; lijst.appendChild(b); });

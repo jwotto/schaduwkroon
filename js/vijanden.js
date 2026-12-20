@@ -3,7 +3,7 @@ import { THREE, scene, schaduwGeo, schaduwMat } from './render.js';
 import { buitPlaatje } from './buitplaatjes.js';
 import { K, TAU, klem, lerp, rnd, rndInt, kies, hoekVerschil, naarHoek, stuur, op, zaad, HEX } from './basis.js';
 import { hoogte, grond, botst, botstMuur, steilheid, masker, zichtlijn } from './wereld.js';
-import { G, S, T, krijgXp, inTas, tasVol, boekRang, BOEK_TRAP, instel, isBeter, trekAan } from './staat.js';
+import { G, S, T, krijgXp, inTas, tasVol, boekRang, BOEK_TRAP, instel, isBeter, trekAan, maakPlaats } from './staat.js';
 import { VIJAND, KAMPEN, ROMMEL, vijandLeven, vijandSchade, xpVijand, rolBuit, maakItem, maakUniek, ZELDZAAM, SPUL } from './data.js';
 import { MONSTERS } from './monsters.js';
 import { gevaar, golf, inGevaar, projectiel, schadeSpeler, schadeVijand, stoot, getal, v3, alleVijandenBij, ring, flits } from './spel.js';
@@ -368,7 +368,9 @@ function werkBuit(dt) {
     if (b.kleur >= 1 && Math.random() < dt * 6) stoot(v3(b.pos.x, b.pos.y + 0.8, b.pos.z), 1, parseInt(ZELDZAAM[b.kleur].kleur.slice(1), 16), 0.5, 3, 0.6, 0.2);
     if (d < 1.6 && b.t > VAL + LIG && !sp.dood) {
       if (b.goud) { S.goud += b.goud; stuur('buit', { goud: b.goud }); }
-      for (const it of b.items || []) { if (inTas(it)) { stuur('buit', { item: it }); if (instel.autoAan !== false && !it.rommel && !it.vloek && isBeter(it)) { trekAan(it); stuur('melding', 'Aangetrokken, want beter. ' + it.naam); sfx('klik', { vol: 0.5, toon: 5 }); } } else { S.goud += Math.max(1, Math.round((it.prijs || 4) * 0.25)); stuur('buit', { vol: it }); } }
+      for (const it of b.items || []) { if (inTas(it)) { stuur('buit', { item: it }); if (instel.autoAan !== false && !it.rommel && !it.vloek && isBeter(it)) { trekAan(it); stuur('melding', 'Aangetrokken, want beter. ' + it.naam); sfx('klik', { vol: 0.5, toon: 5 }); } } else { const weg = maakPlaats(it);   // tas vol: het slechtste stuk gaat eruit voor goud
+          if (weg && inTas(it)) { stuur('buit', { item: it }); stuur('melding', `Tas vol. ${weg.it.naam} verkocht voor ${weg.goud} goud`); sfx('munt', { vol: 0.4 }); if (instel.autoAan !== false && !it.rommel && !it.vloek && isBeter(it)) trekAan(it); }
+          else { S.goud += Math.max(1, Math.round((it.prijs || 4) * 0.25)); stuur('buit', { vol: it }); } } }
       for (const [naam, n] of b.spul || []) { inTas({ spul: naam, n }); stuur('buit', { spul: naam, n }); }
       sfx(b.kleur >= 3 ? 'buitEpisch' : b.items?.length ? 'buit' : 'munt', { vol: 0.6 }); scene.remove(b.mesh); b.mesh.material.dispose(); buit.splice(i, 1);
     } else if (b.t > 180) { scene.remove(b.mesh); b.mesh.material.dispose(); buit.splice(i, 1); }

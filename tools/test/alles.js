@@ -126,6 +126,14 @@ window.testAlles = async function (alleen) {
       ex.sluitExpeditie(); S().run = null; } }
     return alles([n + ' gevechtskamers (' + [...soorten].join(', ') + ')', n >= 6 && soorten.size >= 2], ['de deuren vallen dicht (' + open_ + ' bleven open)', open_ === 0], ['speler nooit in een deur (' + klem + ' beeldjes klem)', klem === 0], ['speler staat binnen (' + buiten + ' buiten)', buiten === 0], ['Botto nooit in een deur (' + bKlem + ')', bKlem === 0], ['Botto staat binnen (' + bBuiten + ' buiten)', bBuiten === 0], ['achteruit kom je er niet meer uit (' + terug + ' fout)', terug === 0], ['vangnet duwt je de kamer in (' + net + ' fout)', net === 0]);
   });
+  await T('poppetjes: geen dorpeling wordt afgeknipt (hoed, vlag of hooivork past altijd op het plaatje)', async () => {
+    const dp = await m('dorpelingen'), pp = await m('poppetjes'), { MX, MT, MO } = dp.NPC_MARGE, W = 256 + 2 * MX, H = 320 + MT + MO, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d', { willReadFrequently: true }), fout = []; let n = 0;
+    for (const [id, def] of Object.entries(dp.NPCS)) for (const rug of [false, true]) { g.setTransform(1, 0, 0, 1, MX, MT); g.clearRect(-MX, -MT, W, H); pp.tekenMens(g, def.look, { loop: -1, adem: 0.2, rug, lw: 6 }); n++;
+      const d = g.getImageData(0, 0, W, H).data, vol = (x, y) => d[(y * W + x) * 4 + 3] > 20; let raakt = false;
+      for (let x = 0; x < W && !raakt; x++) if (vol(x, 0) || vol(x, 1)) raakt = true; for (let y = 0; y < H && !raakt; y++) if (vol(0, y) || vol(1, y) || vol(W - 1, y) || vol(W - 2, y)) raakt = true;
+      if (raakt) fout.push(id + (rug ? ' (rug)' : '')); }
+    return alles([n + ' plaatjes getekend', n >= 40], ['niets raakt de rand' + (fout.length ? ', behalve ' + fout.join(', ') : ''), fout.length === 0]);
+  });
   await T('schermen: alle schermen openen zonder fout', async () => { rijk(); for (const x of sd.BEWONERS) S().stad.bewoners[x[0]] = true; S().stad.gebouwen = Object.fromEntries(Object.keys(sb.GEBOUWEN).map(k => [k, 3])); S().meubels = { kast: true }; const r = []; for (const sc of ['missiebord', 'bouwScherm', 'keukenScherm', 'smeedScherm', 'marktScherm', 'visScherm', 'movesScherm', 'stadScherm', 'bottoScherm', 'huisScherm', 'kleedScherm']) { leeg(); b.stuur(sc); await wacht(40); r.push([sc.replace('Scherm', ''), !!document.querySelector('#schermen h1')]); } leeg(); b.stuur('zaaiScherm', 0); r.push(['zaai', !!document.querySelector('#schermen h1')]); leeg(); S().vrij = { 0: 1 }; ex.startExpeditie(missie({})); b.stuur('zegenKeuze'); r.push(['zegen', document.querySelectorAll('#schermen .zegen').length >= 3]); leeg(); ex.eindeExpeditie('terug'); await wacht(400); r.push(['afloop', /THUIS/.test(document.querySelector('#schermen h1')?.textContent || '')]); leeg(); return alles(...r); });
   thuis();
   return uit;

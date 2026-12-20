@@ -684,8 +684,18 @@ function werkCamera(dt) {
   // rechts van (sin, cos) is (-cos, sin)
   camDoel.set(sp.pos.x + -fz * schouder, sp.pos.y + 2.05, sp.pos.z + fx * schouder);
   camRicht.set(fx * Math.cos(cam.pitch), -Math.sin(cam.pitch), fz * Math.cos(cam.pitch));
-  let afst = lerp(cam.afstand, 4.2, z);
-  for (let s = 0.6; s <= afst; s += 0.45) { tmp.copy(camDoel).addScaledVector(camRicht, -s); if (puntVast(tmp.x, tmp.y - 0.35, tmp.z)) { afst = Math.max(0.9, s - 0.5); break; } }
+  // hoe ver de camera achter je kan staan: zoek precies waar de lijn iets raakt (dunne palen tellen niet mee)
+  const wens = lerp(cam.afstand, 4.2, z);
+  const vrijLangs = (rx, ry, rz) => { const vast_ = s => puntVast(camDoel.x - rx * s, camDoel.y - ry * s - 0.35, camDoel.z - rz * s, 0.9);
+    for (let s = 0.5; s <= wens; s += 0.3) if (vast_(s)) { let a = s - 0.3, b = s; for (let i = 0; i < 5; i++) { const m = (a + b) / 2; if (vast_(m)) b = m; else a = m; } return Math.max(0.9, a - 0.45); } return wens; };
+  let vrij = vrijLangs(camRicht.x, camRicht.y, camRicht.z);
+  // voelsprieten links en rechts: komt er een muur aan terwijl je draait, dan schuift de camera al een stukje naar je toe voordat hij erin zou zitten
+  for (const [hoek, ruimte] of [[0.22, 0.9], [-0.22, 0.9], [0.45, 1.9], [-0.45, 1.9]]) { const c = Math.cos(hoek), sn = Math.sin(hoek); vrij = Math.min(vrij, vrijLangs(camRicht.x * c - camRicht.z * sn, camRicht.y, camRicht.x * sn + camRicht.z * c) + ruimte); }
+  // rustig bewegen in plaats van springen: vlot naar je toe als er iets tussen komt, langzaam weer terug. Dat voorkomt het hakkelen langs muren.
+  if (dt <= 0 || camAfst == null) camAfst = vrij;
+  else if (vrij < camAfst) camAfst = Math.min(lerp(camAfst, vrij, Math.min(1, dt * 11)), vrijLangs(camRicht.x, camRicht.y, camRicht.z) + 0.25);
+  else camAfst = lerp(camAfst, vrij, Math.min(1, dt * 2.2));
+  const afst = camAfst;
   camera.position.copy(camDoel).addScaledVector(camRicht, -afst);
   if (schud > 0) { schud -= dt; camera.position.x += rnd(-1, 1) * schud * 0.8; camera.position.y += rnd(-1, 1) * schud * 0.8; }
   tmp.copy(camDoel).addScaledVector(camRicht, 30); camera.lookAt(tmp);
@@ -693,6 +703,7 @@ function werkCamera(dt) {
   camera.updateMatrixWorld();
 }
 
+let camAfst = null;   // de afstand van de camera zoals die nu is, schuift rustig naar wat vrij is
 export const cameraNu = () => { werkCamera(0); };   // na een sprong naar een andere plek: de camera meteen mee, ook als het spel stilstaat
 export function werkSpel(dt) {
   werkSpeler(dt); werkCamera(dt); werkRichten(); werkProjectielen(dt); werkGevaren(dt); werkDeeltjes(dt);

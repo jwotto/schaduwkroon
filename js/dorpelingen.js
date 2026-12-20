@@ -55,10 +55,13 @@ export function praatMet(n) {
 }
 
 // ------------------------------------------------------------------ dorpelingen in de wereld
+// marge om het poppetje heen (links en rechts, boven, onder), zodat een hoge hoed, een vlag of een hooivork nooit wordt afgeknipt
+const MX = 90, MT = 130, MO = 24, PW = 256 + 2 * MX, PH = 320 + MT + MO;
+export const NPC_MARGE = { MX, MT, MO };
 const NPC_GROOT = 1;   // dorpelingen zijn even groot als jij (met eigen lengte per persoon)
 export function maakNpcs() {
   for (const [id, def] of Object.entries(NPCS)) {
-    const look = def.look, pl = maakPlaatje(256, 320, 2.32 * (look.lang || 1) * NPC_GROOT, 2.9 * NPC_GROOT, 300);
+    const look = def.look, pl = maakPlaatje(PW, PH, 2.32 * (look.lang || 1) * NPC_GROOT * PW / 256, 2.9 * NPC_GROOT * PH / 320, 300 + MT);
     const [x, z] = def.p, n = { id, def, look, pl, x, z, pos: v3(x, def.y ?? hoogte(x, z), z), tekenT: rnd(0.2), richting: 0 };
     pl.sp.position.copy(n.pos); scene.add(pl.sp); G.npcs.push(n);
     if (!def.als) rondToe(x, z, 0.55, n.pos.y + 2.2);
@@ -73,8 +76,8 @@ export function werkNpcs(dt) {
     n.tekenT = 0.14; n.vers = false;
     // dichtbij wordt een dorpeling twee keer zo scherp getekend, zodat je geen blokjes ziet
     const scherp = d < 16 ? 2 : 1, cv = n.pl.cv;
-    if (cv.width !== 256 * scherp) { cv.width = 256 * scherp; cv.height = 320 * scherp; n.pl.tex.dispose(); }
-    const g = n.pl.g; g.setTransform(scherp, 0, 0, scherp, 0, 0); g.clearRect(0, 0, 256, 320);
+    if (cv.width !== PW * scherp) { cv.width = PW * scherp; cv.height = PH * scherp; n.pl.tex.dispose(); }
+    const g = n.pl.g; g.setTransform(scherp, 0, 0, scherp, MX * scherp, MT * scherp); g.clearRect(-MX, -MT, PW, PH);
     const naarCam = Math.atan2(G.camPos.x - n.x, G.camPos.z - n.z), naarSp = Math.atan2(sp.pos.x - n.x, sp.pos.z - n.z);
     n.richting = d < 9 ? naarSp : n.richting; const dh = hoekVerschil(n.richting, naarCam);
     tekenMens(g, n.look, { loop: -1, adem: (G.tijd * 0.4 + n.x) % 1, rug: Math.cos(dh) < -0.2, kijk: -Math.sin(dh) * 0.8, praat: n.praat > G.tijd, juich: G.feest, lw: 6 });

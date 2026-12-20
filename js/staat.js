@@ -108,6 +108,15 @@ export function krijgXp(n) {
 }
 export const TAS_MAX = 30;
 export function tasVol() { return S.tas.length >= TAS_MAX; }
+// de tas is vol en er komt iets bij: verkoop het slechtste stuk dat erin zit (rommel eerst, daarna de zwakste uitrusting).
+// Geeft terug wat er verkocht is, of null als het nieuwe stuk zelf het slechtste is. Drankjes en ander spul blijven altijd.
+const verkoopWaarde = it => Math.max(1, Math.round((it.prijs || 4) * 0.25));
+export function maakPlaats(nieuw) {
+  let slechtst = null, laagste = Infinity;
+  for (const it of S.tas) { if (it.spul || it.relikwie) continue; const w = it.rommel ? -1 : score(it); if (w < laagste) { laagste = w; slechtst = it; } }
+  if (!slechtst || laagste >= (nieuw.rommel ? -1 : score(nieuw))) return null;
+  S.tas.splice(S.tas.indexOf(slechtst), 1); const goud = verkoopWaarde(slechtst); S.goud += goud; return { it: slechtst, goud };
+}
 export function inTas(it) {   // voorwerp of { spul, n }
   if (it.spul) { const al = S.tas.find(t => t.spul === it.spul); if (al) { al.n += it.n || 1; stuur('tas'); return true; } }
   if (tasVol()) return false;

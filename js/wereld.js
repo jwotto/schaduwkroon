@@ -168,10 +168,11 @@ export function plafond(x, z, y, hoog = 1.9) {
   return p;
 }
 // raakt een punt (pijl, toverbal) de grond of een muur?
-export function puntVast(x, y, z) {
+// minR: ronde dingen die dunner zijn tellen niet mee (de camera hoeft niet opzij voor een lantaarnpaal of een hekpaaltje)
+export function puntVast(x, y, z, minR = 0) {
   if (y < hoogte(x, z)) return true;
   let raak = false;
-  elkDing(x, z, 0.1, d => { if (d.rond) { if (y < d.top && Math.hypot(x - d.x, z - d.z) < d.r) return raak = true; return; }
+  elkDing(x, z, 0.1, d => { if (d.rond) { if (d.r >= minR && y < d.top && Math.hypot(x - d.x, z - d.z) < d.r) return raak = true; return; }
     if (d.aan && !d.geest && x > d.minX && x < d.maxX && z > d.minZ && z < d.maxZ && y > d.minY && y < d.maxY) return raak = true; });
   return raak;
 }

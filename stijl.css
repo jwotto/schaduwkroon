@@ -286,6 +286,11 @@ body.pad, body.pad * { cursor:none !important; }
 .knop.mini { font-size:0.85rem; padding:0.15rem 0.6rem; } .zegen.heb { opacity:.6; }
 
 /* bouwen en vissen */
+/* op het missiebord: een strook bovenaan zegt of een missie belangrijk is voor het verhaal of een gewone missie */
+.mmerk { display:flex; flex-direction:column; gap:0.1rem; padding:0.35rem 0.8rem; font-size:0.82rem; line-height:1.25; background:#e2dfd2; border-bottom:3px solid var(--ink); }
+.mmerk b { font-size:0.8rem; letter-spacing:0.04em; } .mmerk span { font-weight:500; }
+.msoort-verhaal { border-width:5px; box-shadow:0 0 0 4px var(--zon), 6px 6px 0 4px var(--ink); } .msoort-verhaal .mmerk { background:var(--zon); } .msoort-verhaal .mmerk b { font-size:0.95rem; }
+.msoort-stap .mmerk { background:#bfeccf; } .msoort-extra .mmerk { background:var(--bubblegum); }
 /* wat je nu kunt kopen heeft een dikke groene rand, wat nog niet kan is grijzer */
 .missie.kan, .zegen.kan { border-color:#1f9a63; box-shadow:0 0 0 4px var(--mint), 5px 5px 0 4px var(--ink); }
 .missie.nietkan, .zegen.nietkan { opacity:0.6; filter:saturate(0.55); } .missie.nietkan:focus-visible, .zegen.nietkan:focus-visible { opacity:0.85; } .missie .mdoel span { display:block; }

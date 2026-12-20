@@ -14,7 +14,7 @@ export const BEWONERS = [
   ['mo1', bij(11.8, -3.6), 'Mo zet zijn kraam neer: ringen, rollen en bananen.'], ['wilma', bij(-13, -6.5), 'De keuken gaat open.'], ['borin', bij(-24.5, -17), 'Borin opent de mijn.'], ['pimpel', bij(19.5, -10.5), 'De bibliotheek gaat open.'],
   ['kai', [P.oefenveld[0] + 5, P.oefenveld[1] + 9], 'Kai helpt Meester Do op het oefenveld.'], ['zafira', bij(30, -26), 'Zafira droomt van een arena.'], ['finn', bij(27, -17), 'Finn maakt pijlen en praatjes.'], ['stina', bij(12.8, 21.6), 'Stina zorgt voor de dieren in het weitje.'],
   ['abel', bij(-25, 12), 'Abel graaft de halve stad op.'], ['layla', bij(-16, 15), 'Layla ruikt naar kruiden.'], ['daan', bij(4.8, -32.5), 'Daan houdt de wacht bij de boog.'], ['otto', bij(-7, 7.6), 'Oude Otto zit op het plein na te denken.'], ['bard', bij(1.5, -6.5), 'Bard Bas zingt bij het kampvuur. Helaas.'],
-  ['brom', bij(-11.5, -3.5), 'Brouwer Brom brouwt.'], ['mirte', bij(31, 3), 'Mirte kijkt uit over zee.'], ['hilde', bij(12.5, -24.5), 'Thane Hilde vindt Bottopia "knus".'], ['noor', bij(-28, -1.5), 'Noor stuurt de schildpad. Zegt ze.'], ['vera', bij(2.5, 8.2), 'Kapitein Vera neemt het missiebord over.'],
+  ['brom', bij(-11.5, -3.5), 'Brouwer Brom brouwt.'], ['mirte', bij(31, 3), 'Mirte kijkt uit over zee.'], ['hilde', bij(12.5, -24.5), 'Thane Hilde vindt Bottopia "knus".'], ['noor', bij(-28, -1.5), 'Noor stuurt de schildpad. Zegt ze.'], ['vera', bij(1.4, 4.4), 'Kapitein Vera neemt het missiebord over.'],
 ];
 const THUIS = new Set(['jaimy', 'trainer', 'wachter', 'burgemeester', 'mees']);
 // bewegingen die je bij Meester Do leert
@@ -42,10 +42,10 @@ export function stadVoor() {
     brom: { lang: 0.76, breed: 1.45, buik: 1.3, neus: 1.5, wangen: true, ding: 'kroes', haarStijl: 'krullen' }, mirte: { lang: 1.1, breed: 0.88, hoed: 'bloem', hoedKleur: '#38c789', ding: 'kijker', haarStijl: 'vlechten' }, hilde: { lang: 0.8, breed: 1.35, hoed: 'hoge', hoedKleur: '#0061e0', neus: 1.3 }, noor: { hoed: 'tulband', hoedKleur: '#fff069', ding: 'zak', lang: 1.08 }, vera: { lang: 1.14, breed: 1.05, ding: 'vlag', dingKleur: '#fff069' } };
   for (const [id, u] of Object.entries(UITERLIJK)) if (NPCS[id]) NPCS[id].look = { ...NPCS[id].look, ...u };
   { const v = vlotPlek('boerderij'); NPCS.boer.p = [v.x - 5, v.z - v.d / 2 + 2.5]; NPCS.boer.y = v.y; }   // Boer Teun staat op zijn vlot
-  NPCS.wachter.p = bij(7, 10.8); NPCS.burgemeester.p = bij(-10.5, -11.8); NPCS.jaimy.p = bij(-3.5, -13); NPCS.mees.p = bij(-3.5, 5.5);
+  NPCS.wachter.p = bij(5, 2.8); NPCS.burgemeester.p = bij(-10.5, -11.8); NPCS.jaimy.p = bij(-3.5, -13); NPCS.mees.p = bij(-3.5, 5.5);
 }
 export function richtStadIn() {
-  ding({ id: 'missiebord', x: D[0] + 5, z: D[1] + 9, model: MODEL.bord, tekst: 'Bekijk het missiebord', r: 3.4, schaal: 1.6, bots: 0.8, als: () => !G.kerker, doe: () => stuur('missiebord') });
+  ding({ id: 'missiebord', x: D[0] + 3.2, z: D[1] + 1.6, model: MODEL.bord, tekst: 'Bekijk het missiebord', r: 3.4, schaal: 1.6, bots: 0.8, als: () => !G.kerker, doe: () => stuur('missiebord') });
   zetPraatHaak(n => {
     const def = n.def, opties = [];
     if (n.id === 'trainer') { opties.push({ t: 'Bewegingen leren', f: () => stuur('movesScherm'), hoofd: true });
