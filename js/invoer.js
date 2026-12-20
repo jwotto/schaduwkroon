@@ -96,11 +96,12 @@ export function laatLos() { if (I.soort === 'pad') return;   // met de controlle
 // ------------------------------------------------------------------ controller
 const padVorig = {}, padHoud = {};
 const dood = (v, d = 0.16) => Math.abs(v) < d ? 0 : (v - Math.sign(v) * d) / (1 - d);
-export const pad = { x: 0, z: 0, actief: false, menu: {} };
+export const pad = { x: 0, z: 0, rx: 0, ry: 0, actief: false, menu: {} };
 function leesPad(dt) {
   const p = [...(navigator.getGamepads ? navigator.getGamepads() : [])].find(g => g && g.connected && g.buttons.length >= 10);
   pad.actief = !!p; pad.x = pad.z = 0; if (!p) return;
   const lx = dood(p.axes[0] || 0), lz = dood(p.axes[1] || 0), rx = dood(p.axes[2] || 0), ry = dood(p.axes[3] || 0);
+  pad.rx = rx; pad.ry = ry;   // de rechterstick, ook om in menu's te schuiven
   let gebruikt = lx || lz || rx || ry;
   pad.x = lx; pad.z = -lz;
   const gev = (instel.padGevoel || 1) * 900 * dt;

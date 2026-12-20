@@ -7,7 +7,7 @@ import { G, S, T, bewaar, krijgStof, krijgXp, inTas, Z, geb } from './staat.js';
 import { maakItem, maakUniek, xpQuest, VIJAND, verrijk, BAASBUIT, KLASSEN, willekeurigRelikwie } from './data.js';
 import { maakVijand, wisVijanden, laatVallen, monsterStem } from './vijanden.js';
 import { schadeVijand } from './spel.js';
-import { stoot, ring, flits, getal, v3, schadeSpeler, zetSpeler, wisGevaren, wisProjectielen, genees, herreken, kan, cameraNu } from './spel.js';
+import { stoot, ring, flits, getal, v3, schadeSpeler, zetSpeler, wisGevaren, wisProjectielen, genees, herreken, kan, cameraNu, projectielen } from './spel.js';
 import { ding, dingWeg, werkers, MODEL } from './dingen.js';
 import { plaatjeIn } from './buitplaatjes.js';
 import { kerkers } from './oefenkamer.js';
@@ -441,15 +441,17 @@ werkers.push(dt => {
   // stijgende lava: begint als je de toren in loopt, en zakt terug als je neergaat in de afgrond
   for (const l of E.lava) { if (!l.k.actief) continue; l.mesh.visible = true; const inKamer = E.kamerNu === l.k.nr; if (inKamer && l.y < l.top) l.y = Math.min(l.top, l.y + dt * (0.5 + 0.05 * Math.min(6, E.m.gevaar))); l.mesh.position.y = l.y + Math.sin(t * 2) * 0.08;
     if (inKamer && sp.pos.y < l.y + 0.2 && sp.onkwetsbaar <= 0.01 && t > (l.raakT || 0)) { l.raakT = t + 0.6; schadeSpeler(sp.stats.maxLeven * 0.13, { puur: true, zeker: true }); sp.vy = 13; sp.opGrond = false; sfx('lavaSis'); stoot(v3(sp.pos.x, l.y + 0.4, sp.pos.z), 14, [0xff9a3c, K.ZON], 5, 6); } }
-  // potten gaan kapot als je er slaand, rollend of stampend tegenaan komt en geven goud. Een rood vat sist even en ontploft dan: wegwezen, of lok er vijanden naartoe
+  // potten gaan kapot als je er slaand, rollend of stampend tegenaan komt of erop schiet, en geven goud. Een rood vat sist even en ontploft dan: wegwezen, of lok er vijanden naartoe
   const druk = sp.zwaai > 0 || sp.rolT > 0 || sp.glijT > 0 || t < sp.stampLand + 0.1 || sp.kanaal;
   for (let i = E.potten.length - 1; i >= 0; i--) { const p = E.potten[i], d = Math.hypot(sp.pos.x - p.x, sp.pos.z - p.z), dichtbij = d < (sp.zwaai > 0 ? 2.6 : 1.5) && Math.abs(sp.pos.y - p.y) < 2.2;
+    // ook een pijl, vuurbal of schot van Botto slaat een pot kapot
+    const schot = p.lont > 0 ? null : projectielen.find(q => q.van !== 'vijand' && Math.hypot(q.pos.x - p.x, q.pos.z - p.z) < 0.95 && Math.abs(q.pos.y - (p.y + 0.6)) < 1.3); if (schot && !schot.door) schot.afgelegd = 1e9;
     if (p.lont > 0) { p.lont -= dt; p.mesh.scale.setScalar(1 + Math.sin(t * 40) * 0.08); if (Math.random() < 0.5) stoot(v3(p.x, p.y + 1.2, p.z), 1, [K.ZON, K.KORAAL], 1.5, 3, 0.6);
       if (p.lont <= 0) { scene.remove(p.mesh); E.potten.splice(i, 1); const pp = v3(p.x, p.y + 0.6, p.z); stoot(pp, 40, [0xff9a3c, K.ZON, K.KORAAL], 11, 9, 1.5); flits(pp, 3.4, K.ZON, 0.3); ring(v3(p.x, p.y, p.z), 5, 0xff9a3c, 0.5); sfx('explosie'); stuur('schud', 0.35);
         let n = 0; for (const v of G.vijanden) if (!v.dood && !v.weg && Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 4.6) { schadeVijand(v, Math.max(sp.stats.aanval * 4, v.maxHp * (v.def.baas ? 0.06 : 0.4)), { vast: true }); if (!v.def.baas) v.verdoofd = Math.max(v.verdoofd || 0, 1.2); n++; } if (n >= 3) getal(pp, 'KNAL! ' + n + ' in één keer', 'krit');
         if (d < 3.6 && sp.onkwetsbaar <= 0) schadeSpeler(sp.stats.maxLeven * 0.18, { puur: true });
         for (const q of E.potten) if (q.knal && q.lont <= 0 && Math.hypot(q.x - p.x, q.z - p.z) < 5) q.lont = 0.35; } }   // vaten steken elkaar aan
-    else if (dichtbij && druk) { if (p.knal) { p.lont = 0.9; sfx('lont'); } else { scene.remove(p.mesh); E.potten.splice(i, 1); stoot(v3(p.x, p.y + 0.5, p.z), 12, [0xc98a5a, 0xa86f45, K.CREAM], 5, 5, 0.9); sfx('pot');
+    else if (schot || dichtbij && druk) { if (p.knal) { p.lont = 0.9; sfx('lont'); } else { scene.remove(p.mesh); E.potten.splice(i, 1); stoot(v3(p.x, p.y + 0.5, p.z), 12, [0xc98a5a, 0xa86f45, K.CREAM], 5, 5, 0.9); sfx('pot');
         const x = Math.random(); if (x < 0.65) laatVallen(v3(p.x, p.y + 0.4, p.z), { goud: Math.max(1, Math.round(E.m.lvl * rnd(1.5, 4) * (1 + 0.4 * Z('goud')))) }); else if (x < 0.75) E.rapers.push({ wat: 'hart', x: p.x, z: p.z, y: p.y + 0.1, mesh: zetRaper('hart', p.x, p.y + 0.2, p.z) }); else if (x < 0.85) { const wat = Math.random() < 0.5 ? 'hout' : 'steen'; E.rapers.push({ wat, x: p.x, z: p.z, y: p.y + 0.1, mesh: zetRaper(wat, p.x, p.y + 0.1, p.z) }); } } } }
   // dingen die je oppakt door eroverheen te lopen
   for (let i = E.rapers.length - 1; i >= 0; i--) { const r = E.rapers[i]; r.mesh.position.y = r.y + 0.15 + Math.sin(t * 3 + i) * 0.12;
