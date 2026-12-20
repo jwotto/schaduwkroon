@@ -53,12 +53,12 @@ export const GEHEUGEN = [
   'Bottopia heette eerst "Botto zijn Plek". Berta vond dat geen naam voor op een bord.',
   'Er was iemand die altijd klaagde over het lawaai. Lange mantel, zure blik. Hij heette Morvath en hij woonde boven de bakker.',
   'Morvath wilde stilte. Wij hadden elke vrijdag een fanfare. Dat ging dus niet samen.',
-  'De Zonnekroon hing gewoon op het plein. Als lamp. Niemand wist dat hij belangrijk was.',
-  'Op een vrijdag sloeg Morvath de lamp kapot. Vijf stukken. Toen werd het overal grijs en heel erg stil.',
+  'Onze schildpad heet Dobber. Hij slaapt het liefst. Zijn schild kraakt als hij droomt en niemand wist dat die platen zo belangrijk waren.',
+  'Op een vrijdag brak Morvath vijf platen uit het schild. Met elke plaat viel er een stuk stad in zee. Toen werd het overal grijs en heel erg stil.',
   'Ik heb mijn geheugen zelf uit mijn hoofd gehaald en verstopt. Zodat hij het niet kon vinden. Slim. En ook erg onhandig.',
   'Jij viel uit de lucht omdat ik je heb besteld. Er stond "held, licht gebruikt". Ik had haast.',
   'De monsters zijn niet boos. Ze zijn bewoners die te lang in het grijs hebben gezeten. Behalve de goblins, die waren altijd al zo.',
-  'Als de kroon weer heel is, komt het lawaai terug. De fanfare. De kermis. Morvath gaat het verschrikkelijk vinden.',
+  'Als het schild weer heel is, komt het lawaai terug. De fanfare. De kermis. Morvath gaat het verschrikkelijk vinden.',
   'Laatste kaart. Er staat alleen: "Vergeet niet de kip te voeren." Dat was dus het belangrijkste.',
 ];
 export function vindGeheugen() { const b = B(); if (b.geheugen >= GEHEUGEN.length) return false; b.geheugen++; bandXp(8); sfx('geheugen'); stuur('banier', `GEHEUGENKAART ${b.geheugen} VAN ${GEHEUGEN.length}`, GEHEUGEN[b.geheugen - 1], 9); stuur('bottoZegt', 'Wacht. Dat is van mij. Dat weet ik weer!'); return true; }

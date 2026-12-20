@@ -2,7 +2,7 @@
 // met een eigen doel per missie, zegens onderweg en een einde als je neergaat.
 import { THREE, scene, MAT, vorm, doos, cil, kegel, bol } from './render.js';
 import { K, TAU, klem, rnd, zaad, stuur, op, tint } from './basis.js';
-import { platform, bouw, bouwKerker, bouwLos, losBlok, zetVanger, ruimExpeditie } from './wereld.js';
+import { platform, bouw, bouwKerker, bouwLos, losBlok, zetVanger, ruimExpeditie, botst } from './wereld.js';
 import { G, S, T, bewaar, krijgStof, krijgXp, inTas, Z, geb } from './staat.js';
 import { maakItem, maakUniek, xpQuest, VIJAND, verrijk, BAASBUIT, KLASSEN, willekeurigRelikwie } from './data.js';
 import { maakVijand, wisVijanden, laatVallen, monsterStem } from './vijanden.js';
@@ -326,6 +326,20 @@ function roep(k, soort, x, z, o = {}) {
   v.staat = 'jaag'; v.t = 0; k.vijanden.push(v); stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), 10, [0x9a6bff, K.CREAM], 3, 4); monsterStem(v, 0.4); return v;
 }
 // een kring op de grond waar zo een vijand verschijnt
+// vangnet bij dichte deuren (bij het dichtvallen en daarna elk beeldje): wie toch in een deur staat schuift de kamer in (nooit naar buiten) tot hij vrij staat. Bij het dichtvallen (nieuw) blijft Botto ook niet achter de deur
+function sluitVrij(k, nieuw) {
+  const sp = G.speler, bo = G.botto;
+  const duw = (p, r) => { for (const b of k.deuren) { if (!(p.x > b.minX - r && p.x < b.maxX + r && p.z > b.minZ - r && p.z < b.maxZ + r && p.y < b.maxY && p.y + 1.8 > b.minY)) continue;
+    const ri = (b.minX + b.maxX) / 2 < k.ox + k.w * TG / 2 ? 1 : -1, z = klem(p.z, b.minZ + r, b.maxZ - r); let x = (ri > 0 ? b.maxX : b.minX) + ri * (r + 0.1);
+    for (let i = 0; i < 8 && botst(x, z, p.y, r); i++) x += ri * 0.5;
+    p.x = x; p.z = z; return true; } return false; };
+  if (duw(sp.pos, 0.45)) { sp.vx = sp.vz = 0; sp.rolT = 0; sp.hang = null; }
+  if (!bo) return;
+  if (nieuw && S.bottoVolg && !(bo.pos.x > k.ox + TG + 0.4 && bo.pos.x < k.ox + (k.w - 1) * TG - 0.4)) {   // Botto liep achter je aan en staat nog buiten: hij komt naast je staan
+    const ri = sp.pos.x < k.ox + k.w * TG / 2 ? 1 : -1, x = botst(sp.pos.x + ri * 1.5, sp.pos.z, sp.pos.y, 0.4) ? sp.pos.x : sp.pos.x + ri * 1.5;
+    stoot(v3(bo.pos.x, bo.pos.y + 1, bo.pos.z), 10, K.ZON, 3, 4); bo.pos.set(x, sp.pos.y, sp.pos.z); bo.plek = [x, sp.pos.z]; bo.vastT = 0; stoot(v3(x, sp.pos.y + 1, sp.pos.z), 10, K.ZON, 3, 4);
+  } else if (duw(bo.pos, 0.4)) { bo.plek = [bo.pos.x, bo.pos.z]; bo.vastT = 0; }
+}
 function meld(x, z, y) { ring(v3(x, y, z), 1.6, 0x9a6bff, 0.9, 0.12); stoot(v3(x, y + 0.3, z), 6, [0x9a6bff, K.CREAM], 2, 3, 0.7); }
 function klaarDoel() {
   if (E.klaar) return; E.klaar = true; if (E.uitgang) E.uitgang.mesh.visible = true;
@@ -369,14 +383,15 @@ werkers.push(dt => {
   if (!E || G.kerker !== 'expeditie') return;
   const sp = G.speler, t = G.tijd;
   // in welke kamer sta je? Een nieuwe kamer wordt wakker: vijanden verschijnen, de deuren gaan dicht tot ze verslagen zijn
-  const nr = E.kamers.findIndex(k => sp.pos.x > k.ox + TG * 0.9 && sp.pos.x < k.ox + (k.w - 0.9) * TG);
+  // de deurtegels horen er niet bij: je bent pas binnen als je met je hele lijf voorbij de deur bent, anders valt die om je heen dicht en zit je klem
+  const nr = E.kamers.findIndex(k => sp.pos.x > k.ox + TG * 1.25 && sp.pos.x < k.ox + (k.w - 1.25) * TG);
   if (nr >= 0 && nr !== E.kamerNu) { E.kamerNu = nr; const k = E.kamers[nr];
     if (!k.actief) { k.actief = true; k.komt = []; k.t0 = t;
       // de helft komt meteen (na een korte waarschuwing op de grond), de rest als de eerste groep is uitgedund. Bazen en schutters op een verhoging staan er direct
       const lijst = k.wacht.splice(0), nu = lijst.filter(w => w[3].eind || w[3].y !== undefined || VIJAND[w[0]].baas), rest = lijst.filter(w => !nu.includes(w)), eerst = Math.ceil(rest.length * (rest.length > 3 ? 0.55 : 1));
       for (const w of nu) roep(k, ...w);
       rest.forEach((w, i) => { const laat = i >= eerst; k.komt.push({ w, t: laat ? -1 : G.tijd + 0.9 + i * 0.12, laat }); if (!laat) meld(w[1], w[2], k.y); });
-      if (k.def.slot && (k.vijanden.length || k.komt.length)) { for (const b of k.deuren) b.zet(true); sfx('deur', { toon: -4 }); stuur('melding', k.soort === 'eind' ? 'Geen weg terug' : 'De deuren vallen dicht'); }
+      if (k.def.slot && (k.vijanden.length || k.komt.length)) { for (const b of k.deuren) b.zet(true); sluitVrij(k, true); sfx('deur', { toon: -4 }); stuur('melding', k.soort === 'eind' ? 'Geen weg terug' : 'De deuren vallen dicht'); }
       if (k.soort === 'eind') { const b = k.vijanden.find(v => v.def.baas); if (b) { G.baas = b; sfx('baasBrul'); } }
       stuur('kamer', k); } }
   for (const k of E.kamers) if (k.actief && k.komt && k.komt.length) { const levend = k.vijanden.filter(v => !v.dood && !v.weg && !v.eind).length;
@@ -391,6 +406,7 @@ werkers.push(dt => {
     if (k.soort === 'gevecht' && !E.c.eigen('kaal') && E.kamers.filter(x => x.soort === 'gevecht' && x.schoon).length % 2 === 0) setTimeout(() => { if (E && !G.speler.dood) stuur('zegenKeuze'); }, 900);
     if (k.soort === 'eind' && E.m.doel === 'kristal' && E.kristal >= E.m.n) klaarDoel();
   }
+  for (const k of E.kamers) if (k.actief && !k.schoon && k.deuren.length && k.deuren[0].aan) sluitVrij(k);
   // stekels komen om de paar tellen omhoog
   for (const s of E.stekels) { const f = (t + s.fase) % 3, uit = f > 2 && f < 2.85;
     s.mesh.position.y = s.y - 1.4 + (uit ? 1.4 : f > 2.85 ? (3 - f) / 0.15 * 1.4 : f > 1.7 ? (f - 1.7) / 0.3 * 0.35 : 0);
@@ -440,7 +456,7 @@ export function eindeExpeditie(soort) {
     if (m.dag) S.dagKlaar = m.dag;
     if (!m.dag && m.gevaar >= (S.vrij[m.wereld] || 1)) { S.winst ||= {}; const sl = m.wereld + '_' + m.gevaar, n = S.winst[sl] = (S.winst[sl] || 0) + 1, nodig = nodigVoor(m.gevaar);
       if (n >= nodig) { S.vrij[m.wereld] = m.gevaar + 1; uit.vrij = `Gevaar ${m.gevaar + 1} in ${W.naam}` + (m.gevaar + 1 === BAAS_GEVAAR && !S.vlaggen['baasweg_' + m.wereld] ? '. De baas laat zich zien' : ''); } else uit.bijna = `Nog ${nodig - n} keer gevaar ${m.gevaar} halen voor gevaar ${m.gevaar + 1}`; }
-    if (m.doel === 'baas' && m.wereld < WERELDEN.length - 1 && !S.vrij[m.wereld + 1]) { S.vrij[m.wereld + 1] = 1; S.scherven = Math.max(S.scherven, m.wereld + 1); uit.vrij = `Een scherf van de Zonnekroon! Nieuwe wereld: ${WERELDEN[m.wereld + 1].naam}`; stuur('scherf', m.wereld + 1); }
+    if (m.doel === 'baas' && m.wereld < WERELDEN.length - 1 && !S.vrij[m.wereld + 1]) { S.vrij[m.wereld + 1] = 1; S.scherven = Math.max(S.scherven, m.wereld + 1); uit.vrij = `Een schildplaat van Dobber! Hij zwemt door naar ${WERELDEN[m.wereld + 1].naam}`; stuur('scherf', m.wereld + 1); }
     else if (m.doel === 'baas') S.scherven = Math.max(S.scherven, m.wereld + 1);
     uit.xp = Math.round(xpQuest(m.lvl) * (0.8 + 0.2 * Math.min(6, m.gevaar)) * klem(1 - 0.2 * (S.level - m.lvl - 1), 0.1, 1));   // wie ver boven het niveau van de missie zit leert er weinig van
   }

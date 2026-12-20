@@ -1,15 +1,15 @@
-// Bottopia ligt op de rug van een reuzenschildpad. Het eiland groeit met elke bewoner en elk niveau van het stadhuis.
+// Bottopia ligt op de rug van de reuzenschildpad Dobber. Het eiland groeit met elke bewoner, elk niveau van het stadhuis en elke schildplaat die terugkomt.
 // De boerderij en de vissteiger drijven op vlotten ernaast, met een loopplank naar het schild.
 import { THREE, scene, MAT, vorm, doos, kegel, bol } from './render.js';
 import { K, TAU, klem, stuur, kies } from './basis.js';
 import { P } from './plekken.js';
-import { vormEiland, grijs, platform, bewegers } from './wereld.js';
+import { vormEiland, grijs, platform, bewegers, zetExtraGrond } from './wereld.js';
 import { S, geb } from './staat.js';
 import { sfx } from './geluid.js';
 
 const D = P.dorp, HUID_ = 0x38c789, HUID2 = 0x2f9e6e, HUID3 = 0x8fe3b8, SCHILD = 0x8a6f4d, SCHILD2 = 0xb8935f;
 let delen = [], kernR = 0, groeiNu = -1;
-export const groei = () => S.v >= 2 ? geb('stadhuis') + Math.floor(Object.keys(S.stad.bewoners || {}).length / 3) + Math.min(10, Math.floor((S.gunst || 0) / 5)) : 0;
+export const groei = () => S.v >= 2 ? (S.scherven || 0) + geb('stadhuis') + Math.floor(Object.keys(S.stad.bewoners || {}).length / 3) + Math.min(10, Math.floor((S.gunst || 0) / 5)) : 0;
 const straal = g => 42 + 3 * g;
 const cirkels = g => [[D[0], D[1], straal(g)], [P.oefenveld[0], P.oefenveld[1] + 2, 16 + g]];
 
@@ -31,6 +31,12 @@ export function zetVlotten(R = kernR || 42) {
   }
   return true;
 }
+
+// ------------------------------------------------------------------ op het schild lopen
+// de rand van het schild loopt schuin af van het land naar de zee: dezelfde helling als de platen in bouwSchildpad
+const SCHILD_BINNEN = 3.5, SCHILD_BUITEN = 7.3;
+export const opSchild = (x, z) => { if (!kernR) return false; const d = Math.hypot(x - D[0], z - D[1]) - kernR; return d > -SCHILD_BINNEN && d < SCHILD_BUITEN; };
+zetExtraGrond((x, z) => { if (!kernR) return -99; const d = Math.hypot(x - D[0], z - D[1]) - kernR; return d > -SCHILD_BINNEN && d < SCHILD_BUITEN ? 1.76 - 0.203 * (d - 1.89) : -99; });
 
 // ------------------------------------------------------------------ de schildpad zelf
 // weinig vlakken: dezelfde hoekige stijl als het eiland

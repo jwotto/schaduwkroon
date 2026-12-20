@@ -4,10 +4,11 @@ Een 3D-avontuur van Studio Wotto, gemaakt met three.js. Heette eerst De Schaduwk
 zo). Platte getekende figuren met een inktrand in een hoekige 3D-wereld, in de tekenstijl van
 [Botto werkt zich omhoog](https://github.com/jwotto/banaan-klimt).
 
-Bottopia is de stad van Botto, gebouwd op de rug van een reuzenschildpad die door de zee zwemt. De Schaduwkoning
-Morvath heeft de Zonnekroon in vijf scherven geslagen, de bewoners meegenomen en de stad grijs achtergelaten. Botto is
-zijn geheugen kwijt. Jij valt uit de lucht en gaat met hem op expeditie om bewoners terug te halen, de stad op te
-bouwen en de scherven te vinden.
+Bottopia is de stad van Botto, gebouwd op de rug van de reuzenschildpad Dobber, die door de zee zwemt. Buurman
+Morvath, die van stilte hield, brak vijf platen uit Dobbers schild. Met elke plaat viel een stuk stad in zee, de
+bewoners spoelden aan op verre kusten en de stad bleef grijs achter. Botto is zijn geheugen kwijt. Jij valt uit de
+lucht en gaat met hem op expeditie om bewoners terug te halen, de stad op te bouwen en de vijf schildplaten te vinden.
+Elke plaat die terugkomt maakt het eiland groter.
 
 ## Spelen
 
@@ -28,7 +29,7 @@ daar en speel je op de pc en de iPad met dezelfde voortgang verder. De nieuwste 
   met goud en rode vaten die ontploffen.
 - **Neergaan** kost de helft van wat je op die expeditie vond. Veilig naar huis kan bij het startportaal en een kampvuur.
 - **Steeds zwaarder:** elk gehaald gevaar speelt het volgende vrij, zonder einde. Vanaf gevaar 4 komt de baas van een
-  wereld, die een scherf geeft en de volgende wereld opent (Groene Marken, Schemerwoud, Donderbergen, Gloeiende Zanden,
+  wereld, die een schildplaat teruggeeft en de volgende wereld opent (Groene Marken, Schemerwoud, Donderbergen, Gloeiende Zanden,
   Schaduwlanden).
 - **De stad:** twaalf gebouwen met vijf niveaus (bouwen bij Jaimy), bewoners die je bevrijdt, en een eiland dat groeit.
 - **Ambachten:** boeren, mijnen, vissen, koken en smeden, elk met een eigen niveau.
@@ -143,7 +144,7 @@ git add versie.txt
 missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules zelf laad je in de testbrowser met
 `import('./js/expeditie.js')` en dergelijke.
 
-- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 42 tests): bewegen, vechten, klassen,
+- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 43 tests): bewegen, vechten, klassen,
   knoppen, expedities en alle vijf de doelen, kerkers, de stad, ambachten, Botto, uitrusting, huis, opslaan, geluid en
   alle schermen. Elke test zegt wat er mis is. Draai hem na elke wijziging; alles moet slagen.
 - **`tools/test/voortgang.js` meet of het interessant blijft** (`await voortgangTest(80)`): een bot speelt tachtig expedities

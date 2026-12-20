@@ -162,7 +162,7 @@ op('kampioen', v => { if (G.tijd - laatsteZin > 5) zeg(kies(['Die is groter dan 
 op('reeks', n => { if (n === 4) zegSoms(['Je bent op dreef!', 'Vier op een rij. Ik tel mee.', 'Niet stoppen nu!'], 0.8); });
 op('mijlpaal', () => setTimeout(() => zegSoms(['Je wordt hier echt beter in. Dat zie ik zelfs.', 'Hé, dat blijft voor altijd. Handig!', 'Ik schrijf het op in mijn logboek.'], 0.7), 2500));
 op('kistOpen', () => zegSoms(['Een kist! Ik hou van kisten.', 'Wat zit erin, wat zit erin?', 'Zie je wel dat rondkijken loont.'], 0.6));
-op('scherf', n => setTimeout(() => zeg(kies(['Kijk dan! Alles krijgt zijn kleur terug. Dat hebben WIJ gedaan.', 'Wauw. Ik wist niet dat gras zo groen kon zijn.', 'Weer een scherf. Volgens mij zijn we hier goed in.'])), 3500));
+op('scherf', n => setTimeout(() => zeg(kies(['Kijk dan! Het schild groeit dicht en het eiland wordt breder. Dat hebben WIJ gedaan.', 'Hoor je dat? Dobber bromt. Volgens mij is hij blij.', 'Dobber heeft weer een plaat terug. Volgens mij zijn we hier goed in.'])), 3500));
 op('baasBegin', v => { setTimeout(() => zeg(kies(LIJN.baas)), 1800); });
 op('baasEind', (v, dood) => { if (dood) setTimeout(() => opmerking(`Jantje heeft zojuist de baas ${v.def.naam} verslagen.`, LIJN.baasDood), 1200); });
 op('level', L => setTimeout(() => { if (G.tijd - laatsteZin > 4) zeg(kies(LIJN.level)); }, 1500));

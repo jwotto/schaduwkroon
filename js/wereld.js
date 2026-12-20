@@ -78,7 +78,10 @@ export function vormEiland(cirkels) {
 }
 
 // hoogte van de grond (zelfde driehoeken als het getekende land)
-export function hoogte(x, z) {
+// iets vasts dat boven het land of de zee uitsteekt en waar je op kunt lopen (het schild van de schildpad)
+let extraGrond = null; export const zetExtraGrond = f => { extraGrond = f; };
+export function hoogte(x, z) { const h = landHoogte(x, z); return extraGrond && x < KERKER_X ? Math.max(h, extraGrond(x, z)) : h; }
+function landHoogte(x, z) {
   if (x > KERKER_X) return -80;
   const fx = klem(naarRooster(x), 0, N - 1.001), fz = klem(naarRooster(z), 0, N - 1.001);
   const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;

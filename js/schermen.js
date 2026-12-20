@@ -37,7 +37,7 @@ op('missiebord', () => {
   ms.forEach((m, i) => { const W = WERELDEN[m.wereld], d = DOELEN[m.doel];
     const b = el('button', 'missie' + (m.dag ? ' dag' : ''), `<div class="mkop" style="${m.dag ? kop(0x1a1a2e) : kop(W.kleur)}"><b>${m.naam}</b><span>${W.naam} · level ${m.lvl}${m.dag ? (S.dagKlaar === m.dag ? ' · vandaag al gehaald' : ' · vandaag dubbel goud') : ''}</span></div>
       <div class="mdoel">${schedels(m.gevaar)}<b>${d.naam}</b><span>${d.tekst(m)}</span>${[m.eigen, m.eigen2].filter(Boolean).map(e => `<span class="eigen"><b>${EIGEN[e][0]}.</b> ${EIGEN[e][1]}</span>`).join('')}</div>
-      <div class="mloon"><span class="goud">${m.goud}</span><span class="stof" style="--kl:${STOF[W.stof][1]}">${m.stof} ${STOF[W.stof][0].toLowerCase()}</span><span>${m.kamers + 1} kamers</span>${m.doel === 'baas' ? '<span class="baasmerk">scherf van de Zonnekroon</span>' : ''}</div>`);
+      <div class="mloon"><span class="goud">${m.goud}</span><span class="stof" style="--kl:${STOF[W.stof][1]}">${m.stof} ${STOF[W.stof][0].toLowerCase()}</span><span>${m.kamers + 1} kamers</span>${m.doel === 'baas' ? '<span class="baasmerk">schildplaat van Dobber</span>' : ''}</div>`);
     if (i === 0) b.dataset.eerst = 1; b.onclick = () => { sluit(true); startExpeditie(m); if (!heeftTouch) vraagVast(); }; lijst.appendChild(b); });
 });
 op('expeditieStart', m => { const W = WERELDEN[m.wereld]; banier(m.naam.toUpperCase(), `${DOELEN[m.doel].naam} · gevaar ${m.gevaar} · ${W.naam}`, 4.5); });
@@ -110,7 +110,7 @@ op('movesScherm', () => {
 // ------------------------------------------------------------------ hoe staat de stad ervoor
 op('stadScherm', () => {
   const thuis = BEWONERS.filter(b => S.stad.bewoners[b[0]]), weg = BEWONERS.length - thuis.length, volgende = BEWONERS.find(b => !S.stad.bewoners[b[0]]);
-  const k = kaartEl('smal', `<h1>BOTTOPIA</h1><p><b>${aantalBewoners()} bewoners</b>, nog ${weg} vermist. Expedities gedaan: ${S.expedities || 0}, waarvan ${S.klaar || 0} geslaagd. Scherven van de Zonnekroon: ${S.scherven} van 5.</p>
+  const k = kaartEl('smal', `<h1>BOTTOPIA</h1><p><b>${aantalBewoners()} bewoners</b>, nog ${weg} vermist. Expedities gedaan: ${S.expedities || 0}, waarvan ${S.klaar || 0} geslaagd. Schildplaten terug: ${S.scherven} van 5.</p>
     <p class="voorraad"><b>Voorraad</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>
     <p>${thuis.length ? '<b>Teruggebracht:</b> ' + thuis.map(b => NPCS[b[0]].naam).join(', ') + '.' : 'Je hebt nog niemand teruggebracht. Kies op het missiebord een missie met "Bevrijd een bewoner".'}</p>
     <h2>Ambachten</h2><div class="toetsen">${Object.entries(AMBACHT).map(([a, naam]) => { const o = S.ambacht?.[a] || { lvl: 1, xp: 0 }, vp = PERKS[a].find(x => x[0] > o.lvl); return `<b>${naam} ${o.lvl}</b><span>${o.xp} van ${20 * o.lvl} naar het volgende niveau.${vp ? ` Op niveau ${vp[0]}: ${vp[1]}` : ' Alles vrijgespeeld.'}</span>`; }).join('')}</div>

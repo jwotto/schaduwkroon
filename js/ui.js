@@ -15,7 +15,7 @@ import { uiterlijk, vaardigheidKlaar, buff, genees } from './spel.js';
 import { kerkers } from './oefenkamer.js';
 import { praat, heeftServer, geefBanaan, wisselStand, zoekServer } from './botto.js';
 import { sfx, zetVolume } from './geluid.js';
-import { groei, vlotPlek } from './schildpad.js';
+import { groei, vlotPlek, opSchild } from './schildpad.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
@@ -167,7 +167,7 @@ export function maakKaartBeeld() {
   const n = 360, cv = document.createElement('canvas'); cv.width = cv.height = n; const g = cv.getContext('2d'), img = g.createImageData(n, n);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = (i + 0.5) / n * 2 * WERELD - WERELD, z = (j + 0.5) / n * 2 * WERELD - WERELD, h = hoogte(x, z), zo = LAND;
-    let kl = h < -0.3 ? 0x0061e0 : h < 0.9 ? zo.strand : zo.gras[(i + j) % 2];
+    let kl = h < -0.3 ? 0x0061e0 : opSchild(x, z) && h < 2.5 ? 0xb8935f : h < 0.9 ? zo.strand : zo.gras[(i + j) % 2];
     const sch = h < -0.3 ? 1 : klem(1 + (hoogte(x - 3, z - 3) - h) * 0.06, 0.72, 1.18), o = (j * n + i) * 4;
     img.data[o] = Math.min(255, ((kl >> 16) & 255) * sch); img.data[o + 1] = Math.min(255, ((kl >> 8) & 255) * sch); img.data[o + 2] = Math.min(255, (kl & 255) * sch); img.data[o + 3] = 255;
   }
@@ -263,7 +263,7 @@ export function klasseScherm(wissel, f) {
     b.onclick = () => { if (wissel) { if (id === S.klasse) return sluit(); S.klasse = id; for (const it of [...S.tas, ...Object.values(S.aan)]) if (it && it.slot === 'wapen') { const nieuw = maakItem('wapen', it.ilvl, it.z, id, { tier: it.tier }); if (!it.effect) it.naam = nieuw.naam; } S.klassen ||= []; if (!S.klassen.includes(id)) S.klassen.push(id); if (S.level < 25) wisTalenten(); G.speler.bron = id === 'krijger' ? 0 : 100; stuur('uiterlijk'); stuur('klasse'); bewaar(); sluit(); stuur('melding', 'Je bent nu ' + kl.naam); } else f(id); }; kg.appendChild(b); tekenPop(b.querySelector('canvas'), LOOKS[id]); }
 }
 export function verhaalScherm(f) {
-  const blz = [['Bottopia was de vrolijkste stad van Aldoria. Gebouwd door een robot die Botto heette, en door iedereen die hij onderweg had opgepikt.', 'robot'], ['Tot de Schaduwkoning Morvath de Zonnekroon in vijf scherven sloeg. Het land werd grauw, de bewoners werden meegenomen en van Bottopia bleef een put en een paar scheve huizen over.', 'kroon'], [`Botto zelf raakte zijn geheugen kwijt. En dan val jij, ${S.naam}, op een dag zomaar uit de lucht. Midden in zijn stad. Met een zwaard dat je nog nooit hebt vastgehad.`, 'zwaard'], ['Het plan: expedities de kerkers in, bewoners terughalen, de stad opbouwen en de scherven terugvinden. Botto gaat mee. Hij weet alleen niet meer hoe iets werkt.', 'ster']];
+  const blz = [['Midden op zee zwemt Dobber, een schildpad zo groot als een dorp. Op zijn rug bouwde een robot die Botto heette de vrolijkste stad van de zee. Bottopia.', 'robot'], ['Tot Morvath, de buurman die van stilte hield, vijf platen uit Dobbers schild brak en ermee verdween. Met elke plaat viel een stuk stad in zee. De bewoners spoelden aan op verre kusten en van Bottopia bleef een put en een paar scheve huizen over.', 'schild'], [`Botto zelf raakte zijn geheugen kwijt. En dan val jij, ${S.naam}, op een dag zomaar uit de lucht. Midden in zijn stad. Met een zwaard dat je nog nooit hebt vastgehad.`, 'zwaard'], ['Het plan is simpel. Dobber zwemt van kust naar kust. Jullie gaan de kerkers in, halen de bewoners terug, bouwen de stad weer op en zoeken de vijf schildplaten. Botto gaat mee. Hij weet alleen niet meer hoe iets werkt.', 'ster']];
   let nr = 0; const k = kaartEl('smal verhaal'); toon('verhaal', k, { vast: true });
   const teken = () => { k.innerHTML = `<div style="display:flex;justify-content:center;margin-bottom:0.5rem"><div style="width:5rem;height:5rem;background:var(--zon);border:4px solid var(--ink);border-radius:1.2rem;box-shadow:4px 4px 0 var(--ink);padding:0.6rem;box-sizing:border-box">${svg(blz[nr][1])}</div></div><p>${blz[nr][0]}</p><div class="rij" style="margin-top:0.8rem"><button class="knop" data-eerst>${nr < blz.length - 1 ? 'Verder' : 'Op avontuur!'}</button></div>`;
     k.querySelector('.knop').onclick = () => { sfx('klik'); if (++nr >= blz.length) { sluit(true); f(); } else teken(); }; if (I.soort === 'pad') k.querySelector('.knop').focus(); };
@@ -349,7 +349,7 @@ op('kerkerIn', (naam, k) => banier(k.naam.toUpperCase(), 'Kerker', 2.8));
 function buitRegel(html) { const p = el('p', '', html); $('buitlog').appendChild(p); while ($('buitlog').children.length > 6) $('buitlog').firstChild.remove(); setTimeout(() => p.remove(), 4600); }
 op('buit', o => { if (o.goud) buitRegel(`<span class="goud">${o.goud}</span>`); if (o.item) buitRegel(`<b class="z${o.item.z || 0}">${o.item.naam}</b>${!o.item.rommel && isBeter(o.item) ? ' <span style="color:#6fe0a8">▲ beter</span>' : ''}`); if (o.spul) buitRegel(`${o.n}x ${SPUL[o.spul].naam}`); if (o.vol) buitRegel(`Tas vol: ${o.vol.naam} verkocht`); if (o.item && !o.item.rommel && isBeter(o.item)) $('mk_tas')?.classList.add('let'); });
 op('tas', () => { if (open === 'tas') $('mk_tas')?.classList.remove('let'); });
-const BAASTITEL = { goblinbaas: 'Hoofdman van de goblins', spinnenkoningin: 'Moeder van duizend spinnen', orkbaas: 'Krijgsheer van de Donderbergen', draak: 'Schrik van de bergtop', farao: 'De onsterfelijke farao', lich: 'Breker van de Zonnekroon' };
+const BAASTITEL = { goblinbaas: 'Hoofdman van de goblins', spinnenkoningin: 'Moeder van duizend spinnen', orkbaas: 'Krijgsheer van de Donderbergen', draak: 'Schrik van de bergtop', farao: 'De onsterfelijke farao', lich: 'Breker van het schild' };
 op('baasBegin', v => { G.baas = v; if (!v.intro) { v.intro = true; banier((v.naam || v.def.naam).toUpperCase(), BAASTITEL[v.soort] || 'Baas', 3); } });
 op('baasEind', (v, dood) => { if (dood) { banier('VERSLAGEN', v.naam || v.def.naam, 3.2); sfx('levelOp', { toon: 3 }); } }); op('baasEind', v => { if (G.baas === v) G.baas = null; });
 op('baasFase', (v, f) => stuur('melding', `${v.naam || v.def.naam} wordt razend!`));

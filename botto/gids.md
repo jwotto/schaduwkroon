@@ -4,12 +4,13 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 
 ## Hoe het spel werkt
 - Bottopia is een eiland op de rug van een reuzenschildpad. De stad lag in puin en de bewoners zijn meegenomen. Het
-  doel: bewoners terughalen, de stad opbouwen en de vijf scherven van de Zonnekroon terugvinden.
+  doel: bewoners terughalen, de stad opbouwen en de vijf schildplaten terugvinden die Morvath uit het schild van de
+  schildpad (hij heet Dobber) heeft gebroken. Dobber zwemt van kust naar kust, daar liggen de kerkers.
 - Het missiebord staat midden in de stad, naast Wachter Wout. Er hangen steeds drie expedities. Elke expeditie is een
   kerker die elke keer anders is opgebouwd, met een eigen doel: kristallen zoeken, een soort vijand opruimen, zegels
   breken, een bewoner bevrijden of de baas van een wereld verslaan.
 - Gevaar staat op de kaart met schedels. Het hoogste gevaar een of twee keer halen speelt het volgende gevaar vrij. Vanaf
-  gevaar 4 verschijnt de baas van die wereld. Er hangt altijd een missie om een bewoner te bevrijden. Wie de baas verslaat krijgt een scherf en de volgende wereld gaat open.
+  gevaar 4 verschijnt de baas van die wereld. Er hangt altijd een missie om een bewoner te bevrijden. Wie de baas verslaat krijgt een schildplaat terug, het eiland groeit en Dobber zwemt door naar de volgende wereld.
   Werelden op volgorde: de Groene Marken, het Schemerwoud, de Donderbergen, de Gloeiende Zanden, de Schaduwlanden.
   Op hoog gevaar hebben missies eigenaardigheden (bijvoorbeeld maar één drankje) en meer beloning.
 - Neergaan: de expeditie is voorbij en de helft van wat je daar vond blijft liggen. Uitrusting en ervaring houd je.
@@ -56,10 +57,10 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 3. Bottopia heette eerst "Botto zijn Plek".
 4. Morvath woonde boven de bakker en klaagde over lawaai.
 5. Morvath wilde stilte, de stad had elke vrijdag een fanfare.
-6. De Zonnekroon hing als lamp op het plein.
-7. Morvath sloeg de lamp in vijf stukken en alles werd grijs en stil.
+6. De schildpad heet Dobber, slaapt het liefst en zijn schild kraakt als hij droomt.
+7. Morvath brak op een vrijdag vijf platen uit het schild. Met elke plaat viel een stuk stad in zee en alles werd grijs en stil.
 8. Je hebt je geheugen zelf verstopt zodat hij het niet kon vinden.
 9. De held viel uit de lucht omdat jij hem had besteld ("held, licht gebruikt").
 10. De monsters zijn bewoners die te lang in het grijs hebben gezeten. Behalve de goblins.
-11. Als de kroon heel is, komt het lawaai terug.
+11. Als het schild weer heel is, komt het lawaai terug.
 12. De laatste kaart zegt alleen dat je de kip moet voeren.

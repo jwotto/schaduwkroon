@@ -44,7 +44,7 @@ export function stadVoor() {
   { const v = vlotPlek('boerderij'); NPCS.boer.p = [v.x - 5, v.z - v.d / 2 + 2.5]; NPCS.boer.y = v.y; }   // Boer Teun staat op zijn vlot
   NPCS.wachter.p = bij(7.5, 10); NPCS.trainer.praat = ['Benen los, hoofd erbij. Wat wil je leren?', 'Een goede sprong begint in je hoofd. En eindigt hopelijk niet op je hoofd.'];
   NPCS.jaimy.praat = ['Welkom in Bottopia. Of wat ervan over is. Breng me hout en steen, dan bouwen we het weer op.', 'Botto, niet aan de blaasbalg zitten.'];
-  NPCS.burgemeester.praat = ['Bottopia was ooit de mooiste stad van Aldoria. Nu hebben we vooral een put.', 'Elke bewoner die je terugbrengt is er een. Ik hou de telling bij.'];
+  NPCS.burgemeester.praat = ['Bottopia was ooit de mooiste stad van de zee. Nu hebben we vooral een put.', 'Elke bewoner die je terugbrengt is er een. Ik hou de telling bij.'];
   NPCS.wachter.praat = ['Het missiebord hangt hier. Ik lees ze niet, ik hang ze alleen op.', 'Als je neergaat, sleept Botto je terug. Ik help met kijken.'];
   NPCS.pien.praat = ['Botto woonde hier vroeger! Hij weet het alleen niet meer.', 'Kun jij al een salto? Ik wel. Bijna.', 'De monsters hebben mijn pop niet. Die heb ik zelf verstopt.'];
 }
