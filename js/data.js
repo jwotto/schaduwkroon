@@ -57,7 +57,7 @@ export const VAARDIG = {
   stormloop: { naam: 'Stormloop', icoon: 'storm', kost: 15, cd: 9, tekst: 'Storm vooruit door je vijanden heen. Wie je raakt is even versuft.' },
   wervelwind: { naam: 'Wervelwind', icoon: 'draai', kost: 25, cd: 11, tekst: 'Draai anderhalve seconde rond en raak alles om je heen.' },
   grondklap: { naam: 'Grondklap', icoon: 'bom', kost: 25, cd: 13, tekst: 'Spring naar de plek waar je richt en sla een krater. Vijanden daar zijn versuft.' },
-  strijdkreet: { naam: 'Strijdkreet', icoon: 'roep', kost: 0, cd: 30, tekst: '10 seconden lang doe je 30% meer schade. Je geneest meteen een stuk.' },
+  strijdkreet: { naam: 'Strijdkreet', icoon: 'roep', kost: 0, cd: 30, tekst: '10 seconden lang 30% meer schade, en 6 seconden lang vang je 30% van alle schade op.' },
   titanenwoede: { naam: 'Titanenwoede', icoon: 'kroon', kost: 0, cd: 60, tekst: '12 seconden lang: 50% meer schade, je klappen genezen je en niets houdt je tegen.' },
   // magiër
   vuurbal: { naam: 'Vuurbal', icoon: 'vuur', tekst: 'Een vuurbal die ontploft waar hij inslaat.' },

@@ -359,7 +359,7 @@ const KRACHT = {
     sp.kanaal = { soort: 'klap', t: 0.5, van: sp.pos.clone(), naar: v3(sp.pos.x + Math.sin(h) * d, R.y, sp.pos.z + Math.cos(h) * d), duur: 0.5 }; sp.onkwetsbaar = 0.55; sfx('sprong');
     gevaar({ van: 'speler', vorm: 'cirkel', x: sp.kanaal.naar.x, z: sp.kanaal.naar.z, y: R.y, r: 5, wind: 0.5 });
   },
-  strijdkreet() { const sp = G.speler; buff('schade', 10, 0.3); genees(sp.stats.maxLeven * 0.2); stoot(sp.pos, 20, [K.KORAAL, K.ZON], 6, 6); sfx('baasBrul', { toon: 7, vol: 0.6 }); },
+  strijdkreet() { const sp = G.speler; buff('schade', 10, 0.3); buff('taai', 6, 0.3); stoot(sp.pos, 20, [K.KORAAL, K.ZON], 6, 6); sfx('baasBrul', { toon: 7, vol: 0.6 }); },
   titanenwoede() { const sp = G.speler; buff('woede', 12 + 5 * T('k_titaan'), 0.5); sp.bron = 100; stoot(sp.pos, 30, [K.KORAAL, K.ZON], 8, 8); sfx('levelOp', { toon: -5 }); },
   flits() {
     const sp = G.speler, van = sp.pos.clone(); let [dx, dz] = I.x || I.z ? beweegRichting() : richt(G.cam.yaw), ver = 0;

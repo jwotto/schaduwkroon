@@ -8,8 +8,8 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Het missiebord staat midden in de stad, naast Wachter Wout. Er hangen steeds drie expedities. Elke expeditie is een
   kerker die elke keer anders is opgebouwd, met een eigen doel: kristallen zoeken, een soort vijand opruimen, zegels
   breken, een bewoner bevrijden of de baas van een wereld verslaan.
-- Gevaar staat op de kaart met schedels. Een missie halen op het hoogste gevaar speelt het volgende gevaar vrij. Vanaf
-  gevaar 3 verschijnt de baas van die wereld. Wie de baas verslaat krijgt een scherf en de volgende wereld gaat open.
+- Gevaar staat op de kaart met schedels. Het hoogste gevaar een of twee keer halen speelt het volgende gevaar vrij. Vanaf
+  gevaar 4 verschijnt de baas van die wereld. Er hangt altijd een missie om een bewoner te bevrijden. Wie de baas verslaat krijgt een scherf en de volgende wereld gaat open.
   Werelden op volgorde: de Groene Marken, het Schemerwoud, de Donderbergen, de Gloeiende Zanden, de Schaduwlanden.
   Op hoog gevaar hebben missies eigenaardigheden (bijvoorbeeld maar één drankje) en meer beloning.
 - Neergaan: de expeditie is voorbij en de helft van wat je daar vond blijft liggen. Uitrusting en ervaring houd je.

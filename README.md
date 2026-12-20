@@ -22,7 +22,7 @@ Het spel bewaart zelf je voortgang (in de browser, per apparaat).
   stijgende lava, een schacht voor de muursprong, schatkamers, een rustplek en een eindkamer. Vijf soorten doelen,
   wisselende thema's per wereld, zegens onderweg, en op hoger gevaar eigenaardigheden.
 - **Neergaan** kost de helft van wat je op die expeditie vond. Veilig naar huis kan bij het startportaal en een kampvuur.
-- **Steeds zwaarder:** elk gehaald gevaar speelt het volgende vrij, zonder einde. Vanaf gevaar 3 komt de baas van een
+- **Steeds zwaarder:** elk gehaald gevaar speelt het volgende vrij, zonder einde. Vanaf gevaar 4 komt de baas van een
   wereld, die een scherf geeft en de volgende wereld opent (Groene Marken, Schemerwoud, Donderbergen, Gloeiende Zanden,
   Schaduwlanden).
 - **De stad:** twaalf gebouwen met vijf niveaus (bouwen bij Jaimy), bewoners die je bevrijdt, en een eiland dat groeit.

@@ -1,0 +1,37 @@
+// Een testbot die een hele expeditie vecht (alle gevechtskamers en de eindkamer, platformstukken slaat hij over) en meet hoe zwaar het is.
+// vaardig: 0 = ontwijkt nooit, 2 = ontwijkt de helft, 1 = ontwijkt alles wat hij ziet aankomen
+window.vechtBot = async function (o) {
+  const ex = await import('../../js/expeditie.js'), s = __spel, G = s.G, I = s.I, uit = { ...o, kamers: [] };
+  const { wereld = 0, gevaar = 1, level = 1, klasse = 'avonturier', zeldzaam = 0, vaardig = 2, doel = null, botto = null } = o;
+  document.getElementById('schermen').innerHTML = ''; G.pauze = false; s.S.klasse = klasse; s.level(level); s.uitrusten(zeldzaam); s.S.talenten = {}; s.S.moves = { dubbel: 1, muur: 1, sprint: 1, stamp: 1 };
+  if (botto) Object.assign((await import('../../js/maat.js')).B(), botto);
+  s.S.vrij = {}; for (let w = 0; w <= wereld; w++) s.S.vrij[w] = w === wereld ? gevaar : 5; for (let w = 0; w < 5; w++) s.S.vlaggen['baasweg_' + w] = doel !== 'baas';
+  let m = null; for (let z = 1; z < 60 && !m; z++) { s.S.missieZaad = z + (o.zaad || 0); const k = ex.maakMissies()[0]; if (k.wereld === wereld && (!doel || k.doel === doel) && !k.eigen) m = k; }
+  if (!m) return { ...o, fout: 'geen missie gevonden' };
+  ex.startExpeditie(m); const E = ex.expeditie(), sp = G.speler; sp.onkwetsbaar = 0; I.soort = 'pad'; const dt = 1 / 30, melee = klasse === 'avonturier' || klasse === 'krijger';
+  uit.missie = `w${wereld} g${gevaar} L${m.lvl} ${m.doel}`; uit.leven = sp.stats.maxLeven; uit.aanval = sp.stats.aanval; let drank = 0, rollen = 0;
+  for (const k of E.kamers.filter(k => k.soort === 'gevecht' || k.soort === 'eind')) {
+    for (const h in I.houd) I.houd[h] = false; s.naar(k.cx(2), k.cz(k.def.rIn), k.y + 0.2); s.sim(0.4, dt); const hp0 = sp.hp; let t = 0;
+    while (t < 100 && !sp.dood && !(k.schoon && !G.vijanden.some(v => !v.dood && !v.weg))) {
+      const lev = G.vijanden.filter(v => !v.dood && !v.weg && !v.def.pop).sort((a, b) => a.pos.distanceTo(sp.pos) - b.pos.distanceTo(sp.pos)), v = lev[0];
+      if (!v) { if (k.soort === 'eind' && m.doel === 'zegel') { const z = E.dingen.find(d => d.x > k.ox && /zegel/.test(String(d.tekst)) && !d.op); if (z) { s.naar(z.x - 1.5, z.z, k.y + 0.2); z.doe(z); } } s.sim(0.2, dt); t += 0.2; continue; }
+      const dx = v.pos.x - sp.pos.x, dz = v.pos.z - sp.pos.z, d = Math.hypot(dx, dz); G.cam.yaw = Math.atan2(dx, dz); G.cam.pitch = Math.atan2(2.6 - (v.pos.y - sp.pos.y) - v.def.hoog * 0.55, d + 7);
+      I.houd.rechts = Math.floor(t / 2.2) % 2 === 0; I.houd.links = !I.houd.rechts;
+      if (melee) { I.houd.op = d > 2.4; I.houd.neer = false; I.houd.vuur = d < 4.2; I.houd.vuur2 = d >= 4.2 || klasse === 'krijger' && Math.floor(t * 2) % 3 === 0; }
+      else { I.houd.neer = d < 7; I.houd.op = d > 19; I.houd.vuur = klasse === 'jager' ? (t % 1.15) < 1.0 : true; I.houd.vuur2 = klasse === 'magier' && d < 12 && Math.floor(t) % 4 === 0; }
+      let gevaar_ = false; for (const g of window.__gevaren()) { if (g.van !== 'vijand' || g.gedaan) continue; if (vaardig === 2) { g.negeer ??= Math.random() < 0.5; if (g.negeer) continue; } if (vaardig && g.t > g.wind * (vaardig === 2 ? 0.6 : 0.35) && window.__inGevaar(g, sp.pos.x, sp.pos.z, 0.6)) gevaar_ = true; }
+      if (gevaar_ && sp.rolCd <= 0) { I.druk.rol = true; rollen++; }
+      if (vaardig) for (const w of window.__golven()) { const dd = Math.hypot(sp.pos.x - w.x, sp.pos.z - w.z); if (w.van === 'vijand' && dd - w.r < 2.2 && dd - w.r > 0 && sp.opGrond && (vaardig !== 2 || (w.spring ??= Math.random() < 0.6))) I.druk.spring = true; }
+      if (Math.floor(t * 30) % 75 === 0) for (const kn of ['v1', 'v2', 'v3', 'v4', 'ult']) I.druk[kn] = true;
+      if (sp.hp < sp.stats.maxLeven * 0.35 && s.S.run.drank > 0 && sp.drankCd <= 0) { I.druk.drank = true; drank++; }
+      if (document.getElementById('schermen').children.length) { const z = document.querySelector('#schermen .zegen'); if (z) z.click(); else document.getElementById('schermen').innerHTML = ''; G.pauze = false; }
+      s.sim(dt, dt); t += dt;
+    }
+    uit.kamers.push(`${k.type}${k.vijanden.length} ${Math.round(t)}s ${Math.round((hp0 - sp.hp) / sp.stats.maxLeven * 100)}%`);
+    if (sp.dood) { uit.dood = k.type + ' (kamer ' + k.nr + ' van ' + (E.kamers.length - 1) + ')'; break; }
+    if (t >= 100) { uit.tijdOp = k.type; break; }
+  }
+  for (const h in I.houd) I.houd[h] = false; uit.drankjes = drank; uit.rollen = rollen; uit.hpEind = Math.round(sp.hp / sp.stats.maxLeven * 100);
+  sp.dood = false; ex.sluitExpeditie(); s.S.run = null; s.naar(2, 206); document.getElementById('schermen').innerHTML = ''; G.pauze = false; s.sim(0.5);
+  return uit;
+};

@@ -20,19 +20,19 @@ export const WERELDEN = [
     themas: [{ naam: 'Mosgroeve', lucht: 0x16302a, vloer: [0x4f8a5f, 0x477e56], muur: 0x2d4a3a, rand: 0x7fc08a, plat: 0x8fd49a, beweeg: 0xf2c14e },
       { naam: 'Rovershol', lucht: 0x2a2018, vloer: [0x8a6f4d, 0x7d6444], muur: 0x4a3a28, rand: 0xb8935f, plat: 0xd9a866, beweeg: 0xff8a5c },
       { naam: 'Oude Kelder', lucht: 0x1c2233, vloer: [0x5d688a, 0x545e7e], muur: 0x2f3654, rand: 0x8c98c4, plat: 0x7fd6b0, beweeg: 0x9a6bff }] },
-  { id: 'woud', kleur: K.BUBBLEGUM, naam: 'Het Schemerwoud', lvl: 5, stof: 'zijde', baas: 'spinnenkoningin', zwak: ['spin', 'gifspin', 'schemerwolf', 'slijm'], schut: ['heks'], sterk: ['boomgeest'], vlieg: ['vleermuis'], elite: 'trol',
+  { id: 'woud', kleur: K.BUBBLEGUM, naam: 'Het Schemerwoud', lvl: 7, stof: 'zijde', baas: 'spinnenkoningin', zwak: ['spin', 'gifspin', 'schemerwolf', 'slijm'], schut: ['heks'], sterk: ['boomgeest'], vlieg: ['vleermuis'], elite: 'trol',
     themas: [{ naam: 'Spinnengrot', lucht: 0x0e1620, vloer: [0x2a4a55, 0x24424d], muur: 0x1b2e3a, rand: 0x3a6a70, plat: 0x58a39a, beweeg: 0x6fd13f, lava: 0x6fd13f },
       { naam: 'Zwammenkelder', lucht: 0x1a1030, vloer: [0x4a3a6a, 0x423360], muur: 0x2a1f44, rand: 0x9a6bff, plat: 0xf9b3d5, beweeg: 0x6fd13f, lava: 0x6fd13f },
       { naam: 'Wortelgangen', lucht: 0x12180e, vloer: [0x55603a, 0x4c5633], muur: 0x2e3420, rand: 0x8a9a55, plat: 0xb8c46a, beweeg: 0xf2c14e }] },
-  { id: 'berg', kleur: K.BLAUW, naam: 'De Donderbergen', lvl: 9, stof: 'ijzer', baas: 'orkbaas', zwak: ['ork', 'rat', 'ork'], schut: ['orksjamaan', 'harpij'], sterk: ['steengolem'], vlieg: ['harpij'], elite: 'trol',
+  { id: 'berg', kleur: K.BLAUW, naam: 'De Donderbergen', lvl: 13, stof: 'ijzer', baas: 'orkbaas', zwak: ['ork', 'rat', 'ork'], schut: ['orksjamaan', 'harpij'], sterk: ['steengolem'], vlieg: ['harpij'], elite: 'trol',
     themas: [{ naam: 'Orkenmijn', lucht: 0x1a1214, vloer: [0x6b5a52, 0x5f4f48], muur: 0x3d302c, rand: 0x8a7468, plat: 0xc98a5a, beweeg: 0xff9a3c, lava: 0xff7a3c },
       { naam: 'IJsgrot', lucht: 0x10203a, vloer: [0x7f9fc4, 0x7494b8], muur: 0x3d5a80, rand: 0xbfe0ff, plat: 0xdff0ff, beweeg: 0x6aa8ff },
       { naam: 'Dwergenhal', lucht: 0x161420, vloer: [0x5a5870, 0x514f66], muur: 0x33313f, rand: 0xe8b84a, plat: 0xe8b84a, beweeg: 0xff5757, lava: 0xff7a3c }] },
-  { id: 'zand', kleur: K.ZON, naam: 'De Gloeiende Zanden', lvl: 13, stof: 'glas', baas: 'farao', zwak: ['skelet', 'schorpioen', 'skelet'], schut: ['djinn'], sterk: ['mummie'], vlieg: ['djinn'], elite: 'trol',
+  { id: 'zand', kleur: K.ZON, naam: 'De Gloeiende Zanden', lvl: 19, stof: 'glas', baas: 'farao', zwak: ['skelet', 'schorpioen', 'skelet'], schut: ['djinn'], sterk: ['mummie'], vlieg: ['djinn'], elite: 'trol',
     themas: [{ naam: 'Tombe', lucht: 0x1f1608, vloer: [0xe6c27e, 0xdcb56e], muur: 0xb07a48, rand: 0xe6b877, plat: 0xfff069, beweeg: 0x38c789 },
       { naam: 'Verzonken Tempel', lucht: 0x0e2a30, vloer: [0x6fb0a0, 0x65a394], muur: 0x2f6a66, rand: 0xa8e0c8, plat: 0xe6c27e, beweeg: 0xff8a5c },
       { naam: 'Glasgrot', lucht: 0x2a1020, vloer: [0xd98aa0, 0xcc7f95], muur: 0x7a3a55, rand: 0xffc4d6, plat: 0xfff069, beweeg: 0x9fd8ff }] },
-  { id: 'schaduw', kleur: K.KORAAL, naam: 'De Schaduwlanden', lvl: 17, stof: 'schaduwsteen', baas: 'lich', zwak: ['doodsridder', 'imp', 'skelet'], schut: ['botmagier', 'imp'], sterk: ['schim'], vlieg: ['imp'], elite: 'demon',
+  { id: 'schaduw', kleur: K.KORAAL, naam: 'De Schaduwlanden', lvl: 25, stof: 'schaduwsteen', baas: 'lich', zwak: ['doodsridder', 'imp', 'skelet'], schut: ['botmagier', 'imp'], sterk: ['schim'], vlieg: ['imp'], elite: 'demon',
     themas: [{ naam: 'Schaduwburcht', lucht: 0x120a1c, vloer: [0x4a4560, 0x423d57], muur: 0x2a2440, rand: 0x7a4fc4, plat: 0x9a6bff, beweeg: 0xff5757, lava: 0x9a6bff },
       { naam: 'Beenderkelder', lucht: 0x14141c, vloer: [0x8a8a98, 0x7e7e8c], muur: 0x44444f, rand: 0xdcdce6, plat: 0xfffefb, beweeg: 0x9a6bff, lava: 0x9a6bff },
       { naam: 'Niemandsland', lucht: 0x200a10, vloer: [0x6a3a44, 0x60333d], muur: 0x3a1a22, rand: 0xff5757, plat: 0xff8a5c, beweeg: 0xfff069, lava: 0xff5757 }] },
@@ -60,17 +60,20 @@ export const DOELEN = {
 };
 // eigenaardigheden: op hoger gevaar heeft een missie een extra regel, met meer beloning
 export const EIGEN = { taai: ['Taaie rakkers', 'Vijanden hebben 40% meer leven.'], droog: ['Droogte', 'Je hebt maar één geneesdrankje.'], druk: ['Druk bezocht', 'Twee vijanden extra in elke gevechtskamer.'], kaal: ['Geen zegens', 'Onderweg krijg je geen zegens.'], broos: ['Glazen botten', 'Je krijgt 25% meer schade.'] };
+export const BAAS_GEVAAR = 4;
+// hoe vaak moet je een gevaar halen voor het volgende opengaat
+export const nodigVoor = g => g <= 1 ? 1 : 2;
 export function maakMissies() {
   S.vrij ||= { 0: 1 }; S.missieZaad ||= 1;
   const r = zaad(S.missieZaad * 7919 + 13), ri = (a, b) => a + Math.floor(r() * (b - a + 1)), rk = l => l[Math.floor(r() * l.length)], uit = [];
   const open = Object.keys(S.vrij).map(Number).sort();
   for (let i = 0; i < 3; i++) {
     const wereld = i === 0 ? open[open.length - 1] : rk(open), top = S.vrij[wereld], W = WERELDEN[wereld];
-    const gevaar = i === 0 ? top : Math.max(1, top - ri(0, 2));
+    const gevaar = i === 0 ? top : Math.max(1, top - ri(i === 1 ? 0 : 1, i === 1 ? 1 : 3));
     // de baas van een wereld komt vrij zodra je daar gevaar 3 aankunt; wie hem verslaat opent de volgende wereld
     let doel = rk(['kristal', 'jacht', 'zegel', 'red', 'kristal', 'jacht']);
-    if (i === 0 && top >= 3 && !S.vlaggen['baasweg_' + wereld]) doel = 'baas';
-    if (i === 0 && top < 3 && S.missieZaad % 3 === 0) doel = 'red';
+    if (i === 0 && top >= BAAS_GEVAAR && !S.vlaggen['baasweg_' + wereld]) doel = 'baas';
+    if (i === 1 && Object.keys(S.stad?.bewoners || {}).length < 21) doel = 'red';   // zolang er bewoners vermist zijn hangt er altijd een bevrijdingsmissie
     const m = { wereld, gevaar, doel, zaad: S.missieZaad * 31 + i * 7 + 5, thema: ri(0, W.themas.length - 1), kamers: 5 + Math.min(6, gevaar) + (doel === 'baas' ? 1 : 0) };
     if (doel === 'kristal') m.n = 3 + Math.min(2, Math.floor(gevaar / 2)); if (doel === 'jacht') { m.soort = rk(W.zwak); m.n = 5 + gevaar * 2; }
     if (gevaar >= 3 && r() < 0.35 + 0.1 * gevaar) m.eigen = rk(Object.keys(EIGEN)); if (gevaar >= 6 && r() < 0.5) { let e2; do e2 = rk(Object.keys(EIGEN)); while (e2 === m.eigen); m.eigen2 = e2; }
@@ -192,7 +195,7 @@ const KAMERS = {
     return { w, h, rIn: mid, rOut: -1, uitY: 0, soort: 'eind', slot: true, muurHoog: 9, teken: (i, j) => groot && (i === 3 || i === w - 4) && (j === 3 || j === h - 4) ? '#' : '.',
       bouw(k) {
         const m = c.m, W = c.W, cxm = w - 4;
-        if (m.doel === 'baas') { k.vijand(W.baas, cxm, mid, { eind: true }); for (const j of [2, h - 3]) k.plat(6, j, 2.9, 2, 2, { rand: true }); }
+        if (m.doel === 'baas') { k.vijand(W.baas, cxm, mid, { eind: true, hpF: 1.15 + 0.1 * Math.min(8, m.gevaar), baasLvl: 2 }); for (const j of [2, h - 3]) k.plat(6, j, 2.9, 2, 2, { rand: true }); }
         else if (m.doel === 'red') { k.vijand(W.elite, cxm - 1, mid, { eind: true, naam: 'Cipier ' + c.rk(['Bonk', 'Grom', 'Snauw', 'Knars', 'Mopper']), hpF: 1.4 }); for (let a = 2 + c.gevaar; a > 0; a--) k.vijand(c.rk(W.zwak), c.ri(4, w - 3), c.ri(1, h - 2), { eind: true }); k.kooi(w - 2.5, mid); }
         else if (m.doel === 'jacht') { k.vijand(m.soort, cxm, mid, { eind: true, schaal: 1.7, hpF: 5, kampioen: true, naam: c.rk(['Opperhoofd', 'Aanvoerder', 'Baasje', 'Voorzitter']) + ' ' + c.rk(['Knak', 'Snotter', 'Wiebel', 'Grijp', 'Plof']) }); for (let a = 2 + c.gevaar; a > 0; a--) k.vijand(m.soort, c.ri(4, w - 3), c.ri(1, h - 2)); }
         else if (m.doel === 'zegel') for (const [i, j] of [[cxm, 2], [cxm, h - 3], [cxm + 1, mid]]) k.zegel(i, j);
@@ -259,7 +262,7 @@ export function startExpeditie(m) {
       uitgang(i, j) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, model: MODEL.portaal, tekst: 'Missie geslaagd: terug naar Bottopia', r: 3, als: () => E.klaar, doe: () => eindeExpeditie('klaar') }); E.uitgang = d; d.mesh.visible = false; },
       kampvuur(i, j) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, model: MODEL.vuur, tekst: 'Rust uit bij het vuur', r: 3, als: () => !d.op, doe: () => stuur('rustKeuze', d) }); },
       kist(i, j, hh, z_) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0 + hh + 0.05, model: MODEL.kist, tekst: 'Open de schatkist', r: 2.8, als: () => !d.op && k.schoon, doe: () => { d.op = true; d.mesh.geometry = MODEL.kistOpen; sfx('kist'); stuur('kratOpen'); stoot(v3(d.x, d.y + 1, d.z), 18, [K.ZON, K.CREAM], 4, 6); laatVallen(v3(d.x + 1.6, d.y, d.z), { goud: Math.round(m.lvl * rnd(10, 16)), items: [verrijk(maakItem(c.rk(['wapen', 'borst', 'hoofd', 'schouders', 'benen', 'ring', 'handen', 'voeten']), m.lvl + 1, Math.min(4, Math.random() < 0.25 + 0.15 * T('a_geluk') ? z_ + 1 : z_), S.klasse), c.W.id, { vloek: m.gevaar >= 3 ? 0.12 : 0 })] }); geefStof(c.W.stof, 3 + m.gevaar, d); } }); },
-      stofKrat(i, j) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, model: M_KRAT, tekst: 'Breek de krat open', r: 2.4, als: () => !d.op, doe: () => { d.op = true; d.mesh.visible = false; sfx('kist', { toon: -4 }); stuur('kratOpen'); stoot(v3(d.x, d.y + 0.7, d.z), 14, [0xb8935f, 0x6b4a32], 5, 5); geefStof(Math.random() < 0.5 ? 'steen' : c.W.stof, 2 + Math.ceil(m.gevaar / 2), d); if (Math.random() < 0.15) geefStof('onderdeel', 1, d); } }); },
+      stofKrat(i, j) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, model: M_KRAT, tekst: 'Breek de krat open', r: 2.4, als: () => !d.op, doe: () => { d.op = true; d.mesh.visible = false; sfx('kist', { toon: -4 }); stuur('kratOpen'); stoot(v3(d.x, d.y + 0.7, d.z), 14, [0xb8935f, 0x6b4a32], 5, 5); geefStof(Math.random() < 0.5 ? 'steen' : 'hout', 2 + Math.ceil(m.gevaar / 2), d); if (Math.random() < 0.4) geefStof(c.W.stof, 1 + Math.ceil(m.gevaar / 3), d); if (Math.random() < 0.15) geefStof('onderdeel', 1, d); } }); },
       raap(wat, x, z, yy) { E.rapers.push({ wat, x, z, y: yy, mesh: zetMesh(wat === 'kristal' ? M_KRISTAL : M_STOF, x, yy, z) }); },
       bonus(x, z, yy) { if (kristalKamers.has(nr) && !k.heeftKristal) { k.heeftKristal = true; k.raap('kristal', x, z, yy); } else k.raap(c.r() < 0.14 && (S.botto?.geheugen || 0) < 12 && !E.geheugen ? (E.geheugen = 'geheugen') : c.r() < 0.25 ? 'onderdeel' : c.r() < 0.5 ? 'goud' : 'stof', x, z, yy); },
       stekel(i, j, fase) { const x = k.cx(i), z = k.cz(j); bouw(x, z, MODEL.stekelplaat.clone().translate(x, Y0 + 0.02, z)); E.stekels.push({ x, z, y: Y0, fase, mesh: zetMesh(MODEL.stekels, x, Y0 - 1.4, z) }); },
@@ -294,7 +297,7 @@ function zetMesh(geo, x, y, z) { const mesh = new THREE.Mesh(geo, MAT); mesh.pos
 function voegDing(o) { const d = ding({ id: 'exp' + E.dingen.length, ...o }); E.dingen.push(d); return d; }
 function geefStof(naam, n, bij) { n = Math.max(1, Math.round(n * (1 + 0.4 * Z('stof') + 0.08 * T('a_stof') + (S.botto?.klasse === 'knutselaar' ? 0.25 : 0)))); krijgStof(naam, n); const p = bij ? v3(bij.x, (bij.y ?? G.speler.pos.y) + 1.6, bij.z) : G.speler.pos; getal(p, `+${n} ${STOF[naam][0].toLowerCase()}`, 'genees'); stuur('stof', naam, n); }
 function roep(k, soort, x, z, o = {}) {
-  const v = maakVijand(soort, x, z, E.m.lvl + (k.nr > E.kamers.length / 2 ? 1 : 0), { y: (o.y ?? k.y) + 1, kerkerVan: 'expeditie', kamer: k.nr, ...o, hpF: (o.hpF || 1) * (E.c.eigen('taai') ? 1.4 : 1) });
+  const v = maakVijand(soort, x, z, E.m.lvl + (o.baasLvl || 0) + (k.nr > E.kamers.length / 2 ? 1 : 0), { y: (o.y ?? k.y) + 1, kerkerVan: 'expeditie', kamer: k.nr, ...o, hpF: (o.hpF || 1) * (E.c.eigen('taai') ? 1.4 : 1) });
   v.staat = 'jaag'; v.t = 0; k.vijanden.push(v); stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), 10, [0x9a6bff, K.CREAM], 3, 4); return v;
 }
 function klaarDoel() {
@@ -315,7 +318,7 @@ op('spelerPijn', () => { if (E && E.kamers[E.kamerNu]) E.kamers[E.kamerNu].pijn 
 op('gedood', (soort, v) => {
   if (!E || v.kerkerVan !== 'expeditie') return;
   const m = E.m, W = WERELDEN[m.wereld];
-  if (!v.hulpje && Math.random() < (v.def.baas || v.def.elite ? 1 : 0.4)) geefStof(Math.random() < 0.25 ? 'steen' : W.stof, v.def.baas ? 10 + m.gevaar * 3 : v.def.elite ? 4 : 1 + (Math.random() < 0.3 ? 1 : 0), { x: v.pos.x, y: v.pos.y, z: v.pos.z });
+  if (!v.hulpje && Math.random() < (v.def.baas || v.def.elite ? 1 : 0.4)) geefStof(Math.random() < 0.3 ? (Math.random() < 0.5 ? 'steen' : 'hout') : W.stof, v.def.baas ? 10 + m.gevaar * 3 : v.def.elite ? 4 : 1 + (Math.random() < 0.3 ? 1 : 0), { x: v.pos.x, y: v.pos.y, z: v.pos.z });
   if (m.doel === 'jacht' && soort === m.soort && !v.kampioen && !v.hulpje) { E.jacht = Math.min(m.n, E.jacht + 1); stuur('missieTel'); }
   const eindK = E.kamers[E.kamers.length - 1], eindDood = () => !eindK.vijanden.some(w => w.eind && !w.dood && !w.weg);
   if (v.eind && eindDood()) {
@@ -374,10 +377,11 @@ export function eindeExpeditie(soort) {
     if (m.doel === 'baas' && BAASBUIT[m.wereld]) { try { const u = maakUniek(BAASBUIT[m.wereld], KLASSEN[S.klasse].stijl || S.klasse); u.ilvl = m.lvl + 3; for (const k in u.st) u.st[k] = Math.round(u.st[k] * (m.lvl + 3) / Math.max(1, u.ilvl0 || 5) * 0.6 + u.st[k]); if (inTas(u)) uit.baasItem = u; } catch {} }
     if (!inTas(uit.item)) uit.item = null;
     S.klaar = (S.klaar || 0) + 1; S.vrij ||= { 0: 1 };
-    if (m.gevaar >= (S.vrij[m.wereld] || 1)) { S.vrij[m.wereld] = m.gevaar + 1; uit.vrij = `Gevaar ${m.gevaar + 1} in ${W.naam}`; }
+    if (m.gevaar >= (S.vrij[m.wereld] || 1)) { S.winst ||= {}; const sl = m.wereld + '_' + m.gevaar, n = S.winst[sl] = (S.winst[sl] || 0) + 1, nodig = nodigVoor(m.gevaar);
+      if (n >= nodig) { S.vrij[m.wereld] = m.gevaar + 1; uit.vrij = `Gevaar ${m.gevaar + 1} in ${W.naam}` + (m.gevaar + 1 === BAAS_GEVAAR && !S.vlaggen['baasweg_' + m.wereld] ? '. De baas laat zich zien' : ''); } else uit.bijna = `Nog ${nodig - n} keer gevaar ${m.gevaar} halen voor gevaar ${m.gevaar + 1}`; }
     if (m.doel === 'baas' && m.wereld < WERELDEN.length - 1 && !S.vrij[m.wereld + 1]) { S.vrij[m.wereld + 1] = 1; S.scherven = Math.max(S.scherven, m.wereld + 1); uit.vrij = `Een scherf van de Zonnekroon! Nieuwe wereld: ${WERELDEN[m.wereld + 1].naam}`; }
     else if (m.doel === 'baas') S.scherven = Math.max(S.scherven, m.wereld + 1);
-    uit.xp = Math.round(xpQuest(m.lvl) * (1.5 + 0.5 * m.gevaar));
+    uit.xp = Math.round(xpQuest(m.lvl) * (0.8 + 0.2 * Math.min(6, m.gevaar)) * klem(1 - 0.2 * (S.level - m.lvl - 1), 0.1, 1));   // wie ver boven het niveau van de missie zit leert er weinig van
   }
   S.missieZaad = (S.missieZaad || 1) + 1; S.run = null; S.expedities = (S.expedities || 0) + 1;
   const terug = E.terug; sluitExpeditie();

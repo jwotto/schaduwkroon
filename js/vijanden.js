@@ -298,7 +298,7 @@ op('vijandDood', (v, o) => {
   if (v.plek) v.plek.terug = G.tijd + (def.baas || v.plek.kerker ? 1e9 : def.elite || v.kampioen ? 600 : 240);
   if (def.pop) { if (v.plek) v.plek.terug = G.tijd + 4; stuur('gedood', v.soort, v); return; }
   S.gedood++;
-  let xp = xpVijand(v.lvl) * (def.baas ? 10 : def.elite || v.kampioen ? 3.5 : v.hulpje ? 0.25 : def.dier ? 0.1 : 1);
+  let xp = xpVijand(v.lvl) * klem(1 - 0.2 * (S.level - v.lvl - 1), 0.1, 1) * (def.baas ? 10 : def.elite || v.kampioen ? 3.5 : v.hulpje ? 0.25 : def.dier ? 0.1 : 1);
   // reeks: snel achter elkaar verslaan geeft extra ervaring
   if (!def.dier) { reeks.n = G.tijd < reeks.t ? reeks.n + 1 : 1; reeks.t = G.tijd + 7; if (reeks.n >= 2) { xp *= 1 + Math.min(reeks.n - 1, 5) * 0.1; getal(v3(sp.pos.x, sp.pos.y + 3.4, sp.pos.z), 'Reeks x' + reeks.n, 'krit'); sfx('steen', { vol: 0.4, toon: Math.min(reeks.n, 8) * 2 }); stuur('reeks', reeks.n); } }
   // jagersboek
