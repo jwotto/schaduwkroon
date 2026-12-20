@@ -76,7 +76,6 @@ export function vormEiland(cirkels) {
     const s = glad(0, 1, Math.min(1, -d / 3.5)); H[o] = lerp(-7, Math.max(2.6, H0[o]), s); }
   for (const [sl, st] of stukken) if (st.klaar) { st.planten = null; bouwStuk(Math.floor(sl / 100), sl % 100); }
 }
-export const vlakteHoogte = p => VLAKTES.find(v => v.p === p)?.h;
 
 // hoogte van de grond (zelfde driehoeken als het getekende land)
 export function hoogte(x, z) {
@@ -308,7 +307,6 @@ export function werkWereld(cam, speler, dt, tijd, kerkerLucht) {
   scene.background.lerp(luchtDoel, Math.min(1, dt * 1.6));
   for (const b of bewegers) if (b.werk) b.werk(b, tijd, dt);
 }
-export function alleStukkenNu(x, z) { bouwBeurt = 0; }
 
 // ------------------------------------------------------------------ bouwstenen voor de kaart
 const plaats = (g, x, y, z, rot = 0, sch = 1) => g.clone().applyMatrix4(m4.compose(p4.set(x, y, z), q4.setFromAxisAngle(OP, rot), s4.setScalar(sch)));

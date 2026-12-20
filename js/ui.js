@@ -12,7 +12,7 @@ import { KLASSEN, VAARDIG, BOOM, SLOTS, SLOT_NAAM, ZELDZAAM, SPUL, xpNodig, maak
 import { I, pad, laatLos, vraagVast, heeftTouch, tik, ACTIES, TOETS_ACTIES, PAD_INDELING, padKnoppen, toetsen, zetKnop, zetIndeling, knopNaam, vangKnop, stopVang, vangt } from './invoer.js';
 import { tekenMens, tekenBotto, JAN } from './poppetjes.js';
 import { uiterlijk, vaardigheidKlaar, buff, genees } from './spel.js';
-import { kerkers } from './kaart.js';
+import { kerkers } from './oefenkamer.js';
 import { praat, heeftServer, geefBanaan, wisselStand, zoekServer } from './botto.js';
 import { sfx, zetVolume } from './geluid.js';
 import { groei, vlotPlek } from './schildpad.js';
@@ -345,12 +345,10 @@ export function banier(groot, klein, duur = 3.2) { banRij.push([groot, klein || 
 op('level', L => { banier('LEVEL ' + L, L === 10 && S.klasse === 'avonturier' ? 'Je mag een klasse kiezen bij Meester Do!' : 'Je hebt een vaardigheidspunt erbij.'); sfx('levelOp'); const kl = KLASSEN[S.klasse], i = [0, 1, 2, 3].find(x => vLevel(x) === L); if (i !== undefined) banier('NIEUWE KRACHT', VAARDIG[kl.v[i]].naam + ' (' + knopNaam('v' + (i + 1)) + ')'); if (L === vLevel(4)) banier('ULTIEME KRACHT', VAARDIG[kl.ult].naam + ' (' + knopNaam('ult') + ')'); });
 op('mijlpaal', (titel, tekst) => { banier(titel, tekst, 3.4); sfx('vaardigheid'); });
 { const m = document.createElement('i'); m.id = 'trefmerk'; $('kruis').appendChild(m); op('trefmerk', soort => { m.className = ''; void m.offsetWidth; m.className = 'aan' + (soort === 2 ? ' kop' : soort === 1 ? ' krit' : ''); }); }
-op('rol', () => banier('ROL DER WIJSHEID', 'Een vaardigheidspunt erbij', 2.6));
 op('kerkerIn', (naam, k) => banier(k.naam.toUpperCase(), 'Kerker', 2.8));
 function buitRegel(html) { const p = el('p', '', html); $('buitlog').appendChild(p); while ($('buitlog').children.length > 6) $('buitlog').firstChild.remove(); setTimeout(() => p.remove(), 4600); }
 op('buit', o => { if (o.goud) buitRegel(`<span class="goud">${o.goud}</span>`); if (o.item) buitRegel(`<b class="z${o.item.z || 0}">${o.item.naam}</b>${!o.item.rommel && isBeter(o.item) ? ' <span style="color:#6fe0a8">▲ beter</span>' : ''}`); if (o.spul) buitRegel(`${o.n}x ${SPUL[o.spul].naam}`); if (o.vol) buitRegel(`Tas vol: ${o.vol.naam} verkocht`); if (o.item && !o.item.rommel && isBeter(o.item)) $('mk_tas')?.classList.add('let'); });
 op('tas', () => { if (open === 'tas') $('mk_tas')?.classList.remove('let'); });
-let klok = null; op('klok', (n, tekst) => { klok = n == null ? null : [n, tekst]; });
 const BAASTITEL = { goblinbaas: 'Hoofdman van de goblins', spinnenkoningin: 'Moeder van duizend spinnen', orkbaas: 'Krijgsheer van de Donderbergen', draak: 'Schrik van de bergtop', farao: 'De onsterfelijke farao', lich: 'Breker van de Zonnekroon' };
 op('baasBegin', v => { G.baas = v; if (!v.intro) { v.intro = true; banier((v.naam || v.def.naam).toUpperCase(), BAASTITEL[v.soort] || 'Baas', 3); } });
 op('baasEind', (v, dood) => { if (dood) { banier('VERSLAGEN', v.naam || v.def.naam, 3.2); sfx('levelOp', { toon: 3 }); } }); op('baasEind', v => { if (G.baas === v) G.baas = null; });
@@ -390,7 +388,6 @@ export function werkHud(dt, prompt) {
   const v = G.richt.vijand || (G.laatsteDoel && !G.laatsteDoel.dood && !G.laatsteDoel.weg && G.laatsteDoel.pos.distanceTo(sp.pos) < 40 ? G.laatsteDoel : null), baas = G.baas && !G.baas.dood && !G.baas.weg ? G.baas : null;
   $('baas').classList.toggle('verborgen', !baas); if (baas) { $('baasNaam').textContent = baas.naam || baas.def.naam; $('baasBalk').style.width = baas.hp / baas.maxHp * 100 + '%'; }
   const toonDoel = v && v !== baas && !v.def.dier; $('doel').classList.toggle('verborgen', !toonDoel); if (toonDoel) { $('doelNaam').textContent = `${v.naam || v.def.naam} · level ${v.lvl}`; $('doelBalk').style.width = v.hp / v.maxHp * 100 + '%'; }
-  $('klok').classList.toggle('verborgen', !klok); if (klok) $('klok').textContent = klok[1] + (klok[0] > 4 ? ' · ' + klok[0] : '');
   // knop om iets te gebruiken
   const pr = $('prompt'); pr.classList.toggle('verborgen', !prompt || !!open); if (prompt) { $('promptTekst').textContent = prompt; $('promptToets').textContent = I.soort === 'touch' ? '☝' : knopNaam('gebruik') || '?'; }
   // meldingen

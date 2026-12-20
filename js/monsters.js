@@ -27,7 +27,6 @@ let g = null, LW = 6, LIJN = INK;   // context, lijndikte en omlijnkleur van het
 
 const klem = (x, a, b) => Math.max(a, Math.min(b, x));
 const zacht = t => t * t * (3 - 2 * t);
-const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };   // vaste "toevals"getallen
 const dun = () => Math.max(2, LW * 0.6);     // lijntjes voor details (mond, ogen, naden)
 const fijn = () => Math.max(1.5, LW * 0.38);   // nog dunner (tanden, plooien)
 
@@ -138,7 +137,6 @@ function mondOpen(x, y, rx, ry, tong = true) {
   vul(INK, ovaal(x, y, rx, ry), dun());
   if (tong) binnen(ovaal(x, y, rx, ry), () => vlak(KORAAL, ovaal(x, y + ry * 0.75, rx * 0.7, ry * 0.6)));
 }
-function bliksem(x, y, s = 1, hoek = 0, kl = ZON) { op(x, y, hoek, s, () => vul(kl, veelhoek([[3, -20], [-9, 3], [-1, 3], [-6, 20], [9, -5], [1, -5], [9, -20]]), dun() / s)); }
 // vlam met de punt omhoog; flikker 0..1 laat de punt zwiepen
 function vlam(x, y, s = 1, hoek = 0, buiten = ORANJE, kern = ZON, flikker = 0) {
   const f = Math.sin(flikker * TAU) * 3;

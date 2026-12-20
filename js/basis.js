@@ -9,7 +9,6 @@ export const kies = l => l[Math.floor(Math.random() * l.length)];
 export const klem = (v, a, b) => Math.max(a, Math.min(b, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const glad = (a, b, x) => { const t = klem((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-export const afstand2 = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 // kortste draai van hoek a naar b
 export const hoekVerschil = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 export const naarHoek = (a, b, max) => a + klem(hoekVerschil(a, b), -max, max);

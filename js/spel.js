@@ -3,7 +3,6 @@ import { THREE, scene, camera, MAT, vorm, doos, kegel, bol, maakPlaatje, schaduw
 import { K, HEX, TAU, klem, lerp, rnd, hoekVerschil, naarHoek, stuur, op, kies } from './basis.js';
 import { hoogte, grond, botst, plafond, puntVast, kust, steilheid, kerkerGebieden } from './wereld.js';
 import { P } from './plekken.js';
-export const STADRAND = 80;
 import { geb } from './staat.js';
 import { G, S, T, Z, stats, telSpul, uitTas, boekRang, KOP_TRAP, vLevel } from './staat.js';
 import { KLASSEN, VAARDIG, SPUL, SETLOOK } from './data.js';
@@ -244,7 +243,6 @@ function mik(spreidH = 0, spreidV = 0) {
 }
 
 // ------------------------------------------------------------------ schade
-let vijandDoelen = () => [];
 export function schadeVijand(v, basis, o = {}) {
   if (v.dood || v.weg || v.onder) return 0;
   const sp = G.speler, st = sp.stats; let d = basis, krit = false;

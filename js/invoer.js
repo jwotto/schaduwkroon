@@ -13,7 +13,7 @@ export const tik = k => { I.druk[k] = true; };
 export const ACTIES = [
   ['vuur', 'Aanval'], ['vuur2', 'Tweede aanval'], ['speciaal', 'Verdedigen en richten'], ['spring', 'Springen'], ['rol', 'Ontwijken (opzij of rollen)'], ['buk', 'Bukken, in de lucht grondstamp'],
   ['gebruik', 'Praten, pakken, gebruiken'], ['drank', 'Geneesdrankje'], ['vast', 'Vijand vastzetten'], ['wissel', 'Krachten (vasthouden)'], ['v1', 'Kracht 1'], ['v2', 'Kracht 2'], ['v3', 'Kracht 3'], ['v4', 'Kracht 4'], ['ult', 'Ultieme kracht'],
-  ['zoom', 'Camera dichterbij of verder'], ['kaart', 'Kaart'], ['tas', 'Tas'], ['boom', 'Vaardigheden'], ['quests', 'Quests'], ['praat', 'Typen tegen Botto'], ['bottoStand', 'Botto: houding wisselen'], ['bottoVolg', 'Botto: volgen of wachten'], ['markeer', 'Botto: markeer vijand'],
+  ['zoom', 'Camera dichterbij of verder'], ['kaart', 'Kaart'], ['tas', 'Tas'], ['boom', 'Vaardigheden'], ['quests', 'Botto-scherm'], ['praat', 'Typen tegen Botto'], ['bottoStand', 'Botto: houding wisselen'], ['bottoVolg', 'Botto: volgen of wachten'], ['markeer', 'Botto: markeer vijand'],
 ];
 const LOOP = [['op', 'Vooruit'], ['neer', 'Achteruit'], ['links', 'Links'], ['rechts', 'Rechts']];
 export const TOETS_ACTIES = [...LOOP, ...ACTIES.filter(a => a[0] !== 'wissel')];

@@ -101,8 +101,10 @@ Geen bouwstap: `index.html` laadt de modules uit `js/` rechtstreeks (three.js 0.
 | `js/stadbouw.js` | gebouwen met niveaus en de ambachten (akkers, mijn, vissen, koken, smeden) |
 | `js/schildpad.js`, vlotten | de boerderij en het vissen liggen op vlotten voor de poorten (in `schildpad.js`) |
 | `js/maat.js` | Botto's groei: level, klassen, onderdelen, gedrag, band, wensen, geheugenkaarten, logboek |
-| `js/schermen.js` | de schermen van de nieuwe game (missiebord, zegens, afloop, ontwerpen, bouwen, ambachten, Botto) |
-| `js/kaart.js` | de huizen en palissade van de stad, voorwerpen die je kunt gebruiken, de oefenkamer |
+| `js/schermen.js` | de schermen van stad en expeditie (missiebord, zegens, afloop, ontwerpen, bouwen, ambachten, Botto) |
+| `js/dingen.js` | voorwerpen die je kunt gebruiken (praten, pakken, openen), hun modellen, schatkisten |
+| `js/dorp.js` | de huizen, palissade, kramen en het kampvuur van de stad |
+| `js/oefenkamer.js` | de oefenkamer, en het in- en uitgaan van een kerker |
 | `js/poppetjes.js` | mensen tekenen (jouw poppetje met houdingen per beweging, dorpelingen met eigen trekjes) en Botto |
 | `js/monsters.js` | alle 40 vijanden als tekenfuncties |
 | `js/data.js` | klassen, krachten, vaardighedenbomen, voorwerpen, vijanden |
@@ -120,8 +122,7 @@ Geen bouwstap: `index.html` laadt de modules uit `js/` rechtstreeks (three.js 0.
 | `tools/` | voorbeeldpagina's en testscripts |
 
 De open wereld van de oude game (vijf gebieden, 47 quests, vier vaste kerkers) is helemaal weggehaald, ook uit de
-code. Buiten het eiland is alles zee. Alleen de vorm en de kleur van het land komen nog uit de oude gebieden in
-`plekken.js`, omdat het eiland daaruit is gesneden.
+code. Buiten het eiland is alles zee. Het eiland wordt gesneden uit één stuk land (`LAND` in `plekken.js`).
 
 ## Verversen bij een update
 

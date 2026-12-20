@@ -3,7 +3,7 @@ import { K, stuur, op, kies } from './basis.js';
 import { P } from './plekken.js';
 import { G, S, bewaar, stof } from './staat.js';
 import { NPCS, zetPraatHaak } from './dorpelingen.js';
-import { ding, MODEL } from './kaart.js';
+import { ding, MODEL } from './dingen.js';
 import { vlotPlek } from './schildpad.js';
 import { sfx } from './geluid.js';
 

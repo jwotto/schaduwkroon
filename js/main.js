@@ -9,7 +9,9 @@ import { initInvoer, leesInvoer, wisKijk, nam, I, vraagVast, laatLos, heeftTouch
 import { maakSpeler, zetSpeler, werkSpel, werkEffecten, stoot, v3, wisGevaren, wisProjectielen, herreken, genees } from './spel.js';
 import { initPlekken, werkVijanden, wisVijanden, maakVijand, plekkenStand, zetPlekkenStand } from './vijanden.js';
 import { maakBotto, werkBotto, koppelBotto, zoekServer, zeg, wisselStand, wisselVolg, bottoMerk, bottoLijnen } from './botto.js';
-import { richtIn, werkers, inKerker, uitKerker, kerkers } from './kaart.js';
+import { ding, werkers, MODEL } from './dingen.js';
+import { richtDorpIn } from './dorp.js';
+import { bouwOefenkamer, inKerker, uitKerker, kerkers } from './oefenkamer.js';
 import { maakNpcs, werkNpcs, praatMet, spelStaat, hint } from './dorpelingen.js';
 import { bouwHud, werkHud, startScherm, klasseScherm, verhaalScherm, openScherm, schermOpen, sluit, typt, maakKaartBeeld, banier, padMenu, chatOpen, pasInstelToe, instelScherm } from './ui.js';
 import { startGeluid, sfx } from './geluid.js';
@@ -21,7 +23,6 @@ import { zetSchildpad, werkSchildpad, stadKleur, zetVlotten } from './schildpad.
 import { wolkStart, wolkStatus, nuOpsturen } from './wolk.js';
 import { slot } from './staat.js';
 import { zetZeeFilter } from './wereld.js';
-import { ding, MODEL } from './kaart.js';
 import { maakItem, maakUniek, MAX_LEVEL } from './data.js';
 
 const $ = id => document.getElementById(id);
@@ -55,7 +56,7 @@ async function opstarten() {
 function begin(nieuw) {
   sluit(true); document.body.classList.remove('opstart'); G.modus = 'spel'; gestart = true;
   if (zetSchildpad()) maakKaartBeeld();   // eerst het eiland op maat, dan pas inrichten: wat in zee zou staan komt er niet
-  zetZeeFilter(true); maakSpeler(); richtIn(); initPlekken(); stadVoor(); maakNpcs(); zetZeeFilter(false); stadKleur(); richtStadIn(); richtBouwIn();
+  zetZeeFilter(true); maakSpeler(); richtDorpIn(); bouwOefenkamer(); initPlekken(); stadVoor(); maakNpcs(); zetZeeFilter(false); stadKleur(); richtStadIn(); richtBouwIn();
   zetPlekkenStand(S.terug); zetVoorBewaar(() => { S.terug = plekkenStand(); });
   if (S.rustKerker) { G.kerker = null; S.rustKerker = null; }
   if (S.run) { S.voorraad ||= {}; for (const [n, a] of Object.entries(S.run.buit || {})) S.voorraad[n] = Math.max(0, (S.voorraad[n] || 0) - Math.ceil(a / 2)); S.run = null; S.missieZaad = (S.missieZaad || 1) + 1; setTimeout(() => stuur('melding', 'Je expeditie is afgebroken. De helft van wat je vond is kwijt.'), 2500); }   // het spel ging dicht midden in een expeditie

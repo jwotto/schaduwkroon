@@ -366,4 +366,3 @@ export function werkVijanden(dt) {
   for (const v of [...G.vijanden]) if (!v.weg) werkVijand(v, dt);
   werkBommen(); werkBuit(dt); werkKlemmen();
 }
-export const inGevecht = () => G.vijanden.some(v => !v.dood && (v.staat === 'jaag' || v.staat === 'aanval'));

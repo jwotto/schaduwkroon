@@ -34,7 +34,6 @@ export const KLASSEN = {
     takken: ['Vuur', 'Vorst', 'Arcaan'],
   },
 };
-export const V_LEVELS = [2, 4, 7, 10], ULT_LEVEL = 13;
 
 // vaardigheden: kost = bron, cd = seconden wachten
 export const VAARDIG = {

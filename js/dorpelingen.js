@@ -6,7 +6,7 @@ import { P } from './plekken.js';
 import { G, S } from './staat.js';
 import { KLASSEN } from './data.js';
 import { tekenMens, JAIMY, HUID, HAAR } from './poppetjes.js';
-import { kerkers } from './kaart.js';
+import { kerkers } from './oefenkamer.js';
 import { v3 } from './spel.js';
 import { sfx } from './geluid.js';
 import { I, ACTIES, knopNaam } from './invoer.js';

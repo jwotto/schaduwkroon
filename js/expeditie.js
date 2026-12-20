@@ -8,7 +8,8 @@ import { maakItem, maakUniek, xpQuest, VIJAND, verrijk, BAASBUIT, KLASSEN, wille
 import { maakVijand, wisVijanden, laatVallen, monsterStem } from './vijanden.js';
 import { schadeVijand } from './spel.js';
 import { stoot, ring, flits, getal, v3, schadeSpeler, zetSpeler, wisGevaren, wisProjectielen, genees, herreken, kan, cameraNu } from './spel.js';
-import { ding, dingWeg, kerkers, werkers, MODEL } from './kaart.js';
+import { ding, dingWeg, werkers, MODEL } from './dingen.js';
+import { kerkers } from './oefenkamer.js';
 import { sfx } from './geluid.js';
 import { wensTekst } from './maat.js';
 
@@ -439,7 +440,7 @@ export function eindeExpeditie(soort) {
     if (m.dag) S.dagKlaar = m.dag;
     if (!m.dag && m.gevaar >= (S.vrij[m.wereld] || 1)) { S.winst ||= {}; const sl = m.wereld + '_' + m.gevaar, n = S.winst[sl] = (S.winst[sl] || 0) + 1, nodig = nodigVoor(m.gevaar);
       if (n >= nodig) { S.vrij[m.wereld] = m.gevaar + 1; uit.vrij = `Gevaar ${m.gevaar + 1} in ${W.naam}` + (m.gevaar + 1 === BAAS_GEVAAR && !S.vlaggen['baasweg_' + m.wereld] ? '. De baas laat zich zien' : ''); } else uit.bijna = `Nog ${nodig - n} keer gevaar ${m.gevaar} halen voor gevaar ${m.gevaar + 1}`; }
-    if (m.doel === 'baas' && m.wereld < WERELDEN.length - 1 && !S.vrij[m.wereld + 1]) { S.vrij[m.wereld + 1] = 1; S.scherven = Math.max(S.scherven, m.wereld + 1); uit.vrij = `Een scherf van de Zonnekroon! Nieuwe wereld: ${WERELDEN[m.wereld + 1].naam}`; }
+    if (m.doel === 'baas' && m.wereld < WERELDEN.length - 1 && !S.vrij[m.wereld + 1]) { S.vrij[m.wereld + 1] = 1; S.scherven = Math.max(S.scherven, m.wereld + 1); uit.vrij = `Een scherf van de Zonnekroon! Nieuwe wereld: ${WERELDEN[m.wereld + 1].naam}`; stuur('scherf', m.wereld + 1); }
     else if (m.doel === 'baas') S.scherven = Math.max(S.scherven, m.wereld + 1);
     uit.xp = Math.round(xpQuest(m.lvl) * (0.8 + 0.2 * Math.min(6, m.gevaar)) * klem(1 - 0.2 * (S.level - m.lvl - 1), 0.1, 1));   // wie ver boven het niveau van de missie zit leert er weinig van
   }

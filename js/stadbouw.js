@@ -5,7 +5,7 @@ import { P } from './plekken.js';
 import { hoogte } from './wereld.js';
 import { G, S, bewaar, stof, krijgStof, geb } from './staat.js';
 import { vlotPlek } from './schildpad.js';
-import { ding, MODEL } from './kaart.js';
+import { ding, MODEL } from './dingen.js';
 import { stoot, v3, getal } from './spel.js';
 import { sfx } from './geluid.js';
 import { willekeurigRelikwie, RUNEN } from './data.js';
