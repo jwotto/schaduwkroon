@@ -16,6 +16,7 @@ import { startGeluid, sfx } from './geluid.js';
 import { eindeExpeditie, doelTekst, expeditie } from './expeditie.js';
 import { ontwerpScherm } from './schermen.js';
 import { stadVoor, richtStadIn } from './stad.js';
+import { richtBouwIn } from './stadbouw.js';
 import { ding, MODEL } from './kaart.js';
 import { maakItem, maakUniek, MAX_LEVEL } from './data.js';
 
@@ -58,7 +59,7 @@ async function opstarten() {
 }
 function begin(nieuw) {
   sluit(true); document.body.classList.remove('opstart'); G.modus = 'spel'; gestart = true;
-  maakSpeler(); richtIn(Q); initPlekken(); stadVoor(); maakNpcs(); richtQuestsIn(); zetGrijs(); richtStadIn();
+  maakSpeler(); richtIn(Q); initPlekken(); stadVoor(); maakNpcs(); richtQuestsIn(); zetGrijs(); richtStadIn(); richtBouwIn();
   zetPlekkenStand(S.terug); zetVoorBewaar(() => { S.terug = plekkenStand(); });
   if (S.rustKerker) { G.kerker = null; S.rustKerker = null; }
   if (S.run) { S.voorraad ||= {}; for (const [n, a] of Object.entries(S.run.buit || {})) S.voorraad[n] = Math.max(0, (S.voorraad[n] || 0) - Math.ceil(a / 2)); S.run = null; S.missieZaad = (S.missieZaad || 1) + 1; setTimeout(() => stuur('melding', 'Je expeditie is afgebroken. De helft van wat je vond is kwijt.'), 2500); }   // het spel ging dicht midden in een expeditie

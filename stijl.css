@@ -291,3 +291,8 @@ body.pad, body.pad * { cursor:none !important; }
 .okeuzes { flex:1 1 16rem; display:flex; flex-direction:column; gap:0.3rem; } .okeus { display:grid; grid-template-columns:auto 5.5rem 1fr auto; align-items:center; gap:0.5rem; }
 .ostaal { height:1.6rem; border:2.5px solid var(--ink); border-radius:0.5rem; text-align:center; font-weight:600; font-size:0.85rem; line-height:1.6rem; background:var(--cream); }
 .knop.mini { font-size:0.85rem; padding:0.15rem 0.6rem; } .zegen.heb { opacity:.6; background:#e9f7ee; }
+
+/* bouwen en vissen */
+.missie.kan { background:#eefbe9; } .missie .mdoel span { display:block; }
+.visbaan { position:relative; height:2.6rem; background:#bfe3ff; border:3px solid var(--ink); border-radius:1.3rem; margin:0.6rem 0; overflow:hidden; }
+.visvak { position:absolute; top:0; bottom:0; background:var(--mint); border-left:3px solid var(--ink); border-right:3px solid var(--ink); } .dobber { position:absolute; top:50%; width:1.3rem; height:1.3rem; margin:-0.65rem 0 0 -0.65rem; background:var(--koraal); border:3px solid var(--ink); border-radius:50%; }

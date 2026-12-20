@@ -55,6 +55,8 @@ export const Z = id => (S && S.run && S.run.zegens[id]) || 0;
 // op welk level krijg je een kracht (slot 0 tot 3) of je ultieme kracht (slot 4)? Dat verschilt per klasse
 export const vLevel = slot => { const kl = KLASSEN[S.klasse]; return slot === 4 ? (kl.ultLevel ?? 22) : (kl.vLevels || [10, 12, 15, 18])[slot]; };
 export function krijgStof(naam, n = 1) { S.voorraad ||= {}; S.voorraad[naam] = (S.voorraad[naam] || 0) + n; if (S.run) S.run.buit[naam] = (S.run.buit[naam] || 0) + n; }
+// niveau van een gebouw in de stad
+export const geb = id => (S && S.stad && S.stad.gebouwen && S.stad.gebouwen[id]) || 0;
 export const stof = naam => (S.voorraad && S.voorraad[naam]) || 0;
 export function puntenInTak(tak) { if (!BOOM[S.klasse]) return 0; let n = 0; for (const k of BOOM[S.klasse]) if (k.tak === tak) n += T(k.id); return n; }
 export const RIJ_EIS = [0, 3, 5, 7, 9];   // zoveel punten in de tak heb je nodig voor rij 1 tot en met 5
@@ -65,7 +67,7 @@ export function wisTalenten() { let n = 0; for (const v of Object.values(S.talen
 // wat je uitrusting en talenten samen opleveren
 export function stats() {
   const kl = KLASSEN[S.klasse], L = S.level, g = { aanval: 0, leven: 0, pantser: 0, krit: 0, haast: 0 }, effecten = {};
-  for (const s of SLOTS) { const it = S.aan[s]; if (!it) continue; for (const [k, v] of Object.entries(it.st)) g[k] += v; if (it.effect) effecten[it.effect] = true; }
+  for (const s of SLOTS) { const it = S.aan[s]; if (!it) continue; for (const [k, v] of Object.entries(it.st)) g[k] += Math.round(v * (1 + 0.1 * (it.plus || 0))); if (it.effect) effecten[it.effect] = true; }
   if (S.run) for (const k of ['brand', 'gif', 'roof', 'licht', 'doorn', 'web', 'driesprong']) if (S.run.zegens[k]) effecten[k] = true;
   const levenT = 1 + 0.05 * T('j_leven') + 0.06 * T('k_leven') + 0.06 * T('m_leven') + 0.05 * T('a_leven');
   return {
@@ -75,13 +77,13 @@ export function stats() {
     krit: 10 * Z('krit') + 5 + g.krit + 4 * (T('j_krit') + T('k_krit') + T('m_krit')) + kopRang(),
     haast: g.haast / 100 + 0.12 * Z('haast'),
     snelheid: 0.03 * T('a_voet') + 0.08 * Z('snel') + 1 + 0.03 * (T('j_voet') + T('k_voet') + T('m_voet')) + (effecten.snel ? 0.08 : 0),
-    schade: (1 + 0.05 * T('k_schade')) * (1 + 0.15 * Z('schade')),
+    schade: (1 + 0.05 * T('k_schade')) * (1 + 0.15 * Z('schade')) * (1 + 0.04 * geb('oefenveld')),
     effecten,
   };
 }
 export function krijgXp(n) {
   if (S.level >= MAX_LEVEL) return;
-  S.xp += Math.round(n * (1 + 0.05 * T('a_xp')));
+  S.xp += Math.round(n * (1 + 0.05 * T('a_xp') + 0.06 * geb('huis') + 0.04 * Math.max(0, geb('bibliotheek') - 1)));
   while (S.level < MAX_LEVEL && S.xp >= xpNodig(S.level)) { S.xp -= xpNodig(S.level); S.level++; S.punten++; stuur('level', S.level); }
   if (S.level >= MAX_LEVEL) S.xp = 0;
   stuur('xp');

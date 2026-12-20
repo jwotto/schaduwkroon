@@ -3,14 +3,14 @@
 import { THREE, scene, MAT, vorm, doos, cil, kegel, bol } from './render.js';
 import { K, TAU, klem, rnd, zaad, stuur, op, tint } from './basis.js';
 import { platform, bouw, bouwKerker, bouwLos, losBlok, zetVanger, ruimExpeditie } from './wereld.js';
-import { G, S, bewaar, krijgStof, krijgXp, inTas, Z } from './staat.js';
+import { G, S, T, bewaar, krijgStof, krijgXp, inTas, Z, geb } from './staat.js';
 import { maakItem, xpQuest, VIJAND } from './data.js';
 import { maakVijand, wisVijanden, laatVallen } from './vijanden.js';
 import { stoot, ring, flits, getal, v3, schadeSpeler, zetSpeler, wisGevaren, wisProjectielen, genees, herreken, kan } from './spel.js';
 import { ding, dingWeg, kerkers, werkers, MODEL } from './kaart.js';
 import { sfx } from './geluid.js';
 
-const T = 4, OX = 3000, OZ = 0, OY = 20;
+const TG = 4, OX = 3000, OZ = 0, OY = 20;
 
 // ------------------------------------------------------------------ werelden en hun thema's
 // elk thema: kleuren van vloer, muur en platforms. Per expeditie wordt er één gekozen, zodat dezelfde wereld er steeds anders uitziet
@@ -192,7 +192,8 @@ export function startExpeditie(m) {
   if (E) sluitExpeditie();
   const c = maakContext(m), sp = G.speler, meshes = [];
   E = { m, c, kamers: [], dingen: [], meshes, stekels: [], zagen: [], rapers: [], kamerNu: -1, klaar: false, kristal: 0, jacht: 0, zegels: 0, terug: sp.pos.clone(), start: G.tijd };
-  S.run = { m, zegens: {}, buit: {}, goud: 0, drank: 3, begon: S.speeltijd };
+  S.run = { m, zegens: {}, buit: {}, goud: 0, drank: 3 + T('a_fles') + Math.floor(geb('kruidentuin') / 2), begon: S.speeltijd, tweede: !!T('a_tweede') };
+  if (S.maaltijd) { stuur('maaltijdOp', S.maaltijd); S.maaltijd = null; }   // wat je gegeten hebt werkt deze hele expeditie
   zetVanger(meshes);
   // welke kamers, in welke volgorde: vechten en platformstukken wisselen elkaar af, met halverwege een rustplek en ergens een schatkamer
   const platform_ = ['eilanden', 'klim', 'tunnel', 'eilanden', 'klim', 'tunnel']; if (kan('muur')) platform_.push('schacht', 'schacht');
@@ -210,7 +211,7 @@ export function startExpeditie(m) {
   let ox = OX, oz = OZ, y = OY, minX = OX, maxX = OX, minZ = OZ, maxZ = OZ;
   rij.forEach((soort, nr) => {
     const def = KAMERS[soort](c), { w, h } = def, MH = def.muurHoog || 7;
-    oz -= (def.rIn < 0 ? def.rOut : def.rIn) * T;
+    oz -= (def.rIn < 0 ? def.rOut : def.rIn) * TG;
     const kaart = [];
     for (let j = 0; j < h; j++) { let s = ''; for (let i = 0; i < w; i++) {
       const rand = i === 0 || j === 0 || i === w - 1 || j === h - 1;
@@ -221,9 +222,9 @@ export function startExpeditie(m) {
     const X0 = ox, Z0 = oz, Y0 = y;   // vast voor deze kamer (ox, oz en y lopen door naar de volgende)
     const B = bouwKerker({ x: X0, z: Z0, y: Y0, kaart, kleuren: c.kl, zone: 9, lucht: c.kl.lucht, naam: m.naam, muurHoog: MH });
     const k = { nr, soort, def, ox: X0, oz: Z0, y: Y0, w, h, vijanden: [], wacht: [], actief: false, schoon: !def.slot, deuren: [],
-      cx: i => X0 + i * T + T / 2, cz: j => Z0 + j * T + T / 2,
+      cx: i => X0 + i * TG + TG / 2, cz: j => Z0 + j * TG + TG / 2,
       // een blok van tegel tot tegel, bovenkant op hoogte hh
-      plat(i, j, hh, bi = 1, bj = 1, o = {}) { return platform(k.cx(i), Y0 + hh, k.cz(j), bi * T * (o.dun ? 0.6 : 1), bj * T * (o.dun ? 0.6 : 1), o.kleur || c.kl.plat, { h: o.dun ? 0.7 : hh, punt: !!o.dun, rand: o.rand }); },
+      plat(i, j, hh, bi = 1, bj = 1, o = {}) { return platform(k.cx(i), Y0 + hh, k.cz(j), bi * TG * (o.dun ? 0.6 : 1), bj * TG * (o.dun ? 0.6 : 1), o.kleur || c.kl.plat, { h: o.dun ? 0.7 : hh, punt: !!o.dun, rand: o.rand }); },
       vijand(soort_, i, j, o = {}) { k.wacht.push([soort_, k.cx(i), k.cz(j), o]); },
       portaal(i, j) { voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, model: MODEL.portaal, tekst: () => E.klaar ? 'Terug naar Bottopia' : 'Veilig terug naar Bottopia (je houdt wat je hebt)', r: 2.8, doe: () => stuur('expeditieVraag', E.klaar) }); },
       uitgang(i, j) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, model: MODEL.portaal, tekst: 'Missie geslaagd: terug naar Bottopia', r: 3, als: () => E.klaar, doe: () => eindeExpeditie('klaar') }); E.uitgang = d; d.mesh.visible = false; },
@@ -242,12 +243,12 @@ export function startExpeditie(m) {
     def.bouw(k);
     if (kristalKamers.has(nr) && !k.heeftKristal) { k.heeftKristal = true; k.raap('kristal', k.cx(w - 3), k.cz(1), Y0 + 0.1 + (soort === 'klim' ? 0 : 0)); }
     // deuren: dicht zolang er in een gevechtskamer nog iemand leeft
-    if (def.slot) { if (def.rIn >= 0) k.deuren.push(losBlok(k.cx(0), Y0, k.cz(def.rIn), T, 6.5, T, c.kl.rand, { muur: true })); if (def.rOut >= 0) k.deuren.push(losBlok(k.cx(w - 1), Y0 + def.uitY, k.cz(def.rOut), T, 6.5, T, c.kl.rand, { muur: true })); for (const b of k.deuren) b.zet(false); }
+    if (def.slot) { if (def.rIn >= 0) k.deuren.push(losBlok(k.cx(0), Y0, k.cz(def.rIn), TG, 6.5, TG, c.kl.rand, { muur: true })); if (def.rOut >= 0) k.deuren.push(losBlok(k.cx(w - 1), Y0 + def.uitY, k.cz(def.rOut), TG, 6.5, TG, c.kl.rand, { muur: true })); for (const b of k.deuren) b.zet(false); }
     // ligt de uitgang hoger, dan staat er een drempel in de deuropening
-    if (def.uitY > 0 && def.rOut >= 0) platform(k.cx(w - 1), Y0 + def.uitY, k.cz(def.rOut), T, T, c.kl.vloer[0], { h: def.uitY + 1.2, punt: false });
+    if (def.uitY > 0 && def.rOut >= 0) platform(k.cx(w - 1), Y0 + def.uitY, k.cz(def.rOut), TG, TG, c.kl.vloer[0], { h: def.uitY + 1.2, punt: false });
     E.kamers.push(k);
-    minX = Math.min(minX, ox); maxX = Math.max(maxX, ox + w * T); minZ = Math.min(minZ, oz); maxZ = Math.max(maxZ, oz + h * T);
-    oz += (def.rOut < 0 ? 0 : def.rOut) * T; ox += w * T; y += def.uitY;
+    minX = Math.min(minX, ox); maxX = Math.max(maxX, ox + w * TG); minZ = Math.min(minZ, oz); maxZ = Math.max(maxZ, oz + h * TG);
+    oz += (def.rOut < 0 ? 0 : def.rOut) * TG; ox += w * TG; y += def.uitY;
   });
   bouwLos(); zetVanger(null);
   const eerste = E.kamers[0];
@@ -255,11 +256,12 @@ export function startExpeditie(m) {
   G.kerker = 'expeditie'; G.vastDoel = null; G.baas = null; wisGevaren(); wisProjectielen(); wisVijanden();
   zetSpeler(eerste.cx(3), eerste.cz(3), OY); G.botto.pos.set(eerste.cx(3) - 1.5, OY, eerste.cz(3) + 1.5); G.cam.yaw = Math.PI / 2; G.cam.pitch = 0.3; sp.paard = false; sp.hp = sp.stats.maxLeven;
   if (G.botto.neer) { G.botto.neer = false; G.botto.hp = G.botto.maxHp; }
-  herreken(); sfx('deur'); stuur('kerkerIn', 'expeditie', kerkers.expeditie); stuur('expeditieStart', m); bewaar();
+  herreken(); sp.hp = sp.stats.maxLeven; sfx('deur'); stuur('kerkerIn', 'expeditie', kerkers.expeditie); stuur('expeditieStart', m); bewaar();
+  if (T('a_zegen')) setTimeout(() => stuur('zegenKeuze'), 1200);
 }
 function zetMesh(geo, x, y, z) { const mesh = new THREE.Mesh(geo, MAT); mesh.position.set(x, y, z); scene.add(mesh); E.meshes.push(mesh); mesh.eigenGeo = false; return mesh; }
 function voegDing(o) { const d = ding({ id: 'exp' + E.dingen.length, ...o }); E.dingen.push(d); return d; }
-function geefStof(naam, n, bij) { n = Math.max(1, Math.round(n * (1 + 0.4 * Z('stof')))); krijgStof(naam, n); const p = bij ? v3(bij.x, (bij.y ?? G.speler.pos.y) + 1.6, bij.z) : G.speler.pos; getal(p, `+${n} ${STOF[naam][0].toLowerCase()}`, 'genees'); stuur('stof', naam, n); }
+function geefStof(naam, n, bij) { n = Math.max(1, Math.round(n * (1 + 0.4 * Z('stof') + 0.08 * T('a_stof')))); krijgStof(naam, n); const p = bij ? v3(bij.x, (bij.y ?? G.speler.pos.y) + 1.6, bij.z) : G.speler.pos; getal(p, `+${n} ${STOF[naam][0].toLowerCase()}`, 'genees'); stuur('stof', naam, n); }
 function roep(k, soort, x, z, o = {}) {
   const v = maakVijand(soort, x, z, E.m.lvl + (k.nr > E.kamers.length / 2 ? 1 : 0), { y: (o.y ?? k.y) + 1, kerkerVan: 'expeditie', kamer: k.nr, ...o });
   v.staat = 'jaag'; v.t = 0; k.vijanden.push(v); stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), 10, [0x9a6bff, K.CREAM], 3, 4); return v;
@@ -296,7 +298,7 @@ werkers.push(dt => {
   if (!E || G.kerker !== 'expeditie') return;
   const sp = G.speler, t = G.tijd;
   // in welke kamer sta je? Een nieuwe kamer wordt wakker: vijanden verschijnen, de deuren gaan dicht tot ze verslagen zijn
-  const nr = E.kamers.findIndex(k => sp.pos.x > k.ox + T * 0.9 && sp.pos.x < k.ox + (k.w - 0.9) * T);
+  const nr = E.kamers.findIndex(k => sp.pos.x > k.ox + TG * 0.9 && sp.pos.x < k.ox + (k.w - 0.9) * TG);
   if (nr >= 0 && nr !== E.kamerNu) { E.kamerNu = nr; const k = E.kamers[nr];
     if (!k.actief) { k.actief = true; for (const [soort, x, z, o] of k.wacht) roep(k, soort, x, z, o); k.wacht.length = 0;
       if (k.def.slot && k.vijanden.length) { for (const b of k.deuren) b.zet(true); sfx('deur', { toon: -4 }); stuur('melding', k.soort === 'eind' ? 'Geen weg terug' : 'De deuren vallen dicht'); }
@@ -330,7 +332,7 @@ export function eindeExpeditie(soort) {
   if (!E) return; const m = E.m, run = S.run, W = WERELDEN[m.wereld], uit = { soort, m, buit: { ...run.buit }, goud: run.goud, kwijt: {}, vrij: null, minuten: Math.max(1, Math.round((S.speeltijd - run.begon) / 60)) };
   if (soort === 'neer') for (const [n, a] of Object.entries(run.buit)) { const weg = Math.ceil(a / 2); S.voorraad[n] = Math.max(0, (S.voorraad[n] || 0) - weg); uit.kwijt[n] = weg; uit.buit[n] = a - weg; }
   if (soort === 'klaar') {
-    S.goud += m.goud; uit.goud += m.goud; S.run = null; krijgStof(W.stof, m.stof); uit.buit[W.stof] = (uit.buit[W.stof] || 0) + m.stof; S.run = run;
+    { const g = Math.round(m.goud * (1 + 0.05 * geb('stadhuis') + 0.1 * T('a_goud'))); S.goud += g; uit.goud += g; } S.run = null; krijgStof(W.stof, m.stof); uit.buit[W.stof] = (uit.buit[W.stof] || 0) + m.stof; S.run = run;
     uit.item = maakItem(['wapen', 'borst', 'hoofd', 'schouders', 'benen', 'ring', 'handen', 'voeten'][Math.floor(Math.random() * 8)], m.lvl + 2, Math.min(4, 1 + Math.floor((m.gevaar + 1) / 2)), S.klasse); if (!inTas(uit.item)) uit.item = null;
     S.klaar = (S.klaar || 0) + 1; S.vrij ||= { 0: 1 };
     if (m.gevaar >= (S.vrij[m.wereld] || 1)) { S.vrij[m.wereld] = m.gevaar + 1; uit.vrij = `Gevaar ${m.gevaar + 1} in ${W.naam}`; }
@@ -352,6 +354,6 @@ export function sluitExpeditie() {
   E = null; G.kerker = null; delete kerkers.expeditie;
 }
 // zegens kiezen: drie willekeurige, eenmalige alleen als je ze nog niet hebt
-export function kiesZegens() { const kan_ = Object.keys(ZEGENS).filter(z => !(ZEGENS[z][3] && S.run.zegens[z])), uit = []; while (uit.length < 3 && kan_.length) uit.push(kan_.splice(Math.floor(Math.random() * kan_.length), 1)[0]); return uit; }
+export function kiesZegens() { const kan_ = Object.keys(ZEGENS).filter(z => !(ZEGENS[z][3] && S.run.zegens[z])), uit = []; while (uit.length < (geb('bibliotheek') ? 4 : 3) && kan_.length) uit.push(kan_.splice(Math.floor(Math.random() * kan_.length), 1)[0]); return uit; }
 export function neemZegen(z) { S.run.zegens[z] = (S.run.zegens[z] || 0) + 1; if (z === 'fles') S.run.drank++; herreken(); sfx('vaardigheid'); const sp = G.speler; stoot(v3(sp.pos.x, sp.pos.y + 1, sp.pos.z), 24, [K.ZON, K.BUBBLEGUM, K.CREAM], 5, 7); ring(sp.pos, 4, K.ZON, 0.5); }
 export function rustUit(d, keuze) { d.op = true; const sp = G.speler; if (keuze === 'genees') { genees(sp.stats.maxLeven * 0.6); S.run.drank = Math.max(S.run.drank, 2); sfx('genees'); } else stuur('zegenKeuze'); }

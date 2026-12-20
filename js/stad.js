@@ -51,6 +51,11 @@ export function richtStadIn() {
     else if (n.id === 'wachter') opties.push({ t: 'Missiebord', f: () => stuur('missiebord'), hoofd: true });
     else if (n.id === 'burgemeester') opties.push({ t: 'Hoe staat de stad ervoor?', f: () => stuur('stadScherm'), hoofd: true });
     else if (n.id === 'jaimy') opties.push({ t: 'Bouwen', f: () => stuur('bouwScherm'), hoofd: true });
+    else if (n.id === 'smid') opties.push({ t: 'Versterken', f: () => stuur('smeedScherm'), hoofd: true }, { t: 'Winkel', f: () => stuur('winkel', n) });
+    else if (n.id === 'wilma') opties.push({ t: 'Koken', f: () => stuur('keukenScherm'), hoofd: true });
+    else if (n.id === 'mo1') opties.push({ t: 'Markt', f: () => stuur('marktScherm'), hoofd: true }, { t: 'Winkel', f: () => stuur('winkel', n) });
+    else if (n.id === 'boer') return stuur('dialoog', { n, tekst: 'De akkers liggen naast de schuur. Zaai iets, ga op expeditie, en als je terugkomt is het gegroeid. Zo werkt boeren. Meestal.', opties: [{ t: 'Duidelijk', f: () => {} }] }), true;
+    else if (n.id === 'borin') return stuur('dialoog', { n, tekst: 'De aders bij de mijn zitten na elke expeditie weer vol. Vraag niet hoe. Dwergengeheim.', opties: [{ t: 'Oké', f: () => {} }] }), true;
     else return false;
     opties.push({ t: 'Tot ziens', f: () => {} });
     stuur('dialoog', { n, tekst: kies(def.praat), opties }); return true;

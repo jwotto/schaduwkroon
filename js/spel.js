@@ -4,6 +4,7 @@ import { K, HEX, TAU, klem, lerp, rnd, hoekVerschil, naarHoek, stuur, op, kies }
 import { hoogte, grond, botst, plafond, puntVast, zoneOp, kust, steilheid, kerkerGebieden } from './wereld.js';
 import { ZONES, P } from './plekken.js';
 export const STADRAND = 80;
+import { geb } from './staat.js';
 import { G, S, T, Z, stats, telSpul, uitTas, boekRang, KOP_TRAP, vLevel } from './staat.js';
 import { KLASSEN, VAARDIG, SPUL } from './data.js';
 import { I, nam } from './invoer.js';
@@ -301,6 +302,7 @@ export function schadeSpeler(n, o = {}) {
     if (T('k_laatste') && !(sp.cd.laatste > 0)) { sp.cd.laatste = 60; buff('laatste', 6); getal(sp.pos, 'Laatste verzet!', 'krit'); }
     if (T('m_schild') && !(sp.cd.ijsblok > 0)) { sp.cd.ijsblok = 60; nova(sp.pos, 7, 0.6, 3); }
   }
+  if (sp.hp <= 0 && S.run && S.run.tweede) { S.run.tweede = false; sp.hp = Math.round(st.maxLeven * 0.3); sp.onkwetsbaar = 2; getal(tmp2.set(sp.pos.x, sp.pos.y + 2.4, sp.pos.z), 'NOG NIET!', 'krit'); stoot(sp.pos, 30, [K.ZON, K.CREAM], 6, 8); sfx('genees'); return true; }
   if (sp.hp <= 0) { sp.hp = 0; stuur('spelerNeer'); }
   return true;
 }
@@ -630,7 +632,7 @@ function drink() {
   if (S.run) {   // op expeditie heb je een paar veldflessen, meer niet
     if (S.run.drank <= 0) { stuur('melding', 'Je drankjes voor deze expeditie zijn op'); sfx('fout'); return; }
     if (sp.hp >= sp.stats.maxLeven) { stuur('melding', 'Je leven is al vol'); return; }
-    S.run.drank--; genees(sp.stats.maxLeven * 0.45); sp.drankCd = 6; sfx('drankje'); stoot(sp.pos, 12, K.KORAAL, 3, 5); return;
+    S.run.drank--; genees(sp.stats.maxLeven * (0.45 + 0.06 * geb('kruidentuin'))); sp.drankCd = 6; sfx('drankje'); stoot(sp.pos, 12, K.KORAAL, 3, 5); return;
   }
   const naam = ['drank3', 'drank2', 'drank1'].find(n => telSpul(n)); if (!naam) { stuur('melding', 'Geen geneesdrankjes meer'); sfx('fout'); return; }
   if (sp.hp >= sp.stats.maxLeven) { stuur('melding', 'Je leven is al vol'); return; }

@@ -100,7 +100,7 @@ function itemInfo(it, o = {}) {
   const aan = S.aan[it.slot], zelfde = aan === it, kl = ['aanval', 'leven', 'pantser', 'krit', 'haast'];
   let st = ''; for (const k of kl) { const a = it.st[k] || 0, b = zelfde ? a : aan?.st[k] || 0; if (!a && !b) continue; const dif = Math.round((a - b) * 10) / 10; st += `<span>+${a} ${statNaam[k]}${!zelfde && dif ? ` <em class="${dif > 0 ? 'plus' : 'min'}">(${dif > 0 ? '+' : ''}${dif})</em>` : ''}</span>`; }
   const verschil = zelfde ? '<p class="verg">Dit draag je nu.</p>' : !aan ? '<p class="verg plus">▲ Je draagt hier nog niets. Aandoen!</p>' : isBeter(it) ? `<p class="verg plus">▲ Beter dan je ${aan.naam}</p>` : score(it) < score(aan) * 0.98 ? `<p class="verg min">▼ Slechter dan je ${aan.naam}</p>` : `<p class="verg">Ongeveer even goed als je ${aan.naam}</p>`;
-  return `<b class="z${it.z}">${it.naam}</b> <small>${ZELDZAAM[it.z].naam} · ${SLOT_NAAM[it.slot]} · niveau ${it.ilvl}</small>${verschil}<div class="st">${st}</div>${it.tekst ? `<i>${it.tekst}</i>` : ''}` + (o.prijs ? `<span class="goud">${o.prijs}</span>` : '');
+  return `<b class="z${it.z}">${it.naam}${it.plus ? ' +' + it.plus : ''}</b> <small>${ZELDZAAM[it.z].naam} · ${SLOT_NAAM[it.slot]} · niveau ${it.ilvl}</small>${verschil}<div class="st">${st}</div>${it.tekst ? `<i>${it.tekst}</i>` : ''}` + (o.prijs ? `<span class="goud">${o.prijs}</span>` : '');
 }
 function tekenPop(cv, look, p = {}) { const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.scale(cv.width / 256, cv.height / 320); tekenMens(g, look, { loop: -1, adem: 0.2, lw: 5, ...p }); }
 function tekenKop(cv, look, botto) { const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);

@@ -4,6 +4,9 @@ import { stuur, op } from './basis.js';
 import { el, svg, toon, kaartEl, sluit, banier, tekenPop } from './ui.js';
 import { HUID, HAAR, JAN } from './poppetjes.js';
 import { MOVES, kanBetalen, betaal, BEWONERS, aantalBewoners } from './stad.js';
+import { GEBOUWEN, MAX_GEBOUW, magBouwen, bouwKost, bouwGrens, bouw, AMBACHT, ambLvl, VOEDSEL, eten, zaai, visVangst, RECEPTEN, kook, versterkKost, versterk } from './stadbouw.js';
+import { geb, krijgStof } from './staat.js';
+import { SLOTS } from './data.js';
 import { NPCS } from './quests.js';
 import { I } from './invoer.js';
 import { WERELDEN, STOF, ZEGENS, DOELEN, maakMissies, startExpeditie, eindeExpeditie, expeditie, kiesZegens, neemZegen, rustUit } from './expeditie.js';
@@ -101,4 +104,61 @@ op('stadScherm', () => {
     ${volgende ? `<p><b>Wie er hierna terugkomt:</b> ${NPCS[volgende[0]].naam}. ${volgende[2]}</p>` : '<p>Iedereen is thuis. Berta huilt een beetje.</p>'}<div class="rij"><button class="knop" data-eerst>Mooi</button></div>`);
   toon('stad', k); k.querySelector('.knop').onclick = () => sluit();
 });
-op('bouwScherm', () => stuur('melding', 'Jaimy zoekt zijn hamer nog. Bouwen komt eraan.'));
+
+// ------------------------------------------------------------------ bouwen bij Jaimy
+op('bouwScherm', () => {
+  const k = kaartEl('breed', `<h1>BOUWEN</h1><p>Elk gebouw heeft vijf niveaus. Andere gebouwen mogen één niveau hoger dan het stadhuis.</p><p class="voorraad"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="missies"></div>`);
+  toon('bouw', k); const lijst = k.querySelector('.missies'); let eerst = true;
+  for (const [id, g] of Object.entries(GEBOUWEN)) { const L = geb(id), mag = magBouwen(id), vol = L >= MAX_GEBOUW, grens = L >= bouwGrens(id), kost = vol ? null : bouwKost(id), kanNu = mag && !vol && !grens && kanBetalen(kost);
+    const b = el('button', 'missie' + (kanNu ? ' kan' : ''), `<div class="mkop" style="background:#${g[3].toString(16).padStart(6, '0')}"><b>${g[0]}</b><span>${'●'.repeat(L)}${'○'.repeat(MAX_GEBOUW - L)} niveau ${L}</span></div><div class="mdoel"><span>${g[4]}</span></div>
+      <div class="mloon">${!mag ? 'Eerst ' + NPCS[g[1]].naam + ' terughalen' : vol ? 'Helemaal af' : grens ? 'Eerst het stadhuis hoger' : prijs(kost)}</div>`);
+    if (kanNu && eerst) { b.dataset.eerst = 1; eerst = false; }
+    b.onclick = () => { if (!mag || vol || grens) return sfx('fout', { vol: 0.5 }); if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } sluit(true); bouw(id); }; lijst.appendChild(b); }
+});
+// ------------------------------------------------------------------ zaaien
+const etenRij = () => Object.keys(VOEDSEL).filter(n => eten(n) > 0).map(n => `<span class="stof" style="--kl:${VOEDSEL[n][1]}">${eten(n)} ${VOEDSEL[n][0].toLowerCase()}</span>`).join('') || '<span class="stof">nog niets</span>';
+op('zaaiScherm', i => {
+  const k = kaartEl('smal', `<h1>ZAAIEN</h1><p>Boeren niveau ${ambLvl('boeren')}. Wat gaat erin?</p><div class="zegens"></div><p class="voorraad"><b>In de schuur</b> ${etenRij()}</p>`); toon('zaai', k); const lijst = k.querySelector('.zegens'); let eerst = true;
+  for (const [id, v] of Object.entries(VOEDSEL)) { if (!v[2]) continue; const mag = geb('boerderij') + 1 >= v[3], b = el('button', 'zegen' + (mag ? '' : ' heb'), `<span class="stof" style="--kl:${v[1]}"></span><div><b>${v[0]}</b><span>${mag ? `Klaar na ${v[2]} expeditie${v[2] > 1 ? 's' : ''}` : 'Vanaf boerderij niveau ' + (v[3] - 1)}</span></div>`);
+    if (mag && eerst) { b.dataset.eerst = 1; eerst = false; } b.onclick = () => { if (!mag) return sfx('fout'); zaai(i, id); sluit(); }; lijst.appendChild(b); }
+});
+// ------------------------------------------------------------------ vissen: druk als de dobber in het groene vak zit
+op('visScherm', () => {
+  const k = kaartEl('smal', `<h1>VISSEN</h1><p>Vissen niveau ${ambLvl('vissen')}. Druk als de dobber in het groene vak zit. Precies in het midden vangt dubbel.</p><div class="visbaan"><i class="visvak"></i><i class="dobber"></i></div><p id="visUit" class="voorraad">&nbsp;</p><div class="rij"><button class="knop" id="visKnop" data-eerst>Haal op!</button><button class="knop twee" id="visWeg">Genoeg gevist</button></div><p class="voorraad"><b>In de schuur</b> <span id="visVoorraad">${etenRij()}</span></p>`);
+  toon('vis', k); const dob = k.querySelector('.dobber'), vak = k.querySelector('.visvak'), uitEl = k.querySelector('#visUit');
+  let t = 0, snel = 1.6, midden = 0.5, breed = 0.16 + 0.025 * geb('steiger'), wacht = 0, vorig = performance.now();
+  const nieuw = () => { midden = 0.2 + Math.random() * 0.6; snel = 1.3 + Math.random() * 1.6; vak.style.left = (midden - breed / 2) * 100 + '%'; vak.style.width = breed * 100 + '%'; };
+  nieuw(); const pos = () => 0.5 + 0.5 * Math.sin(t * snel) * Math.cos(t * snel * 0.37 + 1);
+  const lus = () => { if (!document.body.contains(dob)) return; const nu = performance.now(); t += (nu - vorig) / 1000; wacht -= (nu - vorig) / 1000; vorig = nu; dob.style.left = pos() * 100 + '%'; requestAnimationFrame(lus); }; lus();
+  k.querySelector('#visKnop').onclick = () => { if (wacht > 0) return; wacht = 0.7; const a = Math.abs(pos() - midden), goed = a < breed * 0.18 ? 2 : a < breed / 2 ? 1 : 0, v = visVangst(goed);
+    uitEl.innerHTML = v ? `<b>${goed === 2 ? 'Prachtig! ' : ''}${v[1]} ${VOEDSEL[v[0]][0].toLowerCase()}</b>${v[0] === 'laars' ? '. Maat 43.' : v[0] === 'goudvis' ? '. Hij kijkt je verwijtend aan.' : ''}` : ['Mis. De vis lacht je uit.', 'Net niet.', 'Dat was een blaadje.', 'De dobber dook, jij niet.'][Math.floor(Math.random() * 4)];
+    k.querySelector('#visVoorraad').innerHTML = etenRij(); nieuw(); };
+  k.querySelector('#visWeg').onclick = () => sluit();
+});
+// ------------------------------------------------------------------ koken
+const ZEGENNAAM = z => ZEGENS[z][0];
+op('keukenScherm', () => {
+  const k = kaartEl('', `<h1>KEUKEN</h1><p>Koken niveau ${ambLvl('koken')}. Eén maaltijd gaat mee en werkt de hele volgende expeditie.${S.maaltijd ? ` <b>Klaar om mee te nemen: ${RECEPTEN[S.maaltijd][0]}.</b>` : ''}</p><p class="voorraad"><b>In de schuur</b> ${etenRij()}</p><div class="missies"></div>`);
+  toon('keuken', k); const lijst = k.querySelector('.missies'); let eerst = true;
+  for (const [id, r] of Object.entries(RECEPTEN)) { const mag = geb('keuken') + 1 >= r[3], kan = mag && Object.entries(r[1]).every(([n, a]) => eten(n) >= a);
+    const b = el('button', 'missie', `<div class="mkop" style="background:var(--zon)"><b>${r[0]}</b><span>${r[4]}</span></div><div class="mdoel"><span>${Object.entries(r[2]).map(([z, n]) => ZEGENNAAM(z) + (n > 1 ? ' ×' + n : '')).join(', ')}</span></div><div class="mloon">${mag ? Object.entries(r[1]).map(([n, a]) => `<span class="stof" style="--kl:${VOEDSEL[n][1]};opacity:${eten(n) >= a ? 1 : 0.45}">${a} ${VOEDSEL[n][0].toLowerCase()}</span>`).join('') : 'Vanaf keuken niveau ' + (r[3] - 1)}</div>`);
+    if (kan && eerst) { b.dataset.eerst = 1; eerst = false; } b.onclick = () => { if (!kan) return sfx('fout', { vol: 0.5 }); kook(id); banier(r[0].toUpperCase(), 'Staat klaar voor je volgende expeditie.', 3.5); sluit(); }; lijst.appendChild(b); }
+});
+// ------------------------------------------------------------------ versterken in de smederij
+op('smeedScherm', () => {
+  const k = kaartEl('', `<h1>SMEDERIJ</h1><p>Smeden niveau ${ambLvl('smeden')}. Elk plusje maakt een stuk 10% sterker. De smederij is niveau ${geb('smederij')}, dus versterken kan tot +${geb('smederij')}.${geb('smederij') ? '' : ' Laat Jaimy eerst de smederij bouwen.'}</p><p class="voorraad"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="zegens"></div>`);
+  toon('smeed', k); const lijst = k.querySelector('.zegens'); let eerst = true;
+  for (const slot of SLOTS) { const it = S.aan[slot]; if (!it) continue; const p = it.plus || 0, vol = p >= geb('smederij'), kost = versterkKost(it), kan = !vol && kanBetalen(kost);
+    const b = el('button', 'zegen' + (vol ? ' heb' : ''), `${svg('zwaard')}<div><b style="color:${ZELDZAAM[it.z].kleur}">${it.naam}${p ? ' +' + p : ''}</b><span class="mloon" style="border:0;padding:0.2rem 0 0">${vol ? (geb('smederij') >= 5 && p >= 5 ? 'Beter wordt het niet' : 'Hoger kan pas met een betere smederij') : 'Naar +' + (p + 1) + ': ' + prijs(kost)}</span></div>`);
+    if (kan && eerst) { b.dataset.eerst = 1; eerst = false; } b.onclick = () => { if (vol) return sfx('fout', { vol: 0.5 }); if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } versterk(it); stuur('smeedScherm'); }; lijst.appendChild(b); }
+});
+// ------------------------------------------------------------------ markt: grondstoffen verkopen en kopen
+const WAARDE = { hout: 3, steen: 3, zijde: 6, ijzer: 8, glas: 11, schaduwsteen: 15, kristal: 40, onderdeel: 30 };
+op('marktScherm', () => {
+  const L = geb('markt'), verkoop = n => Math.max(1, Math.round(WAARDE[n] * (0.5 + 0.08 * L))), koop = n => Math.round(WAARDE[n] * (3 - 0.25 * L));
+  const k = kaartEl('', `<h1>MARKT</h1><p>Mo koopt en verkoopt per vijf. ${L ? 'Markt niveau ' + L + ': betere prijzen.' : 'Met een markt (bouwen bij Jaimy) worden de prijzen beter.'}</p><p class="voorraad"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="okeuzes"></div>`);
+  toon('markt', k); const lijst = k.querySelector('.okeuzes');
+  for (const n of Object.keys(WAARDE)) { const rij = el('div', 'okeus', `<button class="knop twee mini">Verkoop 5 (+${verkoop(n) * 5})</button><b>${STOF[n][0]}</b><span class="ostaal" style="background:${STOF[n][1]}">${stof(n)}</span><button class="knop twee mini">Koop 5 (${koop(n) * 5})</button>`);
+    const [v, kp] = rij.querySelectorAll('button'); v.onclick = () => { if (stof(n) < 5) return sfx('fout', { vol: 0.5 }); S.voorraad[n] -= 5; S.goud += verkoop(n) * 5; sfx('munt'); bewaar(); stuur('marktScherm'); };
+    kp.onclick = () => { if (S.goud < koop(n) * 5) return sfx('fout', { vol: 0.5 }); S.goud -= koop(n) * 5; S.voorraad[n] = stof(n) + 5; sfx('munt', { toon: -3 }); bewaar(); stuur('marktScherm'); }; lijst.appendChild(rij); }
+});
