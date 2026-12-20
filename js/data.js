@@ -144,8 +144,8 @@ export const BOOM = {
 };
 
 // ------------------------------------------------------------------ voorwerpen
-export const SLOTS = ['wapen', 'hoofd', 'schouders', 'borst', 'handen', 'benen', 'voeten', 'ring'];
-export const SLOT_NAAM = { wapen: 'Wapen', hoofd: 'Hoofd', schouders: 'Schouders', borst: 'Borst', handen: 'Handen', benen: 'Benen', voeten: 'Voeten', ring: 'Ring' };
+export const SLOTS = ['wapen', 'hoofd', 'schouders', 'borst', 'handen', 'benen', 'voeten', 'ring', 'mantel', 'amulet'];
+export const SLOT_NAAM = { mantel: 'Mantel', amulet: 'Amulet', wapen: 'Wapen', hoofd: 'Hoofd', schouders: 'Schouders', borst: 'Borst', handen: 'Handen', benen: 'Benen', voeten: 'Voeten', ring: 'Ring' };
 const SLOT_GEWICHT = { wapen: 0, hoofd: 0.8, schouders: 0.7, borst: 1, handen: 0.6, benen: 0.9, voeten: 0.6, ring: 0.6 };
 export const ZELDZAAM = [
   { naam: 'Gewoon', kleur: '#fffefb', f: 1 }, { naam: 'Bijzonder', kleur: '#38c789', f: 1.25 }, { naam: 'Zeldzaam', kleur: '#3f8cf0', f: 1.55 },
@@ -359,9 +359,25 @@ const klein = n => n.startsWith('IJ') ? 'ij' + n.slice(2) : n.charAt(0).toLowerC
 export function verrijk(it, wereldId, o = {}) {
   if (!it || !it.slot) return it; const r = Math.random;
   if (it.slot !== 'wapen' && it.slot !== 'ring' && r() < 0.5) { it.gewicht = r() < 0.5 ? 'licht' : 'zwaar'; if (it.st.pantser) it.st.pantser = Math.max(1, Math.round(it.st.pantser * (it.gewicht === 'licht' ? 0.7 : 1.35))); it.naam = (it.gewicht === 'licht' ? 'Lichte ' : 'Zware ') + klein(it.naam); }
-  if (SETS[wereldId] && r() < (o.setKans ?? 0.55)) it.set = wereldId;   // de set staat in de uitleg van het stuk, niet in de naam
+  if (SETS[wereldId] && it.slot !== 'ring' && r() < (o.setKans ?? 0.55)) { it.set = wereldId; const L = SETLOOK[wereldId]; it.kl = L[0]; it.kl2 = L[1]; if (it.slot === 'hoofd') it.stijl = L[2]; if (it.slot === 'schouders') it.stijl = L[3]; }   // de set staat in de uitleg van het stuk, niet in de naam
   if (o.vloek && r() < o.vloek) { it.vloek = ['broos', 'dorst', 'traag'][Math.floor(r() * 3)]; for (const k in it.st) it.st[k] = Math.round(it.st[k] * 1.5); it.naam = 'Vervloekte ' + klein(it.naam); it.tekst = VLOEK[it.vloek] + ' Daar staat tegenover dat het de helft sterker is.'; }
   return it;
 }
 // het stuk dat de baas van een wereld laat vallen
 export const BAASBUIT = ['snaggaboog', 'zijdemantel', 'gorrukhelm', 'faraomasker', null];
+
+// hoe een set eruitziet: [kleur, tweede kleur, soort helm, soort schouders]
+export const SETLOOK = { marken: ['#38c789', '#fff069', 'veer', 'rand'], woud: ['#f9b3d5', '#fffefb', 'kap', 'rand'], berg: ['#8d93a6', '#ff5757', 'hoorn', 'stekel'], zand: ['#fff069', '#0061e0', 'kroon', 'rand'], schaduw: ['#3a3550', '#ff5757', 'vleugel', 'stekel'] };
+// ------------------------------------------------------------------ mantels en amuletten: stukken die een regel van het spel veranderen
+// [plek, naam, kleur, wat het doet, effect]
+export const RELIKWIE = {
+  zweef: ['mantel', 'Zweefmantel', '#9fd8ff', 'Houd springen ingedrukt in de lucht en je zweeft langzaam omlaag.'], wind: ['mantel', 'Windmantel', '#38c789', 'Je kunt twee keer sprinten in de lucht.'],
+  schim: ['mantel', 'Schimmenmantel', '#3a3550', 'Na ontwijken ben je een hele tel langer onkwetsbaar.'], veren: ['mantel', 'Verenmantel', '#fffefb', 'Je dubbele sprong gaat een kwart hoger en vallen in een afgrond doet geen pijn.'],
+  stekel: ['mantel', 'Stekelmantel', '#ff5757', 'Wie jou van dichtbij raakt, krijgt een flink deel terug.', 'doorn'], koning: ['mantel', 'Koningsmantel', '#f2c14e', 'Vijanden laten de helft meer goud en grondstoffen vallen.'],
+  reus: ['amulet', 'Reuzenkiezel', '#ff8a5c', 'Je bent een kop groter en hebt 25% meer leven, maar loopt iets trager.'], krimp: ['amulet', 'Krimpsteen', '#f9b3d5', 'Je bent een stuk kleiner en loopt 12% sneller. Schoten vliegen over je heen.'],
+  spiegel: ['amulet', 'Spiegelamulet', '#c9d2e3', 'Een tegenstoot verdooft alle vijanden om je heen.'], komeet: ['amulet', 'Komeetsteen', '#ff5757', 'Je grondstamp is de helft groter en laat een brandende plek achter.'],
+  bloed: ['amulet', 'Bloedsteen', '#c2452e', 'Je geneest bij elke treffer, maar hebt 10% minder leven.', 'roof'], storm: ['amulet', 'Stormoog', '#fff069', 'Elke vijfde treffer slaat over op vijanden in de buurt.', 'licht'],
+  hanger: ['amulet', 'Hanger van Botto', '#0061e0', 'Botto schiet 40% harder en staat twee keer zo snel weer op.'], klaver: ['amulet', 'Klavertje Vijf', '#38c789', 'Kisten geven vaker iets zeldzaams en je vindt een kwart meer goud.'],
+};
+export function maakRelikwie(id, ilvl) { const r = RELIKWIE[id]; return { id: itemNr++, slot: r[0], ilvl, z: 3, tier: 4, relikwie: id, naam: r[1], kl: r[2], kl2: '#fff069', st: { leven: Math.round(4 * ilvl + 6) }, effect: r[4] || 'r_' + id, tekst: r[3], prijs: 60 + ilvl * 12 }; }
+export const willekeurigRelikwie = ilvl => { const l = Object.keys(RELIKWIE); return maakRelikwie(l[Math.floor(Math.random() * l.length)], ilvl); };

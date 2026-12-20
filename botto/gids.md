@@ -32,9 +32,9 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Jaimy bouwt. Twaalf gebouwen, elk vijf niveaus, betaald met goud en grondstoffen. Andere gebouwen mogen één niveau
   hoger dan het stadhuis. Sommige gebouwen kunnen pas als de juiste bewoner terug is.
 - Het eiland groeit met elk niveau van het stadhuis en met elke drie bewoners die terugkomen.
-- Boerderij (Boer Teun): zaaien op de akkers, na één tot drie expedities oogsten.
+- Boerderij (Boer Teun, op het grote vlot aan de westkant): zaaien op de akkers, na één tot drie expedities oogsten.
 - Mijn (Borin): aders hakken, na elke expeditie zitten ze weer vol.
-- Vissteiger: vissen in de vijver, druk als de dobber in het groene vak zit.
+- Visvlot (oostkant, over de loopplank): vissen in zee, druk als de dobber in het groene vak zit.
 - Keuken (Wilma): koken van gewassen en vis. Eén maaltijd gaat mee en werkt de hele volgende expeditie.
 - Smederij (Barend): uitrusting versterken met plusjes.
 - Markt (Mo): grondstoffen verkopen en kopen.

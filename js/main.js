@@ -17,7 +17,7 @@ import { eindeExpeditie, doelTekst, expeditie } from './expeditie.js';
 import { ontwerpScherm } from './schermen.js';
 import { stadVoor, richtStadIn } from './stad.js';
 import { richtBouwIn } from './stadbouw.js';
-import { zetSchildpad, werkSchildpad, stadKleur } from './schildpad.js';
+import { zetSchildpad, werkSchildpad, stadKleur, zetVlotten } from './schildpad.js';
 import { zetZeeFilter } from './wereld.js';
 import { ding, MODEL } from './kaart.js';
 import { maakItem, maakUniek, MAX_LEVEL } from './data.js';
@@ -111,7 +111,7 @@ op('level', L => { if (L === 2) setTimeout(() => tip('boom', 'VAARDIGHEIDSPUNT',
 op('gedood', (soort, v) => { if (!v.def.pop && !v.def.dier) setTimeout(() => tip('kop', 'TIP', 'Een schot op het hoofd doet veel meer schade.'), 2500); });
 op('reis', v => { zetSpeler(v.x + 2, v.z + 2); G.botto.pos.copy(G.speler.pos); S.rust = v.id; sfx('teleport'); stoot(G.speler.pos, 20, [K.ZON, K.CREAM], 5, 6); wisVijanden(); banier(v.naam, ZONES[zoneOp(v.x, v.z)].naam, 2.2); });
 op('kerkerUit', () => { zoneNu = -1; });
-const groeiEiland = () => setTimeout(() => { if (!G.kerker && zetSchildpad(true)) maakKaartBeeld(); stadKleur(); }, 400);
+const groeiEiland = () => setTimeout(() => { if (G.kerker || S.v < 2) return; if (zetSchildpad(true)) maakKaartBeeld(); else if (zetVlotten()) stuur('eilandGroeit'); stadKleur(); }, 400);
 op('stats', groeiEiland); op('expeditieEinde', groeiEiland);
 op('kerkerIn', (naam, k) => { if (naam === 'expeditie') k.doelTekst = doelTekst; });
 op('uitleg', (groot, f) => banier(groot, f(a => knopNaam(a) || '(geen knop)'), 6));

@@ -90,7 +90,7 @@ export function vormEiland(cirkels) {
     for (const [cx, cz, r] of cirkels) d = Math.min(d, Math.hypot(x - cx, z - cz) - r);
     d += (ruis(x / 11, z / 11) - 0.5) * 2.5;   // een grillig randje
     if (d >= 0) { H[o] = -7; continue; }
-    const s = glad(0, 1, Math.min(1, -d / 6)); H[o] = lerp(-7, Math.max(2.6, H0[o]), s); }
+    const s = glad(0, 1, Math.min(1, -d / 3.5)); H[o] = lerp(-7, Math.max(2.6, H0[o]), s); }
   for (const [sl, st] of stukken) if (st.klaar) { st.planten = null; bouwStuk(Math.floor(sl / 100), sl % 100); }
 }
 export const vlakteHoogte = p => VLAKTES.find(v => v.p === p)?.h;

@@ -45,7 +45,7 @@ export function werkBotto(dt) {
   b.pijnT -= dt; b.dans -= dt; b.praatT -= dt; b.wijs -= dt;
   const BS = B(); b.maxHp = Math.round(sp.stats.maxLeven * 0.6 * (1 + 0.25 * deel('pantser')) * (BS.klasse === 'wachter' ? 2.2 : 1));
   const doel = b.neer ? null : gevechtsDoel(), gevecht = !!doel && !doel.def.pop || sp.gevecht > 0 && !!doel;
-  if (b.neer) { b.neerT -= dt; if (b.neerT <= 0 && !gevecht || b.neerT < -20) { bottoOpstaan(); zeg(kies(LIJN.opstaan)); } }
+  if (b.neer) { b.neerT -= dt * (sp.stats.effecten.r_hanger ? 2 : 1); if (b.neerT <= 0 && !gevecht || b.neerT < -20) { bottoOpstaan(); zeg(kies(LIJN.opstaan)); } }
   else {
     if (!gevecht && b.hp < b.maxHp) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.1 * dt);
     // Botto kiest zelf een plek in de buurt: hij loopt niet aan je zij, maar blijft wel bij je

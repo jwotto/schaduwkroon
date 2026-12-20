@@ -40,7 +40,7 @@ const ICOON = {
   rommel: L('M5 9 L12 4 L19 9 L17 20 H7 Z M9 12 L15 16 M15 12 L9 16'), robot: L('M6 8 H18 V17 H6 Z M12 8 V4 M9 12 h1.5 M13.5 12 h1.5 M9 15 H15') + V('M12 2 a1.6 1.6 0 1 0 0.01 0 Z'),
 };
 const svg = (naam, kleur) => `<svg viewBox="0 0 24 24" style="color:${kleur || 'var(--ink)'}">${ICOON[naam] || ICOON.ster}</svg>`;
-const itemIcoon = it => it.spul ? SPUL[it.spul].icoon : it.rommel ? 'rommel' : it.slot === 'wapen' ? { jager: 'boog', krijger: 'zwaard', magier: 'staf' }[S.klasse] : it.slot;
+const itemIcoon = it => it.relikwie ? (it.slot === 'mantel' ? 'schild' : 'ster') : it.spul ? SPUL[it.spul].icoon : it.rommel ? 'rommel' : it.slot === 'wapen' ? { jager: 'boog', krijger: 'zwaard', magier: 'staf' }[S.klasse] : it.slot;
 const itemKleur = it => it.spul ? SPUL[it.spul].kl : it.rommel ? '#6b6880' : it.kl || HEX.INK;
 const TALENT_ICOON = { geladen: 'boog', zoom: 'oog', executie: 'pijl', snel: 'flits', dubbel: 'waaier', adem: 'hart', schaduw: 'rolI', combo: 'zwaard', bloed: 'drank', bereik: 'zwaard', kaats: 'schild', doorn: 'schild', laatste: 'hart', woede: 'vuur', groot: 'bom', fenix: 'vuur', traag: 'ijs', breek: 'ijs', spoor: 'ijs', mana: 'fles', echo: 'vuur', krit: 'oog', leven: 'hart', voet: 'voeten', schade: 'zwaard', genees: 'hart', schild: 'schild', merk: 'oog', opwek: 'robot', rol: 'rolI', kop: 'oog', door: 'pijl', waaier: 'waaier', wolk: 'regen', brand: 'vuur', salvo: 'storm', vuur: 'vuur', nova: 'ijs', ketting: 'bliksem', storm: 'storm', meteoor: 'bom', flits: 'flits', blok: 'schild', pantser: 'borst', wervel: 'draai', roof: 'hart', titaan: 'kroon', klem: 'rommel', schil: 'bliksem' };
 const talentIcoon = id => TALENT_ICOON[id.split('_')[1]] || 'ster';
@@ -89,7 +89,7 @@ const statNaam = { aanval: 'aanval', leven: 'leven', pantser: 'pantser', krit: '
 function dingKnop(it, o = {}) {
   const b = el('button', 'ding ' + (it ? 'z' + (it.z || 0) : 'leeg') + (it && !it.spul && !it.rommel && isBeter(it) && !o.aan ? ' beter' : ''));
   if (it) b.innerHTML = svg(itemIcoon(it), itemKleur(it)) + (it.n > 1 ? `<em>${it.n}</em>` : '');
-  else if (o.slot) b.innerHTML = `<svg viewBox="0 0 24 24" style="color:#b5b1a0">${ICOON[o.slot === 'wapen' ? 'zwaard' : o.slot]}</svg>`;
+  else if (o.slot) b.innerHTML = `<svg viewBox="0 0 24 24" style="color:#b5b1a0">${ICOON[o.slot === 'wapen' ? 'zwaard' : o.slot === 'mantel' ? 'schild' : o.slot === 'amulet' ? 'ster' : o.slot]}</svg>`;
   if (it) b.title = it.spul ? SPUL[it.spul].naam : it.naam;
   return b;
 }

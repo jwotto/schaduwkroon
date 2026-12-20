@@ -4,6 +4,7 @@ import { P } from './plekken.js';
 import { G, S, bewaar, stof } from './staat.js';
 import { NPCS, zetPraatHaak } from './quests.js';
 import { ding, MODEL } from './kaart.js';
+import { vlotPlek } from './schildpad.js';
 import { sfx } from './geluid.js';
 
 const D = P.dorp, bij = (dx, dz) => [D[0] + dx, D[1] + dz];
@@ -62,7 +63,7 @@ export function richtStadIn() {
     else if (n.id === 'smid') opties.push({ t: 'Versterken', f: () => stuur('smeedScherm'), hoofd: true }, { t: 'Winkel', f: () => stuur('winkel', n) });
     else if (n.id === 'wilma') opties.push({ t: 'Koken', f: () => stuur('keukenScherm'), hoofd: true });
     else if (n.id === 'mo1') opties.push({ t: 'Markt', f: () => stuur('marktScherm'), hoofd: true }, { t: 'Winkel', f: () => stuur('winkel', n) });
-    else if (n.id === 'boer') return stuur('dialoog', { n, tekst: 'De akkers liggen naast de schuur. Zaai iets, ga op expeditie, en als je terugkomt is het gegroeid. Zo werkt boeren. Meestal.', opties: [{ t: 'Duidelijk', f: () => {} }] }), true;
+    else if (n.id === 'boer') return stuur('dialoog', { n, tekst: 'De akkers liggen hier op het vlot. Zeewater is slecht voor wortels, dus niet te hard stampen. Zaai iets, ga op expeditie, en als je terugkomt is het gegroeid. Zo werkt boeren. Meestal.', opties: [{ t: 'Duidelijk', f: () => {} }] }), true;
     else if (n.id === 'borin') return stuur('dialoog', { n, tekst: 'De aders bij de mijn zitten na elke expeditie weer vol. Vraag niet hoe. Dwergengeheim.', opties: [{ t: 'Oké', f: () => {} }] }), true;
     else return false;
     opties.push({ t: 'Tot ziens', f: () => {} });
@@ -76,4 +77,6 @@ op('bewonerVrij', () => {
   stuur('banier', def.naam.toUpperCase() + ' IS VRIJ', volgende[2], 5.5); sfx('levelOp'); bewaar();
 });
 export const aantalBewoners = () => 5 + Object.keys(S.stad.bewoners).length;
+// Boer Teun staat op zijn vlot en schuift mee als het eiland groeit
+op('eilandGroeit', () => { const v = vlotPlek('boerderij'), n = G.npcs.find(x => x.id === 'boer'); NPCS.boer.p = [v.x - 5, v.z - v.d / 2 + 2.5]; if (n) { n.x = v.x - 5; n.z = v.z - v.d / 2 + 2.5; n.pos.set(n.x, v.y, n.z); n.pl.sp.position.copy(n.pos); } });
 op('stadsrand', () => stuur('bottoZegt', kies(['Niet het water in. Ik roest, en de schildpad houdt niet van gespetter.', 'Verder is het alleen maar zee. Voor de rest hebben we het missiebord.', 'Zwemmen? Ik ben van blik. Ik blijf hier.', 'De schildpad zwemt voor ons. Wij hoeven dat niet te doen.'])));

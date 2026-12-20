@@ -6,7 +6,7 @@ import { ZONES, P } from './plekken.js';
 export const STADRAND = 80;
 import { geb } from './staat.js';
 import { G, S, T, Z, stats, telSpul, uitTas, boekRang, KOP_TRAP, vLevel } from './staat.js';
-import { KLASSEN, VAARDIG, SPUL } from './data.js';
+import { KLASSEN, VAARDIG, SPUL, SETLOOK } from './data.js';
 import { I, nam } from './invoer.js';
 import { tekenMens, JAN } from './poppetjes.js';
 import { sfx } from './geluid.js';
@@ -128,7 +128,7 @@ function werkProjectielen(dt) {
     for (let s = 0; s < n && !weg; s++) {
       p.pos.addScaledVector(p.v, dt / n); p.afgelegd += stap / n;
       if (p.van === 'vijand') {
-        if (!sp.dood && Math.hypot(p.pos.x - sp.pos.x, p.pos.z - sp.pos.z) < p.r + 0.5 && p.pos.y > sp.pos.y - 0.2 && p.pos.y < sp.pos.y + (sp.buk ? 1.15 : 2.2)) {
+        if (!sp.dood && Math.hypot(p.pos.x - sp.pos.x, p.pos.z - sp.pos.z) < p.r + 0.5 && p.pos.y > sp.pos.y - 0.2 && p.pos.y < sp.pos.y + (sp.buk ? 1.15 : 2.2) * (sp.stats.effecten.r_krimp ? 0.72 : 1)) {
           if (sp.blokt && T('k_kaats') && voorSpeler(p.pos.x, p.pos.z)) { p.van = 'speler'; p.v.multiplyScalar(-1.3); p.schade = (p.schade || 10) * 2; p.raak = (pp, v) => schadeVijand(v, pp.schade, { vast: true }); sfx('blok'); continue; }
           if (p.raak) p.raak(p, sp); weg = true;
         }
@@ -187,6 +187,10 @@ export function genees(n, bron) { const sp = G.speler; if (sp.dood) return; cons
 export function uiterlijk() {
   const a = S.aan, kl = KLASSEN[S.klasse], o = { ...(S.look || JAN), wapen: kl.wapen };
   if (a.borst) { o.shirt = a.borst.kl; o.shirt2 = a.borst.kl2; if (a.borst.z >= 2) o.embleem = a.borst.kl2; if (a.borst.z >= 2) o.cape = a.borst.z >= 3 ? a.borst.kl2 : a.borst.kl; }
+  if (a.mantel) o.cape = a.mantel.kl; if (a.amulet) o.embleem = a.amulet.kl;
+  { const tel = {}; for (const it of Object.values(a)) if (it && it.set) tel[it.set] = (tel[it.set] || 0) + 1; for (const [s_, n] of Object.entries(tel)) if (n >= 6) o.setGloed = SETLOOK[s_][1]; }
+  if (S.verf) { o.shirt = S.verf; o.shirt2 = S.verf2 || o.shirt2; }
+  if (o.setGloed && !o.wapenGloed) o.wapenGloed = o.setGloed;
   if (a.benen) o.broek = a.benen.kl; if (a.voeten) o.schoen = a.voeten.kl; if (a.handen) o.hand = a.handen.kl;
   if (a.schouders) { o.schouder = a.schouders.kl; o.schouder2 = a.schouders.kl2; o.schouderStijl = a.schouders.stijl || (a.schouders.z >= 3 ? 'stekel' : a.schouders.z >= 1 ? 'rand' : null); }
   if (a.hoofd) { o.helm = a.hoofd.stijl || { jager: a.hoofd.z >= 2 ? 'veer' : 'kap', krijger: a.hoofd.z >= 3 ? 'vleugel' : a.hoofd.z >= 2 ? 'hoorn' : a.hoofd.tier ? 'helm' : 'leer', magier: 'punthoed' }[stijl()]; o.helmKleur = a.hoofd.kl; o.helmKleur2 = a.hoofd.kl2; }
@@ -285,7 +289,7 @@ export function schadeSpeler(n, o = {}) {
     if (sp.blokT < 0.24) {   // precies op tijd: tegenstoot
       sfx('blok'); sfx('krit', { vol: 0.5 }); getal(tmp2.set(sp.pos.x, sp.pos.y + 2.3, sp.pos.z), 'TEGENSTOOT', 'krit'); flits(tmp2.set(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 1.6, K.ZON, 0.2); ring(sp.pos, 3, K.ZON, 0.35); stuur('schud', 0.12);
       sp.wacht = Math.min(100, sp.wacht + 20); sp.onkwetsbaar = Math.max(sp.onkwetsbaar, 0.3);
-      if (o.van && !o.van.dood) { if (!o.ver) schadeVijand(o.van, sp.stats.aanval * (kr ? 1.8 : 1.3) * (1 + 0.25 * T('a_tegen'))); if (Z('tegen')) alleVijandenBij(sp.pos.x, sp.pos.z, 6, w => { if (!w.def.baas) w.verdoofd = Math.max(w.verdoofd || 0, 1.4); }); if (!o.van.def.baas) o.van.verdoofd = Math.max(o.van.verdoofd || 0, 1.6); else o.van.traag = 1.5; }
+      if (o.van && !o.van.dood) { if (!o.ver) schadeVijand(o.van, sp.stats.aanval * (kr ? 1.8 : 1.3) * (1 + 0.25 * T('a_tegen'))); if (Z('tegen') || sp.stats.effecten.r_spiegel) alleVijandenBij(sp.pos.x, sp.pos.z, 6, w => { if (!w.def.baas) w.verdoofd = Math.max(w.verdoofd || 0, 1.4); }); if (!o.van.def.baas) o.van.verdoofd = Math.max(o.van.verdoofd || 0, 1.6); else o.van.traag = 1.5; }
       return false;
     }
     d *= kr ? 0.15 - 0.03 * T('k_blok') : 0.42; sp.wacht -= (kr ? 20 : 34) * (1 - 0.15 * T('k_blok')) * (1 - 0.15 * T('a_wacht')) * (1 - (st.effecten.wachtF || 0)); sp.wachtT = 1.2; sfx('blok'); getal(sp.pos, 'geblokt', 'mis');
@@ -439,8 +443,8 @@ function werkSpeler(dt) {
   const lw = Math.hypot(wx, wz) || 1;
   if (nam('rol') && sp.rolCd <= 0 && sp.rolT <= 0 && !sp.kanaal && !sp.hang && !sp.stampt) {
     const dir = loopt ? [wx / lw, wz / lw] : [-fx, -fz], voor = dir[0] * fx + dir[1] * fz;
-    const zet = (soort, duur, afst, cd) => { sp.rolSoort = soort; sp.rolT = sp.rolDuur = duur; sp.rolAfst = afst; sp.rolCd = cd; sp.onkwetsbaar = Math.max(sp.onkwetsbaar, duur); sp.rolRicht = dir; sp.vast = 0; sp.span = 0; sp.paard = false; sp.glijT = 0; };
-    if (!sp.opGrond && sp.kojoot <= 0) { if (kan('sprint') && !sp.luchtDash) { zet('sprint', 0.2, 6.2, 0.35); sp.luchtDash = true; sp.vy = Math.max(sp.vy, 2.5); sfx('rol', { toon: 7 }); stoot(tmp.set(sp.pos.x, sp.pos.y + 1, sp.pos.z), 8, K.CREAM, 3, 1, 0.8); } }
+    const zet = (soort, duur, afst, cd) => { sp.rolSoort = soort; sp.rolT = sp.rolDuur = duur; sp.rolAfst = afst; sp.rolCd = cd; sp.onkwetsbaar = Math.max(sp.onkwetsbaar, duur + (st.effecten.r_schim ? 1 : 0)); sp.rolRicht = dir; sp.vast = 0; sp.span = 0; sp.paard = false; sp.glijT = 0; };
+    if (!sp.opGrond && sp.kojoot <= 0) { if (kan('sprint') && (sp.luchtDash || 0) < (st.effecten.r_wind ? 2 : 1)) { zet('sprint', 0.2, 6.2, 0.35); sp.luchtDash = (sp.luchtDash || 0) + 1; sp.vy = Math.max(sp.vy, 2.5); sfx('rol', { toon: 7 }); stoot(tmp.set(sp.pos.x, sp.pos.y + 1, sp.pos.z), 8, K.CREAM, 3, 1, 0.8); } }
     else if (voor > 0.55) { zet('rol', 0.42, 7.6, (1.15 - 0.2 * T('j_rol')) * (1 - 0.1 * T('a_rol')) * (st.effecten.rolSnel ? 0.7 : 1)); sfx('rol'); }
     else { zet('zij', 0.24, 4.4, 0.55 * (1 - 0.1 * T('a_rol'))); sfx('rol', { toon: 5, vol: 0.7 }); stoot(sp.pos, 4, K.CREAM, 2, 0.5, 0.6); }
     if (sp.rolT > 0) { if (T('j_klem')) stuur('klem', sp.pos.clone()); if (T('j_schaduw')) sp.kritNu = true; }
@@ -548,7 +552,7 @@ function werkSpeler(dt) {
     const h = hoogte(nx, nz);
     if (h > sp.pos.y + 0.12 && (h - hoogte(sp.pos.x, sp.pos.z)) / Math.max(0.02, Math.hypot(nx - sp.pos.x, nz - sp.pos.z)) > 1.45 && steilheid(nx, nz) > 1.15) return false;
     if (kust(nx, nz) > 1.2) return false;
-    if (S.v >= 2) { const hn = hoogte(nx, nz); if (hn < 0.25 && hn < hoogte(sp.pos.x, sp.pos.z)) { if (G.tijd > gateT) { gateT = G.tijd + 6; stuur('stadsrand'); } return false; } return true; }   // Bottopia is een eiland: het water in ga je niet
+    if (S.v >= 2) { const hn = hoogte(nx, nz); if (hn < 0.25 && !grond(nx, nz, sp.pos.y + 0.6, 1.4).doos && !(hn > hoogte(sp.pos.x, sp.pos.z) + 0.001)) { if (G.tijd > gateT) { gateT = G.tijd + 6; stuur('stadsrand'); } return false; } return true; }   // Bottopia is een eiland: het water in ga je niet
     const zn = zoneOp(nx, nz); if (zn > S.scherven && zn > zoneOp(sp.pos.x, sp.pos.z)) { if (G.tijd > gateT) { gateT = G.tijd + 4; stuur('grens', zn); } return false; }
     return true;
   };
@@ -589,9 +593,10 @@ function werkSpeler(dt) {
         sprong(SPRONG * 0.98, 1, 'dubbelsprong', -2); vaart(sp.muurN[0] * 11, sp.muurN[1] * 11, 0.36); sp.muurLos = 0.3; sp.saltoT = 0; sp.muurVorig = sp.muurN; sp.muurT = 0; sp.stampt = false; sp.richting = Math.atan2(sp.muurN[0], sp.muurN[1]);
         stoot(tmp.set(sp.pos.x - sp.muurN[0] * 0.4, sp.pos.y + 0.6, sp.pos.z - sp.muurN[1] * 0.4), 7, K.CREAM, 3, 1, 0.8);
       }
-      else if (sp.sprongen < maxSprong && !sp.stampt) { sprong(SPRONG * 0.92, sp.sprongen + 1, 'dubbelsprong'); sp.saltoT = 0.38; stuur('salto'); stoot(sp.pos, 6, K.CREAM, 3, 0.5, 0.7); }
+      else if (sp.sprongen < maxSprong && !sp.stampt) { sprong(SPRONG * 0.92 * (st.effecten.r_veren ? 1.25 : 1), sp.sprongen + 1, 'dubbelsprong'); sp.saltoT = 0.38; stuur('salto'); stoot(sp.pos, 6, K.CREAM, 3, 0.5, 0.7); }
     }
     sp.vy -= ZW * dt;
+    if (st.effecten.r_zweef && I.houd.spring && sp.vy < -3 && !sp.stampt) { sp.vy = -3; if (Math.random() < 0.25) stoot(tmp.set(sp.pos.x, sp.pos.y + 0.2, sp.pos.z), 1, K.CREAM, 1, 0.4, 0.5); }   // zweefmantel
     if (sp.muurT > 0 && sp.vy < -4.2 && kan('muur') && !sp.stampt && (loopt || sp.vaartT > 0)) { sp.vy = -4.2; if (Math.random() < 0.3) stoot(tmp.set(sp.pos.x, sp.pos.y + 0.3, sp.pos.z), 1, K.CREAM, 1, 0.5, 0.5); }   // langs de muur glijden
     const wasOp = sp.opGrond; let ny = sp.pos.y + sp.vy * dt;
     if (sp.vy > 0) { const pl = plafond(sp.pos.x, sp.pos.z, sp.pos.y); if (ny + 1.9 > pl) { ny = pl - 1.9; sp.vy = 0; } }
@@ -610,7 +615,7 @@ function werkSpeler(dt) {
   }
   }
   // in een afgrond gevallen: terug naar de laatste vaste plek
-  if (sp.pos.y < (G.kerker ? kerkerBodem() : -45)) { sp.pos.copy(sp.veilig); sp.vy = 0; sp.hang = null; sp.stampt = false; sp.vaartT = 0; schadeSpeler(st.maxLeven * (T('a_val') ? 0.075 : 0.15), { puur: true, zeker: true }); stuur('melding', 'Oeps'); sfx('plons'); }
+  if (sp.pos.y < (G.kerker ? kerkerBodem() : -45)) { sp.pos.copy(sp.veilig); sp.vy = 0; sp.hang = null; sp.stampt = false; sp.vaartT = 0; if (!st.effecten.r_veren) schadeSpeler(st.maxLeven * (T('a_val') ? 0.075 : 0.15), { puur: true, zeker: true }); stuur('melding', st.effecten.r_veren ? 'Zacht geland' : 'Oeps'); sfx('plons'); }
   sp.veiligT -= dt;
   if (sp.opGrond && sp.veiligT <= 0 && !(sp.doos && (sp.doos.los || sp.doos.schade)) && !inWater) { sp.veiligT = 0.4; sp.veilig.copy(sp.pos); }
   // kijkrichting van het poppetje
@@ -625,7 +630,7 @@ function werkSpeler(dt) {
   werkPlaatje(dt);
 }
 function stampKlap() {
-  const sp = G.speler; sfx('explosie', { vol: 0.5, toon: 4 }); const gr = Z('stamp') ? 1.5 : 1; stoot(sp.pos, 22, [K.CREAM, K.ZON], 8, 3, 1.1); ring(sp.pos, 4.2 * gr, K.CREAM, 0.35); ring(sp.pos, 2.6, K.ZON, 0.25); stuur('schud', 0.25); sp.onkwetsbaar = Math.max(sp.onkwetsbaar, 0.25);
+  const sp = G.speler; sfx('explosie', { vol: 0.5, toon: 4 }); const gr = (Z('stamp') ? 1.5 : 1) * (sp.stats.effecten.r_komeet ? 1.5 : 1); if (sp.stats.effecten.r_komeet) gevaar({ van: 'speler', vorm: 'cirkel', x: sp.pos.x, z: sp.pos.z, y: sp.pos.y, r: 3.6, wind: 0.05, blijf: 4, plas: 'vuur', tik: g => alleVijandenBij(g.x, g.z, 3.6, v => schadeVijand(v, sp.stats.aanval * 0.3, { dot: true })) }); stoot(sp.pos, 22, [K.CREAM, K.ZON], 8, 3, 1.1); ring(sp.pos, 4.2 * gr, K.CREAM, 0.35); ring(sp.pos, 2.6, K.ZON, 0.25); stuur('schud', 0.25); sp.onkwetsbaar = Math.max(sp.onkwetsbaar, 0.25);
   alleVijandenBij(sp.pos.x, sp.pos.z, 3.8 * gr, v => { if (Math.abs(v.pos.y - sp.pos.y) > 3) return; schadeVijand(v, sp.stats.aanval * 1.3 * gr); if (!v.def.baas) { v.verdoofd = Math.max(v.verdoofd || 0, 1.1); duw(v, sp.pos, 2.5); } });
 }
 export function duw(v, van, kracht) { const d = Math.hypot(v.pos.x - van.x, v.pos.z - van.z) || 1; v.duwX = (v.pos.x - van.x) / d * kracht * 4; v.duwZ = (v.pos.z - van.z) / d * kracht * 4; }
@@ -667,6 +672,7 @@ function werkPlaatje(dt) {
   tekenMens(g, look, { loop: sp.loopt && sp.opGrond && !sp.paard ? sp.loop : -1, adem: (G.tijd * 0.4) % 1, rug, kijk: -Math.sin(d) * (sp.rug ? -1 : 1) * 0.8, spring, pose, zak, reik,
     span: sp.span, boogKlaar: sp.schietT > 0 && S.klasse === 'jager', zwaai: sp.zwaai, pijn: sp.pijnT > 0 || sp.dood, blok: sp.blokt, zit: sp.paard, lw: 5 });
   plaatje.tex.needsUpdate = true;
+  { const f = sp.stats.effecten.r_reus ? 1.22 : sp.stats.effecten.r_krimp ? 0.74 : 1; if (plaatje.f !== f) { plaatje.f = f; plaatje.b0 ??= plaatje.sp.scale.x; plaatje.h0 ??= plaatje.sp.scale.y; plaatje.sp.scale.set(plaatje.b0 * f, plaatje.h0 * f, 1); } }
   plaatje.sp.position.set(sp.pos.x, sp.pos.y + (sp.paard ? 1.05 : 0), sp.pos.z);
   plaatje.sp.material.color.setHex(sp.pijnT > 0.15 ? 0xff8a8a : sp.onkwetsbaar > 0 && sp.rolT > 0 ? 0xdfe8ff : 0xffffff);
   const gy = grond(sp.pos.x, sp.pos.z, sp.pos.y + 0.3, 0.5, 0.3, true).y; spSchaduw.position.set(sp.pos.x, gy + 0.06, sp.pos.z); spSchaduw.scale.setScalar(klem(0.75 - (sp.pos.y - gy) * 0.05, 0.3, 0.75));
