@@ -266,6 +266,7 @@ op('vlag', () => { for (const q of Q.lijst()) Q.check(q); });
 op('gebruikt', id => { for (const q of Q.lijst()) q.doel.forEach((dd, i) => { if (dd.t === 'gebruik' && dd.id === id) Q.tel(q.id, i); }); });
 
 // ------------------------------------------------------------------ praten met dorpelingen
+import { kerkers } from './kaart.js';
 let praatHaak = null; export const zetPraatHaak = f => { praatHaak = f; };
 export function praatMet(n) {
   if (praatHaak && praatHaak(n)) { sfx('npc', { toon: (n.def.naam.length % 5) - 2 }); return; }
@@ -395,11 +396,12 @@ export function spelStaat() {
   return {
     besturing: I.soort === 'pad' ? 'Xbox-controller' : I.soort === 'touch' ? 'aanraakscherm' : 'toetsenbord en muis',
     knoppen: ACTIES.map(([id, naam]) => [naam, knopNaam(id)]).filter(x => x[1]).map(x => `${x[0]}: ${x[1]}`).join(', ') + (I.soort === 'pad' ? ', Start: pauze met tabbladen Tas Krachten Quests Kaart en de knoppen' : ', Esc: pauze'),
-    plek: G.kerker ? 'kerker ' + G.kerker : zone.naam, klasse: KLASSEN[S.klasse].naam, level: S.level, leven: Math.round(sp.hp / st.maxLeven * 100) + '%', goud: S.goud, scherven: S.scherven + ' van 5', vaardigheidspunten_over: S.punten,
-    botto_stand: S.bottoStand, botto_volgt: S.bottoVolg, paard: S.paard, drankjes: S.tas.filter(t => t.spul && SPUL[t.spul].genees).reduce((n, t) => n + t.n, 0),
-    gevolgde_quest: Q.gevolgd()?.naam || null,
-    quests: Q.lijst().slice(0, 6).map(q => ({ naam: q.naam, klaar_inleveren_bij: S.quests[q.id].st === 'klaar' ? NPCS[q.inlever || q.gever].naam : undefined, doelen: q.doel.map((dd, i) => `${dd.tekst} ${S.quests[q.id].d[i]}/${dd.n}`), hint: q.hint })),
-    nieuwe_quest_bij: volgendeGever() ? NPCS[volgendeGever().gever].naam : null,
+    speler: S.naam || 'Jantje Willie', plek: S.run ? 'op expeditie: ' + S.run.m.naam : G.kerker === 'oefen' ? 'de oefenkamer' : S.v >= 2 ? 'thuis in Bottopia, het eiland op de schildpad' : zone.naam,
+    klasse: KLASSEN[S.klasse].naam, level: S.level, leven: Math.round(sp.hp / st.maxLeven * 100) + '%', goud: S.goud, scherven: S.scherven + ' van 5', vaardigheidspunten_over: S.punten,
+    geleerde_bewegingen: Object.keys(S.moves || {}), grondstoffen: S.voorraad, eten: S.eten, maaltijd_klaar: S.maaltijd || null, gebouwen: S.stad?.gebouwen, bewoners_terug: Object.keys(S.stad?.bewoners || {}).map(i => NPCS[i]?.naam),
+    expedities_gedaan: S.expedities || 0, hoogste_gevaar_per_wereld: S.vrij,
+    expeditie: S.run ? { doel: kerkers.expeditie?.doelTekst?.(), gevaar: S.run.m.gevaar, drankjes_over: S.run.drank, zegens: Object.keys(S.run.zegens), gevonden: S.run.buit } : null,
+    botto_zelf: S.botto ? { level: S.botto.lvl, klasse: S.botto.klasse || 'hulpje (nog geen klasse)', band: S.botto.band?.lvl, gedrag: S.botto.gedrag, geheugenkaarten: S.botto.geheugen + ' van 12' } : null,
     vijanden_dichtbij: [...new Set(G.vijanden.filter(v => !v.dood && !v.def.dier && v.pos.distanceTo(sp.pos) < 30).map(v => v.naam || v.def.naam))].slice(0, 6),
     in_gevecht: sp.gevecht > 0,
   };
