@@ -8,7 +8,7 @@ import { vlotPlek } from './schildpad.js';
 import { ding, MODEL } from './kaart.js';
 import { stoot, v3, getal } from './spel.js';
 import { sfx } from './geluid.js';
-import { willekeurigRelikwie } from './data.js';
+import { willekeurigRelikwie, RUNEN } from './data.js';
 import { inTas } from './staat.js';
 
 const D = P.dorp, bij = (dx, dz) => [D[0] + dx, D[1] + dz];
@@ -133,7 +133,8 @@ export function richtBouwIn() {
   const sv = vlotPlek('steiger');
   visDing = ding({ id: 'vissen', x: sv.x + 2, z: sv.z + 1, y: sv.y, r: 4.5, tekst: () => geb('steiger') ? 'Ga vissen' : 'Hier kun je vissen als je een hengelhut hebt (bouwen bij Jaimy)', als: () => !G.kerker, doe: () => geb('steiger') ? stuur('visScherm') : stuur('melding', 'Vraag Jaimy om het visvlot in te richten') });
   ding({ id: 'werkbank', x: GEBOUWEN.werkplaats[2][0] + 2.4, z: GEBOUWEN.werkplaats[2][1] + 0.5, r: 2.6, tekst: 'Werkplaats: sleutel aan Botto', als: () => !G.kerker, doe: () => stuur('bottoScherm') });
-  ding({ id: 'bed', x: GEBOUWEN.huis[2][0] + 2.2, z: GEBOUWEN.huis[2][1] + 1, r: 2.4, tekst: 'Jouw huis: bewaren en je voorraad bekijken', als: () => !G.kerker && geb('huis') >= 1, doe: () => { bewaar(); sfx('genees', { vol: 0.5 }); stuur('stadScherm'); } });
+  ding({ id: 'bed', x: GEBOUWEN.huis[2][0] + 2.2, z: GEBOUWEN.huis[2][1] + 1, r: 2.4, tekst: 'Jouw huis', als: () => !G.kerker && geb('huis') >= 1, doe: () => { bewaar(); sfx('genees', { vol: 0.5 }); stuur('huisScherm'); } });
+  op('runeGevonden', pos => { const t = kies(Object.keys(RUNEN)); S.runen ||= {}; S.runen[t] = (S.runen[t] || 0) + 1; getal(v3(pos.x, pos.y + 2.2, pos.z), RUNEN[t][0] + '!', 'krit'); sfx('ontgrendel', { toon: 7, vol: 0.6 }); stoot(v3(pos.x, pos.y + 1, pos.z), 16, [K.BUBBLEGUM, K.ZON, K.CREAM], 5, 7); });
 }
 // na elke expeditie: akkers groeien, aders zitten weer vol
 op('expeditieEinde', () => { akkers.forEach((d, i) => werkAkker(i)); for (const d of aders) d.ververs(); });

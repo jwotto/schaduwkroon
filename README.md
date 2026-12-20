@@ -32,6 +32,12 @@ Het spel bewaart zelf je voortgang (in de browser, per apparaat).
 - **Ambachten:** boeren, mijnen, vissen, koken en smeden, elk met een eigen niveau.
 - **Klassen:** tot level 10 ben je avonturier, daarna boogschutter, zwaardvechter of magiër. Geen hoogste level.
 - **Bewegingen** leer je bij Meester Do: dubbele sprong, muursprong, luchtsprint en grondstamp.
+- **Uitrusting:** sets per wereld met bonussen en een eigen uiterlijk, lichte en zware stukken, vervloekte stukken,
+  mantels en amuletten die een regel veranderen, runen voor in de vakjes, versterken en verven in de smederij, en een
+  kleedkamer in je huis.
+- **Je huis:** meubels met een kleine bonus, trofeeën van bazen en de kleedkamer.
+- **Kerker van de dag:** elke dag dezelfde voor iedereen, één keer dubbel goud, met je snelste tijd als record.
+- **Tweede klasse:** vanaf level 25 houd je bij het wisselen de vaardigheden van elke klasse die je hebt geleerd.
 - **Botto** heeft een eigen level, vier klassen (wachter, kanonnier, knutselaar, priester), onderdelen, gedrag dat je
   instelt, een wens per expeditie, geheugenkaarten met zijn verhaal en een logboek.
 
@@ -90,6 +96,7 @@ Geen bouwstap: `index.html` laadt de modules uit `js/` rechtstreeks (three.js 0.
 | `js/expeditie.js` | de kerkerbouwer: werelden, thema's, kamers, missies, doelen, zegens, gevaren, afloop |
 | `js/stad.js` | bewoners, bewegingen leren, gesprekken in de stad |
 | `js/stadbouw.js` | gebouwen met niveaus en de ambachten (akkers, mijn, vissen, koken, smeden) |
+| `js/schildpad.js`, vlotten | de boerderij en het vissen liggen op vlotten voor de poorten (in `schildpad.js`) |
 | `js/maat.js` | Botto's groei: level, klassen, onderdelen, gedrag, band, wensen, geheugenkaarten, logboek |
 | `js/schermen.js` | de schermen van de nieuwe game (missiebord, zegens, afloop, ontwerpen, bouwen, ambachten, Botto) |
 | `js/kaart.js` | de huizen en palissade van de stad, voorwerpen die je kunt gebruiken, de oefenkamer |
@@ -131,6 +138,7 @@ missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules 
 `import('./js/expeditie.js')` en dergelijke.
 
 - `tools/test/speel.py` start het spel in de testbrowser en voert stappen uit (klikken, JavaScript, schermafbeelding).
+- `tools/test/klimbot.js` beklimt platformkamers echt (`klimBot(kamer)`): klimkamer, toren en schacht moeten altijd te halen zijn met de bewegingen die de speler heeft.
 - `tools/test/vechtbot.js` is een testbot die hele expedities vecht (`vechtBot({ wereld, gevaar, level, klasse, zeldzaam, vaardig })`), om de moeilijkheid af te stellen. Richtlijn: een bot die de helft ontwijkt haalt gevaar 1 tot 3 met twee of drie drankjes en gaat op baasmissies meestal neer zonder zegens en talenten.
 - `tools/test/bot.js` is de oude testbot voor losse gevechten (werkt niet meer op het eiland).
 

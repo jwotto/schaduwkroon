@@ -1,5 +1,5 @@
 // De spelstand: wat bewaard wordt (S) en wat er nu in de wereld gebeurt (G).
-import { KLASSEN, BOOM, SLOTS, xpNodig, zetItemNr, maakItem, MAX_LEVEL } from './data.js';
+import { KLASSEN, BOOM, SLOTS, xpNodig, zetItemNr, maakItem, MAX_LEVEL, RUNEN } from './data.js';
 import { stuur } from './basis.js';
 
 const SLEUTEL = 'bottopia-spel-2';
@@ -69,27 +69,30 @@ export function stats() {
   const kl = KLASSEN[S.klasse], L = S.level, g = { aanval: 0, leven: 0, pantser: 0, krit: 0, haast: 0 }, effecten = {};
   for (const s of SLOTS) { const it = S.aan[s]; if (!it) continue; for (const [k, v] of Object.entries(it.st)) g[k] += Math.round(v * (1 + 0.1 * (it.plus || 0))); if (it.effect) effecten[it.effect] = true; }
   if (S.run) for (const k of ['brand', 'gif', 'roof', 'licht', 'doorn', 'web', 'driesprong']) if (S.run.zegens[k]) effecten[k] = true;
+  // runen in de vakjes van je uitrusting, en meubels in je huis
+  const rn = {}; for (const s of SLOTS) for (const r of (S.aan[s]?.runen || [])) { rn[r] = (rn[r] || 0) + 1; if (RUNEN[r][2]) effecten[RUNEN[r][2]] = true; }
+  const mb = S.meubels || {}, bazen = [0, 1, 2, 3, 4].filter(i => S.vlaggen['baasweg_' + i]).length;
   // sets (2, 4 of 6 stukken van dezelfde wereld), gewicht en vloeken
   const sets = {}, gew = { licht: 0, zwaar: 0 }, vloek = {};
   for (const s of SLOTS) { const it = S.aan[s]; if (!it) continue; if (it.set) sets[it.set] = (sets[it.set] || 0) + 1; if (it.gewicht) gew[it.gewicht]++; if (it.vloek) vloek[it.vloek] = (vloek[it.vloek] || 0) + 1; }
   const st_ = (id, n) => (sets[id] || 0) >= n ? 1 : 0;
   if (st_('woud', 4)) effecten.gif = true; if (st_('woud', 6)) effecten.driesprong = true; if (st_('berg', 4)) effecten.doorn = true; if (st_('zand', 4)) effecten.licht = true; if (st_('schaduw', 4)) effecten.roof = true;
-  effecten.sets = sets; effecten.vloek = vloek; effecten.rolSnel = st_('marken', 6); effecten.goudF = 0.15 * st_('zand', 2); effecten.wachtF = 0.04 * gew.zwaar;
+  effecten.sets = sets; effecten.vloek = vloek; effecten.rolSnel = st_('marken', 6); effecten.goudF = 0.15 * st_('zand', 2) + 0.1 * (rn.geluk || 0); effecten.wachtF = 0.04 * gew.zwaar;
   const levenT = 1 + 0.05 * T('j_leven') + 0.06 * T('k_leven') + 0.06 * T('m_leven') + 0.05 * T('a_leven') + 0.01 * T('a_meester');
   return {
-    maxLeven: Math.round(((90 + 22 * L) * kl.levenF + g.leven) * levenT * (1 + 0.2 * Z('leven')) * (1 + 0.08 * st_('marken', 2)) * (effecten.r_reus ? 1.25 : 1) * (S.aan.amulet?.relikwie === 'bloed' ? 0.9 : 1)),
+    maxLeven: Math.round(((90 + 22 * L) * kl.levenF + g.leven) * levenT * (1 + 0.2 * Z('leven')) * (1 + 0.08 * st_('marken', 2)) * (effecten.r_reus ? 1.25 : 1) * (S.aan.amulet?.relikwie === 'bloed' ? 0.9 : 1) * (1 + 0.08 * (rn.leven || 0)) * (mb.kachel ? 1.03 : 1)),
     aanval: 10 + 4 * L + g.aanval,
     pantser: Math.round(g.pantser * kl.pantserF * (1 + 0.08 * T('k_pantser')) * (1 + 0.15 * st_('berg', 2))),
     krit: 8 * st_('woud', 2) + 10 * Z('krit') + 5 + g.krit + 4 * (T('j_krit') + T('k_krit') + T('m_krit')) + kopRang(),
-    haast: g.haast / 100 + 0.12 * Z('haast') + 0.15 * st_('zand', 6),
-    snelheid: (effecten.r_krimp ? 0.12 : 0) - (effecten.r_reus ? 0.05 : 0) + 0.1 * st_('marken', 4) + 0.015 * (gew.licht - gew.zwaar) - 0.06 * (vloek.traag || 0) + 0.03 * T('a_voet') + 0.08 * Z('snel') + 1 + 0.03 * (T('j_voet') + T('k_voet') + T('m_voet')) + (effecten.snel ? 0.08 : 0),
-    schade: (1 + 0.08 * st_('schaduw', 2) + 0.25 * st_('schaduw', 6) + 0.2 * st_('berg', 6)) * (1 + 0.01 * T('a_meester')) * (1 + 0.05 * T('k_schade')) * (1 + 0.15 * Z('schade')) * (1 + 0.04 * geb('oefenveld')),
+    haast: g.haast / 100 + 0.12 * Z('haast') + 0.15 * st_('zand', 6) + 0.06 * (rn.haast || 0),
+    snelheid: (mb.tapijt ? 0.02 : 0) + (effecten.r_krimp ? 0.12 : 0) - (effecten.r_reus ? 0.05 : 0) + 0.1 * st_('marken', 4) + 0.015 * (gew.licht - gew.zwaar) - 0.06 * (vloek.traag || 0) + 0.03 * T('a_voet') + 0.08 * Z('snel') + 1 + 0.03 * (T('j_voet') + T('k_voet') + T('m_voet')) + (effecten.snel ? 0.08 : 0),
+    schade: (1 + 0.06 * (rn.kracht || 0)) * (1 + (mb.plank ? 0.03 * bazen : 0)) * (1 + 0.08 * st_('schaduw', 2) + 0.25 * st_('schaduw', 6) + 0.2 * st_('berg', 6)) * (1 + 0.01 * T('a_meester')) * (1 + 0.05 * T('k_schade')) * (1 + 0.15 * Z('schade')) * (1 + 0.04 * geb('oefenveld')),
     effecten,
   };
 }
 export function krijgXp(n) {
   if (S.level >= MAX_LEVEL) return;
-  S.xp += Math.round(n * (1 + 0.05 * T('a_xp') + 0.06 * geb('huis') + 0.04 * Math.max(0, geb('bibliotheek') - 1)));
+  S.xp += Math.round(n * (S.meubels?.bed ? 1.04 : 1) * (1 + 0.05 * T('a_xp') + 0.06 * geb('huis') + 0.04 * Math.max(0, geb('bibliotheek') - 1)));
   while (S.level < MAX_LEVEL && S.xp >= xpNodig(S.level)) { S.xp -= xpNodig(S.level); S.level++; S.punten++; stuur('level', S.level); }
   if (S.level >= MAX_LEVEL) S.xp = 0;
   stuur('xp');
@@ -110,6 +113,8 @@ export const telSpul = naam => S.tas.find(t => t.spul === naam)?.n || 0;
 export function trekAan(it) {
   const i = S.tas.indexOf(it); if (i < 0 || !it.slot) return;
   const oud = S.aan[it.slot]; S.aan[it.slot] = it;
+  // onthoud hoe het eruitziet, voor de kleedkamer
+  if (!it.relikwie && it.slot !== 'ring' && it.slot !== 'wapen') { S.kast ||= {}; const l = S.kast[it.slot] ||= [], sl = it.kl + (it.stijl || '') + (it.kl2 || ''); if (!l.some(x => x.sl === sl)) { l.push({ sl, naam: it.naam, kl: it.kl, kl2: it.kl2, stijl: it.stijl, z: it.z }); if (l.length > 24) l.shift(); } }
   if (oud) S.tas[i] = oud; else S.tas.splice(i, 1);
   stuur('tas'); stuur('stats'); stuur('uiterlijk');
 }

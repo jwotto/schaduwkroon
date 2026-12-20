@@ -185,7 +185,9 @@ export function genees(n, bron) { const sp = G.speler; if (sp.dood) return; cons
 
 // uiterlijk van Jantje Willie uit zijn uitrusting
 export function uiterlijk() {
-  const a = S.aan, kl = KLASSEN[S.klasse], o = { ...(S.look || JAN), wapen: kl.wapen };
+  // de kleedkamer: per plek kun je het uiterlijk kiezen van iets wat je ooit hebt gedragen
+  const a = { ...S.aan }; for (const [slot, nr] of Object.entries(S.mom || {})) { const look_ = S.kast?.[slot]?.[nr]; if (look_ && a[slot]) a[slot] = { ...a[slot], kl: look_.kl, kl2: look_.kl2, stijl: look_.stijl, z: Math.max(a[slot].z, look_.z || 0) }; }
+  const kl = KLASSEN[S.klasse], o = { ...(S.look || JAN), wapen: kl.wapen };
   if (a.borst) { o.shirt = a.borst.kl; o.shirt2 = a.borst.kl2; if (a.borst.z >= 2) o.embleem = a.borst.kl2; if (a.borst.z >= 2) o.cape = a.borst.z >= 3 ? a.borst.kl2 : a.borst.kl; }
   if (a.mantel) o.cape = a.mantel.kl; if (a.amulet) o.embleem = a.amulet.kl;
   { const tel = {}; for (const it of Object.values(a)) if (it && it.set) tel[it.set] = (tel[it.set] || 0) + 1; for (const [s_, n] of Object.entries(tel)) if (n >= 6) o.setGloed = SETLOOK[s_][1]; }

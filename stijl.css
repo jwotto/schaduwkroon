@@ -304,3 +304,7 @@ body.pad, body.pad * { cursor:none !important; }
 .verfrij { display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap; margin:0.4rem 0; } .verf { width:2.2rem; height:2.2rem; border:3px solid var(--ink); border-radius:50%; cursor:pointer; font-weight:700; } .verf.aan, .verf:focus-visible { box-shadow:0 0 0 3px var(--blauw); outline:none; }
 
 .cijfer { display:inline-block; width:1.6rem; height:1.6rem; line-height:1.6rem; text-align:center; font-weight:700; border:2.5px solid var(--ink); border-radius:0.4rem; margin-right:0.25rem; background:var(--cream); } .cijfer.cS { background:var(--zon); } .cijfer.cA { background:var(--mint); }
+
+.missie.dag { box-shadow:4px 4px 0 var(--zon); }
+
+.runerij { display:flex; align-items:center; gap:0.35rem; flex-wrap:wrap; margin:-0.2rem 0 0.3rem 3.1rem; font-size:0.85rem; } .rune { display:inline-block; min-width:1.5rem; padding:0 0.35rem; height:1.5rem; line-height:1.5rem; text-align:center; border:2.5px dashed var(--ink); border-radius:0.4rem; font-weight:700; } .rune.vol { border-style:solid; background:var(--bubblegum); }

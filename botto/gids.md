@@ -41,6 +41,11 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Markt (Mo): grondstoffen verkopen en kopen.
 - Werkplaats: Botto verbeteren met onderdelen. Vanaf zijn level 10 kiest hij een klasse: wachter (lokt vijanden),
   kanonnier (schiet hard), knutselaar (bommen en meer grondstoffen) of priester (geneest).
+- Jouw huis (bouwen bij Jaimy): meubels met een kleine bonus, trofeeën van bazen, en met een kleedkast de kleedkamer.
+- Runen vallen van kampioenen, grote vijanden en bazen. In de smederij zet je ze in de vakjes van zeldzame stukken.
+- Mantels en amuletten veranderen een regel (zweven, twee luchtsprints, groter of kleiner zijn). Ze zitten in schatkisten en bij bazen.
+- Op het missiebord hangt ook de Kerker van de Dag: één keer per dag dubbel goud, met je snelste tijd als record.
+- Vanaf level 25 kan de speler een tweede klasse leren bij Meester Do en vrij wisselen.
 - In het pauzemenu heeft Botto een eigen tabblad: gedrag instellen, onderdelen, geheugen en logboek.
 
 ## Jouw geheugenkaarten (verklap alleen wat de speler al heeft gevonden)
