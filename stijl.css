@@ -230,8 +230,6 @@ button:focus-visible, .ding:focus-visible { outline:4px solid var(--blauw); outl
 .boek { display:flex; flex-wrap:wrap; gap:0.3rem; } .boek span { font-size:0.8rem; font-weight:600; background:#f2efe2; border:2px solid var(--ink); border-radius:0.6rem; padding:0.1rem 0.5rem; }
 .boek .r1 { background:#c9f0dc; } .boek .r2 { background:#cfe1fb; } .boek .r3 { background:#ffdcb8; }
 
-#stem { position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom) + 13.5rem); transform:translateX(-50%); display:flex; align-items:center; gap:0.5rem; background:var(--koraal); color:var(--cream); border:3px solid var(--ink); border-radius:1rem; box-shadow:3px 3px 0 var(--ink); padding:0.3rem 0.9rem; font-weight:700; max-width:min(34rem, 90vw); }
-#stem svg { width:1.5rem; height:1.5rem; flex:none; animation:stem 0.9s infinite alternate; } @keyframes stem { to { transform:scale(1.25); } }
 
 /* tabbladen bovenaan de hoofdschermen */
 .tabbalk { display:flex; align-items:center; gap:0.35rem; margin:-0.3rem 2.8rem 0.6rem 0; }
@@ -262,3 +260,12 @@ body.pad .ding:focus, body.pad .tn:focus { transform:scale(1.12); }
 
 /* met de controller is de muisaanwijzer overal weg, ook in menu's */
 body.pad, body.pad * { cursor:none !important; }
+
+/* knoppen zelf kiezen */
+.knopuitleg { font-size:0.85rem; margin:0.2rem 0 0.5rem; } .indeling { justify-content:flex-start; gap:0.4rem; margin-bottom:0.5rem; } .indeling .knop { font-size:0.85rem; padding:0.2rem 0.7rem; }
+.bindlijst { display:grid; grid-template-columns:repeat(auto-fill, minmax(15rem, 1fr)); gap:0.35rem 0.6rem; }
+.bind { display:flex; align-items:center; justify-content:space-between; gap:0.6rem; font:inherit; font-weight:700; font-size:0.9rem; text-align:left; color:var(--ink); background:var(--cream); border:2.5px solid var(--ink); border-radius:0.6rem; padding:0.3rem 0.55rem; cursor:pointer; min-height:2.4rem; }
+.bind kbd { flex:none; white-space:nowrap; } .bind:focus-visible, .bind:hover { background:var(--zon); outline:none; } .bind.vangt { background:var(--bubblegum); }
+/* verdediging onder de balken, en de krachten die oplichten als je de krachtenknop vasthoudt */
+.staaf.wacht { height:0.45rem; margin-top:0.2rem; } .staaf.wacht i { background:var(--mint); } .staaf.wacht.breek i { background:var(--koraal); } .staaf.wacht.vol { opacity:.35; }
+.slot.combo { transition:transform .08s; } body.wissel .slot.combo { transform:translateY(-0.5rem) scale(1.18); background:var(--zon); z-index:3; } body.wissel .slot:not(.combo) { opacity:.45; }

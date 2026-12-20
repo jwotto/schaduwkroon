@@ -117,7 +117,7 @@ const leeft = v => !v.dood && !v.weg && v.verdoofd <= 0 && v.bevroren <= 0;
 // ------------------------------------------------------------------ aanvallen
 function begin(v, a) {
   const doel = doelVan(v), sp = doel.pos, h = naarDoel(v), eigenY = v.pos.y - (v.def.vlieg || 0);
-  v.staat = 'aanval'; v.aanval = { a, t: 0, klaar: a.wind + 0.45 }; v.richting = h; v.cd[a.t + (a.naam || '')] = a.cd * rnd(0.85, 1.15) * (v.fase ? 0.8 : 1); v.gevaren = [];
+  v.staat = 'aanval'; v.aanval = { a, t: 0, klaar: a.wind + 0.45 }; v.richting = h; v.cd[a.t + (a.naam || '')] = a.cd * 0.78 * rnd(0.85, 1.15) * (v.fase ? 0.8 : 1); v.gevaren = [];
   const G_ = o => { const g = gevaar({ van: 'vijand', y0: eigenY, ...o }); v.gevaren.push(g); return g; };
   const plas = (g, soort) => { if (!a.plas) return {}; return { blijf: a.plas, plas: soort, tik: gg => { if (inGevaar(gg, G.speler.pos.x, G.speler.pos.z) && Math.abs(G.speler.pos.y - gg.rand.position.y) < 2.5) schadeSpeler(schadeVan(v, a) * 0.22, { lvl: v.lvl, ver: true }); } }; };
   const plasSoort = { gifplas: 'gif', vuurbal: 'vuur', hellevuur: 'vuur', schaduwkolk: 'schaduw' }[a.naam] || (v.soort === 'slijm' ? 'gif' : 'vuur');

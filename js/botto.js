@@ -88,8 +88,9 @@ export function werkBotto(dt) {
       if (b.tover >= 1) { b.tover = 0; b.gedaan = false; }
     } else if (!sp.dood) {
       const f = sp.hp / sp.stats.maxLeven, grens = S.bottoStand === 'genees' ? 0.8 : S.bottoStand === 'vecht' ? 0.42 : 0.64;
-      if (f < 0.36 && b.cd.schild <= 0 && sp.gevecht > 0) { bottoSchild(); zegSoms(LIJN.schild, 0.5); }
-      else if (f < grens && b.cd.genees <= 0) { bottoGenees(); zegSoms(LIJN.genees, 0.25); }
+      const priester = S.bottoKlasse === 'priester';   // Botto begint als hulpje: genezen en beschermen kan hij pas als je hem later priester maakt
+      if (priester && f < 0.36 && b.cd.schild <= 0 && sp.gevecht > 0) { bottoSchild(); zegSoms(LIJN.schild, 0.5); }
+      else if (priester && f < grens && b.cd.genees <= 0) { bottoGenees(); zegSoms(LIJN.genees, 0.25); }
       else if (doel && b.cd.schot <= 0 && doel.pos.distanceTo(b.pos) < 30) {
         b.cd.schot = S.bottoStand === 'vecht' ? 1.2 : 1.8;
         const dmg = sp.stats.aanval * 0.3 * (1 + 0.15 * T('b_schade')) * (S.bottoStand === 'vecht' ? 1.3 : S.bottoStand === 'genees' ? 0.6 : 1);
@@ -165,7 +166,6 @@ export async function zoekServer() {
   apiGetest = true; stuur('bottoServer', !!api); return !!api;
 }
 export const heeftServer = () => !!api;
-export const spraakUrl = () => api ? api.replace(/botto$/, 'spraak') : null;
 async function vraag(bericht, soort) {
   if (!api) return null;
   try {
@@ -212,6 +212,7 @@ export function doe(actie) {
   const b = G.botto, sp = G.speler; if (!b) return;
   if (actie === 'volg') { S.bottoVolg = true; b.blijfPos = null; }
   else if (actie === 'blijf') { S.bottoVolg = false; b.blijfPos = b.pos.clone(); }
+  else if (S.bottoKlasse !== 'priester' && (actie === 'genees' || actie === 'schild')) zeg('Genezen? Dat kan ik nog niet. Ik ben maar een hulpje. Voorlopig.');
   else if (actie === 'genees') { if (!bottoGenees(b.cd.genees < 3)) getal(b.pos, 'nog even...', 'mis'); }
   else if (actie === 'schild') { if (!bottoSchild()) getal(b.pos, 'nog even...', 'mis'); }
   else if (actie === 'geneesstand') S.bottoStand = 'genees'; else if (actie === 'vechtstand') S.bottoStand = 'vecht';

@@ -7,12 +7,12 @@ import { boekRang, BOEK_TRAP, KOP_TRAP, kopRang, RIJ_EIS, heeftVorige, haalVorig
 import { G, S, T, stats, bewaar, kanTalent, kiesTalent, wisTalenten, puntenInTak, trekAan, uitTas, inTas, isBeter, score, TAS_MAX, instel, bewaarInstel, telSpul } from './staat.js';
 import { VIJAND } from './data.js';
 import { KLASSEN, VAARDIG, BOOM, V_LEVELS, ULT_LEVEL, SLOTS, SLOT_NAAM, ZELDZAAM, SPUL, xpNodig, maakItem, MAX_LEVEL } from './data.js';
-import { I, pad, laatLos, vraagVast, heeftTouch, tik } from './invoer.js';
+import { I, pad, laatLos, vraagVast, heeftTouch, tik, ACTIES, TOETS_ACTIES, PAD_INDELING, padKnoppen, toetsen, zetKnop, zetIndeling, knopNaam, vangKnop, stopVang, vangt } from './invoer.js';
 import { tekenMens, tekenBotto, JAN } from './poppetjes.js';
 import { uiterlijk, vaardigheidKlaar, buff, genees } from './spel.js';
 import { Q, QUESTS, NPCS } from './quests.js';
 import { kampvuren, kerkers } from './kaart.js';
-import { praat, heeftServer, geefBanaan, wisselStand, zoekServer, spraakUrl, snelCommando, voerUit, zeiJan } from './botto.js';
+import { praat, heeftServer, geefBanaan, wisselStand, zoekServer } from './botto.js';
 import { sfx, zetVolume } from './geluid.js';
 
 const $ = id => document.getElementById(id);
@@ -146,7 +146,7 @@ function boomScherm(gekozen) {
     for (let rij = 0; rij < 5; rij++) { const r = el('div', 'trij'); for (const t of BOOM[S.klasse].filter(x => x.tak === tak && x.rij === rij)) { const rang = T(t.id), b = el('button', 'tn ' + (rang >= t.max ? 'vol' : rang ? 'heeft' : puntenInTak(tak) < RIJ_EIS[rij] ? 'dicht' : '') + (kanTalent(t) ? ' kan' : ''), svg(talentIcoon(t.id)) + `<em>${rang}/${t.max}</em>`); b.title = t.naam; b.onclick = () => { boom.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); b.classList.add('gekozen'); kies(t); }; b.ondblclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); boomScherm(t); } }; r.appendChild(b); } d.appendChild(r); }
     boom.appendChild(d); });
   const kr = k.querySelector('#krachten'), rij = (toets, naam, lvl) => { const v = VAARDIG[naam]; kr.innerHTML += `<b>${toets} · ${v.naam}${lvl && S.level < lvl ? ` (level ${lvl})` : ''}</b><span>${v.tekst}</span>`; };
-  rij('Linkermuisknop', kl.basis); rij('Rechtermuisknop', kl.speciaal); kl.v.forEach((n, i) => rij('QRFC'[i], n, V_LEVELS[i])); rij('X', kl.ult, ULT_LEVEL);
+  rij(knopNaam('vuur'), kl.basis); rij(knopNaam('vuur2'), kl.tweede); rij(knopNaam('speciaal'), kl.speciaal); kl.v.forEach((n, i) => rij(knopNaam('v' + (i + 1)), n, V_LEVELS[i])); rij(knopNaam('ult'), kl.ult, ULT_LEVEL);
   // jagersboek: blijvende bonussen
   const soorten = Object.entries(S.boek).filter(([s]) => VIJAND[s]).sort((a, b) => b[1] - a[1]);
   const jb = el('div', '', `<h2>Jagersboek</h2><p>Hoe meer je van een soort verslaat, hoe meer schade je ertegen doet (10, 25 en 50 stuks, telkens 3%). Kopschoten ${S.kop}, dat geeft ${kopRang()}% kritiek${kopRang() < KOP_TRAP.length ? ' (volgende bij ' + KOP_TRAP[kopRang()] + ')' : ''}.</p><div class="boek">${soorten.map(([s, n]) => `<span class="r${boekRang(s)}"><b>${VIJAND[s].naam}</b> ${n}${boekRang(s) < 3 ? '/' + BOEK_TRAP[boekRang(s)] : ''} · +${boekRang(s) * 3}%</span>`).join('') || '<span>Nog leeg. Ga op jacht.</span>'}</div>`);
@@ -299,9 +299,8 @@ op('einde', () => { const u = Math.floor(S.speeltijd / 3600), m = Math.floor(S.s
   const k = kaartEl('smal', `<h1>ALDORIA IS GERED</h1><p>De Zonnekroon is heel, de schaduw is weg en in Eikenrode wordt tot diep in de nacht gedanst. Botto ook. Vooral Botto.</p><p><b>Speeltijd</b> ${u} uur en ${m} minuten · <b>level</b> ${S.level} · <b>vijanden verslagen</b> ${S.gedood}</p><p>Een game van Studio Wotto, met Jantje Willie, Botto en Jaimy. Je kunt gewoon verder spelen. Er liggen vast nog schatkisten die je niet hebt gevonden.</p><div class="rij"><button class="knop" data-eerst>Verder spelen</button></div>`);
   toon('einde', k, { vast: true }); k.querySelector('.knop').onclick = () => sluit(); sfx('levelOp'); });
 export function instelScherm(terug) {
-  const k = kaartEl(), TOETS = [['W A S D', 'lopen'], ['Muis', 'rondkijken en richten (klik in het spel om de muis te pakken, Esc laat hem los)'], ['Linkermuisknop', 'aanvallen. Boog: ingedrukt houden is spannen, loslaten is schieten'], ['Rechtermuisknop', 'richten, blokken of ijsstraal'], ['Spatie', 'springen, in de lucht nog een keer'], ['Shift', 'koprol (even onkwetsbaar)'], ['Q R F C en X', 'je krachten'], ['Z', 'geneesdrankje'], ['E', 'praten, oppakken, gebruiken'], ['H', 'op je paard'], ['T ingedrukt houden', 'tegen Botto praten met je stem (Chrome)'], ['Enter', 'typen tegen Botto'], ['B en V', 'Botto: stand wisselen, volgen of blijven'], ['G', 'Botto markeert de vijand waar je op richt'], ['Tab, K, L, M', 'tas, vaardigheden, quests, kaart']];
-  const PAD = [['Linkerstick', 'lopen'], ['Rechterstick', 'rondkijken en richten'], ['RT', 'aanvallen'], ['LT', 'richten of blokken'], ['A en B', 'springen en rollen'], ['X', 'gebruiken en praten'], ['LB, RB, Y, pijltje rechts', 'je vier krachten'], ['Pijltje omhoog', 'je ultieme kracht'], ['Pijltje omlaag', 'geneesdrankje'], ['Pijltje links', 'Botto van stand wisselen'], ['Start', 'pauze, met tabbladen voor tas, krachten, quests en kaart (wisselen met LB en RB)'], ['View (het knopje links onder de Xbox-knop) vasthouden', 'tegen Botto praten met je stem'], ['Linkerstick indrukken', 'paard'], ['Rechterstick indrukken', 'Botto markeert de vijand waar je op richt']];
-  k.innerHTML = `<h1>${terug ? 'INSTELLINGEN' : 'PAUZE'}</h1><div class="tabs"><button class="knop aan" data-tab="a">Spel</button><button class="knop" data-tab="b">Toetsen</button><button class="knop" data-tab="c">Controller</button></div>
+  const k = kaartEl();
+  k.innerHTML = `<h1>${terug ? 'INSTELLINGEN' : 'PAUZE'}</h1><div class="tabs"><button class="knop aan" data-tab="a">Spel</button><button class="knop" data-tab="c">Knoppen controller</button><button class="knop" data-tab="b">Knoppen toetsenbord</button></div>
   <div data-paneel="a">
     ${true ? '' : `<div class="hubknoppen"><button class="hub" data-hub="tas">${svg('tas')}Tas</button><button class="hub" data-hub="boom">${svg('boom')}Krachten</button><button class="hub" data-hub="quests">${svg('quest')}Quests</button><button class="hub" data-hub="kaart">${svg('kaart')}Kaart</button></div>`}
     <label class="schakel"><span>Geluidjes</span><input type="range" id="iGeluid" min="0" max="1" step="0.05" value="${instel.geluid ?? 0.8}"></label>
@@ -309,24 +308,30 @@ export function instelScherm(terug) {
     <label class="schakel"><span>Controller: rondkijken</span><input type="range" id="iPad" min="0.4" max="2.5" step="0.1" value="${instel.padGevoel ?? 1}"></label>
     <label class="schakel"><span>Tekstgrootte</span><input type="range" id="iTekst" min="0.8" max="1.5" step="0.05" value="${instel.tekst ?? 1}"></label>
     <label class="schakel"><span>Richthulp <small>trekt je schot naar een vijand vlak bij het kruisje. Helemaal links is uit</small></span><input type="range" id="iHulp" min="0" max="2" step="0.1" value="${instel.hulp ?? 1}"></label>
-    <div class="schakel"><span>Microfoon <small>De browser kiest zelf welke microfoon hij gebruikt. Een andere kiezen doe je via het microfoontje of slotje links in de adresbalk, of op chrome://settings/content/microphone</small></span></div>
-    <label class="schakel"><span>Beter verstaan via de server <small>trager dan de browser (een paar tellen), maar veel beter in Nederlands. Werkt alleen als de server verbonden is</small></span><input type="checkbox" id="iStemServer" ${instel.stemServer !== false ? 'checked' : ''}></label>
-    <label class="schakel"><span>Botto praat hardop <small>met de stem van de browser</small></span><input type="checkbox" id="iStem" ${instel.bottoStem ? 'checked' : ''}></label>
     <label class="schakel"><span>Controller trilt</span><input type="checkbox" id="iTril" ${instel.tril !== false ? 'checked' : ''}></label>
     <label class="schakel"><span>Omhoog en omlaag omdraaien</span><input type="checkbox" id="iOmY" ${instel.omY ? 'checked' : ''}></label>
     <label class="schakel"><span>Muis vastzetten in het spel <small>uit: rondkijken met de rechtermuisknop ingedrukt</small></span><input type="checkbox" id="iVast" ${instel.muisVast !== false ? 'checked' : ''}></label>
     <label class="schakel"><span>Botto denkt mee via de server thuis <small id="iServerTekst">${heeftServer() ? 'verbonden, Botto geeft echt antwoord' : 'niet verbonden, Botto gebruikt vaste zinnen'}</small></span><input type="text" id="iUrl" placeholder="adres van de server" value="${instel.bottoUrl || ''}"></label>
-    <div class="rij" style="margin-top:0.8rem;flex-wrap:nowrap"><button class="knop twee icoonknop" id="iVol" title="Volledig scherm" aria-label="Volledig scherm">${svg('vol')}</button>${terug ? '' : '<button class="knop twee" id="iStop">Stoppen</button>'}<button class="knop" id="iKlaar" data-eerst>${terug ? 'Terug' : 'Verder spelen'}</button></div>
+    <div class="rij" style="margin-top:0.8rem;flex-wrap:nowrap"><button class="knop twee icoonknop" id="iVol" title="Volledig scherm" aria-label="Volledig scherm">${svg('vol')}</button>${terug ? '' : `<button class="knop twee" id="iOefen">${G.kerker === 'oefen' ? 'Uit de oefenkamer' : 'Oefenkamer'}</button><button class="knop twee" id="iStop">Stoppen</button>`}<button class="knop" id="iKlaar" data-eerst>${terug ? 'Terug' : 'Verder spelen'}</button></div>
   </div>
-  <div data-paneel="b" class="verborgen"><div class="toetsen">${TOETS.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div></div>
-  <div data-paneel="c" class="verborgen"><p>${pad.actief ? 'Controller gevonden.' : 'Geen controller gevonden. Sluit er een aan en druk op een knop.'} De knoppen heten zoals op een Xbox-controller.</p><div class="toetsen">${PAD.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div></div>`;
+  <div data-paneel="c" class="verborgen"></div><div data-paneel="b" class="verborgen"></div>`;
   toon('instel', k, { vast: !!terug, geenTabs: !!terug });
   k.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { k.querySelectorAll('[data-tab]').forEach(x => x.classList.toggle('aan', x === b)); k.querySelectorAll('[data-paneel]').forEach(p => p.classList.toggle('verborgen', p.dataset.paneel !== b.dataset.tab)); });
-  const pas = () => { instel.geluid = +k.querySelector('#iGeluid').value; instel.gevoel = +k.querySelector('#iGevoel').value; instel.padGevoel = +k.querySelector('#iPad').value; instel.omY = k.querySelector('#iOmY').checked; instel.hulp = +k.querySelector('#iHulp').value; instel.tekst = +k.querySelector('#iTekst').value; instel.tril = k.querySelector('#iTril').checked; instel.stemServer = k.querySelector('#iStemServer').checked; instel.bottoStem = k.querySelector('#iStem').checked; instel.padOmY = instel.omY; instel.muisVast = k.querySelector('#iVast').checked; instel.bottoUrl = k.querySelector('#iUrl').value.trim(); pasInstelToe(); bewaarInstel(); };
+  // knoppen zelf kiezen: kies een actie en druk daarna op de knop die je wilt. Zat die knop al ergens op, dan wisselen ze van plek
+  const knopPaneel = soort => { const p = k.querySelector(`[data-paneel="${soort === 'pad' ? 'c' : 'b'}"]`), lijst = soort === 'pad' ? ACTIES : TOETS_ACTIES;
+    p.innerHTML = `<p class="knopuitleg">${soort === 'pad' ? (pad.actief ? 'Controller gevonden. ' : 'Geen controller gevonden. Sluit er een aan en druk op een knop. ') + 'Kies een actie en druk daarna op de knop die je wilt. Voor een combinatie houd je de krachtenknop vast en druk je de tweede knop. Start annuleert. Lopen (linkerstick), kijken (rechterstick) en pauze (Start) staan vast.' : 'Kies een actie en druk daarna op de toets of muisknop die je wilt. Esc annuleert. De pijltjes lopen altijd mee en Esc is altijd pauze.'}</p>
+      <div class="rij indeling">${soort === 'pad' ? Object.entries(PAD_INDELING).map(([id, d]) => `<button class="knop twee" data-indeling="${id}">${d.naam}</button>`).join('') : '<button class="knop twee" data-indeling="nieuw">Terug naar standaard</button>'}</div>
+      <div class="bindlijst">${lijst.map(([id, naam]) => `<button class="bind" data-actie="${id}"><span>${naam}</span><kbd>${knopNaam(id, soort) || 'geen'}</kbd></button>`).join('')}</div>`;
+    p.querySelectorAll('[data-indeling]').forEach(b => b.onclick = () => { zetIndeling(soort, b.dataset.indeling); sfx('klik'); knopPaneel(soort); p.querySelector('[data-indeling]')?.focus(); });
+    p.querySelectorAll('.bind').forEach(b => b.onclick = () => { if (vangt()) return; b.classList.add('vangt'); b.querySelector('kbd').textContent = 'druk…'; sfx('klik');
+      vangKnop(soort, b.dataset.actie, knop => { if (knop && !(soort === 'pad' && knop === 'b9')) { zetKnop(soort, b.dataset.actie, knop); sfx('ontgrendel', { vol: 0.5 }); } const actie = b.dataset.actie; knopPaneel(soort); p.querySelector(`[data-actie="${actie}"]`)?.focus(); }); }); };
+  knopPaneel('pad'); knopPaneel('toets');
+  const pas = () => { instel.geluid = +k.querySelector('#iGeluid').value; instel.gevoel = +k.querySelector('#iGevoel').value; instel.padGevoel = +k.querySelector('#iPad').value; instel.omY = k.querySelector('#iOmY').checked; instel.hulp = +k.querySelector('#iHulp').value; instel.tekst = +k.querySelector('#iTekst').value; instel.tril = k.querySelector('#iTril').checked; instel.padOmY = instel.omY; instel.muisVast = k.querySelector('#iVast').checked; instel.bottoUrl = k.querySelector('#iUrl').value.trim(); pasInstelToe(); bewaarInstel(); };
   k.querySelectorAll('input').forEach(i => i.oninput = pas); k.querySelector('#iUrl').onchange = () => { pas(); zoekServer().then(ok => { const t = k.querySelector('#iServerTekst'); if (t) t.textContent = ok ? 'verbonden, Botto geeft echt antwoord' : 'niet verbonden, Botto gebruikt vaste zinnen'; }); };
   k.querySelector('#iVol').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); };
-  k.querySelector('#iKlaar').onclick = () => { if (terug) terug(); else sluit(); };
+  k.querySelector('#iKlaar').onclick = () => { stopVang(); if (terug) terug(); else sluit(); };
   k.querySelectorAll('[data-hub]').forEach(b => b.onclick = () => ({ tas: () => tasScherm(), boom: () => boomScherm(), quests: questScherm, kaart: kaartScherm })[b.dataset.hub]());
+  { const oe = k.querySelector('#iOefen'); if (oe) oe.onclick = () => { sluit(); stuur('oefen'); }; }
   const stop = k.querySelector('#iStop'); if (stop) stop.onclick = () => { bewaar(); location.reload(); };
 }
 export function pasInstelToe() { document.documentElement.style.setProperty('--tekst', instel.tekst ?? 1); zetVolume({ geluid: instel.geluid ?? 0.8 }); window.__gevoel = instel.gevoel ?? 1; window.__omY = !!instel.omY; }
@@ -335,9 +340,9 @@ export function pasInstelToe() { document.documentElement.style.setProperty('--t
 const slots = [];
 export function bouwHud() {
   const kl = KLASSEN[S.klasse], balk = $('balk'); balk.innerHTML = ''; slots.length = 0;
-  const maak = (naam, toets, knop, slotNr, extra = '') => { const v = VAARDIG[naam], d = el('div', 'slot ' + extra, `${svg(v.icoon)}<kbd data-t="${toets}" data-p="${{ vuur: 'RT', speciaal: 'LT', v1: 'LB', v2: 'RB', v3: 'Y', v4: '→', ult: '↑' }[knop]}">${toets}</kbd><div class="cd"></div>`); d.title = v.naam + '. ' + v.tekst; balk.appendChild(d); slots.push({ el: d, naam, knop, slotNr, cd: d.querySelector('.cd') }); };
-  maak(kl.basis, 'LM', 'vuur', -1); maak(kl.speciaal, 'RM', 'speciaal', -1); kl.v.forEach((n, i) => maak(n, 'QRFC'[i], 'v' + (i + 1), i)); maak(kl.ult, 'X', 'ult', 4, 'ult');
-  const dr = el('div', 'slot', `${svg('drank', HEX.KORAAL)}<kbd data-t="Z" data-p="↓">Z</kbd><em id="drankN"></em><div class="cd"></div>`); dr.title = 'Geneesdrankje'; balk.appendChild(dr); slots.push({ el: dr, drank: true, cd: dr.querySelector('.cd') });
+  const maak = (naam, toets, knop, slotNr, extra = '') => { const v = VAARDIG[naam], d = el('div', 'slot ' + extra, `${svg(v.icoon)}<kbd data-actie="${knop}"></kbd><div class="cd"></div>`); d.title = v.naam + '. ' + v.tekst; balk.appendChild(d); slots.push({ el: d, naam, knop, slotNr, cd: d.querySelector('.cd') }); };
+  maak(kl.basis, 'LM', 'vuur', -1); maak(kl.tweede, '', 'vuur2', -1); maak(kl.speciaal, 'RM', 'speciaal', -1); kl.v.forEach((n, i) => maak(n, 'QRFC'[i], 'v' + (i + 1), i)); maak(kl.ult, 'X', 'ult', 4, 'ult');
+  const dr = el('div', 'slot', `${svg('drank', HEX.KORAAL)}<kbd data-actie="drank"></kbd><em id="drankN"></em><div class="cd"></div>`); dr.title = 'Geneesdrankje'; balk.appendChild(dr); slots.push({ el: dr, drank: true, cd: dr.querySelector('.cd') });
   // aanraakknoppen
   const tk = (knop, icoon, naam) => { for (const d of document.querySelectorAll(`.tk[data-knop="${knop}"]`)) { d.innerHTML = svg(icoon) + '<div class="cd"></div>' + (knop === 'drank' ? '<em id="drankN2"></em>' : ''); if (naam) slots.push({ el: d, naam, knop, slotNr: knop === 'ult' ? 4 : knop[0] === 'v' && knop.length === 2 ? +knop[1] - 1 : -1, cd: d.querySelector('.cd'), touch: true }); else if (knop === 'drank') slots.push({ el: d, drank: true, cd: d.querySelector('.cd'), touch: true }); } };
   tk('vuur', VAARDIG[kl.basis].icoon); tk('speciaal', VAARDIG[kl.speciaal].icoon); tk('spring', 'spring'); tk('rol', 'rolI'); tk('drank', 'drank'); kl.v.forEach((n, i) => tk('v' + (i + 1), VAARDIG[n].icoon, n)); tk('ult', VAARDIG[kl.ult].icoon, kl.ult);
@@ -354,64 +359,12 @@ export function openScherm(naam) { if (open === naam) return sluit(); if (open =
 const chatlog = $('chatlog');
 function regel(wie, tekst) { const p = el('p', wie === 'jan' ? 'jan' : ''); p.innerHTML = `<b>${wie === 'jan' ? 'Jij' : 'Botto'}</b> `; p.appendChild(document.createTextNode(tekst)); chatlog.appendChild(p); while (chatlog.children.length > 5) chatlog.firstChild.remove(); setTimeout(() => { p.classList.add('oud'); setTimeout(() => p.remove(), 700); }, 9000 + tekst.length * 40); }
 op('chat', regel);
-let belT = 0; op('bottoZegt', (tekst, lang) => { regel('botto', tekst); if (lang) spreek(tekst); /* alleen echte antwoorden hardop, de korte kreten blijven tekst */ const b = $('bottoBel'); b.textContent = tekst; b.classList.remove('verborgen'); belT = G.tijd + 2.5 + tekst.length * 0.05; });
+let belT = 0; op('bottoZegt', (tekst, lang) => { regel('botto', tekst); const b = $('bottoBel'); b.textContent = tekst; b.classList.remove('verborgen'); belT = G.tijd + 2.5 + tekst.length * 0.05; });
 export function chatOpen() { if (open) return; const f = $('chatvorm'); f.classList.remove('verborgen'); laatLos(); G.pauze = true; setTimeout(() => $('chatin').focus(), 20); }   // tijdens het typen staat het spel stil
 $('chatvorm').addEventListener('submit', e => { e.preventDefault(); const t = $('chatin').value.trim(); $('chatin').value = ''; chatDicht(); if (t) praat(t); });
 $('chatin').addEventListener('keydown', e => { e.stopPropagation(); if (e.code === 'Escape') chatDicht(); });
 function chatDicht() { $('chatvorm').classList.add('verborgen'); $('chatin').blur(); if (!open) G.pauze = false; if (G.modus === 'spel' && !heeftTouch && !open) vraagVast(); }
 
-// ------------------------------------------------------------------ praten met je stem (spraakherkenning van de browser, alleen Chrome en Edge)
-const stem = { rec: null, aan: false, tekst: '', klaar: false };
-// beter verstaan: de opname gaat naar de eigen server, die hem met een groot spraakmodel omzet (alleen als die server er is)
-const opname = { stream: null, rec: null, stukken: [], losT: 0 };
-async function opnameStart() {
-  stem.aan = true; $('stemTekst').textContent = 'Ik luister…'; $('stem').classList.remove('verborgen'); sfx('klik');
-  try {
-    opname.stream ||= await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-  } catch { stem.aan = false; stem.klaar = true; $('stem').classList.add('verborgen'); return stuur('melding', 'Geef de browser toestemming voor de microfoon'); }
-  clearTimeout(opname.losT); opname.stukken = []; opname.gedaan = null;
-  // intussen luistert de browser mee: hoort die een opdracht (genees, schild, markeer, blijf, volg), dan gebeurt het meteen
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SR) { try { const s = opname.snel = new SR(); s.lang = 'nl-NL'; s.interimResults = true; s.continuous = true;
-    s.onresult = e => { const t = [...e.results].map(x => x[0].transcript).join(' ').trim(); if (stem.aan && !opname.klaarTekst) $('stemTekst').textContent = t || 'Ik luister…'; const c = !opname.gedaan && snelCommando(t); if (c) { opname.gedaan = c; voerUit(c); } };
-    s.onerror = () => {}; s.start(); } catch { opname.snel = null; } }
-  const r = opname.rec = new MediaRecorder(opname.stream); r.ondataavailable = e => { if (e.data.size) opname.stukken.push(e.data); };
-  r.onstop = async () => {
-    opname.losT = setTimeout(() => { opname.stream?.getTracks().forEach(t => t.stop()); opname.stream = null; }, 90000);   // microfoon na anderhalve minuut stilte weer vrijgeven
-    try { opname.snel?.stop(); } catch {} opname.klaarTekst = true;
-    const blob = new Blob(opname.stukken, { type: r.mimeType }); $('stemTekst').textContent = opname.gedaan ? 'Doe ik!' : 'Even verstaan…';
-    let tekst = '';
-    try { const a = await fetch(spraakUrl(), { method: 'POST', body: blob, signal: AbortSignal.timeout(30000) }); tekst = (await a.json()).tekst || ''; } catch {}
-    stem.aan = false; stem.klaar = true; opname.klaarTekst = false; $('stem').classList.add('verborgen');
-    if (opname.gedaan) { if (tekst) zeiJan(tekst); }                 // de opdracht is al uitgevoerd: alleen nog laten zien wat je zei
-    else if (tekst) praat(tekst); else stuur('melding', 'Ik heb je niet verstaan');
-  };
-  r.start(); if (!I.houd.stem) opnameStop();   // al losgelaten terwijl de microfoon nog opstartte
-}
-function opnameStop() { const r = opname.rec; if (r && r.state === 'recording') setTimeout(() => { try { r.stop(); } catch {} }, 250); }   // een kwart seconde uitloop, anders valt je laatste woord weg
-function stemStart() {
-  if (spraakUrl() && instel.stemServer !== false && navigator.mediaDevices && window.MediaRecorder) return opnameStart();
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { stem.klaar = true; return stuur('melding', 'Praten met je stem werkt alleen in Chrome of Edge'); }
-  const r = stem.rec = new SR(); r.lang = 'nl-NL'; r.interimResults = true; r.continuous = true; stem.tekst = ''; stem.aan = true;
-  stem.gedaan = null;
-  r.onresult = e => { stem.tekst = [...e.results].map(x => x[0].transcript).join(' ').trim(); $('stemTekst').textContent = stem.tekst || 'Ik luister…'; const c = !stem.gedaan && snelCommando(stem.tekst); if (c) { stem.gedaan = c; voerUit(c); } };
-  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') stuur('melding', 'Geef de browser toestemming voor de microfoon'); else if (e.error === 'audio-capture') stuur('melding', 'Geen microfoon gevonden'); };
-  r.onend = () => { stem.aan = false; stem.klaar = true; $('stem').classList.add('verborgen'); if (stem.gedaan) zeiJan(stem.tekst); else if (stem.tekst) praat(stem.tekst); };
-  try { r.start(); } catch { stem.aan = false; stem.klaar = true; return; }
-  $('stemTekst').textContent = 'Ik luister…'; $('stem').classList.remove('verborgen'); sfx('klik');
-}
-function werkStem() {
-  if (I.houd.stem && !stem.aan && !stem.klaar && !open) stemStart();
-  if (!I.houd.stem) { if (stem.aan) { if (opname.rec && opname.rec.state === 'recording') opnameStop(); else { try { stem.rec?.stop(); } catch {} } } if (!stem.aan) stem.klaar = false; }
-}
-// Botto hardop laten praten (instelling)
-function spreek(tekst) {
-  if (!instel.bottoStem || !window.speechSynthesis) return;
-  const u = new SpeechSynthesisUtterance(tekst); u.lang = 'nl-NL'; u.pitch = 1.5; u.rate = 1.5; u.volume = instel.geluid ?? 0.8;
-  const v = speechSynthesis.getVoices().find(x => x.lang.startsWith('nl')); if (v) u.voice = v;
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
-}
 // ------------------------------------------------------------------ meldingen
 let meldT = 0; op('melding', t => { const m = $('melding'); m.textContent = t; m.classList.add('aan'); meldT = G.tijd + 2 + t.length * 0.03; });
 let banT = 0; const banRij = [];
@@ -443,8 +396,10 @@ op('getal', (pos, tekst, soort) => { if (getallen.children.length > 28) getallen
 const plaatjes = new Map(), plaatjesEl = $('plaatjes'); let trackT = 0, mini = null, hudT = 0, miniDoelen = [];
 export function werkHud(dt, prompt) {
   const sp = G.speler, st = sp.stats, b = G.botto;
-  werkStem();
-  if (I.soort !== werkHud.soort) { werkHud.soort = I.soort; document.body.classList.toggle('pad', I.soort === 'pad'); for (const k of document.querySelectorAll('#balk kbd')) k.textContent = I.soort === 'pad' ? k.dataset.p : k.dataset.t; }
+  if (I.soort !== werkHud.soort) { werkHud.soort = I.soort; document.body.classList.toggle('pad', I.soort === 'pad'); }
+  if (I.soort + I.versie !== werkHud.knoppen) { werkHud.knoppen = I.soort + I.versie; for (const k of document.querySelectorAll('#balk kbd')) { k.textContent = knopNaam(k.dataset.actie, undefined, true).replace('Linkermuis', 'LM').replace('Rechtermuis', 'RM').replace('Muiswiel', 'MM'); k.closest('.slot').classList.toggle('combo', I.soort === 'pad' && (padKnoppen()[k.dataset.actie] || '').startsWith('w+')); } }
+  document.body.classList.toggle('wissel', I.soort === 'pad' && !!I.houd.wissel);
+  { const w = $('wachtBalk'); if (w) { w.style.width = sp.wacht + '%'; w.parentNode.classList.toggle('breek', sp.wachtBreek > 0); w.parentNode.classList.toggle('vol', sp.wacht >= 100 && !sp.blokt); } }
   // balken
   const hp = klem(sp.hp / st.maxLeven, 0, 1) * 100 + '%'; $('hpBalk').style.width = $('hpBalk2').style.width = hp; $('bronBalk').style.width = $('bronBalk2').style.width = sp.bron + '%';
   hudT -= dt; if (hudT <= 0) { hudT = 0.2;

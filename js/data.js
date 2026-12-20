@@ -6,25 +6,25 @@ export const MAX_LEVEL = 20;
 export const xpNodig = L => Math.round((13 + 2.3 * L) * (12 + 5 * L));
 export const xpVijand = L => 12 + 5 * L;
 export const xpQuest = L => 8 * (12 + 5 * L);
-export const vijandLeven = L => (60 + 50 * L + 1.2 * L * L) * 1.5;
-export const vijandSchade = L => (3.5 + 4.4 * L) * 0.9;   // de eerste vijanden bijten zacht, daarna loopt het op
+export const vijandLeven = L => (60 + 50 * L + 1.2 * L * L) * 2.5;
+export const vijandSchade = L => (6 + 4.6 * L) * 1.55;   // vijanden slaan hard: ontwijken, verdedigen of neergaan
 
 // ------------------------------------------------------------------ klassen
 // knoppen: basis = linkermuisknop, speciaal = rechtermuisknop, v1..v4 = Q R F C, ult = X
 export const KLASSEN = {
   jager: {
     naam: 'Boogschutter', kort: 'Span je boog, richt zelf en schiet van ver. Kopschoten doen extra pijn.', wapen: 'boog', bron: 'Focus', bronKleur: HEX.ZON, levenF: 1, pantserF: 1,
-    basis: 'schot', speciaal: 'richten', v: ['splijtpijl', 'pijlenregen', 'explosiefpijl', 'vriespijl'], ult: 'stormsalvo',
+    basis: 'schot', tweede: 'snelschot', speciaal: 'verdedig', v: ['splijtpijl', 'pijlenregen', 'explosiefpijl', 'vriespijl'], ult: 'stormsalvo',
     takken: ['Scherpschutter', 'Stormschutter', 'Woudloper'],
   },
   krijger: {
     naam: 'Zwaardvechter', kort: 'Midden in het gevecht. Hakken, blokken met je schild en door vijanden heen stormen.', wapen: 'zwaard', bron: 'Woede', bronKleur: HEX.KORAAL, levenF: 1.3, pantserF: 1.35,
-    basis: 'houw', speciaal: 'blok', v: ['stormloop', 'wervelwind', 'grondklap', 'strijdkreet'], ult: 'titanenwoede',
+    basis: 'houw', tweede: 'zwareklap', speciaal: 'verdedig', v: ['stormloop', 'wervelwind', 'grondklap', 'strijdkreet'], ult: 'titanenwoede',
     takken: ['Wapenmeester', 'Schildwacht', 'Berserker'],
   },
   magier: {
     naam: 'Magiër', kort: 'Vuurballen, ijs en bliksem. Breekbaar, maar met de grootste knallen.', wapen: 'staf', bron: 'Mana', bronKleur: '#6aa8ff', levenF: 0.88, pantserF: 0.8,
-    basis: 'vuurbal', speciaal: 'ijsstraal', v: ['flits', 'vorstnova', 'kettingbliksem', 'meteoor'], ult: 'arcanestorm',
+    basis: 'vuurbal', tweede: 'ijsstraal', speciaal: 'verdedig', v: ['flits', 'vorstnova', 'kettingbliksem', 'meteoor'], ult: 'arcanestorm',
     takken: ['Vuur', 'Vorst', 'Arcaan'],
   },
 };
@@ -32,6 +32,9 @@ export const V_LEVELS = [2, 4, 7, 10], ULT_LEVEL = 13;
 
 // vaardigheden: kost = bron, cd = seconden wachten
 export const VAARDIG = {
+  verdedig: { naam: 'Verdedigen', icoon: 'schild', tekst: 'Houd ingedrukt om klappen van voren op te vangen. Elke klap kost verdediging, is die op dan sta je even open. Druk je precies op tijd, dan geef je een tegenstoot: geen schade en de vijand is verdoofd. Met boog en staf zoom je ook in.' },
+  snelschot: { naam: 'Snel schot', icoon: 'pijl', tekst: 'Een pijl zonder te spannen. Minder schade, maar meteen. Kost Focus.' },
+  zwareklap: { naam: 'Zware klap', icoon: 'zwaard', tekst: 'Een trage, brede klap die veel schade doet en vijanden wegslaat.' },
   // boogschutter
   schot: { naam: 'Schot', icoon: 'pijl', tekst: 'Houd ingedrukt om je boog te spannen. Helemaal gespannen doet een pijl ruim drie keer zoveel schade. Raak het hoofd voor een kopschot.' },
   richten: { naam: 'Richten', icoon: 'oog', tekst: 'Houd ingedrukt om in te zoomen. Je loopt langzamer, maar je mikt preciezer.' },

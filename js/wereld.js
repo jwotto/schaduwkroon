@@ -121,7 +121,7 @@ export function grond(x, z, y, stap = 0.6, r = 0.3, opRond = false) {
   elkDing(x, z, r, d => {
     if (d.rond) { if (opRond && d.plat && d.top <= y + stap && d.top > g && Math.hypot(x - d.x, z - d.z) < d.r + r * 0.5) { g = d.top; op = d; } return; }   // de speler kan ook bovenop een rots, stronk of stam staan (en valt er dus niet doorheen)
     if (!d.aan || d.geest) return;
-    if (x > d.minX - r && x < d.maxX + r && z > d.minZ - r && z < d.maxZ + r && d.maxY <= y + stap && d.maxY > g) { g = d.maxY; op = d; }
+    if (!d.muur && x > d.minX - r && x < d.maxX + r && z > d.minZ - r && z < d.maxZ + r && d.maxY <= y + stap && d.maxY > g) { g = d.maxY; op = d; }
   });
   return { y: g, doos: op };
 }
@@ -131,7 +131,7 @@ export function botst(x, z, y, r = 0.45, hoog = 1.8, stap = 0.6) {
   elkDing(x, z, r, d => {
     if (!d.aan || d.geest) return;
     if (d.rond) { if (y < d.top && Math.hypot(x - d.x, z - d.z) < r + d.r) { raak = d; return true; } return; }
-    if (y + stap >= d.maxY || y + hoog <= d.minY) return;
+    if (!d.muur && y + stap >= d.maxY || y + hoog <= d.minY) return;
     const nx = klem(x, d.minX, d.maxX), nz = klem(z, d.minZ, d.maxZ);
     if ((x - nx) ** 2 + (z - nz) ** 2 < r * r) { raak = d; return true; }
   });
@@ -142,7 +142,7 @@ export function botstMuur(x, z, y, r = 0.45, hoog = 1.8, stap = 0.9) {
   let raak = null;
   elkDing(x, z, r, d => {
     if (!d.aan || d.geest || d.rond) return;
-    if (y + stap >= d.maxY || y + hoog <= d.minY) return;
+    if (!d.muur && y + stap >= d.maxY || y + hoog <= d.minY) return;
     const nx = klem(x, d.minX, d.maxX), nz = klem(z, d.minZ, d.maxZ);
     if ((x - nx) ** 2 + (z - nz) ** 2 < r * r) { raak = d; return true; }
   });
@@ -307,6 +307,7 @@ export let zichtFactor = grof ? 0.72 : 1;
 // elke beeldje: stukken land bouwen/tonen, lucht kleuren, platforms bewegen
 let bouwBeurt = 0;
 export function werkWereld(cam, speler, dt, tijd, kerkerLucht) {
+  if (los.length) { const m = new THREE.Mesh(samen(los.splice(0)), MAT); m.matrixAutoUpdate = false; m.frustumCulled = false; scene.add(m); }   // losse kerkeronderdelen (platforms, balken, stekelplaten, fakkels) in één keer tekenen
   const [ci, cj] = stukVan(cam.x, cam.z), bereik = Math.ceil(ZICHT.ver * zichtFactor / (STUK * CEL)) + 1;
   let gebouwd = 0;
   for (const st of stukken.values()) { const zicht = Math.hypot(st.x - cam.x, st.z - cam.z) < ZICHT.ver * zichtFactor + STUK * CEL * 0.75; if (st.grond) st.grond.visible = zicht; if (st.spul) st.spul.visible = zicht; }
@@ -335,8 +336,9 @@ export function zet(geo, x, z, rot = 0, sch = 1, y) { const h = y ?? hoogte(x, z
 // een blok waar je op kunt staan (boven op y), met een rotspunt eronder als het zweeft
 export function platform(x, y, z, w, d, kleur = K.MINT, o = {}) {
   const h = o.h ?? 0.8, delen = [[doos(w, h, d, 0, -h, 0), (t, m, n) => n.y > 0.5 ? kleur : tint(kleur, 0.8)]];
+  if (o.rand) delen.push([doos(w + 0.18, 0.2, d + 0.18, 0, -0.2, 0), K.CREAM]);   // lichte bies: deze rand kun je vastpakken
   if (o.punt !== false && !o.los) delen.push([kegel(Math.min(w, d) * 0.42, Math.min(w, d) * 0.6, 4).rotateX(Math.PI).rotateY(Math.PI / 4).translate(0, -h - Math.min(w, d) * 0.3, 0), o.puntKleur ?? K.KORAAL]);
-  const geo = vorm(delen), b = { minX: x - w / 2, maxX: x + w / 2, minY: y - h, maxY: y, minZ: z - d / 2, maxZ: z + d / 2, veer: o.veer, los: o.los, w, d, h };
+  const geo = vorm(delen), b = { minX: x - w / 2, maxX: x + w / 2, minY: y - h, maxY: y, minZ: z - d / 2, maxZ: z + d / 2, veer: o.veer, los: o.los, rand: o.rand, muur: o.muur, w, d, h };
   if (o.los) {   // beweegt: eigen mesh
     const mesh = new THREE.Mesh(geo, MAT); mesh.position.set(x, y, z); scene.add(mesh); b.mesh = mesh; b.x0 = x; b.y0 = y; b.z0 = z;
     b.zetPos = (nx, ny, nz) => { b.dx = nx - mesh.position.x; b.dy = ny - mesh.position.y; b.dz = nz - mesh.position.z; mesh.position.set(nx, ny, nz); b.minX = nx - w / 2; b.maxX = nx + w / 2; b.minY = ny - h; b.maxY = ny; b.minZ = nz - d / 2; b.maxZ = nz + d / 2; };
@@ -358,7 +360,7 @@ export function bouwKerker(def) {
     const sluit = i => {
       if (start < 0) return;
       const x0 = ox + start * T, x1 = ox + i * T, z0 = oz + j * T, z1 = z0 + T;
-      if (soort === '#') { muur.push(doos(x1 - x0, MH, T, (x0 + x1) / 2, oy, z0 + T / 2)); doosToe({ minX: x0, maxX: x1, minY: oy - 1, maxY: oy + MH, minZ: z0, maxZ: z1 }); }
+      if (soort === '#') { muur.push(doos(x1 - x0, MH, T, (x0 + x1) / 2, oy, z0 + T / 2)); doosToe({ minX: x0, maxX: x1, minY: oy - 1, maxY: oy + MH, minZ: z0, maxZ: z1, muur: true }); }
       else if (soort === '^') doosToe({ minX: x0, maxX: x1, minY: oy - 1.2, maxY: oy - 0.2, minZ: z0, maxZ: z1, schade: 0.1 });
       else doosToe({ minX: x0, maxX: x1, minY: oy - 1.2, maxY: oy, minZ: z0, maxZ: z1 });
       start = -1;

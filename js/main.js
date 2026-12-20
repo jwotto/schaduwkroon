@@ -5,7 +5,7 @@ import { bouwHoogte, hoogte, werkWereld, zoneOp, grond, maakVijvers } from './we
 import { ZONES, P } from './plekken.js';
 import { zetVoorBewaar, score, trekAan } from './staat.js';
 import { G, S, nieuwSpel, laad, bewaar, heeftSpel, wisSpel, T, instel, krijgXp, inTas } from './staat.js';
-import { initInvoer, leesInvoer, wisKijk, nam, I, vraagVast, laatLos, heeftTouch, tril } from './invoer.js';
+import { initInvoer, leesInvoer, wisKijk, nam, I, vraagVast, laatLos, heeftTouch, tril, knopNaam } from './invoer.js';
 import { maakSpeler, zetSpeler, werkSpel, werkEffecten, stoot, v3, wisGevaren, wisProjectielen, herreken, genees } from './spel.js';
 import { initPlekken, werkVijanden, wisVijanden, maakVijand, plekkenStand, zetPlekkenStand } from './vijanden.js';
 import { maakBotto, werkBotto, koppelBotto, zoekServer, zeg, wisselStand, wisselVolg, bottoMerk, bottoLijnen } from './botto.js';
@@ -66,8 +66,9 @@ function begin(nieuw) {
   bewaar();
 }
 // uitleg in het begin, afhankelijk van waar je mee speelt
-const TIPS = [[3, () => I.soort === 'pad' ? ['BESTURING', 'Linkerstick lopen · rechterstick kijken · RT aanvallen'] : heeftTouch ? ['BESTURING', 'Links slepen is lopen · rechts slepen is kijken'] : ['BESTURING', 'WASD lopen · muis kijken · klik om te schieten']],
-  [9, () => I.soort === 'pad' ? ['SPRINGEN EN ROLLEN', 'A springen · B rollen · X praten'] : heeftTouch ? ['KNOPPEN', 'Groene knop springen · roze knop rollen'] : ['SPRINGEN EN ROLLEN', 'Spatie springen · Shift rollen · E praten']],
+const TIPS = [[3, () => I.soort === 'pad' ? ['BESTURING', `Linkerstick lopen · rechterstick kijken · ${knopNaam('vuur')} aanvallen`] : heeftTouch ? ['BESTURING', 'Links slepen is lopen · rechts slepen is kijken'] : ['BESTURING', 'WASD lopen · muis kijken · klik om aan te vallen']],
+  [9, () => heeftTouch && I.soort === 'touch' ? ['KNOPPEN', 'Groene knop springen · roze knop rollen'] : ['SPRINGEN EN ONTWIJKEN', `${knopNaam('spring')} springen · ${knopNaam('rol')} ontwijken · ${knopNaam('speciaal')} verdedigen`]],
+  [15, () => ['OEFENKAMER', 'Via pauze kom je in de oefenkamer, met alle nieuwe bewegingen']],
   [15, () => ['VOLG HET PIJLTJE', 'Bovenin zie je waar je heen moet']]];
 
 // ------------------------------------------------------------------ dingen gebruiken en met mensen praten
@@ -82,7 +83,7 @@ function gebruik() { if (!promptDoel) return; if (promptDoel.def) praatMet(promp
 // ------------------------------------------------------------------ neergaan en opstaan
 op('spelerNeer', () => {
   const sp = G.speler, b = G.botto; if (sp.dood) return; sp.dood = true; sp.kanaal = null; sp.span = 0; sfx('spelerDood');
-  if (T('b_opwek') && !(b.cd.opwek > 0) && !b.neer) { b.cd.opwek = 180; b.tover = 0.001; b.toverSoort = 'niets'; zeg('Nee nee nee. Opstaan jij!'); setTimeout(() => { sp.dood = false; sp.hp = sp.stats.maxLeven * 0.45; sp.onkwetsbaar = 2; stoot(sp.pos, 30, [K.ZON, K.CREAM], 6, 8); sfx('genees'); }, 1300); return; }
+  if (S.bottoKlasse === 'priester' && T('b_opwek') && !(b.cd.opwek > 0) && !b.neer) { b.cd.opwek = 180; b.tover = 0.001; b.toverSoort = 'niets'; zeg('Nee nee nee. Opstaan jij!'); setTimeout(() => { sp.dood = false; sp.hp = sp.stats.maxLeven * 0.45; sp.onkwetsbaar = 2; stoot(sp.pos, 30, [K.ZON, K.CREAM], 6, 8); sfx('genees'); }, 1300); return; }
   setTimeout(() => zeg(kies(bottoLijnen.dood)), 600);
   setTimeout(() => { laatLos(); stuur('spelerNeerScherm', G.kerker ? 'Je wordt wakker bij de ingang van de kerker.' : 'Je wordt wakker bij het laatste kampvuur waar je hebt gerust.', opstaan); }, 1700);
 });
@@ -94,12 +95,14 @@ function opstaan() {
 }
 op('spelerPijn', () => tril(0.7, 160)); op('trefmerk', s => { if (s) tril(s === 2 ? 0.6 : 0.35, 90); }); op('level', () => tril(1, 400)); op('schud', s => tril(Math.min(1, s * 3), 140));
 const tip = (id, groot, klein) => { if (S.vlaggen['tip_' + id]) return; S.vlaggen['tip_' + id] = true; banier(groot, klein, 4.5); };
-op('spelerPijn', () => { if (S.level <= 3) tip('rol', 'AU!', I.soort === 'pad' ? 'Kleurt de grond rood? Rol weg met B.' : 'Kleurt de grond rood? Rol weg met Shift.'); });
+op('spelerPijn', () => { if (S.level <= 3) tip('rol', 'AU!', I.soort === 'pad' ? `Kleurt de grond rood? Ontwijk met ${knopNaam('rol')} of verdedig met ${knopNaam('speciaal')}.` : `Kleurt de grond rood? Ontwijk met ${knopNaam('rol')} of verdedig met ${knopNaam('speciaal')}.`); });
 op('buit', o => { if (o.item && !o.item.rommel && o.item.slot) setTimeout(() => tip('tas', 'NIEUWE UITRUSTING', I.soort === 'pad' ? 'Open je tas via Start en trek het aan.' : 'Druk op Tab en trek het aan. Een groen pijltje is beter.'), 1500); });
 op('level', L => { if (L === 2) setTimeout(() => tip('boom', 'VAARDIGHEIDSPUNT', I.soort === 'pad' ? 'Kies een vaardigheid via Start, Krachten.' : 'Druk op K en kies een vaardigheid.'), 4500); });
 op('gedood', (soort, v) => { if (!v.def.pop && !v.def.dier) setTimeout(() => tip('kop', 'TIP', 'Een schot op het hoofd doet veel meer schade.'), 2500); });
 op('reis', v => { zetSpeler(v.x + 2, v.z + 2); G.botto.pos.copy(G.speler.pos); S.rust = v.id; sfx('teleport'); stoot(G.speler.pos, 20, [K.ZON, K.CREAM], 5, 6); wisVijanden(); banier(v.naam, ZONES[zoneOp(v.x, v.z)].naam, 2.2); });
 op('kerkerUit', () => { zoneNu = -1; });
+op('uitleg', (groot, f) => banier(groot, f(a => knopNaam(a) || '(geen knop)'), 6));
+op('oefen', () => { if (G.kerker === 'oefen') uitKerker(); else if (G.kerker) stuur('melding', 'Eerst de kerker uit'); else { inKerker('oefen'); if (!heeftTouch) vraagVast(); } });
 
 // bliksemschicht (magiër)
 const schichten = [], schichtMat = new THREE.LineBasicMaterial({ color: K.ZON });
@@ -125,7 +128,7 @@ function lus() {
     if (nam('praat') && !schermOpen()) chatOpen();
   }
   if (!schermOpen()) { padMenu(0); }
-  if (schermOpen()) { padMenu(dt); for (const k of ['spring', 'rol', 'gebruik', 'v1', 'v2', 'v3', 'v4', 'ult', 'drank', 'paard', 'markeer', 'bottoStand', 'bottoVolg']) I.druk[k] = false; }
+  if (schermOpen()) { padMenu(dt); for (const k of ['buk', 'vast', 'spring', 'rol', 'gebruik', 'v1', 'v2', 'v3', 'v4', 'ult', 'drank', 'paard', 'markeer', 'bottoStand', 'bottoVolg']) I.druk[k] = false; }
   if (!G.pauze) tik(dt);
   else werkEffecten(0);
   for (let i = schichten.length - 1; i >= 0; i--) { schichten[i][1] -= dt; if (schichten[i][1] <= 0) { scene.remove(schichten[i][0]); schichten[i][0].geometry.dispose(); schichten.splice(i, 1); } }

@@ -27,32 +27,45 @@ alles wilt vinden.
   extra punten.
 - **Uitrusting** in wit, groen, blauw, paars en oranje, met eigen krachten op de bijzondere stukken. Wat je draagt zie
   je aan Jantje.
-- **Botto** loopt mee, schiet lichtflitsen, geneest en geeft een schild. Je kunt met hem praten (Enter).
+- **Botto** loopt mee als hulpje en schiet lichtflitsen. Genezen en een schild geven doet hij niet meer (dat wordt later een klasse die je voor hem kiest). Je kunt met hem praten (Enter).
 
 ## Besturing
 
-| | Toetsenbord en muis | Controller | Aanraakscherm |
-|---|---|---|---|
-| Lopen | W A S D | linkerstick | links slepen |
-| Kijken en richten | muis (klik in het spel pakt de muis, Esc laat hem los) | rechterstick | rechts slepen |
-| Aanvallen | linkermuisknop (boog: ingedrukt houden is spannen) | RT | grote gele knop |
-| Richten, blokken, ijsstraal | rechtermuisknop | LT | knop met het oog |
-| Springen (twee keer kan) | spatie | A | groene knop |
-| Koprol | shift | B | roze knop |
-| Krachten | Q R F C, ultieme kracht X | LB, RB, Y, pijltje rechts, pijltje omhoog | rij knoppen |
-| Geneesdrankje | Z | pijltje omlaag | rode knop |
-| Praten, pakken, gebruiken | E | X | tik op de melding |
-| Paard | H | linkerstick indrukken | |
-| Botto | T vasthouden en praten (Chrome), Enter typen, B stand, V volgen of wachten, G markeren | View-knop vasthouden en praten, rechterstick indrukken: markeren, pijltje links: stand | praatknop bovenin |
-| Schermen | Tab tas, K vaardigheden, L quests, M kaart, Esc pauze | Start: pauze met tabbladen (LB en RB wisselen), A kiezen, B terug | knoppen bovenin |
+Alle knoppen kun je zelf kiezen bij pauze, onder **Knoppen controller** en **Knoppen toetsenbord**. Kies een actie en
+druk op de knop die je wilt; zat die knop al ergens op, dan wisselen de twee van plek. Dit is de standaardindeling.
 
-Met een controller of op een aanraakscherm helpt het spel een beetje met richten. Hoe sterk (of helemaal uit) stel je in
-bij Instellingen, net als of Botto hardop terugpraat.
+| | Controller | Toetsenbord en muis |
+|---|---|---|
+| Lopen, kijken | linkerstick, rechterstick | W A S D, muis |
+| Aanval | RT (boog: ingedrukt houden is spannen) | linkermuisknop |
+| Tweede aanval (snel schot, zware klap, ijsstraal) | RB | muiswiel indrukken |
+| Verdedigen, bij boog en staf ook richten | LT | rechtermuisknop |
+| Springen | A | spatie |
+| Ontwijken: opzij of achteruit is een zijsprong, vooruit een rol, in de lucht een sprint | B | shift |
+| Bukken (tik tijdens rennen: glijden, in de lucht: grondstamp) | linkerstick indrukken | C |
+| Krachten | LB vasthouden en dan A, B, X of Y. Ultieme kracht: LB en RT | Q R F V, ultieme kracht X |
+| Geneesdrankje | Y | Z |
+| Praten, pakken, gebruiken | X | E |
+| Vijand vastzetten | rechterstick indrukken | T |
+| Kaart | View | M |
+| Schermen | Start: pauze met tabbladen (LB en RB wisselen) | Tab tas, K vaardigheden, L quests, Esc pauze |
+| Botto | zelf een knop geven bij Knoppen | Enter typen, B houding, G markeren |
+
+**Bewegingen:** dubbele sprong, lange sprong (bukken en springen tijdens het rennen), randen met een lichte bies
+vastpakken en erop klimmen, van muur naar muur springen (niet twee keer achter elkaar van dezelfde kant) en na een
+grondstamp extra hoog springen. Kerkermuren kun je niet op.
+
+**Verdedigen:** klappen van voren vang je op zolang de groene balk (verdediging) het houdt. Druk je precies op tijd,
+dan geef je een tegenstoot: geen schade en de vijand is verdoofd.
+
+**Oefenkamer:** via pauze. Alle bewegingen op een rij, met aan het eind een gevecht.
+
+Met een controller helpt het spel een beetje met richten. Hoe sterk (of helemaal uit) stel je in bij pauze.
 
 ## Praten met Botto
 
-Botto antwoordt altijd met vaste zinnen en een paar opdrachten (genees, schild, blijf, volg, markeer, dans, waar moet ik
-heen). Draait het spel via de eigen server van Studio Wotto, dan geeft een taalmodel de antwoorden: Botto speelt dan
+Praten gaat met typen (Enter); praten met je stem zit er niet meer in. Botto antwoordt altijd met vaste zinnen en een
+paar opdrachten (blijf, volg, markeer, dans, waar moet ik heen). Draait het spel via de eigen server van Studio Wotto, dan geeft een taalmodel de antwoorden: Botto speelt dan
 dat hij de wereld ook niet kent, terwijl hij op de achtergrond de spelgids (`botto/gids.md`) en de stand van het spel
 heeft. Het adres van die server kun je invullen bij Instellingen. De server zelf staat niet in deze repo.
 
@@ -72,7 +85,7 @@ Geen bouwstap: `index.html` laadt de modules uit `js/` rechtstreeks (three.js 0.
 | `js/monsters.js` | alle 40 vijanden als tekenfuncties |
 | `js/data.js` | klassen, krachten, de vaardighedenboom, voorwerpen, vijanden en waar ze rondlopen |
 | `js/staat.js` | de spelstand en bewaren in `localStorage` |
-| `js/invoer.js` | toetsenbord en muis, controller, aanraakscherm |
+| `js/invoer.js` | toetsenbord en muis, controller, aanraakscherm; de acties en welke knop erbij hoort (zelf in te stellen) |
 | `js/spel.js` | de speler, de camera, richten, projectielen, gevaar op de grond, schade |
 | `js/vijanden.js` | hoe vijanden denken en aanvallen, bazen met fases, buit |
 | `js/botto.js` | Botto: meelopen, vechten, genezen, praten |
@@ -114,5 +127,13 @@ tekenen) en `onsterfelijk()`.
   af te stellen.
 
 Voor een wijziging klaar is: alle 47 quests achter elkaar laten afronden (`quest` in een lus), een kerker doorlopen, de
-drie klassen een gevecht laten doen, en het scherm bekijken op laptopformaat. De game hoeft alleen op de pc te werken
-(muis en toetsenbord of controller); telefoon en tablet worden niet meer nagekeken.
+drie klassen laten aanvallen en verdedigen, de oefenkamer doorlopen (`kerker('oefen')`: balk, rand, schacht, lange sprong,
+grondstamp) en het scherm bekijken op laptopformaat. De game moet goed spelen met een controller op de pc en de iPad;
+de telefoon en de aanraakknoppen worden niet meer nagekeken.
+
+## Ombouw naar een rogue-lite (bezig)
+
+De game wordt in zes stappen omgebouwd: een stad die je opbouwt, met expedities naar willekeurig opgebouwde kerkers vol
+platformstukken. Stap 1 (bewegen, vechten, knoppen, moeilijker, oefenkamer) is klaar. Daarna: 2 de kerkerbouwer met
+missies en neergaan, 3 de stad en je eigen poppetje, 4 vaardighedenbomen en Botto's klassen, 5 ambachten, huis en
+uitrusting, 6 de andere werelden en bazen. De open wereld van nu verdwijnt in stap 2 en 3.

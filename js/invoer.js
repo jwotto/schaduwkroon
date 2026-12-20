@@ -8,18 +8,59 @@ export const nam = k => { const v = I.druk[k]; I.druk[k] = false; return !!v; };
 const zet = (k, aan) => { if (aan && !I.houd[k]) I.druk[k] = true; I.houd[k] = aan; };
 export const tik = k => { I.druk[k] = true; };
 
-// ------------------------------------------------------------------ toetsenbord en muis
-const TOETS = {
-  KeyW: 'op', ArrowUp: 'op', KeyS: 'neer', ArrowDown: 'neer', KeyA: 'links', ArrowLeft: 'links', KeyD: 'rechts', ArrowRight: 'rechts',
-  Space: 'spring', ShiftLeft: 'rol', ShiftRight: 'rol', KeyE: 'gebruik', KeyQ: 'v1', Digit1: 'v1', KeyR: 'v2', Digit2: 'v2', KeyF: 'v3', Digit3: 'v3',
-  KeyC: 'v4', Digit4: 'v4', KeyX: 'ult', Digit5: 'ult', KeyZ: 'drank', Digit6: 'drank', KeyH: 'paard', KeyB: 'bottoStand', KeyV: 'bottoVolg',
-  Tab: 'tas', KeyI: 'tas', KeyL: 'quests', KeyJ: 'quests', KeyM: 'kaart', KeyK: 'boom', KeyN: 'boom', Enter: 'praat', KeyT: 'stem', Escape: 'menu', KeyG: 'markeer',
+// ------------------------------------------------------------------ acties en hun knoppen (zelf in te stellen bij Instellingen, Knoppen)
+// vast = hoort niet in de lijst (lopen met de stick, pauze); pad: 'b7' is knop 7, 'w+b0' is de krachtenknop vasthouden en dan knop 0
+export const ACTIES = [
+  ['vuur', 'Aanval'], ['vuur2', 'Tweede aanval'], ['speciaal', 'Verdedigen en richten'], ['spring', 'Springen'], ['rol', 'Ontwijken (opzij of rollen)'], ['buk', 'Bukken, in de lucht grondstamp'],
+  ['gebruik', 'Praten, pakken, gebruiken'], ['drank', 'Geneesdrankje'], ['vast', 'Vijand vastzetten'], ['wissel', 'Krachten (vasthouden)'], ['v1', 'Kracht 1'], ['v2', 'Kracht 2'], ['v3', 'Kracht 3'], ['v4', 'Kracht 4'], ['ult', 'Ultieme kracht'],
+  ['kaart', 'Kaart'], ['tas', 'Tas'], ['boom', 'Vaardigheden'], ['quests', 'Quests'], ['praat', 'Typen tegen Botto'], ['bottoStand', 'Botto: houding wisselen'], ['bottoVolg', 'Botto: volgen of wachten'], ['markeer', 'Botto: markeer vijand'], ['paard', 'Paard'],
+];
+const LOOP = [['op', 'Vooruit'], ['neer', 'Achteruit'], ['links', 'Links'], ['rechts', 'Rechts']];
+export const TOETS_ACTIES = [...LOOP, ...ACTIES.filter(a => a[0] !== 'wissel')];
+export const PAD_INDELING = {
+  nieuw: { naam: 'Standaard', k: { vuur: 'b7', vuur2: 'b5', speciaal: 'b6', wissel: 'b4', spring: 'b0', rol: 'b1', gebruik: 'b2', drank: 'b3', buk: 'b10', vast: 'b11', kaart: 'b8', v1: 'w+b0', v2: 'w+b1', v3: 'w+b2', v4: 'w+b3', ult: 'w+b7' } },
+  schouder: { naam: 'Springen op LB', k: { vuur: 'b7', speciaal: 'b6', spring: 'b4', rol: 'b5', vuur2: 'b1', gebruik: 'b2', ult: 'b3', drank: 'b0', buk: 'b10', vast: 'b11', kaart: 'b8', v1: 'b14', v2: 'b12', v3: 'b15', v4: 'b13' } },
+  oud: { naam: 'Zoals vroeger', k: { vuur: 'b7', speciaal: 'b6', spring: 'b0', rol: 'b1', gebruik: 'b2', v3: 'b3', v1: 'b4', v2: 'b5', v4: 'b15', ult: 'b12', drank: 'b13', bottoStand: 'b14', buk: 'b10', vast: 'b11', kaart: 'b8' } },
 };
+const TOETS_STD = { op: 'KeyW', neer: 'KeyS', links: 'KeyA', rechts: 'KeyD', vuur: 'Muis0', vuur2: 'Muis1', speciaal: 'Muis2', spring: 'Space', rol: 'ShiftLeft', buk: 'KeyC', gebruik: 'KeyE', drank: 'KeyZ', vast: 'KeyT',
+  v1: 'KeyQ', v2: 'KeyR', v3: 'KeyF', v4: 'KeyV', ult: 'KeyX', kaart: 'KeyM', tas: 'Tab', boom: 'KeyK', quests: 'KeyL', praat: 'Enter', bottoStand: 'KeyB', markeer: 'KeyG', paard: 'KeyH' };
+const TOETS_VAST = { ArrowUp: 'op', ArrowDown: 'neer', ArrowLeft: 'links', ArrowRight: 'rechts', Escape: 'menu', ShiftRight: 'rol', KeyI: 'tas' };   // werken altijd, naast je eigen keuze
+export const padKnoppen = () => instel.pad || PAD_INDELING.nieuw.k;
+export const toetsen = () => instel.toets || TOETS_STD;
+let TOETS = {};
+function bouwToets() { TOETS = { ...TOETS_VAST }; for (const [a, c] of Object.entries(toetsen())) if (c) TOETS[c] = a; I.versie = (I.versie || 0) + 1; }
+// een knop kiezen voor een actie; zat die knop al ergens op, dan wisselen de twee van plek
+export function zetKnop(soort, actie, knop) {
+  const nu = { ...(soort === 'pad' ? padKnoppen() : toetsen()) }, oud = nu[actie] || '';
+  for (const a in nu) if (a !== actie && nu[a] === knop) nu[a] = oud;
+  nu[actie] = knop; instel[soort === 'pad' ? 'pad' : 'toets'] = nu; bouwToets(); bewaarInstel();
+}
+export function zetIndeling(soort, naam) { if (soort === 'pad') instel.pad = naam === 'nieuw' ? undefined : { ...PAD_INDELING[naam].k }; else instel.toets = undefined; bouwToets(); bewaarInstel(); }
+const PADNAAM = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Start', 'L3', 'R3', '↑', '↓', '←', '→'];
+const TOETSNAAM = { Space: 'Spatie', ShiftLeft: 'Shift', ShiftRight: 'Shift rechts', ControlLeft: 'Ctrl', AltLeft: 'Alt', Enter: 'Enter', Tab: 'Tab', Muis0: 'Linkermuis', Muis1: 'Muiswiel', Muis2: 'Rechtermuis', Muis3: 'Muis 4', Muis4: 'Muis 5', Backquote: '`', Minus: '-', Equal: '=', Comma: ',', Period: '.', Slash: '/', CapsLock: 'Caps' };
+// hoe heet de knop van een actie (kort = alleen de laatste knop van een combinatie, voor op de balk)
+export function knopNaam(actie, soort = I.soort === 'pad' ? 'pad' : 'toets', kort = false) {
+  if (soort === 'pad') { const k = padKnoppen()[actie]; if (!k) return '';
+    const n = PADNAAM[+k.replace('w+', '').slice(1)] || '?'; if (!k.startsWith('w+')) return n; const w = padKnoppen().wissel; return kort ? n : (w ? PADNAAM[+w.slice(1)] : '?') + ' + ' + n; }
+  const c = toetsen()[actie]; if (!c) return ''; return TOETSNAAM[c] || c.replace(/^Key|^Digit|^Arrow/, '').replace('Numpad', 'Num ');
+}
+// de volgende knop die je indrukt opvangen (voor het instellen); f krijgt de knop, of null bij annuleren
+let vang = null;
+export function vangKnop(soort, actie, f) {
+  stopVang();
+  if (soort === 'pad') { vang = { pad: true, actie, f }; return; }
+  const klaar = c => { stopVang(); f(c); };
+  const kd = e => { e.preventDefault(); e.stopPropagation(); klaar(e.code === 'Escape' ? null : e.code); }, md = e => { e.preventDefault(); e.stopPropagation(); klaar('Muis' + e.button); };
+  vang = { actie, f, weg: () => { removeEventListener('keydown', kd, true); removeEventListener('mousedown', md, true); } };
+  setTimeout(() => { if (vang && !vang.pad) { addEventListener('keydown', kd, true); addEventListener('mousedown', md, true); } }, 60);
+}
+export function stopVang() { if (vang && vang.weg) vang.weg(); vang = null; }
+export const vangt = () => !!vang;
 let typt = () => false, kanvas = null, magVast = () => false;
 export function initInvoer(canvas, o) {
-  kanvas = canvas; typt = o.typt; magVast = o.magVast;
+  kanvas = canvas; typt = o.typt; magVast = o.magVast; bouwToets();
   addEventListener('keydown', e => {
-    if (typt()) return;
+    if (typt() || vang) return;
     const k = TOETS[e.code]; if (!k) return;
     if (e.code === 'Tab' || e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
     if (!e.repeat) { zet(k, true); I.soort = 'toetsen'; }
@@ -30,10 +71,10 @@ export function initInvoer(canvas, o) {
     if (!magVast()) return;
     I.soort = 'toetsen';
     if (!I.muisVast && instel.muisVast !== false) { vraagVast(); if (document.pointerLockElement !== canvas) { /* eerste klik pakt alleen de muis */ } }
-    if (I.muisVast || instel.muisVast === false) zet(e.button === 2 ? 'speciaal' : e.button === 0 ? 'vuur' : 'x', true);
+    if (I.muisVast || instel.muisVast === false) { const a = TOETS['Muis' + e.button]; if (a) zet(a, true); if (e.button === 1) e.preventDefault(); }
     else if (e.button === 0) sleep = { x: e.clientX, y: e.clientY };
   });
-  addEventListener('mouseup', e => { zet(e.button === 2 ? 'speciaal' : e.button === 0 ? 'vuur' : 'x', false); sleep = null; });
+  addEventListener('mouseup', e => { const a = TOETS['Muis' + e.button]; if (a) zet(a, false); sleep = null; });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   let sleep = null;
   addEventListener('mousemove', e => {
@@ -43,7 +84,7 @@ export function initInvoer(canvas, o) {
     else if (instel.muisVast === false && (e.buttons & 2)) { I.kijkX += e.movementX; I.kijkY += e.movementY; }
   });
   canvas.addEventListener('wheel', e => { I.wiel = (I.wiel || 0) + Math.sign(e.deltaY); }, { passive: true });
-  document.addEventListener('pointerlockchange', () => { const was = I.muisVast; I.muisVast = document.pointerLockElement === canvas; if (was && !I.muisVast) { for (const k of ['vuur', 'speciaal']) I.houd[k] = false; if (o.losgelaten) o.losgelaten(); } });
+  document.addEventListener('pointerlockchange', () => { const was = I.muisVast; I.muisVast = document.pointerLockElement === canvas; if (was && !I.muisVast) { for (const k of ['vuur', 'vuur2', 'speciaal']) I.houd[k] = false; if (o.losgelaten) o.losgelaten(); } });
   addEventListener('gamepadconnected', () => { I.soort = 'pad'; if (o.padGevonden) o.padGevonden(); });
   initTouch(canvas);
 }
@@ -53,8 +94,7 @@ export function laatLos() { if (I.soort === 'pad') return;   // met de controlle
   if (document.pointerLockElement) document.exitPointerLock(); }
 
 // ------------------------------------------------------------------ controller
-const padVorig = {};
-const PAD = { 0: 'spring', 1: 'rol', 2: 'gebruik', 3: 'v3', 4: 'v1', 5: 'v2', 6: 'speciaal', 7: 'vuur', 8: 'stem', 9: 'menu', 10: 'paard', 11: 'markeer', 16: 'stem', 17: 'stem', 12: 'ult', 13: 'drank', 14: 'bottoStand', 15: 'v4' };
+const padVorig = {}, padHoud = {};
 const dood = (v, d = 0.16) => Math.abs(v) < d ? 0 : (v - Math.sign(v) * d) / (1 - d);
 export const pad = { x: 0, z: 0, actief: false, menu: {} };
 function leesPad(dt) {
@@ -65,12 +105,25 @@ function leesPad(dt) {
   pad.x = lx; pad.z = -lz;
   const gev = (instel.padGevoel || 1) * 900 * dt;
   I.kijkX += rx * Math.abs(rx) * gev * 1.7; I.kijkY += ry * Math.abs(ry) * gev * 1.1 * (instel.padOmY ? -1 : 1);
-  p.buttons.forEach((b, i) => {
-    const aan = b.pressed || b.value > 0.45, naam = PAD[i];
-    if (aan !== !!padVorig[i]) { gebruikt = true; if (naam) zet(naam, aan); if (aan) pad.menu[i] = true; }
-    padVorig[i] = aan;
-  });
+  const K = padKnoppen(), wis = K.wissel ? +K.wissel.slice(1) : -1, nu = [], nieuw = [], los = [];
+  p.buttons.forEach((b, i) => { const aan = b.pressed || b.value > 0.45; nu[i] = aan; if (aan !== !!padVorig[i]) { gebruikt = true; (aan ? nieuw : los).push(i); } padVorig[i] = aan; });
   if (gebruikt) I.soort = 'pad';
+  if (vang && vang.pad) {   // een knop kiezen: Start annuleert; de krachtenknop vasthouden en dan een knop geeft een combinatie
+    let k = null, klaar = false;
+    for (const i of nieuw) { if (i === 9) { klaar = true; break; } if (i === wis && vang.actie !== 'wissel') { vang.wis = true; continue; } k = (nu[wis] && vang.actie !== 'wissel' && i !== wis ? 'w+b' : 'b') + i; klaar = true; vang.wis = false; break; }
+    if (!klaar && vang.wis && los.includes(wis)) { k = 'b' + wis; klaar = true; }
+    if (klaar) { const f = vang.f; vang = null; pad.wacht = 0.25; f(k); }
+    for (const k2 in pad.menu) delete pad.menu[k2]; return;
+  }
+  if (pad.wacht > 0) { pad.wacht -= dt; return; }
+  for (const i of nieuw) pad.menu[i] = true;
+  if (nu[9] !== !!padHoud.menu) { padHoud.menu = nu[9]; zet('menu', nu[9]); }
+  const wisAan = wis >= 0 && nu[wis], combo = {};
+  if (wisAan) for (const a in K) if (K[a] && K[a].startsWith('w+')) combo[K[a].slice(3)] = 1;
+  for (const a in K) { const k = K[a]; if (!k) continue; const w = k.startsWith('w+'), i = +(w ? k.slice(3) : k.slice(1));
+    const aan = w ? !!(wisAan && nu[i]) : !!(nu[i] && !(wisAan && combo[i]));
+    if (aan !== !!padHoud[a]) { padHoud[a] = aan; zet(a, aan); } }
+  for (const a in padHoud) if (a !== 'menu' && !K[a] && padHoud[a]) { padHoud[a] = false; zet(a, false); }
 }
 
 // de controller laten trillen (Xbox en andere controllers die dat kunnen)
