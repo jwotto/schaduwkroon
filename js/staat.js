@@ -146,6 +146,13 @@ export function trekAan(it) {
   if (oud) S.tas[i] = oud; else S.tas.splice(i, 1);
   stuur('tas'); stuur('stats'); stuur('uiterlijk');
 }
+// je krijgt een voorwerp (een beloning, een vondst): het gaat in je tas, bij een volle tas gaat het slechtste stuk eruit,
+// en is het beter dan wat je draagt dan trek je het meteen aan (als die instelling aanstaat; vervloekte stukken nooit vanzelf)
+export function krijgItem(it) {
+  let ok = inTas(it); if (!ok && maakPlaats(it)) ok = inTas(it);
+  if (ok && instel.autoAan !== false && !it.rommel && !it.vloek && it.slot && isBeter(it)) trekAan(it);
+  return ok;
+}
 // is dit voorwerp beter dan wat je aan hebt? (ruwe score)
 export const score = it => it ? (it.st.aanval || 0) * 3 + (it.st.leven || 0) * 0.35 + (it.st.pantser || 0) * 1.1 + (it.st.krit || 0) * 9 + (it.st.haast || 0) * 8 + (it.effect ? it.ilvl * 2 : 0) : 0;
 export const isBeter = it => it.slot && score(it) > score(S.aan[it.slot]) * 1.02;

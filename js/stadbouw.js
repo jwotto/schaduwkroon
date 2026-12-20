@@ -3,7 +3,7 @@ import { THREE, scene, MAT, vorm, doos, cil, kegel, bol } from './render.js';
 import { K, TAU, rnd, stuur, op, kies } from './basis.js';
 import { P } from './plekken.js';
 import { hoogte } from './wereld.js';
-import { G, S, bewaar, stof, krijgStof, geb } from './staat.js';
+import { G, S, bewaar, stof, krijgStof, geb, krijgItem } from './staat.js';
 import { vlotPlek } from './schildpad.js';
 import { ding, MODEL } from './dingen.js';
 import { stoot, v3, getal } from './spel.js';
@@ -131,7 +131,7 @@ export function visVangst(goed) {   // goed: 0 mis, 1 raak, 2 precies in het mid
   if (aas() <= 0) return null; S.aas = aas() - 1; S.aasOp = S.expedities || 0;
   if (!goed) { sfx('visMis'); return null; }
   const L = geb('steiger'), x = Math.random() + (goed === 2 ? 0.25 : 0) + L * 0.03, soort = x > 1.05 ? 'goudvis' : x > 0.7 ? 'snoek' : x > 0.12 ? 'voorn' : 'laars', n = soort === 'laars' ? 1 : opbrengst('vissen', goed === 2 ? 2 : 1) * (perk('vissen', 3) && Math.random() < 0.3 ? 2 : 1);
-  if (perk('vissen', 8) && goed === 2 && Math.random() < 0.12) { if (Math.random() < 0.3) { const rl = willekeurigRelikwie(S.level); if (inTas(rl)) { ambXp('vissen', 15); sfx('buitEpisch'); bewaar(); return ['schat', rl.naam]; } } const g = 40 + S.level * 12; S.goud += g; ambXp('vissen', 10); sfx('buitEpisch'); bewaar(); return ['kistje', g]; }
+  if (perk('vissen', 8) && goed === 2 && Math.random() < 0.12) { if (Math.random() < 0.3) { const rl = willekeurigRelikwie(S.level); if (krijgItem(rl)) { ambXp('vissen', 15); sfx('buitEpisch'); bewaar(); return ['schat', rl.naam]; } } const g = 40 + S.level * 12; S.goud += g; ambXp('vissen', 10); sfx('buitEpisch'); bewaar(); return ['kistje', g]; }
   krijgEten(soort, n); ambXp('vissen', soort === 'goudvis' ? 12 : soort === 'laars' ? 1 : 5); sfx(soort === 'goudvis' ? 'buitEpisch' : 'visBeet'); bewaar(); return [soort, n];
 }
 // ---- koken: [naam, wat erin gaat, wat het doet (zegens voor één expeditie), vanaf keukenniveau, grap]

@@ -61,7 +61,9 @@ function toon(naam, kaart, o = {}) {
   const vorig = open, plek = padPlek && { ...padPlek };
   // wordt hetzelfde scherm opnieuw getekend (iets gekocht, verkocht, gebouwd)? Onthoud dan waar je stond: dezelfde knop en dezelfde plek in het scherm
   // (de knop waar je net op drukte is onthouden in laatsteDruk, ook als het scherm tussendoor even dicht was)
-  const onthoud = laatsteDruk && laatsteDruk.scherm === naam && performance.now() - laatsteDruk.t < 900 ? laatsteDruk : null;
+  // In de tas en de winkel geldt de eigen regel hieronder (je blijft in hetzelfde vak op dezelfde plek staan, ook als het voorwerp weg is).
+  const eigenVak = vorig === naam && plek && plek.scherm === naam, onthoud = !eigenVak && laatsteDruk && laatsteDruk.scherm === naam && performance.now() - laatsteDruk.t < 900 ? laatsteDruk : null;
+  const schuifOud = eigenVak ? document.getElementById('scherm_' + naam)?.scrollTop : null;
   sluit(true); open = naam;
   if (TABS.some(t => t[0] === naam) && G.modus === 'spel' && !o.geenTabs) {
     const balk = el('div', 'tabbalk', '<kbd class="padhint">LB</kbd>' + TABS.map(([id, tekst, ic]) => `<button class="tab${id === naam ? ' aan' : ''}" data-tab-id="${id}">${svg(ic)}<span>${tekst}</span></button>`).join('') + '<kbd class="padhint">RB</kbd>');
@@ -74,6 +76,7 @@ function toon(naam, kaart, o = {}) {
   $('schermen').appendChild(s); document.body.classList.add('menu'); G.pauze = true; laatLos(); sfx('open', { vol: 0.5 });
   // het scherm vult zijn knoppen pas na deze functie: daarom direct daarna (nog voor er iets getekend wordt) terug naar dezelfde knop en dezelfde schuifstand
   if (onthoud) { queueMicrotask(() => { if (!s.isConnected) return; s.scrollTop = onthoud.top; const kn = [...s.querySelectorAll('button')], opPlek = kn[onthoud.idx], opTekst = kn.filter(b => knopSleutel(b) === onthoud.tekst), doel = opPlek && knopSleutel(opPlek) === onthoud.tekst ? opPlek : opTekst.length === 1 ? opTekst[0] : opPlek || opTekst[0]; if (doel && !doel.disabled) doel.focus({ preventScroll: true }); else padFocus(s, naam); s.scrollTop = onthoud.top; requestAnimationFrame(() => { if (s.isConnected) s.scrollTop = onthoud.top; }); }); return s; }
+  if (schuifOud) queueMicrotask(() => { if (s.isConnected) s.scrollTop = schuifOud; });
   setTimeout(() => { if (I.soort !== 'pad') return;
     // hetzelfde scherm opnieuw getekend (iets verkocht, aangedaan, geleerd): blijf staan waar je stond
     if (vorig === naam && plek && plek.scherm === naam) { const vak = s.querySelector(plek.vak), l = vak ? [...vak.querySelectorAll('button:not(.leeg):not(:disabled)')] : []; if (l.length) return l[Math.max(0, Math.min(plek.idx, l.length - 1))].focus(); const ander = s.querySelector('#verkoop .ding:not(.leeg), #koop .ding, #tasgrid .ding:not(.leeg)'); if (ander) return ander.focus(); }

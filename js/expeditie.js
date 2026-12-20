@@ -3,7 +3,7 @@
 import { THREE, scene, MAT, vorm, doos, cil, kegel, bol } from './render.js';
 import { K, TAU, klem, rnd, zaad, stuur, op, tint } from './basis.js';
 import { platform, bouw, bouwKerker, bouwLos, losBlok, zetVanger, ruimExpeditie, botst, grond, puntVast } from './wereld.js';
-import { G, S, T, bewaar, krijgStof, krijgXp, inTas, Z, geb } from './staat.js';
+import { G, S, T, bewaar, krijgStof, krijgXp, inTas, Z, geb, krijgItem } from './staat.js';
 import { maakItem, maakUniek, xpQuest, VIJAND, verrijk, BAASBUIT, KLASSEN, willekeurigRelikwie } from './data.js';
 import { maakVijand, wisVijanden, laatVallen, monsterStem } from './vijanden.js';
 import { schadeVijand } from './spel.js';
@@ -474,9 +474,9 @@ export function eindeExpeditie(soort) {
   if (soort === 'klaar') {
     { const g = Math.round(m.goud * (1 + 0.05 * geb('stadhuis') + 0.1 * T('a_goud') + (G.speler.stats.effecten.goudF || 0))); S.goud += g; uit.goud += g; } S.run = null; krijgStof(W.stof, m.stof); uit.buit[W.stof] = (uit.buit[W.stof] || 0) + m.stof; S.run = run;
     uit.item = verrijk(maakItem(['wapen', 'borst', 'hoofd', 'schouders', 'benen', 'ring', 'handen', 'voeten'][Math.floor(Math.random() * 8)], m.lvl + 2, Math.min(4, 1 + Math.floor((m.gevaar + 1) / 2)), S.klasse), W.id, { setKans: 0.8 });
-    if (m.doel === 'baas' && BAASBUIT[m.wereld]) { try { const u = maakUniek(BAASBUIT[m.wereld], KLASSEN[S.klasse].stijl || S.klasse); u.ilvl = m.lvl + 3; for (const k in u.st) u.st[k] = Math.round(u.st[k] * (m.lvl + 3) / Math.max(1, u.ilvl0 || 5) * 0.6 + u.st[k]); if (inTas(u)) uit.baasItem = u; } catch {} }
-    if (m.doel === 'baas') { const rl = willekeurigRelikwie(m.lvl + 2); if (inTas(rl)) uit.relikwie = rl; }
-    if (!inTas(uit.item)) uit.item = null;
+    if (m.doel === 'baas' && BAASBUIT[m.wereld]) { try { const u = maakUniek(BAASBUIT[m.wereld], KLASSEN[S.klasse].stijl || S.klasse); u.ilvl = m.lvl + 3; for (const k in u.st) u.st[k] = Math.round(u.st[k] * (m.lvl + 3) / Math.max(1, u.ilvl0 || 5) * 0.6 + u.st[k]); if (krijgItem(u)) uit.baasItem = u; } catch {} }
+    if (m.doel === 'baas') { const rl = willekeurigRelikwie(m.lvl + 2); if (krijgItem(rl)) uit.relikwie = rl; }
+    if (!krijgItem(uit.item)) uit.item = null;
     S.klaar = (S.klaar || 0) + 1; S.vrij ||= { 0: 1 };
     { const od = 1 + Math.floor(m.gevaar / 2); S.run = null; krijgStof('onderdeel', od); S.run = run; uit.buit.onderdeel = (uit.buit.onderdeel || 0) + od; }   // onderdelen voor Botto als vaste beloning
     uit.sec = Math.round(S.speeltijd - run.begon); S.records ||= {}; { const sl = m.dag ? 'dag_' + m.dag : m.wereld + '_' + m.gevaar + '_' + m.doel; if (!S.records[sl] || uit.sec < S.records[sl]) { uit.record = S.records[sl] ? 'Nieuw record! Was ' + tijd(S.records[sl]) : 'Eerste tijd op dit bord'; S.records[sl] = uit.sec; } else uit.record = 'Jouw record: ' + tijd(S.records[sl]); }
