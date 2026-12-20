@@ -344,3 +344,24 @@ const ALGEMEEN = [
 BOOM.avonturier = [...BOTTO_TAK];
 for (const k in BOOM) BOOM[k].push(...ALGEMEEN);
 NAAM.avonturier = NAAM.krijger;
+
+// ------------------------------------------------------------------ sets, gewicht en vloeken: uitrusting die je speelstijl verandert
+// per wereld een set. Draag 2, 4 of 6 stukken voor de bonussen
+export const SETS = {
+  marken: ['Houthakkers', ['8% meer leven', '10% sneller lopen', 'Ontwijken kan 30% eerder opnieuw']], woud: ['Spinnenzijde', ['8% meer kans op kritiek', 'Je treffers vergiftigen', 'Je kunt drie keer springen']],
+  berg: ['Orkenijzer', ['15% meer pantser', 'Wie je van dichtbij raakt krijgt een deel terug', '20% meer schade']], zand: ['Faraogoud', ['15% meer goud', 'Elke vijfde treffer slaat over', 'Je valt 15% sneller aan']],
+  schaduw: ['Schaduwstaal', ['8% meer schade', 'Je geneest een beetje bij elke treffer', '25% meer schade']],
+};
+export const GEWICHT = { licht: ['Licht', 'minder pantser, je loopt sneller'], zwaar: ['Zwaar', 'meer pantser en verdediging, je loopt trager'] };
+export const VLOEK = { broos: 'Vervloekt: je krijgt 15% meer schade.', dorst: 'Vervloekt: een geneesdrankje minder op expeditie.', traag: 'Vervloekt: je loopt 6% trager.' };
+// een gevonden stuk bijzonder maken: het hoort bij de set van de wereld, is licht of zwaar, en heel soms vervloekt
+const klein = n => n.startsWith('IJ') ? 'ij' + n.slice(2) : n.charAt(0).toLowerCase() + n.slice(1);
+export function verrijk(it, wereldId, o = {}) {
+  if (!it || !it.slot) return it; const r = Math.random;
+  if (it.slot !== 'wapen' && it.slot !== 'ring' && r() < 0.5) { it.gewicht = r() < 0.5 ? 'licht' : 'zwaar'; if (it.st.pantser) it.st.pantser = Math.max(1, Math.round(it.st.pantser * (it.gewicht === 'licht' ? 0.7 : 1.35))); it.naam = (it.gewicht === 'licht' ? 'Lichte ' : 'Zware ') + klein(it.naam); }
+  if (SETS[wereldId] && r() < (o.setKans ?? 0.55)) it.set = wereldId;   // de set staat in de uitleg van het stuk, niet in de naam
+  if (o.vloek && r() < o.vloek) { it.vloek = ['broos', 'dorst', 'traag'][Math.floor(r() * 3)]; for (const k in it.st) it.st[k] = Math.round(it.st[k] * 1.5); it.naam = 'Vervloekte ' + klein(it.naam); it.tekst = VLOEK[it.vloek] + ' Daar staat tegenover dat het de helft sterker is.'; }
+  return it;
+}
+// het stuk dat de baas van een wereld laat vallen
+export const BAASBUIT = ['snaggaboog', 'zijdemantel', 'gorrukhelm', 'faraomasker', null];

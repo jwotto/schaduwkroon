@@ -6,7 +6,7 @@ import { ZONES, WERELD, P, WEGEN } from './plekken.js';
 import { boekRang, BOEK_TRAP, KOP_TRAP, kopRang, RIJ_EIS, heeftVorige, haalVorigeTerug } from './staat.js';
 import { G, S, T, stats, bewaar, kanTalent, kiesTalent, wisTalenten, puntenInTak, trekAan, uitTas, inTas, isBeter, score, TAS_MAX, instel, bewaarInstel, telSpul } from './staat.js';
 import { VIJAND } from './data.js';
-import { ALGEMEEN_TAKKEN } from './data.js';
+import { ALGEMEEN_TAKKEN, SETS, GEWICHT } from './data.js';
 import { vLevel } from './staat.js';
 import { KLASSEN, VAARDIG, BOOM, SLOTS, SLOT_NAAM, ZELDZAAM, SPUL, xpNodig, maakItem, MAX_LEVEL } from './data.js';
 import { I, pad, laatLos, vraagVast, heeftTouch, tik, ACTIES, TOETS_ACTIES, PAD_INDELING, padKnoppen, toetsen, zetKnop, zetIndeling, knopNaam, vangKnop, stopVang, vangt } from './invoer.js';
@@ -100,7 +100,9 @@ function itemInfo(it, o = {}) {
   const aan = S.aan[it.slot], zelfde = aan === it, kl = ['aanval', 'leven', 'pantser', 'krit', 'haast'];
   let st = ''; for (const k of kl) { const a = it.st[k] || 0, b = zelfde ? a : aan?.st[k] || 0; if (!a && !b) continue; const dif = Math.round((a - b) * 10) / 10; st += `<span>+${a} ${statNaam[k]}${!zelfde && dif ? ` <em class="${dif > 0 ? 'plus' : 'min'}">(${dif > 0 ? '+' : ''}${dif})</em>` : ''}</span>`; }
   const verschil = zelfde ? '<p class="verg">Dit draag je nu.</p>' : !aan ? '<p class="verg plus">▲ Je draagt hier nog niets. Aandoen!</p>' : isBeter(it) ? `<p class="verg plus">▲ Beter dan je ${aan.naam}</p>` : score(it) < score(aan) * 0.98 ? `<p class="verg min">▼ Slechter dan je ${aan.naam}</p>` : `<p class="verg">Ongeveer even goed als je ${aan.naam}</p>`;
-  return `<b class="z${it.z}">${it.naam}${it.plus ? ' +' + it.plus : ''}</b> <small>${ZELDZAAM[it.z].naam} · ${SLOT_NAAM[it.slot]} · niveau ${it.ilvl}</small>${verschil}<div class="st">${st}</div>${it.tekst ? `<i>${it.tekst}</i>` : ''}` + (o.prijs ? `<span class="goud">${o.prijs}</span>` : '');
+  const heb = it.set ? SLOTS.filter(s => S.aan[s] && S.aan[s].set === it.set).length : 0;
+  const setTekst = it.set ? `<div class="setinfo"><b>Set: ${SETS[it.set][0]} (${heb} van 6 aan)</b>${SETS[it.set][1].map((t, i) => `<span class="${heb >= (i + 1) * 2 ? 'aan' : ''}">${(i + 1) * 2} stukken: ${t}</span>`).join('')}</div>` : '';
+  return `<b class="z${it.z}">${it.naam}${it.plus ? ' +' + it.plus : ''}</b> <small>${ZELDZAAM[it.z].naam} · ${SLOT_NAAM[it.slot]} · niveau ${it.ilvl}${it.gewicht ? ' · ' + GEWICHT[it.gewicht][0].toLowerCase() + ' (' + GEWICHT[it.gewicht][1] + ')' : ''}</small>${verschil}<div class="st">${st}</div>${setTekst}${it.tekst ? `<i>${it.tekst}</i>` : ''}` + (o.prijs ? `<span class="goud">${o.prijs}</span>` : '');
 }
 function tekenPop(cv, look, p = {}) { const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.scale(cv.width / 256, cv.height / 320); tekenMens(g, look, { loop: -1, adem: 0.2, lw: 5, ...p }); }
 function tekenKop(cv, look, botto) { const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);

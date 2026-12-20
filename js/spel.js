@@ -277,7 +277,7 @@ export function schadeSpeler(n, o = {}) {
   const sp = G.speler; if (sp.dood || G.modus !== 'spel') return false;
   if (sp.onkwetsbaar > 0 && !o.zeker) { getal(sp.pos, 'ontweken', 'mis'); return false; }
   const st = sp.stats; let d = n * rnd(0.92, 1.08);
-  if (S.run && S.run.broos) d *= 1.25;
+  if (S.run && S.run.broos) d *= 1.25; if (st.effecten.vloek?.broos) d *= 1 + 0.15 * st.effecten.vloek.broos;
   if (!o.puur) d *= 1 - st.pantser / (st.pantser + 40 + 14 * (o.lvl || S.level));
   d *= 1 - heeftBuff('taai') - (heeftBuff('laatste') ? 0.5 : 0);
   if (sp.blokt && !o.puur && (!o.van || voorSpeler(o.van.pos.x, o.van.pos.z))) {
@@ -288,7 +288,7 @@ export function schadeSpeler(n, o = {}) {
       if (o.van && !o.van.dood) { if (!o.ver) schadeVijand(o.van, sp.stats.aanval * (kr ? 1.8 : 1.3) * (1 + 0.25 * T('a_tegen'))); if (Z('tegen')) alleVijandenBij(sp.pos.x, sp.pos.z, 6, w => { if (!w.def.baas) w.verdoofd = Math.max(w.verdoofd || 0, 1.4); }); if (!o.van.def.baas) o.van.verdoofd = Math.max(o.van.verdoofd || 0, 1.6); else o.van.traag = 1.5; }
       return false;
     }
-    d *= kr ? 0.15 - 0.03 * T('k_blok') : 0.42; sp.wacht -= (kr ? 20 : 34) * (1 - 0.15 * T('k_blok')) * (1 - 0.15 * T('a_wacht')); sp.wachtT = 1.2; sfx('blok'); getal(sp.pos, 'geblokt', 'mis');
+    d *= kr ? 0.15 - 0.03 * T('k_blok') : 0.42; sp.wacht -= (kr ? 20 : 34) * (1 - 0.15 * T('k_blok')) * (1 - 0.15 * T('a_wacht')) * (1 - (st.effecten.wachtF || 0)); sp.wachtT = 1.2; sfx('blok'); getal(sp.pos, 'geblokt', 'mis');
     if (sp.wacht <= 0) { sp.wacht = 0; sp.wachtBreek = 1.6; sp.vast = Math.max(sp.vast, 0.6); sp.blokt = false; getal(tmp2.set(sp.pos.x, sp.pos.y + 2.3, sp.pos.z), 'verdediging gebroken', 'pijn'); stuur('schud', 0.2); }
   }
   d = Math.max(1, Math.round(d));
@@ -441,7 +441,7 @@ function werkSpeler(dt) {
     const dir = loopt ? [wx / lw, wz / lw] : [-fx, -fz], voor = dir[0] * fx + dir[1] * fz;
     const zet = (soort, duur, afst, cd) => { sp.rolSoort = soort; sp.rolT = sp.rolDuur = duur; sp.rolAfst = afst; sp.rolCd = cd; sp.onkwetsbaar = Math.max(sp.onkwetsbaar, duur); sp.rolRicht = dir; sp.vast = 0; sp.span = 0; sp.paard = false; sp.glijT = 0; };
     if (!sp.opGrond && sp.kojoot <= 0) { if (kan('sprint') && !sp.luchtDash) { zet('sprint', 0.2, 6.2, 0.35); sp.luchtDash = true; sp.vy = Math.max(sp.vy, 2.5); sfx('rol', { toon: 7 }); stoot(tmp.set(sp.pos.x, sp.pos.y + 1, sp.pos.z), 8, K.CREAM, 3, 1, 0.8); } }
-    else if (voor > 0.55) { zet('rol', 0.42, 7.6, (1.15 - 0.2 * T('j_rol')) * (1 - 0.1 * T('a_rol'))); sfx('rol'); }
+    else if (voor > 0.55) { zet('rol', 0.42, 7.6, (1.15 - 0.2 * T('j_rol')) * (1 - 0.1 * T('a_rol')) * (st.effecten.rolSnel ? 0.7 : 1)); sfx('rol'); }
     else { zet('zij', 0.24, 4.4, 0.55 * (1 - 0.1 * T('a_rol'))); sfx('rol', { toon: 5, vol: 0.7 }); stoot(sp.pos, 4, K.CREAM, 2, 0.5, 0.6); }
     if (sp.rolT > 0) { if (T('j_klem')) stuur('klem', sp.pos.clone()); if (T('j_schaduw')) sp.kritNu = true; }
   }
