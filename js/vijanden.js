@@ -116,12 +116,14 @@ function raakIn(g, v, a, f = 1) {
 const leeft = v => !v.dood && !v.weg && v.verdoofd <= 0 && v.bevroren <= 0;
 
 // ------------------------------------------------------------------ aanvallen
+// hoe slim een monster vecht, van 0 tot 1: op gevaar 1 nog niet (een eerlijke start), daarna elke stap gevaar een kwart erbij; kampioenen en elites zijn een stap slimmer
+const slimheidVan = v => { const g = (S.run?.m?.gevaar || 1) - 1; return g <= 0 ? 0 : Math.min(1, g * 0.25 + (v.def.elite || v.kampioen ? 0.2 : 0)); };
 function begin(v, a) {
   if (Math.random() < 0.35) monsterStem(v, 0.3, 2);   // af en toe een kreet bij een aanval
   const doel = doelVan(v), sp = doel.pos, eigenY = v.pos.y - (v.def.vlieg || 0);
   // slim mikken: een deel van de aanvallen (een op de acht op gevaar 1, de helft vanaf gevaar 5, bazen en kampioenen vaker) komt neer waar je naartoe loopt, niet waar je nu staat.
   // Rondjes om een monster rennen is dus niet meer veilig; stilstaan of omkeren op het goede moment wel.
-  const gevaar_ = S.run?.m?.gevaar || 1, slim = doel === G.speler && Math.random() < (v.def.baas || v.def.elite || v.kampioen ? 0.6 : Math.min(0.5, 0.03 + 0.09 * gevaar_));   // hoe gevaarlijker de missie, hoe vaker
+  const slim = !G.domAI && doel === G.speler && Math.random() < (v.def.baas ? 0.6 : slimheidVan(v) * 0.6);   // hoe gevaarlijker de missie, hoe vaker
   const mik = t => { if (!slim) return sp; let lx = (G.speler.vx || 0) * t * 0.8, lz = (G.speler.vz || 0) * t * 0.8; const l = Math.hypot(lx, lz); if (l > 6) { lx *= 6 / l; lz *= 6 / l; } return { x: sp.x + lx, y: sp.y, z: sp.z + lz }; };
   const naar = t => { const m = mik(t); return Math.atan2(m.x - v.pos.x, m.z - v.pos.z); }, h = naar(a.wind * 0.7);
   v.staat = 'aanval'; v.aanval = { a, t: 0, klaar: a.wind + 0.45 }; v.richting = h; v.cd[a.t + (a.naam || '')] = a.cd * 0.78 * rnd(0.85, 1.15) * (v.fase ? 0.8 : 1); v.gevaren = [];
@@ -184,6 +186,11 @@ function vuur(v, a) {   // het moment van de klap (na de aanloop)
 }
 function werkAanval(v, dt) {
   const A = v.aanval, a = A.a; A.t += dt;
+  // een klap volgt je nog even terwijl het monster uithaalt en staat daarna vast: om hem heen rennen helpt dus niet, op het goede moment wegrollen of verdedigen wel.
+  // Hoe gevaarlijker de missie, hoe langer hij volgt.
+  if (!G.domAI && a.t === 'mep' && v.gevaren?.[0] && !v.gevaren[0].weg && A.t < a.wind * (v.def.baas ? 0.7 : slimheidVan(v) * 0.7)) {
+    const g = v.gevaren[0], af = a.r * 0.55; v.richting = naarHoek(v.richting, naarDoel(v), dt * 7);
+    g.x = v.pos.x + Math.sin(v.richting) * af; g.z = v.pos.z + Math.cos(v.richting) * af; for (const m of [g.rand, g.vul]) if (m) { m.position.x = g.x; m.position.z = g.z; } }
   if (!A.gevuurd && A.t >= a.wind) { A.gevuurd = true; vuur(v, a); }
   if (a.t === 'sprong' && A.t > a.wind) { const u = Math.min(1, (A.t - a.wind) / 0.3); v.pos.lerpVectors(A.van, A.naar, u); v.pos.y += Math.sin(u * Math.PI) * 3; }
   if (a.t === 'storm' && A.t > a.wind && A.t < a.wind + 0.45) {
@@ -265,7 +272,11 @@ function werkVijand(v, dt) {
         if (dd > def.afstand) loopt = stap(v, doel.pos.x, doel.pos.z, snel, dt);
         else if (dd < def.afstand * 0.5) loopt = stap(v, v.pos.x - Math.sin(h) * 4, v.pos.z - Math.cos(h) * 4, snel * 0.8, dt);
         else { v.zij = v.zij || (Math.random() < 0.5 ? 1 : -1); if (Math.random() < dt * 0.4) v.zij *= -1; loopt = stap(v, v.pos.x + Math.cos(h) * v.zij * 3, v.pos.z - Math.sin(h) * v.zij * 3, snel * 0.45, dt); v.richting = naarHoek(v.richting, h, dt * 9); }
-      } else if (dd > 1.5 + def.r) loopt = stap(v, doel.pos.x, doel.pos.z, snel, dt);
+      } else if (dd > 1.5 + def.r) {
+        // loop niet naar waar je staat maar naar waar je heen gaat, en elk monster kiest zijn eigen kant: zo snijden ze je af en omsingelen ze je
+        v.flank ??= Math.random() * TAU; const slimheid = G.domAI ? 0 : slimheidVan(v), voor = Math.min(0.6, dd / 12) * slimheid, fr = dd > 3.5 ? 1.6 * slimheid : 0;   // op gevaar 1 lopen ze nog recht op je af
+        const tx = doel.pos.x + (doel === sp ? (sp.vx || 0) * voor : 0) + Math.sin(v.flank) * fr, tz = doel.pos.z + (doel === sp ? (sp.vz || 0) * voor : 0) + Math.cos(v.flank) * fr;
+        loopt = stap(v, tx, tz, snel, dt); if (!loopt) loopt = stap(v, doel.pos.x, doel.pos.z, snel, dt); }
       else v.richting = naarHoek(v.richting, h, dt * 8);
     } else v.richting = naarHoek(v.richting, naarDoel(v), dt * 5);
   }
@@ -367,7 +378,7 @@ function werkBuit(dt) {
     b.mesh.position.set(b.pos.x, b.pos.y + 0.12 + Math.abs(Math.sin(b.t * 4)) * 0.12, b.pos.z);
     if (b.kleur >= 1 && Math.random() < dt * 6) stoot(v3(b.pos.x, b.pos.y + 0.8, b.pos.z), 1, parseInt(ZELDZAAM[b.kleur].kleur.slice(1), 16), 0.5, 3, 0.6, 0.2);
     if (d < 1.6 && b.t > VAL + LIG && !sp.dood) {
-      if (b.goud) { S.goud += b.goud; stuur('buit', { goud: b.goud }); }
+      if (b.goud) { S.goud += b.goud; if (S.run) S.run.goud = (S.run.goud || 0) + b.goud; stuur('buit', { goud: b.goud }); }
       for (const it of b.items || []) { if (inTas(it)) { stuur('buit', { item: it }); if (instel.autoAan !== false && !it.rommel && !it.vloek && isBeter(it)) { trekAan(it); stuur('melding', 'Aangetrokken, want beter. ' + it.naam); sfx('klik', { vol: 0.5, toon: 5 }); } } else { const weg = maakPlaats(it);   // tas vol: het slechtste stuk gaat eruit voor goud
           if (weg && inTas(it)) { stuur('buit', { item: it }); stuur('melding', `Tas vol. ${weg.it.naam} verkocht voor ${weg.goud} goud`); sfx('munt', { vol: 0.4 }); if (instel.autoAan !== false && !it.rommel && !it.vloek && isBeter(it)) trekAan(it); }
           else { S.goud += Math.max(1, Math.round((it.prijs || 4) * 0.25)); stuur('buit', { vol: it }); } } }

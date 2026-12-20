@@ -71,6 +71,9 @@ export function puntenInTak(tak) { if (!BOOM[S.klasse]) return 0; let n = 0; for
 export const RIJ_EIS = [0, 3, 5, 7, 9];   // zoveel punten in de tak heb je nodig voor rij 1 tot en met 5
 export function kanTalent(k) { return S.punten > 0 && T(k.id) < k.max && puntenInTak(k.tak) >= RIJ_EIS[k.rij]; }
 export function kiesTalent(k) { if (!kanTalent(k)) return false; S.talenten[k.id] = T(k.id) + 1; S.punten--; stuur('stats'); return true; }
+// na het kiezen van een klasse: wat je al had geleerd blijft staan (Lenig, Taai, Handig en Botto horen bij elke klasse).
+// Alleen vaardigheden die jouw nieuwe klasse niet kent krijg je als punten terug.
+export function wisAndereKlasse() { const kent = new Set((BOOM[S.klasse] || []).map(t => t.id)); let n = 0; for (const [id, v] of Object.entries(S.talenten)) if (!kent.has(id)) { n += v; delete S.talenten[id]; } S.punten += n; stuur('stats'); return n; }
 export function wisTalenten() { let n = 0; for (const v of Object.values(S.talenten)) n += v; S.talenten = {}; S.punten += n; stuur('stats'); }
 
 // wat je uitrusting en talenten samen opleveren

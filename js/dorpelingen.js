@@ -69,13 +69,15 @@ export function maakNpcs() {
 }
 export function werkNpcs(dt) {
   const sp = G.speler;
+  let budget = 2;
   for (const n of G.npcs) {
     const d = Math.hypot(n.x - sp.pos.x, n.z - sp.pos.z), zicht = d < 120 && (!n.def.als || n.def.als()) && !G.kerker;
     n.pl.sp.visible = zicht; n.zichtbaar = zicht; if (!zicht) continue;
-    n.tekenT -= dt; if (d > 50 || n.tekenT > 0 && !n.vers) continue;
-    n.tekenT = 0.14; n.vers = false;
+    // opnieuw tekenen kost tijd: dichtbij vaak (hij ademt en kijkt je aan), verder weg zelden, en hooguit twee dorpelingen per beeldje
+    n.tekenT -= dt; if (d > 50 && n.getekend || n.tekenT > 0 && !n.vers || budget <= 0 && !n.vers) continue;
+    n.tekenT = d < 10 ? 0.14 : d < 22 ? 0.5 : 1.6; n.vers = false; n.getekend = true; budget--;
     // dichtbij wordt een dorpeling twee keer zo scherp getekend, zodat je geen blokjes ziet
-    const scherp = d < 16 ? 2 : 1, cv = n.pl.cv;
+    const scherp = d < 9 ? 2 : 1, cv = n.pl.cv;
     if (cv.width !== PW * scherp) { cv.width = PW * scherp; cv.height = PH * scherp; n.pl.tex.dispose(); }
     const g = n.pl.g; g.setTransform(scherp, 0, 0, scherp, MX * scherp, MT * scherp); g.clearRect(-MX, -MT, PW, PH);
     const naarCam = Math.atan2(G.camPos.x - n.x, G.camPos.z - n.z), naarSp = Math.atan2(sp.pos.x - n.x, sp.pos.z - n.z);

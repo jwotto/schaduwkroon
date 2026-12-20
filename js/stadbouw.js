@@ -52,7 +52,7 @@ function naambord(id, x, y, z, L) {
   c.clearRect(0, 0, breed, 128); c.beginPath(); c.roundRect(6, 14, breed - 12, 100, 26); c.fillStyle = L ? '#fffefb' : '#e2dfd2'; c.fill(); c.lineWidth = 10; c.strokeStyle = '#1a1a2e'; c.stroke();
   c.beginPath(); c.roundRect(20, 28, 22, 72, 10); c.fillStyle = kleur; c.fill(); c.lineWidth = 5; c.stroke();
   c.font = font; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#1a1a2e'; c.fillText(tekst, 58, 67);
-  n.tex.needsUpdate = true; n.sp.scale.set(breed / 128 * 1.15, 1.15, 1); n.sp.position.set(x, y + (L ? 3.3 + L * 0.95 : 2.6), z);
+  n.tex.needsUpdate = true; n.sp.scale.set(breed / 128 * 0.9, 0.9, 1); n.sp.position.set(x, y + (L ? 3.3 + L * 0.95 : 2.6), z);
 }
 function tekenGebouw(id) {
   const g = GEBOUWEN[id], L = geb(id), vl = id === 'boerderij' || id === 'steiger' ? vlotPlek(id) : null, [x, z] = vl ? [vl.x + (id === 'boerderij' ? 5 : -2.5), vl.z + (id === 'boerderij' ? -vl.d / 2 + 2.4 : -2.5)] : g[2], y = vl ? vl.y : hoogte(x, z); if (bouwsels[id]) { scene.remove(bouwsels[id]); bouwsels[id].geometry.dispose(); bouwsels[id] = null; }

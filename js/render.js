@@ -46,7 +46,9 @@ MAT.onBeforeCompile = sh => {
   if (rl > 0.0) {
     vec4 c2 = projectionMatrix * modelViewMatrix * vec4(transformed + rn / rl * 0.05, 1.0);
     vec2 d = (c2.xy / c2.w - gl_Position.xy / gl_Position.w) * uRes;
-    if (dot(d, d) > 1e-12) gl_Position.xy += normalize(d) / uRes * 2.0 * uDik * rl * gl_Position.w;
+    // de rand is in de wereld ongeveer 5 cm dik, net als de inktlijn van de platte plaatjes: dichtbij dus dik, ver weg nooit dunner dan een haarlijn
+    float pxDik = clamp(0.05 * projectionMatrix[1][1] * uRes.y * 0.5 / max(gl_Position.w, 0.1), uDik * 0.8, uDik * 4.5);
+    if (dot(d, d) > 1e-12) gl_Position.xy += normalize(d) / uRes * 2.0 * pxDik * rl * 0.5 * gl_Position.w;
   }`);
 };
 MAT.customProgramCacheKey = () => 'inkt';
