@@ -170,19 +170,20 @@ function boomScherm(gekozen) {
   veld.innerHTML = `<svg width="${BREED}" height="${HOOG}" style="position:absolute;left:0;top:0">${lijnen}</svg><div class="vmidden" style="left:${BREED / 2}px;top:${TOP}px"><canvas width="128" height="128"></canvas></div><div class="vpoort${heeftKlasse ? ' open' : S.level >= 10 ? ' klaar' : ''}" style="top:${POORT}px">${poortTekst}</div>`;
   tekenKop(veld.querySelector('canvas'), uiterlijk());
   const kies = t => { gekozen = t; const r = T(t.id), kan = kanTalent(t);
-    info.classList.remove('verborgen'); info.innerHTML = `<b>${t.naam}</b> <small>${takken[t.tak]} · rang ${r}/${t.max}</small><p>${t.tekst}</p><div class="rij"></div>`;
-    if (r < t.max) { const b = el('button', 'knop mini blauw', 'Leren (1 punt)'); b.disabled = !kan; b.onclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); boomNet = t.id; boomScherm(t); } }; info.querySelector('.rij').appendChild(b); } };
+    info.classList.remove('verborgen'); info.innerHTML = `<b>${t.naam}</b> <small>${takken[t.tak]} · rang ${r}/${t.max}${r < t.max ? ' · 1 punt' : ''}</small><p>${t.tekst}</p>`; };
   for (const t of boomdeel) { const [x, y] = plek(t), rang = T(t.id);
     const b = el('button', 'tn vn ' + (rang >= t.max ? 'vol' : rang ? 'heeft' : '') + (kanTalent(t) ? ' kan' : '') + (boomZicht && !boomZicht.has(t.id) ? ' nieuw' : '') + (boomNet === t.id ? ' net' : ''), svg(talentIcoon(t.id)) + `<em>${rang}/${t.max}</em>`);
     b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.setProperty('--tak', kleurVan(t.tak)); b.title = t.naam; b.dataset.tid = t.id; if (gekozen ? gekozen.id === t.id : false) b.dataset.eerst = 1;
-    b.onclick = () => { veld.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); b.classList.add('gekozen'); kies(t); };
-    b.ondblclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); boomNet = t.id; boomScherm(t); } }; veld.appendChild(b); }
+    // aanwijzen (met de stick of de muis) laat zien wat het is, drukken leert het meteen
+    const wijs = () => { veld.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); b.classList.add('gekozen'); kies(t); };
+    b.onfocus = wijs; b.onmouseenter = wijs;
+    b.onclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); bewaar(); boomNet = t.id; boomScherm(t); } else { wijs(); if (T(t.id) < t.max) sfx('fout', { vol: 0.4 }); } }; veld.appendChild(b); }
   // de naam van elke tak boven zijn eerste vaardigheid
   for (const t of [...algemeen, ...(heeftKlasse ? vanKlasse : [])]) { const d = el('div', 'vtak klein', `<b>${takken[t]}</b>`); d.style.left = KOLOM * (kolom(t) + 0.5) + 'px'; d.style.top = (algemeen.includes(t) ? TOP : POORT) + 56 + 'px'; d.style.setProperty('--tak', kleurVan(t)); veld.appendChild(d); }
   boomZicht = new Set(boomdeel.map(t => t.id)); if (boomNet) { const [x, y] = plek(alle.find(t => t.id === boomNet)); for (let i = 0; i < 10; i++) { const v = el('i', 'vvonk'); v.style.left = x + 'px'; v.style.top = y + 'px'; v.style.setProperty('--dx', Math.cos(i * 0.63) * 70 + 'px'); v.style.setProperty('--dy', Math.sin(i * 0.63) * 70 + 'px'); v.style.background = [HEX.ZON, HEX.KORAAL, HEX.MINT, HEX.BUBBLEGUM][i % 4]; veld.appendChild(v); } boomNet = null; }
   // begin bovenaan, of bij wat je net koos
   { const doel = gekozen && veld.querySelector(`[data-tid="${gekozen.id}"]`), cy = doel ? plek(gekozen)[1] : 0; requestAnimationFrame(() => { kaart.scrollLeft = (veld.offsetWidth - kaart.clientWidth) / 2; kaart.scrollTop = Math.max(0, cy - kaart.clientHeight / 2); }); }
-  if (I.soort === 'pad') setTimeout(() => (gekozen ? info.querySelector('.knop:not(:disabled)') || veld.querySelector(`[data-tid="${gekozen.id}"]`) : veld.querySelector('.tn.kan') || veld.querySelector('.tn'))?.focus({ preventScroll: !gekozen }), 60);
+  if (I.soort === 'pad') setTimeout(() => (gekozen && veld.querySelector(`[data-tid="${gekozen.id}"]`) || veld.querySelector('.tn.kan') || veld.querySelector('.tn'))?.focus({ preventScroll: !gekozen }), 60);
   if (gekozen) { veld.querySelector(`[data-tid="${gekozen.id}"]`)?.classList.add('gekozen'); kies(gekozen); }
 }
 

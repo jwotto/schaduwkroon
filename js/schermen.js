@@ -221,17 +221,15 @@ op('bottoBoom', () => {
   ids.forEach((id, a) => { const d = DELEN[id], L = deel(id);
     for (let n = 0; n <= Math.min(4, L); n++) { const heb = n < L, kost = heb ? null : deelKost(id), kan = !heb && inStad && kanBetalen(kost), sleutel = id + n;
       const knop = el('button', 'tn vn ' + (heb ? 'vol' : kan ? 'kan' : 'dicht') + (bottoZicht && !bottoZicht.has(sleutel) ? ' nieuw' : '') + (netGeleerd === sleutel ? ' net' : ''), svg(ICOON[id] || 'robot') + `<em>${n + 1}</em>`); knop.style.left = kx(a) + 'px'; knop.style.top = ry(n) + 'px'; knop.style.setProperty('--tak', KL[a]); knop.title = d[0] + ' ' + (n + 1); knop.dataset.sl = sleutel; if (id === laatsteDeel && !heb) knop.dataset.eerst = 1;
-      knop.onclick = () => { veld.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); knop.classList.add('gekozen'); info.classList.remove('verborgen');
-        info.innerHTML = `<b>${d[0]} ${n + 1}</b><p>${d[1]}</p>${heb ? '' : `<p class="mloon" style="border:0;padding:0">${prijs(kost)}</p><div class="rij"></div>`}`;
-        if (!heb) { const bb = el('button', 'knop mini blauw', 'Inbouwen'); bb.disabled = !kan; bb.onclick = () => koop(id); info.querySelector('.rij').appendChild(bb); } };
-      knop.ondblclick = () => { if (!heb) koop(id); }; veld.appendChild(knop); }
+      // aanwijzen laat zien wat het is en wat het kost, drukken bouwt het meteen in
+      const wijs = () => { veld.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); knop.classList.add('gekozen'); info.classList.remove('verborgen');
+        info.innerHTML = `<b>${d[0]} ${n + 1}</b><p>${d[1]}</p>${heb ? '' : `<p class="mloon" style="border:0;padding:0">${prijs(kost)}</p>`}`; };
+      knop.onfocus = wijs; knop.onmouseenter = wijs; knop.onclick = () => { wijs(); if (!heb) koop(id); }; veld.appendChild(knop); }
     const naam = el('div', 'vtak klein', `<b>${d[0]}</b>`); naam.style.left = kx(a) + 'px'; naam.style.top = TOP + 56 + 'px'; naam.style.setProperty('--tak', KL[a]); veld.appendChild(naam); });
   for (const t of zicht) { const [x, y] = tplek(t), rang = T(t.id), kan = kanTalent(t);
     const knop = el('button', 'tn vn ' + (rang >= t.max ? 'vol' : rang ? 'heeft' : '') + (kan ? ' kan' : '') + (bottoZicht && !bottoZicht.has(t.id) ? ' nieuw' : '') + (netGeleerd === t.id ? ' net' : ''), svg('ster') + `<em>${rang}/${t.max}</em>`); knop.style.left = x + 'px'; knop.style.top = y + 'px'; knop.style.setProperty('--tak', KL[4]); knop.title = t.naam; knop.dataset.sl = t.id; if (laatsteDeel === t.id) knop.dataset.eerst = 1;
-    knop.onclick = () => { veld.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); knop.classList.add('gekozen'); info.classList.remove('verborgen');
-      info.innerHTML = `<b>${t.naam}</b> <small>rang ${rang}/${t.max}</small><p>${t.tekst}</p><div class="rij"></div>`;
-      if (rang < t.max) { const bb = el('button', 'knop mini blauw', 'Leren (1 punt van Botto)'); bb.disabled = !kan; bb.onclick = () => leer(t); info.querySelector('.rij').appendChild(bb); } };
-    knop.ondblclick = () => leer(t); veld.appendChild(knop); }
+    const wijs = () => { veld.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); knop.classList.add('gekozen'); info.classList.remove('verborgen'); info.innerHTML = `<b>${t.naam}</b> <small>rang ${rang}/${t.max} · 1 punt van Botto</small><p>${t.tekst}</p>`; };
+    knop.onfocus = wijs; knop.onmouseenter = wijs; knop.onclick = () => { wijs(); if (rang < t.max) { if (kan) leer(t); else sfx('fout', { vol: 0.4 }); } }; veld.appendChild(knop); }
   { const naam = el('div', 'vtak klein', '<b>Vaardigheden</b>'); naam.style.left = kx(ids.length) + 'px'; naam.style.top = TOP + 56 + 'px'; naam.style.setProperty('--tak', KL[4]); veld.appendChild(naam); }
   if (netGeleerd) { const kn = veld.querySelector(`[data-sl="${netGeleerd}"]`); if (kn) vonken(parseFloat(kn.style.left), parseFloat(kn.style.top)); netGeleerd = null; }
   bottoZicht = new Set([...veld.querySelectorAll('.tn')].map(x => x.dataset.sl));
