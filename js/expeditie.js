@@ -66,22 +66,33 @@ export const EIGEN = { taai: ['Taaie rakkers', 'Vijanden hebben 40% meer leven.'
 export const BAAS_GEVAAR = 4;
 // hoe vaak moet je een gevaar halen voor het volgende opengaat
 export const nodigVoor = g => g <= 1 ? 1 : 2;
+// het level van de vijanden bij een wereld en een gevaar; voorbij gevaar 5 loopt het sneller op
+export const levelVan = (wereld, gevaar) => WERELDEN[wereld].lvl + (gevaar - 1) * 2 + Math.max(0, gevaar - 5);
+// ben je een gevaar ontgroeid (vier levels of meer erboven), dan gaat het volgende vanzelf open. Geeft terug hoeveel stappen erbij kwamen.
+export function groeiGevaar() {
+  S.vrij ||= { 0: 1 }; let erbij = 0;
+  for (const w of Object.keys(S.vrij).map(Number)) while (S.vrij[w] < 9 && (S.level || 1) >= levelVan(w, S.vrij[w]) + 4) { S.vrij[w]++; erbij++; }
+  return erbij;
+}
 export function maakMissies() {
   S.vrij ||= { 0: 1 }; S.missieZaad ||= 1;
   const r = zaad(S.missieZaad * 7919 + 13), ri = (a, b) => a + Math.floor(r() * (b - a + 1)), rk = l => l[Math.floor(r() * l.length)], uit = [];
   const open = Object.keys(S.vrij).map(Number).sort();
   for (let i = 0; i < 3; i++) {
     const wereld = i === 0 ? open[open.length - 1] : rk(open), top = S.vrij[wereld], W = WERELDEN[wereld];
-    const gevaar = i === 0 ? top : Math.max(1, top - ri(i === 1 ? 0 : 1, i === 1 ? 1 : 3));
+    const bevrijd = i === 1 && Object.keys(S.stad?.bewoners || {}).length < 21;   // zolang er bewoners vermist zijn hangt er altijd een bevrijdingsmissie
+    const gevaar = i === 0 || bevrijd ? top : Math.max(1, top - ri(i === 1 ? 0 : 1, i === 1 ? 1 : 3));   // belangrijke missies zijn altijd op het hoogste gevaar, dus ze tellen mee voor het volgende
     // de baas van een wereld komt vrij zodra je daar gevaar 3 aankunt; wie hem verslaat opent de volgende wereld
     let doel = rk(['kristal', 'jacht', 'zegel', 'red', 'kristal', 'jacht']);
     if (i === 0 && top >= BAAS_GEVAAR && !S.vlaggen['baasweg_' + wereld]) doel = 'baas';
-    if (i === 1 && Object.keys(S.stad?.bewoners || {}).length < 21) doel = 'red';   // zolang er bewoners vermist zijn hangt er altijd een bevrijdingsmissie
+    if (bevrijd) doel = 'red';
     const m = { wereld, gevaar, doel, zaad: S.missieZaad * 31 + i * 7 + 5, thema: ri(0, W.themas.length - 1), kamers: 5 + Math.min(6, gevaar) };
     if (doel === 'kristal') m.n = 3 + Math.min(2, Math.floor(gevaar / 2)); if (doel === 'jacht') { m.soort = rk(W.zwak); m.n = 5 + gevaar * 2; }
     if (gevaar >= 3 && r() < 0.35 + 0.1 * gevaar) m.eigen = rk(Object.keys(EIGEN)); if (gevaar >= 6 && r() < 0.5) { let e2; do e2 = rk(Object.keys(EIGEN)); while (e2 === m.eigen); m.eigen2 = e2; }
     m.naam = `De ${rk(BIJV)} ${W.themas[m.thema].naam} ${rk(VAN)}`;
-    m.lvl = W.lvl + (gevaar - 1) * 2 + Math.max(0, gevaar - 5);   // voorbij gevaar 5 loopt het sneller op
+    m.lvl = levelVan(wereld, gevaar);
+    // een belangrijke missie (een bewoner of een schildplaat) groeit met je mee: nooit meer dan één level onder jou. Gewone missies blijven op hun eigen level.
+    if (doel === 'baas' || doel === 'red' && bevrijd) m.lvl = Math.max(m.lvl, (S.level || 1) - 1);
     const ef = 1 + (m.eigen ? 0.5 : 0) + (m.eigen2 ? 0.5 : 0); m.goud = Math.round((30 + 22 * m.lvl) * (1 + 0.25 * gevaar) * (doel === 'baas' ? 2 : 1) * ef); m.stof = Math.round((6 + gevaar * 4) * ef);
     uit.push(m);
   }

@@ -17,7 +17,7 @@ import { B, BOTTO_KLASSEN, DELEN, GEDRAG, GEHEUGEN, bottoGrens, bottoXpNodig, de
 import { NPCS } from './dorpelingen.js';
 import { I } from './invoer.js';
 import { praat } from './botto.js';
-import { EIGEN } from './expeditie.js';
+import { EIGEN, groeiGevaar } from './expeditie.js';
 import { WERELDEN, STOF, ZEGENS, DOELEN, maakMissies, startExpeditie, eindeExpeditie, expeditie, kiesZegens, neemZegen, rustUit } from './expeditie.js';
 import { VIJAND, ZELDZAAM } from './data.js';
 import { sfx } from './geluid.js';
@@ -32,6 +32,7 @@ export const voorraadRij = () => Object.keys(STOF).filter(n => stof(n) > 0).map(
 op('banier', (a, b, c) => banier(a, b, c));
 // ------------------------------------------------------------------ het missiebord
 op('missiebord', () => {
+  if (groeiGevaar()) { bewaar(); stuur('bottoZegt', 'Die makkelijke missies zijn niks meer voor jou. Ik heb zwaardere opgehangen.'); stuur('melding', 'Je bent sterker geworden. Er hangt een hoger gevaar op het bord'); sfx('ontgrendel'); }
   const ms = maakMissies(), k = kaartEl('', `<h1>MISSIEBORD</h1><p>Kies een expeditie. Elke kerker is anders opgebouwd. Ga je neer, dan ben je de helft kwijt van wat je daar vond.</p><div class="missies"></div><p class="voorraad vast"><b>In de stad</b> ${voorraadRij()}</p>`);
   toon('missiebord', k); const lijst = k.querySelector('.missies');
   // wat levert deze missie op voor het verhaal? Een bewoner of een schildplaat is belangrijk, de rest is een gewone missie.
