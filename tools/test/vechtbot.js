@@ -19,7 +19,11 @@ window.vechtBot = async function (o) {
       const dx = v.pos.x - sp.pos.x, dz = v.pos.z - sp.pos.z, d = Math.hypot(dx, dz); G.cam.yaw = Math.atan2(dx, dz); G.cam.pitch = Math.atan2(2.6 - (v.pos.y - sp.pos.y) - v.def.hoog * 0.55, d + 7);
       I.houd.rechts = Math.floor(t / 2.2) % 2 === 0; I.houd.links = !I.houd.rechts;
       if (melee) { I.houd.op = d > 2.4; I.houd.neer = false; I.houd.vuur = d < 4.2; I.houd.vuur2 = d >= 4.2 || klasse === 'krijger' && Math.floor(t * 2) % 3 === 0; }
-      else { I.houd.neer = d < 7; I.houd.op = d > 19; I.houd.vuur = klasse === 'jager' ? (t % 1.15) < 1.0 : true; I.houd.vuur2 = klasse === 'magier' && d < 12 && Math.floor(t) % 4 === 0; }
+      else {   // op afstand: tussen 8 en 14 meter blijven, en bij een muur niet achteruit maar opzij naar het midden van de kamer
+        const mx = k.ox + k.w * 2 - sp.pos.x, mz = k.oz + k.h * 2 - sp.pos.z, bijMuur = Math.abs(mx) > k.w * 2 - 7 || Math.abs(mz) > k.h * 2 - 7;
+        I.houd.neer = d < 8 && !bijMuur; I.houd.op = d > 15;
+        if (bijMuur && d < 10) { const zij = mx * Math.cos(G.cam.yaw) - mz * Math.sin(G.cam.yaw); I.houd.rechts = zij < 0; I.houd.links = !I.houd.rechts; I.houd.op = false; }   // de kant op die naar het midden leidt
+        I.houd.vuur = klasse === 'jager' ? (t % 0.9) < 0.75 : true; I.houd.vuur2 = klasse === 'magier' ? d < 14 && Math.floor(t) % 3 === 0 : d < 6; }
       let gevaar_ = false; for (const g of window.__gevaren()) { if (g.van !== 'vijand' || g.gedaan) continue; if (vaardig === 2) { g.negeer ??= Math.random() < 0.5; if (g.negeer) continue; } if (vaardig && g.t > g.wind * (vaardig === 2 ? 0.6 : 0.35) && window.__inGevaar(g, sp.pos.x, sp.pos.z, 0.6)) gevaar_ = true; }
       if (gevaar_ && sp.rolCd <= 0) { I.druk.rol = true; rollen++; }
       if (vaardig) for (const w of window.__golven()) { const dd = Math.hypot(sp.pos.x - w.x, sp.pos.z - w.z); if (w.van === 'vijand' && dd - w.r < 2.2 && dd - w.r > 0 && sp.opGrond && (vaardig !== 2 || (w.spring ??= Math.random() < 0.6))) I.druk.spring = true; }

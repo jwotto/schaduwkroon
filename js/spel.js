@@ -362,7 +362,10 @@ const KRACHT = {
   wervelwind() { const sp = G.speler; sp.kanaal = { soort: 'wervel', t: 1.5 + 0.5 * T('k_wervel'), tik: 0 }; },
   grondklap() {
     const sp = G.speler, R = G.richt.grond, d = Math.min(16, Math.hypot(R.x - sp.pos.x, R.z - sp.pos.z)), h = Math.atan2(R.x - sp.pos.x, R.z - sp.pos.z);
-    sp.kanaal = { soort: 'klap', t: 0.5, van: sp.pos.clone(), naar: v3(sp.pos.x + Math.sin(h) * d, R.y, sp.pos.z + Math.cos(h) * d), duur: 0.5 }; sp.onkwetsbaar = 0.55; sfx('sprong');
+    // landen kan alleen op vaste grond in de buurt van je eigen hoogte: niet in een afgrond en niet door een muur heen
+    let ver = 0, ly = sp.pos.y;
+    for (let a = 1; a <= d; a += 1) { const x = sp.pos.x + Math.sin(h) * a, z = sp.pos.z + Math.cos(h) * a, g = grond(x, z, sp.pos.y + 3.5, 1.5).y; if (botst(x, z, Math.max(g, sp.pos.y) + 0.1)) break; if (Math.abs(g - sp.pos.y) < 4) { ver = a; ly = g; } }
+    sp.kanaal = { soort: 'klap', t: 0.5, van: sp.pos.clone(), naar: v3(sp.pos.x + Math.sin(h) * ver, ly, sp.pos.z + Math.cos(h) * ver), duur: 0.5 }; sp.onkwetsbaar = 0.55; sfx('sprong');
     gevaar({ van: 'speler', vorm: 'cirkel', x: sp.kanaal.naar.x, z: sp.kanaal.naar.z, y: R.y, r: 5, wind: 0.5 });
   },
   strijdkreet() { const sp = G.speler; buff('schade', 10, 0.3); buff('taai', 6, 0.3); stoot(sp.pos, 20, [K.KORAAL, K.ZON], 6, 6); sfx('baasBrul', { toon: 7, vol: 0.6 }); },
@@ -617,7 +620,7 @@ function werkSpeler(dt) {
   }
   }
   // in een afgrond gevallen: terug naar de laatste vaste plek
-  if (sp.pos.y < (G.kerker ? kerkerBodem() : -45)) { sp.pos.copy(sp.veilig); sp.vy = 0; sp.hang = null; sp.stampt = false; sp.vaartT = 0; if (!st.effecten.r_veren) schadeSpeler(st.maxLeven * (T('a_val') ? 0.075 : 0.15), { puur: true, zeker: true }); stuur('melding', st.effecten.r_veren ? 'Zacht geland' : 'Oeps'); sfx('plons'); }
+  if (sp.pos.y < (G.kerker ? kerkerBodem() : -45)) { sp.pos.copy(sp.veilig); sp.vy = 0; sp.hang = null; if (sp.kanaal && sp.kanaal.soort === 'klap') sp.kanaal = null; sp.stampt = false; sp.vaartT = 0; if (!st.effecten.r_veren) schadeSpeler(st.maxLeven * (T('a_val') ? 0.075 : 0.15), { puur: true, zeker: true }); stuur('melding', st.effecten.r_veren ? 'Zacht geland' : 'Oeps'); sfx('plons'); }
   sp.veiligT -= dt;
   if (sp.opGrond && sp.veiligT <= 0 && !(sp.doos && (sp.doos.los || sp.doos.schade)) && !inWater) { sp.veiligT = 0.4; sp.veilig.copy(sp.pos); }
   // kijkrichting van het poppetje
