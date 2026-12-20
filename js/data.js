@@ -170,6 +170,7 @@ const KRACHTEN = {
 let itemNr = 1;
 export const zetItemNr = n => { itemNr = Math.max(itemNr, n); };
 export function maakItem(slot, ilvl, zeldzaam, klasse, o = {}) {
+  if (slot === 'mantel' || slot === 'amulet') slot = 'ring';   // mantels en amuletten zijn eigen stukken (maakRelikwie), geen gewone buit
   const r = ZELDZAAM[zeldzaam].f, tier = klem(o.tier ?? Math.floor((ilvl - 1) / 4), 0, 4), w = SLOT_GEWICHT[slot], stof = STOF[tier];
   const it = { id: itemNr++, slot, ilvl, z: zeldzaam, tier, st: {}, kl: stof[1], kl2: stof[2] };
   if (slot === 'wapen') { it.st.aanval = Math.round(3 * ilvl * r + 3); it.naam = NAAM[klasse].wapen[tier]; }

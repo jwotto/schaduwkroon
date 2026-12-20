@@ -99,9 +99,10 @@ const KAMERS = {
         const vrij = []; for (let i = 3; i < w - 1; i++) for (let j = 1; j < h - 1; j++) if (!zuil.has(i + ',' + j) && !gat.has(i + ',' + j)) vrij.push([i, j]);
         const pak = () => vrij.splice(Math.floor(c.r() * vrij.length), 1)[0] || [w - 3, mid];
         if (balkon) for (const j of [1.5, h - 2.5]) { k.plat(w - 2.5, j, 2.9, 2, 2, { rand: true }); k.vijand(c.rk(c.W.schut), w - 2.5, j, { y: k.y + 3.5 }); }
-        const n = Math.min(10, 2 + Math.min(5, c.gevaar) + (k.nr > 3 ? 1 : 0) + (c.eigen('druk') ? 2 : 0));
+        const n = Math.min(12, 3 + Math.min(6, c.gevaar) + (k.nr > 3 && c.gevaar > 1 ? 1 : 0) + (c.eigen('druk') ? 2 : 0));
         for (let a = 0; a < n; a++) { const [i, j] = pak(), x = c.r(); k.vijand(c.jacht && c.r() < 0.6 ? c.jacht : x < 0.6 ? c.rk(c.W.zwak) : x < 0.85 ? c.rk(c.W.schut) : c.rk(c.W.sterk), i, j); }
         if (c.gevaar >= 3 && c.r() < 0.4) { const [i, j] = pak(); k.vijand(c.W.elite, i, j, { schaal: 1.1 }); }
+        else if (k.nr > 1 && c.r() < 0.3) { const [i, j] = pak(); k.vijand(c.rk(c.W.zwak), i, j, { schaal: 1.45, hpF: 2.6, kampioen: true, naam: c.rk(['Dikke', 'Boze', 'Stinkende', 'Chagrijnige', 'Schele', 'Ongewassen', 'Luidruchtige']) + ' ' + c.rk(['Henk', 'Truus', 'Kevin', 'Sjaak', 'Bep', 'Ronnie', 'Greet']) }); }   // een kampioen: groot, taai, met een naam en extra buit
         if (c.r() < 0.5) { const [i, j] = pak(); k.stofKrat(i, j); }
       } };
   },
@@ -195,8 +196,8 @@ const KAMERS = {
     return { w, h, rIn: mid, rOut: -1, uitY: 0, soort: 'eind', slot: true, muurHoog: 9, teken: (i, j) => groot && (i === 3 || i === w - 4) && (j === 3 || j === h - 4) ? '#' : '.',
       bouw(k) {
         const m = c.m, W = c.W, cxm = w - 4;
-        if (m.doel === 'baas') { k.vijand(W.baas, cxm, mid, { eind: true, hpF: 1.15 + 0.1 * Math.min(8, m.gevaar), baasLvl: 2 }); for (const j of [2, h - 3]) k.plat(6, j, 2.9, 2, 2, { rand: true }); }
-        else if (m.doel === 'red') { k.vijand(W.elite, cxm - 1, mid, { eind: true, naam: 'Cipier ' + c.rk(['Bonk', 'Grom', 'Snauw', 'Knars', 'Mopper']), hpF: 1.4 }); for (let a = 2 + c.gevaar; a > 0; a--) k.vijand(c.rk(W.zwak), c.ri(4, w - 3), c.ri(1, h - 2), { eind: true }); k.kooi(w - 2.5, mid); }
+        if (m.doel === 'baas') { k.vijand(W.baas, cxm, mid, { eind: true, hpF: 1.3 + 0.12 * Math.min(8, m.gevaar), baasLvl: 3 }); for (const j of [2, h - 3]) k.plat(6, j, 2.9, 2, 2, { rand: true }); }
+        else if (m.doel === 'red') { k.vijand(W.elite, cxm - 1, mid, { eind: true, naam: 'Cipier ' + c.rk(['Bonk', 'Grom', 'Snauw', 'Knars', 'Mopper']), hpF: 1.4 }); for (let a = 3 + c.gevaar; a > 0; a--) k.vijand(c.rk([...W.zwak, ...W.schut]), c.ri(4, w - 3), c.ri(1, h - 2), { eind: true }); k.kooi(w - 2.5, mid); }
         else if (m.doel === 'jacht') { k.vijand(m.soort, cxm, mid, { eind: true, schaal: 1.7, hpF: 5, kampioen: true, naam: c.rk(['Opperhoofd', 'Aanvoerder', 'Baasje', 'Voorzitter']) + ' ' + c.rk(['Knak', 'Snotter', 'Wiebel', 'Grijp', 'Plof']) }); for (let a = 2 + c.gevaar; a > 0; a--) k.vijand(m.soort, c.ri(4, w - 3), c.ri(1, h - 2)); }
         else if (m.doel === 'zegel') for (const [i, j] of [[cxm, 2], [cxm, h - 3], [cxm + 1, mid]]) k.zegel(i, j);
         else { k.vijand(W.elite, cxm, mid, { eind: true, naam: 'Kristalwachter', hpF: 1.2 }); for (let a = 1 + c.gevaar; a > 0; a--) k.vijand(c.rk(W.zwak), c.ri(4, w - 3), c.ri(1, h - 2), { eind: true }); }
@@ -212,6 +213,7 @@ const M_KRISTAL = vorm([[kegel(0.45, 1.1, 5).translate(0, 0.9, 0), 0xf9b3d5], [k
 const M_STOF = vorm([[doos(0.6, 0.45, 0.6), 0xb8935f], [doos(0.66, 0.1, 0.66, 0, 0.45, 0), 0x8a6f4d]]);
 const M_KRAT = vorm([[doos(1.3, 1.2, 1.3), 0xb8935f], [doos(1.4, 0.16, 1.4, 0, 0.3, 0), 0x6b4a32], [doos(1.4, 0.16, 1.4, 0, 0.85, 0), 0x6b4a32]]);
 const M_KOOI = vorm([[doos(2.4, 0.25, 2.4), 0x4a4f7a], [doos(2.4, 0.25, 2.4, 0, 2.9, 0), 0x4a4f7a], ...[-1, -0.33, 0.33, 1].flatMap(a => [[cil(0.07, 0.07, 2.7, 5, a, 0.25, 1.1), 0x8d93a6], [cil(0.07, 0.07, 2.7, 5, a, 0.25, -1.1), 0x8d93a6], [cil(0.07, 0.07, 2.7, 5, 1.1, 0.25, a), 0x8d93a6], [cil(0.07, 0.07, 2.7, 5, -1.1, 0.25, a), 0x8d93a6]])]);
+const M_HART = vorm([[bol(0.3, 0, -0.2, 0.75, 0), K.KORAAL], [bol(0.3, 0, 0.2, 0.75, 0), K.KORAAL], [kegel(0.42, 0.6, 4).rotateX(Math.PI).translate(0, 0.35, 0), K.KORAAL]]);
 const M_ZAAG = vorm([[cil(1.3, 1.3, 0.12, 12), 0xc9d2e3], [cil(0.3, 0.3, 0.2, 8), 0x4a4f7a], ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => [kegel(0.22, 0.5, 3).rotateZ(-Math.PI / 2).translate(1.45, 0, 0).rotateY(i * TAU / 8), 0xc9d2e3])]);
 
 function maakContext(m) {
@@ -286,6 +288,12 @@ export function startExpeditie(m) {
   bouwLos(); zetVanger(null);
   const eerste = E.kamers[0];
   kerkers.expeditie = { naam: m.naam, lucht: c.kl.lucht, kaart: [], gebied: { minX: minX - 20, maxX: maxX + 20, minZ: minZ - 20, maxZ: maxZ + 20 }, y: OY, start: [eerste.cx(1), eerste.cz(3)], deuren: [], poorten: [], zone: m.wereld, lvl: m.lvl, baas: 'geen' };
+  // het kaartje: elke kamer als vlak, met een kleur per soort. Waar je al was is licht, wat nog komt donker
+  kerkers.expeditie.tekenKaart = (g, sp_, sch) => { const KL = { start: '#fffefb', gevecht: '#ff5757', platform: '#38c789', rust: '#fff069', schat: '#f9b3d5', eind: '#0061e0' };
+    for (const k of E.kamers) { g.globalAlpha = k.actief ? 1 : 0.35; g.fillStyle = KL[k.soort] || '#fffefb'; const x = (k.ox + TG - sp_.pos.x) * sch, z = (k.oz + TG - sp_.pos.z) * sch, w = (k.w - 2) * TG * sch, h = (k.h - 2) * TG * sch; g.fillRect(x, z, w, h);
+      if (k.nr === E.kamerNu) { g.globalAlpha = 1; g.lineWidth = 3; g.strokeStyle = '#fffefb'; g.strokeRect(x, z, w, h); }
+      g.globalAlpha = k.actief ? 1 : 0.35; g.fillStyle = '#fffefb'; if (k.def.rOut >= 0) g.fillRect((k.ox + (k.w - 1) * TG - sp_.pos.x) * sch, (k.cz(k.def.rOut) - 1.6 - sp_.pos.z) * sch, 2 * TG * sch, 3.2 * sch); }
+    g.globalAlpha = 1; };
   G.kerker = 'expeditie'; G.vastDoel = null; G.baas = null; wisGevaren(); wisProjectielen(); wisVijanden();
   zetSpeler(eerste.cx(3), eerste.cz(3), OY); G.botto.pos.set(eerste.cx(3) - 1.5, OY, eerste.cz(3) + 1.5); G.cam.yaw = Math.PI / 2; G.cam.pitch = 0.3; sp.paard = false; sp.hp = sp.stats.maxLeven;
   if (G.botto.neer) { G.botto.neer = false; G.botto.hp = G.botto.maxHp; }
@@ -300,6 +308,8 @@ function roep(k, soort, x, z, o = {}) {
   const v = maakVijand(soort, x, z, E.m.lvl + (o.baasLvl || 0) + (k.nr > E.kamers.length / 2 ? 1 : 0), { y: (o.y ?? k.y) + 1, kerkerVan: 'expeditie', kamer: k.nr, ...o, hpF: (o.hpF || 1) * (E.c.eigen('taai') ? 1.4 : 1) });
   v.staat = 'jaag'; v.t = 0; k.vijanden.push(v); stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), 10, [0x9a6bff, K.CREAM], 3, 4); return v;
 }
+// een kring op de grond waar zo een vijand verschijnt
+function meld(x, z, y) { ring(v3(x, y, z), 1.6, 0x9a6bff, 0.9, 0.12); stoot(v3(x, y + 0.3, z), 6, [0x9a6bff, K.CREAM], 2, 3, 0.7); }
 function klaarDoel() {
   if (E.klaar) return; E.klaar = true; if (E.uitgang) E.uitgang.mesh.visible = true;
   sfx('questKlaar'); stuur('banier', 'DOEL GEHAALD', 'Neem het portaal terug naar Bottopia', 4); stuur('missieTel');
@@ -314,11 +324,17 @@ export function doelTekst() {
   if (m.doel === 'red') return met('Bevrijd de gevangene');
   return met('Versla ' + VIJAND[WERELDEN[m.wereld].baas].naam);
 }
-op('spelerPijn', () => { if (E && E.kamers[E.kamerNu]) E.kamers[E.kamerNu].pijn = true; });
+op('spelerPijn', () => { if (E && E.kamers[E.kamerNu]) E.kamers[E.kamerNu].pijn = true; if (S.run) { if (S.run.reeks >= 5) stuur('melding', 'Reeks van ' + S.run.reeks + ' voorbij'); S.run.reeks = 0; } });
 op('gedood', (soort, v) => {
   if (!E || v.kerkerVan !== 'expeditie') return;
-  const m = E.m, W = WERELDEN[m.wereld];
-  if (!v.hulpje && Math.random() < (v.def.baas || v.def.elite ? 1 : 0.4)) geefStof(Math.random() < 0.3 ? (Math.random() < 0.5 ? 'steen' : 'hout') : W.stof, v.def.baas ? 10 + m.gevaar * 3 : v.def.elite ? 4 : 1 + (Math.random() < 0.3 ? 1 : 0), { x: v.pos.x, y: v.pos.y, z: v.pos.z });
+  const m = E.m, W = WERELDEN[m.wereld], run = S.run;
+  // de stijlmeter: elke vijand zonder zelf geraakt te worden telt op. Hoe langer de reeks, hoe meer buit
+  if (!v.hulpje && !v.def.pop) { run.reeks = (run.reeks || 0) + 1; run.besteReeks = Math.max(run.besteReeks || 0, run.reeks); if (run.reeks % 5 === 0) { getal(v3(G.speler.pos.x, G.speler.pos.y + 2.6, G.speler.pos.z), 'REEKS ' + run.reeks + '!', 'krit'); sfx('kopschot', { vol: 0.4, toon: Math.min(12, run.reeks / 2) }); } }
+  const reeksF = 1 + Math.min(1, (run.reeks || 0) * 0.05);
+  // af en toe een hartje: weinig, maar net genoeg om een krap gevecht spannend te houden
+  if (!v.hulpje && Math.random() < (v.kampioen || v.def.elite ? 1 : 0.06)) E.rapers.push({ wat: 'hart', x: v.pos.x, z: v.pos.z, y: v.pos.y - (v.def.vlieg || 0) + 0.1, mesh: zetMesh(M_HART, v.pos.x, v.pos.y + 0.2, v.pos.z) });
+  if (v.kampioen && !v.eind) { geefStof('onderdeel', 1, { x: v.pos.x, y: v.pos.y, z: v.pos.z }); const g_ = Math.round(m.lvl * 14 * reeksF); S.goud += g_; run.goud += g_; getal(v3(v.pos.x, v.pos.y + 2, v.pos.z), '+' + g_ + ' goud', 'genees'); }
+  if (!v.hulpje && Math.random() / reeksF < (v.def.baas || v.def.elite ? 1 : 0.4)) geefStof(Math.random() < 0.3 ? (Math.random() < 0.5 ? 'steen' : 'hout') : W.stof, v.def.baas ? 10 + m.gevaar * 3 : v.def.elite ? 4 : 1 + (Math.random() < 0.3 ? 1 : 0), { x: v.pos.x, y: v.pos.y, z: v.pos.z });
   if (m.doel === 'jacht' && soort === m.soort && !v.kampioen && !v.hulpje) { E.jacht = Math.min(m.n, E.jacht + 1); stuur('missieTel'); }
   const eindK = E.kamers[E.kamers.length - 1], eindDood = () => !eindK.vijanden.some(w => w.eind && !w.dood && !w.weg);
   if (v.eind && eindDood()) {
@@ -336,11 +352,19 @@ werkers.push(dt => {
   // in welke kamer sta je? Een nieuwe kamer wordt wakker: vijanden verschijnen, de deuren gaan dicht tot ze verslagen zijn
   const nr = E.kamers.findIndex(k => sp.pos.x > k.ox + TG * 0.9 && sp.pos.x < k.ox + (k.w - 0.9) * TG);
   if (nr >= 0 && nr !== E.kamerNu) { E.kamerNu = nr; const k = E.kamers[nr];
-    if (!k.actief) { k.actief = true; for (const [soort, x, z, o] of k.wacht) roep(k, soort, x, z, o); k.wacht.length = 0;
-      if (k.def.slot && k.vijanden.length) { for (const b of k.deuren) b.zet(true); sfx('deur', { toon: -4 }); stuur('melding', k.soort === 'eind' ? 'Geen weg terug' : 'De deuren vallen dicht'); }
+    if (!k.actief) { k.actief = true; k.komt = [];
+      // de helft komt meteen (na een korte waarschuwing op de grond), de rest als de eerste groep is uitgedund. Bazen en schutters op een verhoging staan er direct
+      const lijst = k.wacht.splice(0), nu = lijst.filter(w => w[3].eind || w[3].y !== undefined || VIJAND[w[0]].baas), rest = lijst.filter(w => !nu.includes(w)), eerst = Math.ceil(rest.length * (rest.length > 3 ? 0.55 : 1));
+      for (const w of nu) roep(k, ...w);
+      rest.forEach((w, i) => { const laat = i >= eerst; k.komt.push({ w, t: laat ? -1 : G.tijd + 0.9 + i * 0.12, laat }); if (!laat) meld(w[1], w[2], k.y); });
+      if (k.def.slot && (k.vijanden.length || k.komt.length)) { for (const b of k.deuren) b.zet(true); sfx('deur', { toon: -4 }); stuur('melding', k.soort === 'eind' ? 'Geen weg terug' : 'De deuren vallen dicht'); }
       if (k.soort === 'eind') { const b = k.vijanden.find(v => v.def.baas); if (b) { G.baas = b; sfx('baasBrul'); } }
       stuur('kamer', k); } }
-  for (const k of E.kamers) if (k.actief && !k.schoon && !k.vijanden.some(v => !v.dood && !v.weg) && !(k.soort === 'eind' && E.m.doel === 'zegel' && E.zegels < 3)) {
+  for (const k of E.kamers) if (k.actief && k.komt && k.komt.length) { const levend = k.vijanden.filter(v => !v.dood && !v.weg && !v.eind).length;
+    for (let i = k.komt.length - 1; i >= 0; i--) { const o = k.komt[i];
+      if (o.laat && levend <= 2) { o.laat = false; o.t = t + 1.0 + Math.random() * 0.4; meld(o.w[1], o.w[2], k.y); if (!k.golfGemeld) { k.golfGemeld = true; stuur('melding', 'Er komen er nog meer'); sfx('waarschuw', { vol: 0.5 }); } }
+      else if (!o.laat && t >= o.t) { roep(k, ...o.w); k.komt.splice(i, 1); } } }
+  for (const k of E.kamers) if (k.actief && !k.schoon && !(k.komt && k.komt.length) && !k.vijanden.some(v => !v.dood && !v.weg) && !(k.soort === 'eind' && E.m.doel === 'zegel' && E.zegels < 3)) {
     k.schoon = true; stuur('kamerSchoon', k); for (const b of k.deuren) { b.zet(false); stoot(v3(b.mesh.position.x, b.mesh.position.y + 2, b.mesh.position.z), 12, K.CREAM, 4, 4); } if (k.deuren.length) { sfx('deur'); stuur('melding', 'De weg is vrij'); }
     if (k.soort === 'gevecht' && !E.c.eigen('kaal') && E.kamers.filter(x => x.soort === 'gevecht' && x.schoon).length % 2 === 0) setTimeout(() => { if (E && !G.speler.dood) stuur('zegenKeuze'); }, 900);
     if (k.soort === 'eind' && E.m.doel === 'kristal' && E.kristal >= E.m.n) klaarDoel();
@@ -359,7 +383,8 @@ werkers.push(dt => {
   for (let i = E.rapers.length - 1; i >= 0; i--) { const r = E.rapers[i]; r.mesh.rotation.y = t * 2; r.mesh.position.y = r.y + 0.15 + Math.sin(t * 3 + i) * 0.12;
     if (Math.abs(sp.pos.x - r.x) < 1.5 && Math.abs(sp.pos.z - r.z) < 1.5 && Math.abs(sp.pos.y - r.y) < 2.2) {
       scene.remove(r.mesh); E.rapers.splice(i, 1); stoot(v3(r.x, r.y + 0.8, r.z), 14, [K.ZON, K.CREAM, K.BUBBLEGUM], 4, 5);
-      if (r.wat === 'kristal') { E.kristal++; sfx('ontgrendel'); getal(sp.pos, `kristal ${E.kristal}/${E.m.n}`, 'krit'); stuur('missieTel'); const ek = E.kamers[E.kamers.length - 1]; if (E.kristal >= E.m.n && ek.schoon && ek.actief) klaarDoel(); }
+      if (r.wat === 'hart') { genees(sp.stats.maxLeven * 0.06); sfx('genees', { vol: 0.5, toon: 5 }); }
+      else if (r.wat === 'kristal') { E.kristal++; sfx('ontgrendel'); getal(sp.pos, `kristal ${E.kristal}/${E.m.n}`, 'krit'); stuur('missieTel'); const ek = E.kamers[E.kamers.length - 1]; if (E.kristal >= E.m.n && ek.schoon && ek.actief) klaarDoel(); }
       else if (r.wat === 'goud') { const g = Math.round(E.m.lvl * rnd(6, 12) * (1 + 0.4 * Z('goud') + (sp.stats.effecten.r_klaver ? 0.25 : 0) + (sp.stats.effecten.r_koning ? 0.5 : 0))); S.goud += g; S.run.goud += g; sfx('munt'); getal(sp.pos, '+' + g + ' goud', 'genees'); }
       else if (r.wat === 'geheugen') stuur('geheugenkaart');
       else if (r.wat === 'onderdeel') { sfx('munt', { toon: 5 }); geefStof('onderdeel', 1); }
@@ -369,7 +394,7 @@ werkers.push(dt => {
 // ------------------------------------------------------------------ afloop
 // soort: 'klaar' (missie gehaald), 'terug' (zelf weggegaan: je houdt alles), 'neer' (de helft van wat je vond ben je kwijt)
 export function eindeExpeditie(soort) {
-  if (!E) return; const m = E.m, run = S.run, W = WERELDEN[m.wereld], uit = { soort, m, wens: run.wens, buit: { ...run.buit }, goud: run.goud, kwijt: {}, vrij: null, minuten: Math.max(1, Math.round((S.speeltijd - run.begon) / 60)) };
+  if (!E) return; const m = E.m, run = S.run, W = WERELDEN[m.wereld], uit = { soort, m, wens: run.wens, reeks: run.besteReeks || 0, buit: { ...run.buit }, goud: run.goud, kwijt: {}, vrij: null, minuten: Math.max(1, Math.round((S.speeltijd - run.begon) / 60)) };
   if (soort === 'neer') for (const [n, a] of Object.entries(run.buit)) { const weg = Math.ceil(a / 2); S.voorraad[n] = Math.max(0, (S.voorraad[n] || 0) - weg); uit.kwijt[n] = weg; uit.buit[n] = a - weg; }
   if (soort === 'klaar') {
     { const g = Math.round(m.goud * (1 + 0.05 * geb('stadhuis') + 0.1 * T('a_goud') + (G.speler.stats.effecten.goudF || 0))); S.goud += g; uit.goud += g; } S.run = null; krijgStof(W.stof, m.stof); uit.buit[W.stof] = (uit.buit[W.stof] || 0) + m.stof; S.run = run;

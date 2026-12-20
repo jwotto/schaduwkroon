@@ -413,7 +413,7 @@ export function werkHud(dt, prompt) {
     $('bottoBalk').style.width = klem(b.hp / b.maxHp, 0, 1) * 100 + '%'; $('bottoStand').textContent = b.neer ? 'neer' : !S.bottoVolg ? 'wacht' : { gewoon: 'gewoon', vecht: 'vechten', genees: 'genezen' }[S.bottoStand];
     const n = S.run ? S.run.drank : ['drank1', 'drank2', 'drank3'].reduce((a, d) => a + telSpul(d), 0); for (const id of ['drankN', 'drankN2']) if ($(id)) $(id).textContent = n;
     $('mk_boom')?.classList.toggle('let', S.punten > 0);
-    const bf = []; for (const [k, v] of Object.entries(sp.buffs)) if (v.t > 0) bf.push(`<span>${{ schade: 'schade', taai: 'steenhuid', snel: 'snel', woede: 'woede', laatste: 'verzet' }[k] || k} ${Math.ceil(v.t)}</span>`); if (sp.paard) bf.push('<span>te paard</span>'); if (sp.vast > 0) bf.push('<span style="background:var(--koraal)">vast</span>'); if (sp.gifT > 0) bf.push('<span style="background:#6fd13f">gif</span>'); $('buffs').innerHTML = bf.join('');
+    const bf = []; if (S.run && S.run.reeks >= 3) bf.push(`<span style="background:var(--zon);color:var(--ink)">reeks ${S.run.reeks} · +${Math.min(100, S.run.reeks * 5)}% buit</span>`); for (const [k, v] of Object.entries(sp.buffs)) if (v.t > 0) bf.push(`<span>${{ schade: 'schade', taai: 'steenhuid', snel: 'snel', woede: 'woede', laatste: 'verzet' }[k] || k} ${Math.ceil(v.t)}</span>`); if (sp.paard) bf.push('<span>te paard</span>'); if (sp.vast > 0) bf.push('<span style="background:var(--koraal)">vast</span>'); if (sp.gifT > 0) bf.push('<span style="background:#6fd13f">gif</span>'); $('buffs').innerHTML = bf.join('');
     $('zone').textContent = G.kerker ? (kerkers[G.kerker].doelTekst ? kerkers[G.kerker].doelTekst() : kerkers[G.kerker].naam) : S.v >= 2 ? 'Bottopia' : ZONES[zoneOp(sp.pos.x, sp.pos.z)].naam;
   }
   // kruisje
@@ -455,7 +455,8 @@ function tekenMini() {
   const cv = $('mini'), g = mini ||= cv.getContext('2d'), n = 264, sp = G.speler, sch = 1.5, yaw = G.cam.yaw;   // 1,5 pixel per meter
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = G.kerker ? '#120a1c' : '#0061e0'; g.fillRect(0, 0, n, n);
   g.translate(n / 2, n / 2); g.rotate(yaw + Math.PI);   // vooruit is omhoog
-  if (G.kerker) { const k = kerkers[G.kerker], geb = k.gebied, ox = geb.minX + 20, oz = geb.minZ + 20; g.fillStyle = '#6d6788';
+  if (G.kerker && kerkers[G.kerker].tekenKaart) kerkers[G.kerker].tekenKaart(g, sp, sch);
+  else if (G.kerker) { const k = kerkers[G.kerker], geb = k.gebied, ox = geb.minX + 20, oz = geb.minZ + 20; g.fillStyle = '#6d6788';
     k.kaart.forEach((rij, j) => { for (let i = 0; i < rij.length; i++) if (rij[i] !== '#' && rij[i] !== ' ') g.fillRect((ox + i * 4 - sp.pos.x) * sch, (oz + j * 4 - sp.pos.z) * sch, 4 * sch + 0.5, 4 * sch + 0.5); }); }
   else { const pps = 360 / (2 * WERELD), maat = 360 * sch / pps; g.imageSmoothingEnabled = false; g.save(); g.drawImage(kaartBeeld, -(sp.pos.x + WERELD) * sch, -(sp.pos.z + WERELD) * sch, maat, maat); g.restore(); }
   const stip = (x, z, kl, r = 5, rand = true) => { const px = (x - sp.pos.x) * sch, pz = (z - sp.pos.z) * sch; if (Math.hypot(px, pz) > n / 2 + 8) return false; g.beginPath(); g.arc(px, pz, r, 0, TAU); g.fillStyle = kl; g.fill(); if (rand) { g.lineWidth = 2; g.strokeStyle = HEX.INK; g.stroke(); } return true; };
