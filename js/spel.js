@@ -248,7 +248,7 @@ export function schadeVijand(v, basis, o = {}) {
     if (o.kop) { krit = true; d *= 1 + 0.2 * T('j_kop'); }
     if (krit) d *= st.effecten.krit ? 1.95 : 1.75;
     if (v.bevroren > 0) d *= 1.25 + 0.15 * T('m_breek');
-    if (v.merk > 0) d *= 1.2;
+    if (v.merk > 0) d *= 1.2; if (v.ant) d *= 1 + 0.03 * v.ant; d *= 1 + 0.02 * ((S.botto?.band?.lvl || 1) - 1);
     d *= 1 + 0.03 * boekRang(v.soort);
     if (o.geladen && T('j_executie') && v.hp < v.maxHp * 0.25 || S.klasse === 'krijger' && T('k_executie') && v.hp < v.maxHp * 0.25) d *= v.def.baas ? 1.4 : 2;
   }
@@ -581,13 +581,14 @@ function werkSpeler(dt) {
       if (sp.opGrond || sp.kojoot > 0) {
         if ((sp.buk || sp.glijT > 0) && loopt && !botst(sp.pos.x, sp.pos.z, sp.pos.y, 0.4, 1.8)) { const d = sp.glijT > 0 ? sp.glijRicht : [wx / lw, wz / lw]; sprong(SPRONG * 0.8, 9, 'sprong', -3); vaart(d[0] * (9.5 + 1.5 * T('a_glij')), d[1] * (9.5 + 1.5 * T('a_glij')), 0.8); sp.lang = true; sp.rolRicht = d; sp.glijT = 0; sp.buk = false; stoot(sp.pos, 6, K.CREAM, 3, 1, 0.7); }   // lange sprong: laag en ver
         else if (G.tijd < sp.stampLand) { sprong(SPRONG * 1.27, 1, 'dubbelsprong', 4); stoot(sp.pos, 8, K.ZON, 3, 2, 0.8); }   // meteen na een grondstamp: extra hoog
+        else if ((S.botto?.band?.lvl || 1) >= 3 && G.botto && !G.botto.neer && G.botto.pos.distanceTo(sp.pos) < 2.2) { sprong(SPRONG * 1.38, 1, 'dubbelsprong', 6); G.botto.wijs = 0.6; stoot(G.botto.pos, 8, K.ZON, 3, 4, 0.8); }   // Botto gooit je omhoog
         else if (!botst(sp.pos.x, sp.pos.z, sp.pos.y, 0.4, 1.8) || !sp.buk) sprong(SPRONG * (1 + 0.04 * T('a_sprong')), 1, 'sprong');
       }
       else if (sp.muurT > 0 && kan('muur') && sp.muurN && !(sp.muurVorig && sp.muurVorig[0] * sp.muurN[0] + sp.muurVorig[1] * sp.muurN[1] > 0.5)) {   // muursprong: niet twee keer achter elkaar van dezelfde kant
         sprong(SPRONG * 0.98, 1, 'dubbelsprong', -2); vaart(sp.muurN[0] * 11, sp.muurN[1] * 11, 0.36); sp.muurLos = 0.3; sp.saltoT = 0; sp.muurVorig = sp.muurN; sp.muurT = 0; sp.stampt = false; sp.richting = Math.atan2(sp.muurN[0], sp.muurN[1]);
         stoot(tmp.set(sp.pos.x - sp.muurN[0] * 0.4, sp.pos.y + 0.6, sp.pos.z - sp.muurN[1] * 0.4), 7, K.CREAM, 3, 1, 0.8);
       }
-      else if (sp.sprongen < maxSprong && !sp.stampt) { sprong(SPRONG * 0.92, sp.sprongen + 1, 'dubbelsprong'); sp.saltoT = 0.38; stoot(sp.pos, 6, K.CREAM, 3, 0.5, 0.7); }
+      else if (sp.sprongen < maxSprong && !sp.stampt) { sprong(SPRONG * 0.92, sp.sprongen + 1, 'dubbelsprong'); sp.saltoT = 0.38; stuur('salto'); stoot(sp.pos, 6, K.CREAM, 3, 0.5, 0.7); }
     }
     sp.vy -= ZW * dt;
     if (sp.muurT > 0 && sp.vy < -4.2 && kan('muur') && !sp.stampt && (loopt || sp.vaartT > 0)) { sp.vy = -4.2; if (Math.random() < 0.3) stoot(tmp.set(sp.pos.x, sp.pos.y + 0.3, sp.pos.z), 1, K.CREAM, 1, 0.5, 0.5); }   // langs de muur glijden
@@ -688,6 +689,7 @@ function werkCamera(dt) {
   camera.updateMatrixWorld();
 }
 
+export const cameraNu = () => { werkCamera(0); };   // na een sprong naar een andere plek: de camera meteen mee, ook als het spel stilstaat
 export function werkSpel(dt) {
   werkSpeler(dt); werkCamera(dt); werkRichten(); werkProjectielen(dt); werkGevaren(dt); werkDeeltjes(dt);
 }

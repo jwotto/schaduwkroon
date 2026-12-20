@@ -49,7 +49,7 @@ const talentIcoon = id => TALENT_ICOON[id.split('_')[1]] || 'ster';
 let open = null;
 export const schermOpen = () => open;
 export const typt = () => document.activeElement && (document.activeElement.tagName === 'INPUT');
-const TABS = [['instel', 'Pauze', 'tandwiel'], ['tas', 'Tas', 'tas'], ['boom', 'Krachten', 'boom'], ['quests', 'Quests', 'quest'], ['kaart', 'Kaart', 'kaart']];
+const TABS = [['instel', 'Pauze', 'tandwiel'], ['tas', 'Tas', 'tas'], ['boom', 'Krachten', 'boom'], ['quests', 'Botto', 'robot'], ['kaart', 'Kaart', 'kaart']];
 const naarTab = id => ({ instel: () => instelScherm(), tas: () => tasScherm(), boom: () => boomScherm(), quests: () => questScherm(), kaart: () => kaartScherm() })[id]();
 let padPlek = null;   // waar stond de controller het laatst (scherm, vak, hoeveelste)
 const VAKKEN = '#koop, #verkoop, #tasgrid, #aangrid, .boom, .qlijst, .lijst';
@@ -159,6 +159,7 @@ function boomScherm(gekozen) {
 
 // ------------------------------------------------------------------ quests
 function questScherm() {
+  if (S.v >= 2) return stuur('bottoScherm');
   const k = kaartEl(), l = Q.lijst(), af = QUESTS.filter(q => Q.af(q.id)).length;
   k.innerHTML = `<h1>QUESTS</h1><p>${af} van de ${QUESTS.length} gedaan · scherven van de Zonnekroon: ${S.scherven} van 5. Tik op een quest om hem te volgen op je kompas.</p><div class="qlijst"></div>`;
   toon('quests', k); const ql = k.querySelector('.qlijst'), volg = Q.gevolgd();

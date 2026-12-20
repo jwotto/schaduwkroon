@@ -3,7 +3,8 @@ import { THREE, scene, camera, maakPlaatje, schaduwGeo, schaduwMat } from './ren
 import { K, TAU, klem, lerp, rnd, kies, hoekVerschil, naarHoek, stuur, op } from './basis.js';
 import { grond, botstMuur } from './wereld.js';
 import { G, S, T, telSpul, uitTas, instel } from './staat.js';
-import { projectiel, schadeVijand, genees, stoot, getal, v3, ring, flits } from './spel.js';
+import { B, deel, bottoSchade } from './maat.js';
+import { projectiel, schadeVijand, genees, stoot, getal, v3, ring, flits, gevaar } from './spel.js';
 import { tekenBotto } from './poppetjes.js';
 import { sfx } from './geluid.js';
 import { I } from './invoer.js';
@@ -20,7 +21,10 @@ export function maakBotto() {
 const gevechtsDoel = () => {
   const sp = G.speler; let best = null, bd = 26;
   if (G.bottoDoel && !G.bottoDoel.dood && !G.bottoDoel.weg) return G.bottoDoel;
-  if (G.laatsteDoel && !G.laatsteDoel.dood && !G.laatsteDoel.weg && !G.laatsteDoel.def.pop && G.laatsteDoel.pos.distanceTo(sp.pos) < 30) return G.laatsteDoel;
+  const gd = B().gedrag, mijn = G.laatsteDoel && !G.laatsteDoel.dood && !G.laatsteDoel.weg && !G.laatsteDoel.def.pop && G.laatsteDoel.pos.distanceTo(sp.pos) < 30 ? G.laatsteDoel : null;
+  if (gd.houding === 'rustig') return mijn;
+  if (gd.houding !== 'bescherm' && gd.doel === 'mijn' && mijn) return mijn;
+  if (gd.houding !== 'bescherm' && gd.doel !== 'mijn') { let kz = null, sc = -1e9; for (const v of G.vijanden) { if (v.dood || v.weg || v.onder || v.def.pop || v.def.dier || !(v.staat === 'jaag' || v.staat === 'aanval') || v.pos.distanceTo(sp.pos) > 28) continue; const s_ = gd.doel === 'zwak' ? -v.hp : gd.doel === 'sterk' ? v.maxHp : (v.def.afstand ? 1e6 : 0) - v.hp; if (s_ > sc) { sc = s_; kz = v; } } if (kz) return kz; if (mijn) return mijn; }
   for (const v of G.vijanden) if (!v.dood && !v.onder && (v.staat === 'jaag' || v.staat === 'aanval')) { const d = v.pos.distanceTo(sp.pos); if (d < bd) { bd = d; best = v; } }
   return best;
 };
@@ -39,7 +43,7 @@ export function werkBotto(dt) {
   const b = G.botto, sp = G.speler; if (!b) return;
   for (const k in b.cd) b.cd[k] -= dt;
   b.pijnT -= dt; b.dans -= dt; b.praatT -= dt; b.wijs -= dt;
-  b.maxHp = Math.round(sp.stats.maxLeven * 0.6);
+  const BS = B(); b.maxHp = Math.round(sp.stats.maxLeven * 0.6 * (1 + 0.25 * deel('pantser')) * (BS.klasse === 'wachter' ? 2.2 : 1));
   const doel = b.neer ? null : gevechtsDoel(), gevecht = !!doel && !doel.def.pop || sp.gevecht > 0 && !!doel;
   if (b.neer) { b.neerT -= dt; if (b.neerT <= 0 && !gevecht || b.neerT < -20) { bottoOpstaan(); zeg(kies(LIJN.opstaan)); } }
   else {
@@ -83,20 +87,27 @@ export function werkBotto(dt) {
     if (b.tover > 0) {
       b.tover += dt / 0.8;
       if (b.tover >= 0.6 && !b.gedaan) { b.gedaan = true;
-        if (b.toverSoort === 'genees') { genees(sp.stats.maxLeven * 0.22 * (1 + 0.1 * T('b_genees'))); sfx('genees', { vol: 0.6 }); stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 20, [K.ZON, K.CREAM, K.MINT], 2.5, 7); ring(sp.pos, 3.2, K.MINT, 0.5); ring(b.pos, 2.2, K.ZON, 0.4); flits(v3(b.pos.x, b.pos.y + 3.2, b.pos.z), 1.1, K.ZON, 0.25); }
+        if (b.toverSoort === 'genees') { genees(sp.stats.maxLeven * 0.16 * (1 + 0.1 * T('b_genees'))); sfx('genees', { vol: 0.6 }); stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 20, [K.ZON, K.CREAM, K.MINT], 2.5, 7); ring(sp.pos, 3.2, K.MINT, 0.5); ring(b.pos, 2.2, K.ZON, 0.4); flits(v3(b.pos.x, b.pos.y + 3.2, b.pos.z), 1.1, K.ZON, 0.25); }
         else { sp.schild = Math.round(sp.stats.maxLeven * 0.22 * (1 + 0.25 * T('b_schild'))); sfx('schild', { vol: 0.6 }); stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 20, [K.BLAUW, K.CREAM], 3, 3); ring(sp.pos, 2.6, K.BLAUW, 0.5); flits(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 2.2, 0x7ab4ff, 0.3); getal(sp.pos, 'schild', 'genees'); } }
       if (b.tover >= 1) { b.tover = 0; b.gedaan = false; }
     } else if (!sp.dood) {
       const f = sp.hp / sp.stats.maxLeven, grens = S.bottoStand === 'genees' ? 0.8 : S.bottoStand === 'vecht' ? 0.42 : 0.64;
-      const priester = S.bottoKlasse === 'priester';   // Botto begint als hulpje: genezen en beschermen kan hij pas als je hem later priester maakt
+      const priester = BS.klasse === 'priester', krachtMag = BS.gedrag.kracht === 'altijd' || BS.gedrag.kracht === 'baas' && (G.baas || G.vijanden.filter(v => !v.dood && (v.staat === 'jaag' || v.staat === 'aanval')).length >= 3);   // Botto begint als hulpje: genezen en beschermen kan hij pas als je hem later priester maakt
       if (priester && f < 0.36 && b.cd.schild <= 0 && sp.gevecht > 0) { bottoSchild(); zegSoms(LIJN.schild, 0.5); }
       else if (priester && f < grens && b.cd.genees <= 0) { bottoGenees(); zegSoms(LIJN.genees, 0.25); }
       else if (doel && b.cd.schot <= 0 && doel.pos.distanceTo(b.pos) < 30) {
-        b.cd.schot = S.bottoStand === 'vecht' ? 1.2 : 1.8;
-        const dmg = sp.stats.aanval * 0.3 * (1 + 0.15 * T('b_schade')) * (S.bottoStand === 'vecht' ? 1.3 : S.bottoStand === 'genees' ? 0.6 : 1);
-        projectiel({ pos: v3(b.pos.x, b.pos.y + 1.9, b.pos.z), richting: v3(0, 1, 0), snel: 34, van: 'botto', soort: 'licht', r: 0.3, doel, bereik: 60, spoor: K.ZON, raak: (p, v) => schadeVijand(v, dmg, { vast: true, botto: true }) });
+        b.cd.schot = (BS.gedrag.houding === 'aanval' ? 1.25 : 1.75) / (1 + 0.08 * deel('armen'));
+        const dmg = sp.stats.aanval * 0.3 * (1 + 0.15 * T('b_schade')) * bottoSchade(); b.schoten = (b.schoten || 0) + 1; const knal = BS.klasse === 'kanonnier' && b.schoten % 4 === 0;
+        doel.ant = deel('antenne');
+        projectiel({ pos: v3(b.pos.x, b.pos.y + 1.9, b.pos.z), richting: v3(0, 1, 0), snel: 34, van: 'botto', soort: knal ? 'vuur' : 'licht', r: knal ? 0.5 : 0.3, doel, bereik: 60, spoor: knal ? 0xff9a3c : K.ZON, raak: (p, v) => { schadeVijand(v, dmg, { vast: true, botto: true });
+          if (knal) { stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), 24, [0xff9a3c, K.ZON], 8, 6, 1.2); ring(v.pos, 4, 0xff9a3c, 0.4); sfx('explosie', { vol: 0.35 }); for (const w of G.vijanden) if (w !== v && !w.dood && !w.weg && w.pos.distanceTo(v.pos) < 4) schadeVijand(w, dmg * 0.8, { vast: true, botto: true }); } } });
         sfx('tover', { vol: 0.25, toon: 9 });
       }
+      // wachter: roept de vijanden bij jou in de buurt naar zich toe
+      if (BS.klasse === 'wachter' && gevecht && krachtMag && !(b.cd.lok > 0)) { b.cd.lok = 9; let n = 0; for (const v of G.vijanden) if (!v.dood && !v.weg && !v.def.baas && (v.staat === 'jaag' || v.staat === 'aanval') && v.pos.distanceTo(sp.pos) < 13 && n < 4) { v.doelBotto = true; n++; } if (n) { ring(b.pos, 5, K.BLAUW, 0.5); sfx('baasBrul', { toon: 12, vol: 0.3 }); getal(b.pos, 'hé, hierzo!', 'botto'); } }
+      // knutselaar: gooit een bom op zijn doelwit
+      if (BS.klasse === 'knutselaar' && doel && krachtMag && !(b.cd.bom > 0) && doel.pos.distanceTo(b.pos) < 26) { b.cd.bom = 11; const bx = doel.pos.x, bz = doel.pos.z, bdmg = sp.stats.aanval * 1.1 * bottoSchade();
+        gevaar({ van: 'botto', vorm: 'cirkel', x: bx, z: bz, y: doel.pos.y, r: 3.4, wind: 0.8, raak: g => { stoot(v3(g.x, doel.pos.y + 0.6, g.z), 30, [0xff9a3c, K.ZON, K.CREAM], 9, 8, 1.3); sfx('explosie', { vol: 0.5 }); stuur('schud', 0.2); for (const w of G.vijanden) if (!w.dood && !w.weg && Math.hypot(w.pos.x - g.x, w.pos.z - g.z) < 3.6) schadeVijand(w, bdmg, { vast: true, botto: true }); } }); getal(b.pos, 'bom!', 'botto'); }
       if (doel && T('b_merk') && b.cd.merk <= 0 && !(doel.merk > 0)) { b.cd.merk = 10; doel.merk = 6; }
       if (gevecht && T('b_schil') && b.cd.flits <= 0) { let w = null; for (const v of G.vijanden) if (!v.dood && !v.def.baas && (v.staat === 'jaag' || v.staat === 'aanval') && v.pos.distanceTo(sp.pos) < 9 && !(v.verdoofd > 0)) { w = v; break; } if (w) { b.cd.flits = 12; w.verdoofd = 2; stoot(v3(w.pos.x, w.pos.y + 1.5, w.pos.z), 14, [K.CREAM, K.ZON], 5, 4); sfx('bliksem', { vol: 0.3, toon: 8 }); getal(w.pos, 'verblind', 'botto'); } }
     }
@@ -212,7 +223,7 @@ export function doe(actie) {
   const b = G.botto, sp = G.speler; if (!b) return;
   if (actie === 'volg') { S.bottoVolg = true; b.blijfPos = null; }
   else if (actie === 'blijf') { S.bottoVolg = false; b.blijfPos = b.pos.clone(); }
-  else if (S.bottoKlasse !== 'priester' && (actie === 'genees' || actie === 'schild')) zeg('Genezen? Dat kan ik nog niet. Ik ben maar een hulpje. Voorlopig.');
+  else if (B().klasse !== 'priester' && (actie === 'genees' || actie === 'schild')) zeg('Genezen? Dat kan ik nog niet. Ik ben maar een hulpje. Voorlopig.');
   else if (actie === 'genees') { if (!bottoGenees(b.cd.genees < 3)) getal(b.pos, 'nog even...', 'mis'); }
   else if (actie === 'schild') { if (!bottoSchild()) getal(b.pos, 'nog even...', 'mis'); }
   else if (actie === 'geneesstand') S.bottoStand = 'genees'; else if (actie === 'vechtstand') S.bottoStand = 'vecht';

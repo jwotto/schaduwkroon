@@ -109,6 +109,7 @@ export function richtBouwIn() {
   zetAkkers(); zetAders();
   const [sx, sz] = GEBOUWEN.steiger[2];
   ding({ id: 'vissen', x: sx + 3, z: sz, r: 4.5, tekst: () => geb('steiger') ? 'Ga vissen' : 'Hier kun je vissen als de steiger er staat (bouwen bij Jaimy)', als: () => !G.kerker, doe: () => geb('steiger') ? stuur('visScherm') : stuur('melding', 'Vraag Jaimy om een vissteiger') });
+  ding({ id: 'werkbank', x: GEBOUWEN.werkplaats[2][0] + 2.4, z: GEBOUWEN.werkplaats[2][1] + 0.5, r: 2.6, tekst: 'Werkplaats: sleutel aan Botto', als: () => !G.kerker, doe: () => stuur('bottoScherm') });
   ding({ id: 'bed', x: GEBOUWEN.huis[2][0] + 2.2, z: GEBOUWEN.huis[2][1] + 1, r: 2.4, tekst: 'Jouw huis: bewaren en je voorraad bekijken', als: () => !G.kerker && geb('huis') >= 1, doe: () => { bewaar(); sfx('genees', { vol: 0.5 }); stuur('stadScherm'); } });
 }
 // na elke expeditie: akkers groeien, aders zitten weer vol

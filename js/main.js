@@ -89,7 +89,7 @@ function gebruik() { if (!promptDoel) return; if (promptDoel.def) praatMet(promp
 // ------------------------------------------------------------------ neergaan en opstaan
 op('spelerNeer', () => {
   const sp = G.speler, b = G.botto; if (sp.dood) return; sp.dood = true; sp.kanaal = null; sp.span = 0; sfx('spelerDood');
-  if (S.bottoKlasse === 'priester' && T('b_opwek') && !(b.cd.opwek > 0) && !b.neer) { b.cd.opwek = 180; b.tover = 0.001; b.toverSoort = 'niets'; zeg('Nee nee nee. Opstaan jij!'); setTimeout(() => { sp.dood = false; sp.hp = sp.stats.maxLeven * 0.45; sp.onkwetsbaar = 2; stoot(sp.pos, 30, [K.ZON, K.CREAM], 6, 8); sfx('genees'); }, 1300); return; }
+  if (S.botto?.klasse === 'priester' && T('b_opwek') && !(b.cd.opwek > 0) && !b.neer) { b.cd.opwek = 180; b.tover = 0.001; b.toverSoort = 'niets'; zeg('Nee nee nee. Opstaan jij!'); setTimeout(() => { sp.dood = false; sp.hp = sp.stats.maxLeven * 0.45; sp.onkwetsbaar = 2; stoot(sp.pos, 30, [K.ZON, K.CREAM], 6, 8); sfx('genees'); }, 1300); return; }
   setTimeout(() => zeg(kies(bottoLijnen.dood)), 600);
   if (S.run) { setTimeout(() => { laatLos(); eindeExpeditie('neer'); }, 1900); return; }
   setTimeout(() => { laatLos(); stuur('spelerNeerScherm', G.kerker ? 'Je wordt wakker bij de ingang van de kerker.' : 'Je wordt wakker bij het laatste kampvuur waar je hebt gerust.', opstaan); }, 1700);

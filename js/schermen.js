@@ -7,6 +7,7 @@ import { MOVES, kanBetalen, betaal, BEWONERS, aantalBewoners } from './stad.js';
 import { GEBOUWEN, MAX_GEBOUW, magBouwen, bouwKost, bouwGrens, bouw, AMBACHT, ambLvl, VOEDSEL, eten, zaai, visVangst, RECEPTEN, kook, versterkKost, versterk } from './stadbouw.js';
 import { geb, krijgStof } from './staat.js';
 import { SLOTS } from './data.js';
+import { B, BOTTO_KLASSEN, DELEN, GEDRAG, GEHEUGEN, bottoGrens, bottoXpNodig, deel, deelKost } from './maat.js';
 import { NPCS } from './quests.js';
 import { I } from './invoer.js';
 import { WERELDEN, STOF, ZEGENS, DOELEN, maakMissies, startExpeditie, eindeExpeditie, expeditie, kiesZegens, neemZegen, rustUit } from './expeditie.js';
@@ -161,4 +162,30 @@ op('marktScherm', () => {
   for (const n of Object.keys(WAARDE)) { const rij = el('div', 'okeus', `<button class="knop twee mini">Verkoop 5 (+${verkoop(n) * 5})</button><b>${STOF[n][0]}</b><span class="ostaal" style="background:${STOF[n][1]}">${stof(n)}</span><button class="knop twee mini">Koop 5 (${koop(n) * 5})</button>`);
     const [v, kp] = rij.querySelectorAll('button'); v.onclick = () => { if (stof(n) < 5) return sfx('fout', { vol: 0.5 }); S.voorraad[n] -= 5; S.goud += verkoop(n) * 5; sfx('munt'); bewaar(); stuur('marktScherm'); };
     kp.onclick = () => { if (S.goud < koop(n) * 5) return sfx('fout', { vol: 0.5 }); S.goud -= koop(n) * 5; S.voorraad[n] = stof(n) + 5; sfx('munt', { toon: -3 }); bewaar(); stuur('marktScherm'); }; lijst.appendChild(rij); }
+});
+
+// ------------------------------------------------------------------ Botto: wie hij is, wat hij doet en wat hij weet
+op('bottoScherm', () => {
+  const b = B(), inStad = !S.run, k = kaartEl('breed'), kl = b.klasse ? BOTTO_KLASSEN[b.klasse] : null, grens = bottoGrens();
+  k.innerHTML = `<h1>BOTTO</h1><div class="rij" style="justify-content:space-between;margin-bottom:0.4rem"><b>${kl ? kl[0] : 'Hulpje'}, level ${b.lvl}${b.lvl >= grens ? ' (hoger kan met een betere werkplaats)' : ` · ${b.xp} / ${bottoXpNodig(b.lvl)}`}</b><b>Jullie band: ${b.band.lvl}</b></div>
+    <p>${kl ? kl[1] : 'Schiet lichtflitsen. Op level 10 kiest hij in Bottopia wat hij wordt.'}${inStad ? '' : ' <i>Onderdelen en zijn klasse regel je thuis in Bottopia.</i>'}</p>
+    <h2>Hoe hij zich gedraagt</h2><div class="okeuzes" id="bGedrag"></div>
+    <h2>Onderdelen</h2><p class="voorraad"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="zegens" id="bDelen"></div>
+    ${b.lvl >= 10 && inStad ? `<h2>${kl ? 'Iets anders worden' : 'Wat wordt Botto?'}</h2><div class="zegens" id="bKlas"></div>` : ''}
+    <h2>Zijn geheugen (${b.geheugen} van ${GEHEUGEN.length})</h2><div class="toetsen">${GEHEUGEN.slice(0, b.geheugen).map((t, i) => `<b>${i + 1}</b><span>${t}</span>`).join('') || '<b></b><span>Nog niets. Geheugenkaarten liggen op lastige plekken in de kerkers.</span>'}</div>
+    <h2>Logboek van Botto</h2><div class="toetsen">${b.log.map(t => `<b>·</b><span>${t}</span>`).join('') || '<b></b><span>Nog leeg. "Dag één: we zijn nog nergens geweest."</span>'}</div>`;
+  toon('quests', k);
+  const gd = k.querySelector('#bGedrag');
+  for (const [sleutel, naam] of [['houding', 'Houding'], ['doel', 'Doelwit'], ['kracht', 'Krachten']]) { const opties = GEDRAG[sleutel], nu = opties.find(o => o[0] === b.gedrag[sleutel]) || opties[0];
+    const rij = el('div', 'okeus', `<button class="knop twee mini" aria-label="${naam} vorige">◀</button><b>${naam}</b><span class="ostaal" title="${nu[2]}">${nu[1]}</span><button class="knop twee mini" aria-label="${naam} volgende">▶</button>`);
+    const [l, r] = rij.querySelectorAll('button'), stap = d => { const i = opties.indexOf(nu); b.gedrag[sleutel] = opties[(i + d + opties.length) % opties.length][0]; sfx('klik', { vol: 0.4 }); bewaar(); stuur('bottoScherm'); setTimeout(() => document.querySelector(`#schermen [aria-label="${naam} ${d < 0 ? 'vorige' : 'volgende'}"]`)?.focus(), 60); };
+    l.onclick = () => stap(-1); r.onclick = () => stap(1); gd.appendChild(rij); }
+  const dl = k.querySelector('#bDelen');
+  for (const [id, d] of Object.entries(DELEN)) { const L = deel(id), vol = L >= 5, kost = vol ? null : deelKost(id), kan = inStad && !vol && kanBetalen(kost);
+    const knop = el('button', 'zegen' + (vol ? ' heb' : ''), `${svg('robot')}<div><b>${d[0]} ${'●'.repeat(L)}${'○'.repeat(5 - L)}</b><span>${d[1]}</span><span class="mloon" style="border:0;padding:0.2rem 0 0">${vol ? 'Beter wordt het niet' : prijs(kost)}</span></div>`);
+    knop.onclick = () => { if (vol) return; if (!inStad) return stuur('melding', 'Dat kan alleen thuis in Bottopia'); if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } b.deel[id] = L + 1; sfx('levelOp', { toon: 5 }); bewaar(); stuur('bottoZegt', ['Oeh, dat kietelt.', 'Ik voel me als nieuw. Bijna.', 'Zit er nu een schroef los of juist vast?'][Math.floor(Math.random() * 3)]); stuur('bottoScherm'); }; dl.appendChild(knop); }
+  const bk = k.querySelector('#bKlas');
+  if (bk) for (const [id, c] of Object.entries(BOTTO_KLASSEN)) { const heb = b.klasse === id, kost = b.klasse ? { goud: 150, onderdeel: 4 } : { goud: 0 };
+    const knop = el('button', 'zegen' + (heb ? ' heb' : ''), `${svg(c[2])}<div><b>${c[0]}${heb ? ' ✓' : ''}</b><span>${c[1]}</span>${b.klasse && !heb ? `<span class="mloon" style="border:0;padding:0.2rem 0 0">Ombouwen: ${prijs(kost)}</span>` : ''}</div>`);
+    knop.onclick = () => { if (heb) return; if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Ombouwen kost onderdelen en goud'); } b.klasse = id; sfx('levelOp'); bewaar(); banier('BOTTO IS NU ' + c[0].toUpperCase(), c[1], 5); sluit(); }; bk.appendChild(knop); }
 });
