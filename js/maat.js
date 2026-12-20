@@ -29,6 +29,21 @@ op('expeditieStart', m => { const id = kies(Object.keys(WENSEN)), w = WENSEN[id]
 function telWens(id, n = 1) { const w = S.run && S.run.wens; if (!w || w.klaar || w.id !== id) return; w.n += n; if (w.n >= w.doel) wensKlaar(); }
 function wensKlaar() { const w = S.run.wens; w.klaar = true; krijgStof('onderdeel', 2); bandXp(12); sfx('questKlaar', { toon: 5 }); stuur('banier', 'BOTTO IS BLIJ', 'Wens vervuld: 2 onderdelen en jullie band groeit.', 4); stuur('bottoZegt', kies(['Ja! Precies zoals ik het wilde.', 'Mijn dag kan niet meer stuk. Mijn antenne wel.', 'Dank je. Dit schrijf ik in mijn logboek.'])); }
 export const wensTekst = () => { const w = S.run && S.run.wens; if (!w) return ''; return w.klaar ? 'Botto: wens vervuld' : 'Botto: ' + WENSEN[w.id][0](w.doel).toLowerCase() + (w.doel > 1 && w.id !== 'snel' ? ` (${w.n}/${w.doel})` : ''); };
+// Botto heeft over elke soort kamer een mening. Niet elke keer, en nooit twee keer hetzelfde achter elkaar
+const KAMERZIN = {
+  arena: ['Ik tel er meer dan ik zou willen.', 'Ze kijken naar jou. Dat vind ik prima.', 'Ik sta daar. Achter jou. Voor het overzicht.', 'Volgens mij zijn ze boos. Zeker weten doe ik het niet.'],
+  eilanden: ['Niet naar beneden kijken. Ik heb gekeken. Niet doen.', 'Ik zweef zo wel even mee. Hoe weet ik ook niet.', 'Wie bouwt er nou een vloer met gaten.'],
+  klim: ['Trappen waren kennelijk nog niet uitgevonden.', 'Jij klimt, ik moedig aan. Eerlijke verdeling.', 'Omhoog. Het is altijd omhoog.'],
+  tunnel: ['Bukken. Ik hoef niet te bukken. Klein zijn heeft voordelen.', 'Die zaag heeft vast een naam. Ik noem hem Gerrit.', 'Dit is geen gang, dit is een gehaktmolen.'],
+  knipper: ['Die platforms kunnen niet kiezen. Herkenbaar.', 'Nu is hij er. Nu niet. Nu wel. Ik word er zenuwachtig van.'],
+  toren: ['Ruik jij dat ook? Dat is de vloer.', 'Lava. Slecht voor mijn lak.', 'Ik zou opschieten. Geen druk. Wel een beetje druk.'],
+  schacht: ['Van muur naar muur. Ik pak de trap. O, die is er niet.', 'Dit kon vroeger makkelijker. Geloof ik.'],
+  rust: ['Een vuurtje. Eindelijk iemand met gevoel voor gastvrijheid.', 'Ik laad even op. Jij ook, zo te zien.', 'Marshmallows hebben we niet. Wel een goblinlaars.'],
+  schat: ['Een kist met stekels eromheen. Die wil niet open, die wil met rust gelaten worden.', 'Glimt het? Dan wil ik het hebben.'],
+  eind: ['Dit voelt als een laatste kamer. Ik herken de sfeer.', 'Wat er ook achter die deur zit, ik sta achter je. Ver achter je.'],
+};
+let vorigeZin = '';
+op('kamer', k => { const l = KAMERZIN[k.type]; if (!l || Math.random() > 0.4) return; const z = l.filter(x => x !== vorigeZin); vorigeZin = kies(z); setTimeout(() => { if (S.run) stuur('bottoZegt', vorigeZin); }, 2600); });
 op('kratOpen', () => telWens('krat')); op('salto', () => telWens('salto')); op('kamerSchoon', k => { if (k.soort === 'gevecht' && !k.pijn) telWens('heel'); });
 op('gedood', (soort, v) => { if (S.run && !v.hulpje && !v.def.pop) bottoXp(xpVijand(v.lvl) * (v.def.baas ? 5 : 0.5)); });
 // ------------------------------------------------------------------ geheugenkaarten: het verhaal van Botto, stukje bij beetje
