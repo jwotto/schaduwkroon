@@ -81,14 +81,15 @@ export function bouwHoogte() {
     stempel(v.p, v.r + 4, (o, d) => { H[o] = lerp(H[o], oever, glad(v.r + 4, v.r, d)); }); stempel(v.p, v.r, (o, d) => { H[o] = lerp(H[o], oever - 1.25, glad(v.r, v.r * 0.55, d)); MASK[o] = 2; }); }
 }
 // ------------------------------------------------------------------ het eiland van Bottopia: alles buiten een paar cirkels wordt zee, en het land kan later groeien
-let H0 = null, eiland = null, zeeFilter = false;
+let H0 = null, M0 = null, eiland = null, zeeFilter = false;
 export const zetZeeFilter = aan => { zeeFilter = aan; };   // tijdens het inrichten: wat in zee zou komen te staan wordt overgeslagen
 export const inZee = (x, z) => !!eiland && x < KERKER_X && hoogte(x, z) < -1;
 export function vormEiland(cirkels) {
-  if (!H0) H0 = H.slice(); eiland = cirkels;
+  if (!H0) { H0 = H.slice(); M0 = MASK.slice(); } eiland = cirkels;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i * CEL - WERELD, z = j * CEL - WERELD, o = idx(i, j); let d = 1e9;
     for (const [cx, cz, r] of cirkels) d = Math.min(d, Math.hypot(x - cx, z - cz) - r);
     d += (ruis(x / 11, z / 11) - 0.5) * 2.5;   // een grillig randje
+    MASK[o] = d >= 0 ? 0 : M0[o];   // de oude wegen lopen niet door onder water
     if (d >= 0) { H[o] = -7; continue; }
     const s = glad(0, 1, Math.min(1, -d / 3.5)); H[o] = lerp(-7, Math.max(2.6, H0[o]), s); }
   for (const [sl, st] of stukken) if (st.klaar) { st.planten = null; bouwStuk(Math.floor(sl / 100), sl % 100); }
