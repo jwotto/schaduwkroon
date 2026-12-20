@@ -57,7 +57,9 @@ export function tekenMens(g, o, p) {
   if (rug) {
     if (o.cape) vul(() => { g.moveTo(romp[0] - 38 * breed, romp[1] - 50); g.quadraticCurveTo(romp[0] - 52 * breed, romp[1] + 30, romp[0] - 46 * breed + kijk * 8, romp[1] + 74 + (loopt ? 7 * Math.sin(f * 2) : adem * 2)); g.lineTo(romp[0] + 46 * breed + kijk * 8, romp[1] + 74 - (loopt ? 7 * Math.sin(f * 2) : adem * 2)); g.quadraticCurveTo(romp[0] + 52 * breed, romp[1] + 30, romp[0] + 38 * breed, romp[1] - 50); g.closePath(); }, o.cape);
     if (o.koker) { g.save(); g.translate(romp[0] + 4, romp[1] - 4); g.rotate(0.5); vul(() => g.roundRect(-10, -52, 20, 78, 6), o.koker); for (let i = 0; i < 3; i++) { g.strokeStyle = HEX.INK; g.lineWidth = 3; g.beginPath(); g.moveTo(-5 + i * 5, -52); g.lineTo(-7 + i * 7, -72); g.stroke(); vul(() => { g.moveTo(-7 + i * 7, -80); g.lineTo(-12 + i * 7, -68); g.lineTo(-2 + i * 7, -68); g.closePath(); }, HEX.KORAAL, 2.5); } g.restore(); }
-    if (o.schild) vul(ovaal(romp[0], romp[1] - 4, 34, 40), o.schild);
+    if (o.schild && p.blok) { vul(ovaal(romp[0] - 50 * breed, romp[1] - 14, 15, 42), o.schild); vul(ovaal(romp[0] - 50 * breed, romp[1] - 14, 6, 20), o.schild2 || HEX.ZON, 3); }
+    else if (o.schild) vul(ovaal(romp[0], romp[1] - 4, 34, 40), o.schild);
+    if (o.wapen === 'boog' && !(p.span > 0 || p.boogKlaar)) { g.save(); g.translate(romp[0] - 30, romp[1] - 6); g.rotate(-0.45); tekenBoog(g, 0, 0, 50, 0, o, lw, false); g.restore(); }   // boog op de rug
     if (o.wapen === 'zwaard' && !(p.zwaai > 0)) { g.save(); g.translate(romp[0], romp[1]); g.rotate(-0.6); vul(() => g.roundRect(-5, -78, 10, 96, 3), o.wapenKleur || '#c9d2e3'); vul(() => g.roundRect(-16, 14, 32, 8, 3), o.wapenKleur2 || HEX.ZON, 3); g.restore(); }
   }
   // schouders en armen
@@ -68,16 +70,26 @@ export function tekenMens(g, o, p) {
   const span = p.span || 0, zwaai = p.zwaai || 0;
   if (o.wapen === 'boog' && (span > 0 || p.boogKlaar)) {
     // boog links (van het figuur gezien ver naar voren gehouden), rechterhand trekt de pees naar het oor
+    if (rug) {   // van achteren: je schiet het beeld in. De boog staat rechtop voor je, smal omdat je er van opzij tegenaan kijkt, en je rechterhand trekt naar je wang
+      const bx = romp[0] - 30, by = romp[1] - 56, trek = span * 30;
+      handen = [[bx, by + 2], [romp[0] + 26 + trek * 0.25, romp[1] - 58 + trek * 0.5]];
+      naTekenen = () => { g.save(); g.translate(bx, by); g.scale(0.42, 1.08); tekenBoog(g, -62 * 0.55 - 10, 0, 62, 0, o, lw, false); g.restore();
+        if (span > 0) { g.strokeStyle = HEX.INK; g.lineWidth = 5; g.beginPath(); g.moveTo(handen[1][0], handen[1][1]); g.lineTo(bx + 2, by - 6 - span * 4); g.stroke(); g.fillStyle = HEX.KORAAL; g.beginPath(); g.arc(bx + 2, by - 8 - span * 4, 6 + (span >= 0.98 ? 3 : 0), 0, TAU); g.fill(); g.lineWidth = 3; g.stroke(); } };
+    } else {
     const bx = romp[0] - 58, by = romp[1] - 44, trek = span * 44;
     handen = [[bx, by], [bx + 14 + trek, by - 2]];
     naTekenen = () => tekenBoog(g, bx - 4, by, 62, trek, o, lw, span > 0);
+    }
   } else if (o.wapen === 'boog' && !rug) {
     naTekenen = () => { g.save(); g.translate(handen[0][0] - 4, handen[0][1] - 10); g.rotate(0.25); tekenBoog(g, 0, 0, 46, 0, o, lw, false); g.restore(); };
   } else if (o.wapen === 'zwaard' && (zwaai > 0 || !rug)) {
     const a = zwaai > 0 ? -2.3 + zwaai * 3.4 : -0.5;   // zwaai van rechtsboven naar linksonder
     const hx = sch[1][0] + 26 * Math.cos(a * 0.6 - 0.3) + (zwaai > 0 ? 10 : 6), hy = sch[1][1] + 30 + 34 * Math.sin(a * 0.7);
     handen[1] = [hx, hy];
-    naTekenen = () => { g.save(); g.translate(hx, hy); g.rotate(a); const L = o.wapenLang || 84;
+    naTekenen = () => {
+      if (rug && zwaai > 0) { const u = zwaai, w = 6 + 16 * Math.sin(u * Math.PI);   // van achteren: een veeg in de lucht voor je, waar de klap terechtkomt
+        for (const [k, d] of [[HEX.INK, w + 2 * lw], [HEX.CREAM, w]]) { g.strokeStyle = k; g.lineWidth = d; g.beginPath(); g.ellipse(romp[0], romp[1] - 44, 104, 50, 0, Math.PI * (1.9 - u * 0.95), Math.PI * (1.9 - Math.max(0, u - 0.35) * 0.95), false); g.stroke(); } }
+      g.save(); g.translate(hx, hy); g.rotate(a); if (rug) g.scale(1, zwaai > 0 ? 0.78 : 1); const L = o.wapenLang || 84;
       if (o.wapenGloed) { g.strokeStyle = o.wapenGloed; g.lineWidth = 22; g.beginPath(); g.moveTo(0, -12); g.lineTo(0, -L); g.stroke(); }
       vul(() => { g.moveTo(-7, -8); g.lineTo(-7, -L + 12); g.lineTo(0, -L); g.lineTo(7, -L + 12); g.lineTo(7, -8); g.closePath(); }, o.wapenKleur || '#c9d2e3');
       vul(() => g.roundRect(-18, -12, 36, 9, 3), o.wapenKleur2 || HEX.ZON, 3); vul(() => g.roundRect(-4, -4, 8, 18, 3), '#6b4a32', 3); g.restore(); };

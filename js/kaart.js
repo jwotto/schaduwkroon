@@ -214,7 +214,7 @@ export const kampvuren = kampvuurLijst;
 // een schatkist: eenmalig open te maken
 export function kist(id, x, z, y, lvl, zeldzaam, o = {}) {
   const sleutel = 'kist_' + id;
-  const d = ding({ id: sleutel, x, z, y: y ?? undefined, model: S.kisten[sleutel] ? M.kistOpen : M.kist, rot: (x * 7 + z) % 6, bots: 0.85, botsHoog: 1, tekst: 'Open de schatkist', r: 2.8, als: () => !S.kisten[sleutel],
+  const d = ding({ id: sleutel, x, z, y: (y ?? hoogte(x, z)) + 0.05, model: S.kisten[sleutel] ? M.kistOpen : M.kist, rot: (x * 7 + z) % 6, bots: 0.85, botsHoog: 1, tekst: 'Open de schatkist', r: 2.8, als: () => !S.kisten[sleutel],
     doe: dd => { S.kisten[sleutel] = 1; dd.mesh.geometry = M.kistOpen; sfx('kist'); stoot(v3(dd.pos.x, dd.pos.y + 1, dd.pos.z), 18, [K.ZON, K.CREAM], 4, 6);
       const slots = ['wapen', 'borst', 'hoofd', 'schouders', 'benen', 'ring', 'handen', 'voeten'], items = [maakItem(slots[(x * 3 + z * 5 | 0) % 8 & 7], lvl, zeldzaam ?? (Math.random() < 0.3 ? 3 : 2), S.klasse)];
       laatVallen(v3(dd.pos.x, dd.pos.y + 0.5, dd.pos.z + 1.3), { goud: Math.round(lvl * rnd(8, 14)), items, spul: o.spul || (Math.random() < 0.5 ? [['drank' + klem(Math.ceil(lvl / 7), 1, 3), 2]] : []) }); stuur('kistOpen', id); } });

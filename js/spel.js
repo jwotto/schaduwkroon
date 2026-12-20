@@ -149,7 +149,9 @@ function werkProjectielen(dt) {
 export function wisProjectielen() { for (const p of projectielen) scene.remove(p.mesh); projectielen.length = 0; }
 
 // ------------------------------------------------------------------ de speler
-export const plaatje = maakPlaatje(256, 320, 2.32, 2.9, 300);
+// het doek is ruim groter dan het poppetje (marge 112 rondom), zodat een salto, duik of zwaai nergens wordt afgeknipt
+const PM = 112;
+export const plaatje = maakPlaatje(256 + 2 * PM, 320 + 2 * PM, 2.32 * (256 + 2 * PM) / 256, 2.9 * (320 + 2 * PM) / 320, 300 + PM);
 const spSchaduw = new THREE.Mesh(schaduwGeo, schaduwMat);
 export function maakSpeler() {
   const st = stats();
@@ -626,7 +628,7 @@ function werkPlaatje(dt) {
   const sp = G.speler, g = plaatje.g; look ||= uiterlijk();
   const naarCam = Math.atan2(camera.position.x - sp.pos.x, camera.position.z - sp.pos.z), d = hoekVerschil(sp.richting, naarCam);
   if (sp.rug === undefined) sp.rug = true; if (Math.cos(d) < -0.15) sp.rug = true; else if (Math.cos(d) > 0.15) sp.rug = false;
-  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 256, 320);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 256 + 2 * PM, 320 + 2 * PM); g.translate(PM, PM);
   // een eigen houding bij elke beweging
   const zijVan = r => Math.sin(hoekVerschil(Math.atan2(r[0], r[1]), naarCam)) >= 0 ? 1 : -1, om = (x, y, f) => { g.translate(x, y); f(); g.translate(-x, -y); };
   const lucht = !sp.opGrond && !sp.paard, muurGlij = lucht && sp.muurT > 0 && sp.vy < 0 && sp.muurN && !sp.stampt && sp.rolT <= 0;

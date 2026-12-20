@@ -426,7 +426,7 @@ export function werkHud(dt, prompt) {
   if (doel && !G.kerker) { const dx = doel.p[0] - sp.pos.x, dz = doel.p[1] - sp.pos.z, afst = Math.hypot(dx, dz), hoek = hoekVerschil(G.cam.yaw, Math.atan2(dx, dz)); $('kompasPijl').style.transform = `rotate(${-hoek}rad)`; $('kompasTekst').textContent = `${doel.tekst} · ${Math.round(afst)} m`; G.doelPlek = doel.p; } else G.doelPlek = null;
   $('klok').classList.toggle('verborgen', !klok); if (klok) $('klok').textContent = klok[1] + (klok[0] > 4 ? ' · ' + klok[0] : '');
   // knop om iets te gebruiken
-  const pr = $('prompt'); pr.classList.toggle('verborgen', !prompt || !!open); if (prompt) { $('promptTekst').textContent = prompt; $('promptToets').textContent = I.soort === 'pad' ? 'X' : I.soort === 'touch' ? '☝' : 'E'; }
+  const pr = $('prompt'); pr.classList.toggle('verborgen', !prompt || !!open); if (prompt) { $('promptTekst').textContent = prompt; $('promptToets').textContent = I.soort === 'touch' ? '☝' : knopNaam('gebruik') || '?'; }
   // meldingen
   if (meldT && G.tijd > meldT) { $('melding').classList.remove('aan'); meldT = 0; }
   const ban = $('banier'); if (banT && G.tijd > banT) { ban.classList.remove('aan'); banT = 0; G.banPauze = G.tijd + 0.4; }
