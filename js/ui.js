@@ -447,7 +447,7 @@ export function werkHud(dt, prompt) {
   const gezien = new Set();
   const plaat = (sleutel, pos, dy, html, cls) => { const s = opScherm(pos, dy); if (!s) return null; gezien.add(sleutel); let p = plaatjes.get(sleutel); if (!p) { p = el('div', 'np ' + (cls || ''), html); plaatjesEl.appendChild(p); plaatjes.set(sleutel, p); } p.style.left = s[0] + 'px'; p.style.top = s[1] + 'px'; return p; };
   for (const w of G.vijanden) { if (w.dood || w.onder || w.def.dier || w === baas) continue; const d = w.pos.distanceTo(sp.pos); if (d > 45 || !(w.hp < w.maxHp || w === G.richt.vijand || w.staat === 'jaag' || w.staat === 'aanval' || d < 14)) continue;
-    const p = plaat(w, w.pos, w.def.hoog * (w.schaal || 1) + 0.5, `<b></b><div class="staaf leven"><i></i></div>`, w.def.elite || w.elite || w.def.baas ? 'elite' : ''); if (p) { p.firstChild.textContent = (w.naam || w.def.naam) + ' ' + w.lvl; p.lastChild.firstChild.style.width = w.hp / w.maxHp * 100 + '%'; } }
+    const p = plaat(w, w.pos, (w.zichtH || w.def.hoog * (w.schaal || 1)) + 0.5, `<b></b><div class="staaf leven"><i></i></div>`, w.def.elite || w.elite || w.def.baas ? 'elite' : ''); if (p) { p.firstChild.textContent = (w.naam || w.def.naam) + ' ' + w.lvl; p.lastChild.firstChild.style.width = w.hp / w.maxHp * 100 + '%'; } }
   for (const n of G.npcs) { if (!n.zichtbaar || Math.hypot(n.x - sp.pos.x, n.z - sp.pos.z) > 22) continue; plaat(n, n.pos, 3.15 * (n.look.lang || 1), `<b>${n.def.naam}</b>${n.def.titel ? `<small>${n.def.titel}</small>` : ''}`); }
   for (const [k, p] of plaatjes) if (!gezien.has(k)) { p.remove(); plaatjes.delete(k); }
   // lijstje met quests rechts

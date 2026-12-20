@@ -159,6 +159,14 @@ window.testAlles = async function (alleen) {
     S().moves = {}; S().vrij = { 0: 1 }; const fout = Object.entries(klem).map(e => e.join(' ')).join(', ');
     return alles([n + ' voorwerpen nagekeken', n > 400], ['niets in een blok' + (fout ? ', behalve ' + fout : ''), !fout]);
   });
+  await T('vechten: bij elk monster is een schot op de getekende kop een kopschot, en een schot op de buik niet', () => {
+    const V3 = sp().pos.constructor, mis = []; let n = 0; s.kerker('oefen'); s.naar(1960 + 2 * 4, -60 + 2 * 4, 10.2); s.sim(0.2); const y0 = 10, VX = 1960 + 4.5 * 4, VZ = -60 + 8.4 * 4;   // in de oefenkamer: een vlakke vloer zonder iets ertussen
+    for (const [soort, def] of Object.entries(d.VIJAND)) { if (def.dier || def.pop) continue; n++;
+      const proef = deel => { const v = vij.maakVijand(soort, VX, VZ, 1, { y: y0 + 1 }); v.staat = 'rust'; v.maxHp = v.hp = 1e9; let kop = null; const y = v.pos.y + v.zichtH * deel;
+        sp_.projectiel({ pos: new V3(v.pos.x - 6, y, v.pos.z), richting: new V3(1, 0, 0), snel: 40, van: 'speler', soort: 'pijl', r: 0.2, bereik: 30, raak: p => { kop = !!p.kop; } }); for (let i = 0; i < 30 && kop === null; i++) s.sim(1 / 60, 1 / 60); vij.wisVijanden(x => x === v); sp_.wisProjectielen(); return kop; };
+      const boven = proef(0.86), midden = proef(0.4); if (boven !== true || midden !== false) mis.push(soort + ' (kop ' + boven + ', buik ' + midden + ')'); }
+    return alles([n + ' monsters beschoten', n >= 30], ['kop telt als kopschot en buik niet' + (mis.length ? ', behalve ' + mis.join(', ') : ''), mis.length === 0]);
+  });
   await T('schermen: alle schermen openen zonder fout', async () => { rijk(); for (const x of sd.BEWONERS) S().stad.bewoners[x[0]] = true; S().stad.gebouwen = Object.fromEntries(Object.keys(sb.GEBOUWEN).map(k => [k, 3])); S().meubels = { kast: true }; const r = []; for (const sc of ['missiebord', 'bouwScherm', 'keukenScherm', 'smeedScherm', 'marktScherm', 'visScherm', 'movesScherm', 'stadScherm', 'bottoScherm', 'huisScherm', 'kleedScherm']) { leeg(); b.stuur(sc); await wacht(40); r.push([sc.replace('Scherm', ''), !!document.querySelector('#schermen h1')]); } leeg(); b.stuur('zaaiScherm', 0); r.push(['zaai', !!document.querySelector('#schermen h1')]); leeg(); S().vrij = { 0: 1 }; ex.startExpeditie(missie({})); b.stuur('zegenKeuze'); r.push(['zegen', document.querySelectorAll('#schermen .zegen').length >= 3]); leeg(); ex.eindeExpeditie('terug'); await wacht(400); r.push(['afloop', /THUIS/.test(document.querySelector('#schermen h1')?.textContent || '')]); leeg(); return alles(...r); });
   thuis();
   return uit;

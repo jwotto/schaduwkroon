@@ -31,10 +31,22 @@ function nood(g, soort) {   // staat het plaatje er nog niet: een bolletje met o
 }
 
 // ------------------------------------------------------------------ een vijand maken en weghalen
+// hoe hoog een monster getekend is, in meters (de bovenkant van het plaatje, niet de opgegeven hoogte): daar meten schoten en kopschoten mee,
+// zodat een schot op de kop die je ziet ook echt een kopschot is. Wordt per tekening één keer gemeten.
+const zichtCache = {};
+function zichtHoogte(plaatje, m) {
+  if (zichtCache[plaatje]) return zichtCache[plaatje];
+  let h = m.h * 0.75;
+  try { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d', { willReadFrequently: true }); g.scale(0.5, 0.5); m.teken(g, { loop: 0, adem: 0.2, aanval: 0, pijn: 0, rug: false, lw: 6, fase: 0 });
+    const px = g.getImageData(0, 0, 128, 128).data; let top = -1; for (let y = 0; y < 128 && top < 0; y++) for (let x = 0; x < 128; x += 2) if (px[(y * 128 + x) * 4 + 3] > 40) { top = y; break; }
+    if (top >= 0 && top < 118) h = (120 - top) / 128 * m.h; } catch (e) { /* geen tekening: dan de schatting */ }
+  return zichtCache[plaatje] = h;
+}
 export function maakVijand(soort, x, z, lvl, o = {}) {
   const def = VIJAND[soort], m = MONSTERS[def.plaatje || soort] || { b: def.hoog * 1.1, h: def.hoog * 1.1 }, schaal = (o.schaal || def.schaal || 1) * (def.dier || def.pop || def.baas ? 1 : 1.5);   // monsters zijn flink groter getekend, zodat ze indruk maken
   const v = { soort, plaatje: def.plaatje || soort, def, lvl, schaal, pos: v3(x, 0, z), thuis: [x, z], richting: rnd(TAU), staat: 'rust', t: rnd(3), cd: {}, pijnT: 0, bevroren: 0, verdoofd: 0, traag: 0, merk: 0,
     loop: rnd(1), duwX: 0, duwZ: 0, fase: 0, popT: 0, ...o };
+  v.zichtH = (MONSTERS[v.plaatje] ? zichtHoogte(v.plaatje, MONSTERS[v.plaatje]) : def.hoog) * schaal;
   v.maxHp = v.hp = Math.round(vijandLeven(lvl) * def.hp * (o.hpF || 1));
   v.pos.y = grond(x, z, o.y ?? 500, 999).y + (def.vlieg || 0);
   const mat = new THREE.SpriteMaterial({ map: beeld(v.plaatje, false, 'adem:0', 0, def.baas || def.elite), alphaTest: 0.4, side: THREE.DoubleSide });

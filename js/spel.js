@@ -134,9 +134,9 @@ function werkProjectielen(dt) {
       } else {
         for (const v of G.vijanden) {
           if (v.dood || v.weg || p.geraakt.has(v) || v.onder) continue;
-          const dy = p.pos.y - v.pos.y, h = v.def.hoog * (v.schaal || 1), rr = v.def.r * (v.schaal || 1) * 1.15 + p.r;
+          const dy = p.pos.y - v.pos.y, h = v.zichtH || v.def.hoog * (v.schaal || 1), rr = v.def.r * (v.schaal || 1) * 1.15 + p.r;   // h is de hoogte zoals het monster getekend is
           if (dy < -0.4 || dy > h + 0.4) continue;
-          if (Math.hypot(p.pos.x - v.pos.x, p.pos.z - v.pos.z) < rr) { p.geraakt.add(v); p.kop = dy > h * 0.7; if (p.raak) p.raak(p, v); if (!p.door) weg = true; break; }
+          if (Math.hypot(p.pos.x - v.pos.x, p.pos.z - v.pos.z) < rr) { p.geraakt.add(v); p.kop = dy > h * 0.68; if (p.raak) p.raak(p, v); if (!p.door) weg = true; break; }
         }
       }
       if (!weg && (p.afgelegd > p.bereik || puntVast(p.pos.x, p.pos.y, p.pos.z))) { weg = true; if (p.soort === 'pijl') stoot(p.pos, 3, K.CREAM, 2, 2, 0.6); }
@@ -209,7 +209,7 @@ function werkRichten() {
   let besteT = 95, vijand = null, hulp = null, hulpHoek = I.hulp;
   for (const v of G.vijanden) {
     if (v.dood || v.weg || v.onder || v.def.dier && false) continue;
-    const h = v.def.hoog * (v.schaal || 1); tmp.set(v.pos.x, v.pos.y + h * 0.55, v.pos.z).sub(camR);
+    const h = (v.zichtH || v.def.hoog * (v.schaal || 1)); tmp.set(v.pos.x, v.pos.y + h * 0.55, v.pos.z).sub(camR);
     const t = tmp.dot(camD); if (t < 1 || t > 95) continue;
     const d = Math.sqrt(Math.max(0, tmp.lengthSq() - t * t)), rad = Math.max(v.def.r * (v.schaal || 1), h * 0.45);
     if (d < rad && t < besteT) { besteT = t; vijand = v; }
@@ -219,11 +219,11 @@ function werkRichten() {
   let grondT = 95;
   for (let t = 2; t < 95; t += 1.3) { tmp.copy(camR).addScaledVector(camD, t); if (puntVast(tmp.x, tmp.y, tmp.z)) { grondT = t - 0.9; break; } }
   if (vijand && grondT < besteT - 1.5) vijand = null;
-  if (!vijand && hulp) { const h = hulp.def.hoog * (hulp.schaal || 1); tmp.set(hulp.pos.x, hulp.pos.y + h * 0.6, hulp.pos.z); if (tmp.distanceTo(camR) < grondT + 2) { vijand = hulp; R.punt = (R.punt || v3()).copy(tmp); R.hulp = true; } }
+  if (!vijand && hulp) { const h = (hulp.zichtH || hulp.def.hoog * (hulp.schaal || 1)); tmp.set(hulp.pos.x, hulp.pos.y + h * 0.6, hulp.pos.z); if (tmp.distanceTo(camR) < grondT + 2) { vijand = hulp; R.punt = (R.punt || v3()).copy(tmp); R.hulp = true; } }
   else R.hulp = false;
   if (!R.hulp || !vijand) R.punt = (R.punt || v3()).copy(camR).addScaledVector(camD, vijand ? besteT : grondT);
   { const v = G.vastDoel && !G.vastDoel.dood && !G.vastDoel.weg ? G.vastDoel : null; vastMesh.visible = !!v;
-    if (v) { const h = v.def.hoog * (v.schaal || 1); vastMesh.position.set(v.pos.x, v.pos.y + h + 0.9 + Math.sin(G.tijd * 5) * 0.12, v.pos.z); vastMesh.rotation.y = G.tijd * 3; vijand = v; R.punt.set(v.pos.x, v.pos.y + h * 0.6, v.pos.z); R.hulp = true; } }
+    if (v) { const h = (v.zichtH || v.def.hoog * (v.schaal || 1)); vastMesh.position.set(v.pos.x, v.pos.y + h + 0.9 + Math.sin(G.tijd * 5) * 0.12, v.pos.z); vastMesh.rotation.y = G.tijd * 3; vijand = v; R.punt.set(v.pos.x, v.pos.y + h * 0.6, v.pos.z); R.hulp = true; } }
   R.vijand = vijand;
   // plek op de grond voor gerichte krachten (niet verder dan 30 m van de speler)
   const sp = G.speler; R.grond ||= v3();
@@ -258,11 +258,11 @@ export function schadeVijand(v, basis, o = {}) {
   }
   d = Math.max(1, Math.round(d)); v.hp -= d; v.pijnT = 0.22; v.geraaktDoor = o.botto ? 'botto' : 'speler';
   if (!o.botto) { sp.gevecht = 6; G.laatsteDoel = v; }
-  getal(tmp2.set(v.pos.x, v.pos.y + v.def.hoog * (v.schaal || 1), v.pos.z), o.kop ? 'KOPSCHOT ' + d : d, o.botto ? 'botto' : krit ? 'krit' : '');
+  getal(tmp2.set(v.pos.x, v.pos.y + (v.zichtH || v.def.hoog * (v.schaal || 1)), v.pos.z), o.kop ? 'KOPSCHOT ' + d : d, o.botto ? 'botto' : krit ? 'krit' : '');
   if (!o.dot && !o.botto) {
     sfx(o.kop ? 'kopschot' : krit ? 'krit' : 'raak', { vol: 0.6 });
     v.popT = 0.16; stuur('trefmerk', o.kop ? 2 : krit ? 1 : 0);
-    { const tp = tmp2.set(v.pos.x, v.pos.y + v.def.hoog * (v.schaal || 1) * (o.kop ? 0.85 : 0.55), v.pos.z); if (o.kop) { flits(tp, 1.5, K.ZON, 0.22); stoot(tp, 12, [K.ZON, K.KORAAL, K.CREAM], 7, 5, 1.1); } else if (krit) flits(tp, 1.0, K.CREAM, 0.16); else flits(tp, 0.55, K.CREAM, 0.1); }
+    { const tp = tmp2.set(v.pos.x, v.pos.y + (v.zichtH || v.def.hoog * (v.schaal || 1)) * (o.kop ? 0.85 : 0.55), v.pos.z); if (o.kop) { flits(tp, 1.5, K.ZON, 0.22); stoot(tp, 12, [K.ZON, K.KORAAL, K.CREAM], 7, 5, 1.1); } else if (krit) flits(tp, 1.0, K.CREAM, 0.16); else flits(tp, 0.55, K.CREAM, 0.1); }
     if (!v.def.baas && !v.def.pop && !(v.bevroren > 0)) duw(v, sp.pos, o.kop ? 1.3 : krit ? 0.9 : 0.45);
     if (o.kop || krit) stuur('schud', o.kop ? 0.14 : 0.08);
     if (o.kop && !v.def.pop) { S.kop++; if (KOP_TRAP.includes(S.kop)) { herreken(); stuur('mijlpaal', 'SCHERPSCHUTTER', `${S.kop} kopschoten. Voor altijd 1% meer kans op een kritieke treffer.`); } }
@@ -434,7 +434,7 @@ function werkSpeler(dt) {
   if (nam('vast')) { if (G.vastDoel) G.vastDoel = null; else { G.vastDoel = G.richt.vijand || dichtsteVoor(28); sfx(G.vastDoel ? 'klik' : 'fout', { vol: 0.5 }); } }
   if (G.vastDoel) { const v = G.vastDoel;
     if (v.dood || v.weg || v.pos.distanceTo(sp.pos) > 45) G.vastDoel = v.dood ? dichtsteVoor(16, true) : null;
-    else { const dx = v.pos.x - sp.pos.x, dz = v.pos.z - sp.pos.z, d = Math.hypot(dx, dz), h = v.def.hoog * (v.schaal || 1);
+    else { const dx = v.pos.x - sp.pos.x, dz = v.pos.z - sp.pos.z, d = Math.hypot(dx, dz), h = (v.zichtH || v.def.hoog * (v.schaal || 1));
       if (d > 1.2) { cam.yaw = naarHoek(cam.yaw, Math.atan2(dx, dz), dt * 9); cam.pitch = lerp(cam.pitch, klem(Math.atan2(sp.pos.y + 2.05 - (v.pos.y + h * 0.5), d) + 0.16, -0.5, 1.1), Math.min(1, dt * 6)); } } }
   const [fx, fz] = richt(cam.yaw);
   let wx = fx * I.z - fz * I.x, wz = fz * I.z + fx * I.x;   // rechts van vooruit (sin, cos) is (-cos, sin)
