@@ -277,6 +277,7 @@ export function schadeSpeler(n, o = {}) {
   const sp = G.speler; if (sp.dood || G.modus !== 'spel') return false;
   if (sp.onkwetsbaar > 0 && !o.zeker) { getal(sp.pos, 'ontweken', 'mis'); return false; }
   const st = sp.stats; let d = n * rnd(0.92, 1.08);
+  if (S.run && S.run.broos) d *= 1.25;
   if (!o.puur) d *= 1 - st.pantser / (st.pantser + 40 + 14 * (o.lvl || S.level));
   d *= 1 - heeftBuff('taai') - (heeftBuff('laatste') ? 0.5 : 0);
   if (sp.blokt && !o.puur && (!o.van || voorSpeler(o.van.pos.x, o.van.pos.z))) {

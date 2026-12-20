@@ -10,11 +10,14 @@ import { SLOTS } from './data.js';
 import { B, BOTTO_KLASSEN, DELEN, GEDRAG, GEHEUGEN, bottoGrens, bottoXpNodig, deel, deelKost } from './maat.js';
 import { NPCS } from './quests.js';
 import { I } from './invoer.js';
+import { EIGEN } from './expeditie.js';
 import { WERELDEN, STOF, ZEGENS, DOELEN, maakMissies, startExpeditie, eindeExpeditie, expeditie, kiesZegens, neemZegen, rustUit } from './expeditie.js';
 import { VIJAND, ZELDZAAM } from './data.js';
 import { sfx } from './geluid.js';
 import { vraagVast, heeftTouch } from './invoer.js';
 
+// een kaartkop in een merkkleur: op blauw, koraal en ink hoort cream tekst
+const kop = kl => `background:#${kl.toString(16).padStart(6, '0')};color:${[0x0061e0, 0xff5757, 0x1a1a2e].includes(kl) ? 'var(--cream)' : 'var(--ink)'}`;
 const schedels = n => '<span class="schedels">' + '☠'.repeat(Math.min(n, 5)) + (n > 5 ? ' +' + (n - 5) : '') + '</span>';
 const stofRij = (buit, kwijt = {}) => Object.entries(buit).filter(([, a]) => a > 0).map(([n, a]) => `<span class="stof" style="--kl:${STOF[n][1]}">${a} ${STOF[n][0].toLowerCase()}${kwijt[n] ? ` <small>(${kwijt[n]} kwijt)</small>` : ''}</span>`).join('') || '<span class="stof">niets</span>';
 export const voorraadRij = () => Object.keys(STOF).filter(n => stof(n) > 0).map(n => `<span class="stof" style="--kl:${STOF[n][1]}">${stof(n)} ${STOF[n][0].toLowerCase()}</span>`).join('') || '<span class="stof">nog geen grondstoffen</span>';
@@ -25,8 +28,8 @@ op('missiebord', () => {
   const ms = maakMissies(), k = kaartEl('', `<h1>MISSIEBORD</h1><p>Kies een expeditie. Elke kerker is anders opgebouwd. Ga je neer, dan ben je de helft kwijt van wat je daar vond.</p><div class="missies"></div><p class="voorraad"><b>In de stad</b> ${voorraadRij()}</p>`);
   toon('missiebord', k); const lijst = k.querySelector('.missies');
   ms.forEach((m, i) => { const W = WERELDEN[m.wereld], d = DOELEN[m.doel];
-    const b = el('button', 'missie', `<div class="mkop" style="background:#${W.themas[m.thema].plat.toString(16).padStart(6, '0')}"><b>${m.naam}</b><span>${W.naam} · level ${m.lvl}</span></div>
-      <div class="mdoel">${schedels(m.gevaar)}<b>${d.naam}</b><span>${d.tekst(m)}</span></div>
+    const b = el('button', 'missie', `<div class="mkop" style="${kop(W.kleur)}"><b>${m.naam}</b><span>${W.naam} · level ${m.lvl}</span></div>
+      <div class="mdoel">${schedels(m.gevaar)}<b>${d.naam}</b><span>${d.tekst(m)}</span>${[m.eigen, m.eigen2].filter(Boolean).map(e => `<span class="eigen"><b>${EIGEN[e][0]}.</b> ${EIGEN[e][1]}</span>`).join('')}</div>
       <div class="mloon"><span class="goud">${m.goud}</span><span class="stof" style="--kl:${STOF[W.stof][1]}">${m.stof} ${STOF[W.stof][0].toLowerCase()}</span><span>${m.kamers + 1} kamers</span>${m.doel === 'baas' ? '<span class="baasmerk">scherf van de Zonnekroon</span>' : ''}</div>`);
     if (i === 0) b.dataset.eerst = 1; b.onclick = () => { sluit(true); startExpeditie(m); if (!heeftTouch) vraagVast(); }; lijst.appendChild(b); });
 });
@@ -111,7 +114,7 @@ op('bouwScherm', () => {
   const k = kaartEl('breed', `<h1>BOUWEN</h1><p>Elk gebouw heeft vijf niveaus. Andere gebouwen mogen één niveau hoger dan het stadhuis.</p><p class="voorraad"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="missies"></div>`);
   toon('bouw', k); const lijst = k.querySelector('.missies'); let eerst = true;
   for (const [id, g] of Object.entries(GEBOUWEN)) { const L = geb(id), mag = magBouwen(id), vol = L >= MAX_GEBOUW, grens = L >= bouwGrens(id), kost = vol ? null : bouwKost(id), kanNu = mag && !vol && !grens && kanBetalen(kost);
-    const b = el('button', 'missie' + (kanNu ? ' kan' : ''), `<div class="mkop" style="background:#${g[3].toString(16).padStart(6, '0')}"><b>${g[0]}</b><span>${'●'.repeat(L)}${'○'.repeat(MAX_GEBOUW - L)} niveau ${L}</span></div><div class="mdoel"><span>${g[4]}</span></div>
+    const b = el('button', 'missie' + (kanNu ? ' kan' : ''), `<div class="mkop" style="${kop(g[3])}"><b>${g[0]}</b><span>${'●'.repeat(L)}${'○'.repeat(MAX_GEBOUW - L)} niveau ${L}</span></div><div class="mdoel"><span>${g[4]}</span></div>
       <div class="mloon">${!mag ? 'Eerst ' + NPCS[g[1]].naam + ' terughalen' : vol ? 'Helemaal af' : grens ? 'Eerst het stadhuis hoger' : prijs(kost)}</div>`);
     if (kanNu && eerst) { b.dataset.eerst = 1; eerst = false; }
     b.onclick = () => { if (!mag || vol || grens) return sfx('fout', { vol: 0.5 }); if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } sluit(true); bouw(id); }; lijst.appendChild(b); }

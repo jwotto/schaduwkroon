@@ -11,18 +11,18 @@ import { sfx } from './geluid.js';
 const D = P.dorp, bij = (dx, dz) => [D[0] + dx, D[1] + dz];
 // [naam, wie je daarvoor terug moet halen, plek, kleur, wat het per niveau doet, grondstof per niveau (index = niveau dat je bouwt)]
 export const GEBOUWEN = {
-  stadhuis: ['Stadhuis', null, bij(-9, -15), 0xff5757, 'Andere gebouwen mogen één niveau hoger dan het stadhuis. 5% meer goud per niveau.', ['hout', 'steen', 'ijzer', 'glas', 'schaduwsteen']],
-  huis: ['Jouw huis', null, bij(-6, 17), 0x0061e0, 'Uitgerust op pad: 6% meer ervaring per niveau. Vanaf niveau 2 een trofeeënplank.', ['hout', 'hout', 'steen', 'glas', 'kristal']],
-  werkplaats: ['Werkplaats van Botto', null, bij(-17, -22), 0xfff069, 'Botto kan één niveau hoger worden per niveau en schiet 10% harder.', ['hout', 'onderdeel', 'ijzer', 'onderdeel', 'kristal']],
-  oefenveld: ['Oefenveld', null, [P.oefenveld[0] + 2, P.oefenveld[1] + 12], 0xf9b3d5, '4% meer schade per niveau.', ['hout', 'steen', 'ijzer', 'glas', 'schaduwsteen']],
-  smederij: ['Smederij', 'smid', bij(13, 14), 0x8d93a6, 'Uitrusting versterken tot +1 per niveau.', ['steen', 'ijzer', 'ijzer', 'glas', 'schaduwsteen']],
-  kruidentuin: ['Kruidentuin', 'oma', bij(-14, 10), 0x38c789, 'Drankjes genezen 6% meer per niveau. Op niveau 2 en 4 een veldfles erbij.', ['hout', 'zijde', 'zijde', 'glas', 'kristal']],
-  boerderij: ['Boerderij', 'boer', [P.boerderij[0] + 9, P.boerderij[1] - 6], 0xe8b84a, 'Twee akkers erbij per niveau, en nieuwe gewassen.', ['hout', 'hout', 'steen', 'ijzer', 'glas']],
-  keuken: ['Keuken', 'wilma', bij(-16, -9), 0xff8a5c, 'Nieuwe recepten per niveau. Een maaltijd werkt de hele volgende expeditie.', ['hout', 'steen', 'zijde', 'ijzer', 'glas']],
-  mijn: ['Mijn', 'borin', bij(-22, -20), 0x6b5a52, 'Een ader erbij per niveau. IJzer vanaf niveau 2, kristal vanaf niveau 4.', ['hout', 'steen', 'ijzer', 'ijzer', 'schaduwsteen']],
-  steiger: ['Vissteiger', null, [P.vijver[0] - 9, P.vijver[1]], 0x6aa8ff, 'Vissen in de vijver. Elk niveau maakt het groene vak groter en de vis beter.', ['hout', 'hout', 'zijde', 'ijzer', 'glas']],
-  bibliotheek: ['Bibliotheek', 'pimpel', bij(22, -13), 0x7a4fc4, 'Niveau 1: vier zegens om uit te kiezen in plaats van drie. Daarna 4% meer ervaring per niveau.', ['hout', 'zijde', 'glas', 'glas', 'kristal']],
-  markt: ['Markt', 'mo1', bij(15, -3), 0xf2c14e, 'Grondstoffen verkopen en kopen. Betere prijzen per niveau.', ['hout', 'steen', 'zijde', 'glas', 'schaduwsteen']],
+  stadhuis: ['Stadhuis', null, bij(-9, -15), K.KORAAL, 'Andere gebouwen mogen één niveau hoger dan het stadhuis. 5% meer goud per niveau.', ['hout', 'steen', 'ijzer', 'glas', 'schaduwsteen']],
+  huis: ['Jouw huis', null, bij(-6, 17), K.BLAUW, 'Uitgerust op pad: 6% meer ervaring per niveau. Vanaf niveau 2 een trofeeënplank.', ['hout', 'hout', 'steen', 'glas', 'kristal']],
+  werkplaats: ['Werkplaats van Botto', null, bij(-17, -22), K.ZON, 'Botto kan één niveau hoger worden per niveau en schiet 10% harder.', ['hout', 'onderdeel', 'ijzer', 'onderdeel', 'kristal']],
+  oefenveld: ['Oefenveld', null, [P.oefenveld[0] + 2, P.oefenveld[1] + 12], K.BUBBLEGUM, '4% meer schade per niveau.', ['hout', 'steen', 'ijzer', 'glas', 'schaduwsteen']],
+  smederij: ['Smederij', 'smid', bij(13, 14), K.BLAUW, 'Uitrusting versterken tot +1 per niveau.', ['steen', 'ijzer', 'ijzer', 'glas', 'schaduwsteen']],
+  kruidentuin: ['Kruidentuin', 'oma', bij(-14, 10), K.MINT, 'Drankjes genezen 6% meer per niveau. Op niveau 2 en 4 een veldfles erbij.', ['hout', 'zijde', 'zijde', 'glas', 'kristal']],
+  boerderij: ['Boerderij', 'boer', [P.boerderij[0] + 9, P.boerderij[1] - 6], K.ZON, 'Twee akkers erbij per niveau, en nieuwe gewassen.', ['hout', 'hout', 'steen', 'ijzer', 'glas']],
+  keuken: ['Keuken', 'wilma', bij(-16, -9), K.KORAAL, 'Nieuwe recepten per niveau. Een maaltijd werkt de hele volgende expeditie.', ['hout', 'steen', 'zijde', 'ijzer', 'glas']],
+  mijn: ['Mijn', 'borin', bij(-22, -20), K.INK, 'Een ader erbij per niveau. IJzer vanaf niveau 2, kristal vanaf niveau 4.', ['hout', 'steen', 'ijzer', 'ijzer', 'schaduwsteen']],
+  steiger: ['Vissteiger', null, [P.vijver[0] - 9, P.vijver[1]], K.MINT, 'Vissen in de vijver. Elk niveau maakt het groene vak groter en de vis beter.', ['hout', 'hout', 'zijde', 'ijzer', 'glas']],
+  bibliotheek: ['Bibliotheek', 'pimpel', bij(22, -13), K.BUBBLEGUM, 'Niveau 1: vier zegens om uit te kiezen in plaats van drie. Daarna 4% meer ervaring per niveau.', ['hout', 'zijde', 'glas', 'glas', 'kristal']],
+  markt: ['Markt', 'mo1', bij(15, -3), K.ZON, 'Grondstoffen verkopen en kopen. Betere prijzen per niveau.', ['hout', 'steen', 'zijde', 'glas', 'schaduwsteen']],
 };
 export const MAX_GEBOUW = 5;
 export const magBouwen = id => !GEBOUWEN[id][1] || !!S.stad.bewoners[GEBOUWEN[id][1]];

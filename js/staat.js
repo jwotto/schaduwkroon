@@ -69,7 +69,7 @@ export function stats() {
   const kl = KLASSEN[S.klasse], L = S.level, g = { aanval: 0, leven: 0, pantser: 0, krit: 0, haast: 0 }, effecten = {};
   for (const s of SLOTS) { const it = S.aan[s]; if (!it) continue; for (const [k, v] of Object.entries(it.st)) g[k] += Math.round(v * (1 + 0.1 * (it.plus || 0))); if (it.effect) effecten[it.effect] = true; }
   if (S.run) for (const k of ['brand', 'gif', 'roof', 'licht', 'doorn', 'web', 'driesprong']) if (S.run.zegens[k]) effecten[k] = true;
-  const levenT = 1 + 0.05 * T('j_leven') + 0.06 * T('k_leven') + 0.06 * T('m_leven') + 0.05 * T('a_leven');
+  const levenT = 1 + 0.05 * T('j_leven') + 0.06 * T('k_leven') + 0.06 * T('m_leven') + 0.05 * T('a_leven') + 0.01 * T('a_meester');
   return {
     maxLeven: Math.round(((90 + 22 * L) * kl.levenF + g.leven) * levenT * (1 + 0.2 * Z('leven'))),
     aanval: 10 + 4 * L + g.aanval,
@@ -77,7 +77,7 @@ export function stats() {
     krit: 10 * Z('krit') + 5 + g.krit + 4 * (T('j_krit') + T('k_krit') + T('m_krit')) + kopRang(),
     haast: g.haast / 100 + 0.12 * Z('haast'),
     snelheid: 0.03 * T('a_voet') + 0.08 * Z('snel') + 1 + 0.03 * (T('j_voet') + T('k_voet') + T('m_voet')) + (effecten.snel ? 0.08 : 0),
-    schade: (1 + 0.05 * T('k_schade')) * (1 + 0.15 * Z('schade')) * (1 + 0.04 * geb('oefenveld')),
+    schade: (1 + 0.01 * T('a_meester')) * (1 + 0.05 * T('k_schade')) * (1 + 0.15 * Z('schade')) * (1 + 0.04 * geb('oefenveld')),
     effecten,
   };
 }

@@ -338,6 +338,7 @@ const ALGEMEEN = [
   t('a_leven', 5, 0, 5, 'Stevig ontbijt', '5% meer leven per rang.'), t('a_wacht', 5, 1, 3, 'Schrap zetten', 'Je verdediging houdt 15% meer klappen tegen per rang.'),
   t('a_tegen', 5, 1, 3, 'Terug naar afzender', 'Je tegenstoot doet 25% meer schade per rang.'), t('a_fles', 5, 2, 2, 'Extra veldfles', 'Een geneesdrankje erbij op elke expeditie.'), t('a_tweede', 5, 3, 1, 'Nog niet', 'Eén keer per expeditie sta je vanzelf weer op met 30% leven.'),
   t('a_stof', 6, 0, 5, 'Diepe zakken', '8% meer grondstoffen per rang.'), t('a_goud', 6, 1, 3, 'Neus voor goud', '10% meer goud per rang.'),
+  t('a_meester', 5, 4, 999, 'Meesterschap', 'Voor wie alles al kan: 1% meer leven en schade per rang, zonder einde.'),
   t('a_xp', 6, 1, 3, 'Snelle leerling', '5% meer ervaring per rang.'), t('a_zegen', 6, 2, 1, 'Gezegend', 'Je begint elke expeditie met een zegen.'), t('a_geluk', 6, 3, 2, 'Geluksvogel', 'Kisten geven vaker iets zeldzaams.'),
 ];
 BOOM.avonturier = [...BOTTO_TAK];
