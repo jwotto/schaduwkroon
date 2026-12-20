@@ -115,9 +115,10 @@ const KAMERS = {
       bouw(k) {
         let x = k.cx(2) + 2, z = k.cz(4), y = lava ? 0.9 : 0; const eind = k.cx(w - 3) - 2, zMin = k.cz(1.5), zMax = k.cz(h - 2.5), lang = c.gevaar >= 3 && kan('dubbel');   // verre sprongen alleen voor wie de dubbele sprong heeft
         for (let n = 0; n < 12; n++) {
-          const stap = c.rr(5.2, lang ? 8.2 : 6.8); if (x + stap > eind - 2.5) break;
-          x += stap; z = klem(z + c.rr(-4.5, 4.5), zMin, zMax); y = klem(y + c.rr(-0.9, 1.3), lava ? 0.9 : -0.5, 3.2);
+          const licht = !kan('dubbel'), stap = c.rr(5.2, lang ? 8.2 : licht ? 6.1 : 6.8); if (x + stap > eind - 2.5) break;   // zonder dubbele sprong blijven de gaten klein en de treden laag
+          x += stap; z = klem(z + c.rr(licht ? -3 : -4.5, licht ? 3 : 4.5), zMin, zMax); y = klem(y + c.rr(-0.9, licht ? 0.7 : 1.3), lava ? 0.9 : -0.5, 3.2);
           const s = c.rr(2.8, 3.8), soort = c.r();
+          (k.pad ||= [{ x: k.cx(2) + 2, y: 0, z: k.cz(4), s: 4, vast: true }]).push({ x, y, z, s, vast: !(soort < 0.28 && n > 0) });
           if (soort < 0.28 && n > 0) { const as = c.r() < 0.5, amp = c.rr(1.8, 3), snel = c.rr(0.8, 1.4), f = c.r() * 6; platform(x, k.y + y, z, s, s, c.kl.beweeg, { h: 0.7, los: true, werk: (b, t) => b.zetPos(b.x0 + (as ? 0 : Math.sin(t * snel + f) * amp), b.y0, b.z0 + (as ? Math.sin(t * snel + f) * amp : 0)) }); }
           else platform(x, k.y + y, z, s, s, c.kl.plat, { h: 0.7, rand: soort > 0.7 });
           if (c.r() < 0.22) k.raap('stof', x, z, k.y + y + 0.1);
