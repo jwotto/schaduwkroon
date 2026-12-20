@@ -302,3 +302,5 @@ body.pad, body.pad * { cursor:none !important; }
 .setinfo { margin:0.3rem 0; padding:0.3rem 0.5rem; border:2px dashed var(--ink); border-radius:0.5rem; font-size:0.82rem; } .setinfo b { display:block; } .setinfo span { display:block; opacity:.55; } .setinfo span.aan { opacity:1; font-weight:700; color:#1c8a57; }
 
 .verfrij { display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap; margin:0.4rem 0; } .verf { width:2.2rem; height:2.2rem; border:3px solid var(--ink); border-radius:50%; cursor:pointer; font-weight:700; } .verf.aan, .verf:focus-visible { box-shadow:0 0 0 3px var(--blauw); outline:none; }
+
+.cijfer { display:inline-block; width:1.6rem; height:1.6rem; line-height:1.6rem; text-align:center; font-weight:700; border:2.5px solid var(--ink); border-radius:0.4rem; margin-right:0.25rem; background:var(--cream); } .cijfer.cS { background:var(--zon); } .cijfer.cA { background:var(--mint); }

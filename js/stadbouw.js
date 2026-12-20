@@ -29,7 +29,7 @@ export const GEBOUWEN = {
 };
 export const MAX_GEBOUW = 5;
 export const magBouwen = id => !GEBOUWEN[id][1] || !!S.stad.bewoners[GEBOUWEN[id][1]];
-export function bouwKost(id) { const L = geb(id) + 1, g = GEBOUWEN[id], k = { goud: Math.round((60 * L * L * L) * (id === 'stadhuis' ? 1.5 : 1)), [g[5][L - 1]]: 6 + 6 * L }; if (L >= 2 && g[5][L - 1] !== 'hout') k.hout = 8 * L; if (L >= 3 && g[5][L - 1] !== 'steen') k.steen = 6 * L; return k; }
+export function bouwKost(id) { const L = geb(id) + 1, g = GEBOUWEN[id], k = { goud: Math.round((60 * L * L * L) * (id === 'stadhuis' ? 1.5 : 1)), [g[5][L - 1]]: 6 + 6 * L }; if (L >= 2 && g[5][L - 1] !== 'hout') k.hout = 8 * L; if (L >= 3 && g[5][L - 1] !== 'steen') k.steen = 4 * L; return k; }
 export const bouwGrens = id => id === 'stadhuis' ? MAX_GEBOUW : Math.min(MAX_GEBOUW, geb('stadhuis') + 1);
 
 // ------------------------------------------------------------------ het bouwwerk zelf: groeit per niveau

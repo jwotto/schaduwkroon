@@ -16,6 +16,7 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
   Bij het startportaal en bij een kampvuur kun je veilig naar huis: dan houd je alles, maar de missie telt niet.
 - Op expeditie heb je een paar geneesdrankjes en meer niet. Bij een kampvuur kies je: uitrusten of een zegen.
   Na elke tweede gevechtskamer mag je een zegen kiezen. Zegens gelden alleen die expeditie.
+- In gevechtskamers kondigen vijanden zich aan met een paarse kring en komen ze in twee golven. Elke kamer krijgt een cijfer (S als je niet geraakt bent) met bonusgoud. Een reeks vijanden verslaan zonder geraakt te worden geeft meer buit. Potten kapot slaan (rollen of slaan) geeft goud. Rode vaten ontploffen een tel nadat je ze aanraakt: lok er vijanden naartoe. Rechtsboven staat een kaartje van de kamers.
 - Kamers: gevechtskamers (deuren dicht tot alles verslagen is), eilanden boven een afgrond, klimkamers met randen,
   tunnels met lage balken en zaagbladen (bukken of glijden), knipperende platforms, een toren waar de lava omhoog
   komt, een schacht voor de muursprong, schatkamers en de eindkamer.

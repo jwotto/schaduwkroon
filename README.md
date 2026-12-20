@@ -21,6 +21,9 @@ Het spel bewaart zelf je voortgang (in de browser, per apparaat).
   gevechtskamers, eilanden boven een afgrond, klimkamers, tunnels met zaagbladen, knipperende platforms, een toren met
   stijgende lava, een schacht voor de muursprong, schatkamers, een rustplek en een eindkamer. Vijf soorten doelen,
   wisselende thema's per wereld, zegens onderweg, en op hoger gevaar eigenaardigheden.
+- **In de kerker:** een kaartje van de kamers, vijanden die zich aankondigen en in golven komen, een cijfer per
+  gevechtskamer (S als je niet geraakt bent), een stijlmeter voor reeksen, hartjes, kampioenen met een naam, potten
+  met goud en rode vaten die ontploffen.
 - **Neergaan** kost de helft van wat je op die expeditie vond. Veilig naar huis kan bij het startportaal en een kampvuur.
 - **Steeds zwaarder:** elk gehaald gevaar speelt het volgende vrij, zonder einde. Vanaf gevaar 4 komt de baas van een
   wereld, die een scherf geeft en de volgende wereld opent (Groene Marken, Schemerwoud, Donderbergen, Gloeiende Zanden,
@@ -128,7 +131,8 @@ missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules 
 `import('./js/expeditie.js')` en dergelijke.
 
 - `tools/test/speel.py` start het spel in de testbrowser en voert stappen uit (klikken, JavaScript, schermafbeelding).
-- `tools/test/bot.js` is een testbot die gevechten naspeelt, om de moeilijkheid af te stellen.
+- `tools/test/vechtbot.js` is een testbot die hele expedities vecht (`vechtBot({ wereld, gevaar, level, klasse, zeldzaam, vaardig })`), om de moeilijkheid af te stellen. Richtlijn: een bot die de helft ontwijkt haalt gevaar 1 tot 3 met twee of drie drankjes en gaat op baasmissies meestal neer zonder zegens en talenten.
+- `tools/test/bot.js` is de oude testbot voor losse gevechten (werkt niet meer op het eiland).
 
 Voor een wijziging klaar is:
 
