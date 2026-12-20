@@ -47,7 +47,7 @@ function tekenGebouw(id) {
 }
 export function bouw(id) {
   S.stad.gebouwen[id] = geb(id) + 1; tekenGebouw(id); const [x, z] = GEBOUWEN[id][2], p = v3(x, hoogte(x, z) + 1.5, z);
-  stoot(p, 40, [GEBOUWEN[id][3], K.CREAM, K.ZON], 7, 9, 1.3); sfx('levelOp'); stuur('schud', 0.25); zetAkkers(); zetAders(); stuur('stats'); bewaar();
+  stoot(p, 40, [GEBOUWEN[id][3], K.CREAM, K.ZON], 7, 9, 1.3); sfx('bouw'); stuur('schud', 0.25); zetAkkers(); zetAders(); stuur('stats'); bewaar();
   stuur('banier', GEBOUWEN[id][0].toUpperCase() + ' NIVEAU ' + geb(id), kies(['Jaimy heeft maar twee keer op zijn duim geslagen.', 'Het staat. Voorlopig.', 'Botto heeft geholpen. Daarom staat het een beetje scheef.', 'Berta knipt een lintje door.', 'De verf is nog nat. Nergens aankomen.']), 5);
 }
 
@@ -79,7 +79,7 @@ function zetAkkers() {
   const n = 2 + 2 * geb('boerderij');
   for (let i = akkers.length; i < n; i++) { const [x, y, z] = akkerPlek(i); S.akkers[i] ||= null;
     const d = ding({ id: 'akker' + i, x, z, y, model: M_AKKER, r: 2.2, tekst: () => { const a = S.akkers[i]; return !a ? 'Zaai iets op deze akker' : rijp(a) ? 'Oogst de ' + VOEDSEL[a.g][0].toLowerCase() : `${VOEDSEL[a.g][0]}: nog ${a.klaar - (S.expedities || 0)} expeditie${a.klaar - (S.expedities || 0) > 1 ? 's' : ''}`; }, als: () => !G.kerker,
-      doe: () => { const a = S.akkers[i]; if (!a) return stuur('zaaiScherm', i); if (!rijp(a)) return stuur('melding', 'Gras groeit niet harder door eraan te trekken'); const goud_ = perk('boeren', 3) && Math.random() < 0.2, n_ = opbrengst('boeren', rnd(3, 6)) * (goud_ ? 3 : 1); krijgEten(a.g, n_); ambXp('boeren', 6); if (goud_) stuur('melding', 'Gouden oogst!'); if (perk('boeren', 8)) krijgStof('hout', 2); S.akkers[i] = null; werkAkker(i); sfx('buit'); stoot(v3(d.x, d.y + 0.8, d.z), 16, [parseInt(VOEDSEL[a.g][1].slice(1), 16), K.CREAM], 4, 5); getal(v3(d.x, d.y + 1.5, d.z), `+${n_} ${VOEDSEL[a.g][0].toLowerCase()}`, 'genees'); bewaar(); } });
+      doe: () => { const a = S.akkers[i]; if (!a) return stuur('zaaiScherm', i); if (!rijp(a)) return stuur('melding', 'Gras groeit niet harder door eraan te trekken'); const goud_ = perk('boeren', 3) && Math.random() < 0.2, n_ = opbrengst('boeren', rnd(3, 6)) * (goud_ ? 3 : 1); krijgEten(a.g, n_); ambXp('boeren', 6); if (goud_) stuur('melding', 'Gouden oogst!'); if (perk('boeren', 8)) krijgStof('hout', 2); S.akkers[i] = null; werkAkker(i); sfx('oogst'); stoot(v3(d.x, d.y + 0.8, d.z), 16, [parseInt(VOEDSEL[a.g][1].slice(1), 16), K.CREAM], 4, 5); getal(v3(d.x, d.y + 1.5, d.z), `+${n_} ${VOEDSEL[a.g][0].toLowerCase()}`, 'genees'); bewaar(); } });
     akkers.push(d); werkAkker(i); }
 }
 // de akkers liggen op het boerderijvlot: vier naast elkaar, drie rijen
@@ -89,7 +89,7 @@ op('eilandGroeit', () => { akkers.forEach((d, i) => verplaats(d, ...akkerPlek(i)
 let visDing = null;
 const rijp = a => (S.expedities || 0) >= a.klaar;
 function werkAkker(i) { const d = akkers[i], a = S.akkers[i]; if (!d) return; d.mesh.geometry = !a ? M_AKKER : plant(parseInt(VOEDSEL[a.g][1].slice(1), 16), rijp(a)); }
-export function zaai(i, g) { S.akkers[i] = { g, klaar: (S.expedities || 0) + Math.max(1, VOEDSEL[g][2] - (perk('boeren', 5) ? 1 : 0)) }; werkAkker(i); ambXp('boeren', 2); sfx('klik'); bewaar(); }
+export function zaai(i, g) { sfx('oogst', { toon: -5 }); S.akkers[i] = { g, klaar: (S.expedities || 0) + Math.max(1, VOEDSEL[g][2] - (perk('boeren', 5) ? 1 : 0)) }; werkAkker(i); ambXp('boeren', 2); sfx('klik'); bewaar(); }
 // ---- de mijn: aders die na elke expeditie weer vol zitten
 const aders = [], M_ADER = kl => vorm([[doos(1.6, 1.1, 1.3), 0x6b5a52], [doos(0.5, 0.5, 0.5, -0.4, 0.8, 0.3), kl], [doos(0.4, 0.4, 0.4, 0.4, 0.5, 0.5), kl], [doos(0.35, 0.35, 0.35, 0.1, 1.0, -0.2), kl]]), M_LEEG = vorm([[doos(1.6, 0.5, 1.3), 0x6b5a52]]);
 function zetAders() {
@@ -98,7 +98,7 @@ function zetAders() {
   for (let i = aders.length; i < n; i++) { const h = 0.9 + i * 0.95, x = mx - 4 + Math.cos(h) * (3.5 + (i % 2) * 1.6), z = mz - 2 + Math.sin(h) * (3.5 + (i % 2) * 1.6), y = hoogte(x, z);
     const soort = () => i >= 5 && geb('mijn') >= 4 ? 'kristal' : i >= 2 && geb('mijn') >= 2 ? 'ijzer' : 'steen', vol = () => (S.aders[i] ?? -1) < (S.expedities || 0);
     const d = ding({ id: 'ader' + i, x, z, y, model: M_LEEG, r: 2.2, bots: 0.7, tekst: () => vol() ? 'Hak ' + { steen: 'steen', ijzer: 'ijzererts', kristal: 'kristal' }[soort()] : 'Leeg. Na een expeditie zit hij weer vol', als: () => !G.kerker,
-      doe: () => { if (!vol()) return stuur('melding', 'Hier zit niets meer in. Ga eerst op expeditie'); const s = soort(), n_ = opbrengst('mijnen', s === 'kristal' ? 1 : rnd(3, 6)) * (perk('mijnen', 5) ? 2 : 1); krijgStof(s, n_); if (perk('mijnen', 3) && Math.random() < 0.15) { krijgStof('kristal', 1); stuur('melding', 'Er zat een kristal in!'); } if (perk('mijnen', 8) && Math.random() < 0.06) { const rl = willekeurigRelikwie(S.level); if (inTas(rl)) stuur('banier', 'SCHAT IN DE ROTS', rl.naam + ': ' + rl.tekst, 6); } S.aders[i] = S.expedities || 0; ambXp('mijnen', s === 'steen' ? 5 : 8); d.mesh.geometry = M_LEEG; sfx('zwaardRaak', { toon: -5 }); stuur('schud', 0.12); stoot(v3(x, y + 0.9, z), 16, [0x8d93a6, 0xc9d2e3, K.CREAM], 5, 5); getal(v3(x, y + 1.6, z), `+${n_} ${s}`, 'genees'); bewaar(); } });
+      doe: () => { if (!vol()) return stuur('melding', 'Hier zit niets meer in. Ga eerst op expeditie'); const s = soort(), n_ = opbrengst('mijnen', s === 'kristal' ? 1 : rnd(3, 6)) * (perk('mijnen', 5) ? 2 : 1); krijgStof(s, n_); if (perk('mijnen', 3) && Math.random() < 0.15) { krijgStof('kristal', 1); stuur('melding', 'Er zat een kristal in!'); } if (perk('mijnen', 8) && Math.random() < 0.06) { const rl = willekeurigRelikwie(S.level); if (inTas(rl)) stuur('banier', 'SCHAT IN DE ROTS', rl.naam + ': ' + rl.tekst, 6); } S.aders[i] = S.expedities || 0; ambXp('mijnen', s === 'steen' ? 5 : 8); d.mesh.geometry = M_LEEG; sfx('hak'); stuur('schud', 0.12); stoot(v3(x, y + 0.9, z), 16, [0x8d93a6, 0xc9d2e3, K.CREAM], 5, 5); getal(v3(x, y + 1.6, z), `+${n_} ${s}`, 'genees'); bewaar(); } });
     d.ververs = () => { d.mesh.geometry = vol() ? M_ADER({ steen: 0x8d93a6, ijzer: 0xc9d2e3, kristal: 0xf9b3d5 }[soort()]) : M_LEEG; }; aders.push(d); }
   for (const d of aders) d.ververs();
 }
@@ -108,10 +108,10 @@ export const aasMax = () => 6 + 2 * geb('steiger') + (perk('vissen', 5) ? 4 : 0)
 export const aas = () => S.aasOp === (S.expedities || 0) ? (S.aas ?? aasMax()) : aasMax();
 export function visVangst(goed) {   // goed: 0 mis, 1 raak, 2 precies in het midden
   if (aas() <= 0) return null; S.aas = aas() - 1; S.aasOp = S.expedities || 0;
-  if (!goed) { sfx('fout', { vol: 0.5 }); return null; }
+  if (!goed) { sfx('visMis'); return null; }
   const L = geb('steiger'), x = Math.random() + (goed === 2 ? 0.25 : 0) + L * 0.03, soort = x > 1.05 ? 'goudvis' : x > 0.7 ? 'snoek' : x > 0.12 ? 'voorn' : 'laars', n = soort === 'laars' ? 1 : opbrengst('vissen', goed === 2 ? 2 : 1) * (perk('vissen', 3) && Math.random() < 0.3 ? 2 : 1);
   if (perk('vissen', 8) && goed === 2 && Math.random() < 0.12) { if (Math.random() < 0.3) { const rl = willekeurigRelikwie(S.level); if (inTas(rl)) { ambXp('vissen', 15); sfx('buitEpisch'); bewaar(); return ['schat', rl.naam]; } } const g = 40 + S.level * 12; S.goud += g; ambXp('vissen', 10); sfx('buitEpisch'); bewaar(); return ['kistje', g]; }
-  krijgEten(soort, n); ambXp('vissen', soort === 'goudvis' ? 12 : soort === 'laars' ? 1 : 5); sfx(soort === 'goudvis' ? 'buitEpisch' : 'buit'); bewaar(); return [soort, n];
+  krijgEten(soort, n); ambXp('vissen', soort === 'goudvis' ? 12 : soort === 'laars' ? 1 : 5); sfx(soort === 'goudvis' ? 'buitEpisch' : 'visBeet'); bewaar(); return [soort, n];
 }
 // ---- koken: [naam, wat erin gaat, wat het doet (zegens voor één expeditie), vanaf keukenniveau, grap]
 export const RECEPTEN = {
@@ -134,7 +134,7 @@ export function richtBouwIn() {
   visDing = ding({ id: 'vissen', x: sv.x + 2, z: sv.z + 1, y: sv.y, r: 4.5, tekst: () => geb('steiger') ? 'Ga vissen' : 'Hier kun je vissen als je een hengelhut hebt (bouwen bij Jaimy)', als: () => !G.kerker, doe: () => geb('steiger') ? stuur('visScherm') : stuur('melding', 'Vraag Jaimy om het visvlot in te richten') });
   ding({ id: 'werkbank', x: GEBOUWEN.werkplaats[2][0] + 2.4, z: GEBOUWEN.werkplaats[2][1] + 0.5, r: 2.6, tekst: 'Werkplaats: sleutel aan Botto', als: () => !G.kerker, doe: () => stuur('bottoScherm') });
   ding({ id: 'bed', x: GEBOUWEN.huis[2][0] + 2.2, z: GEBOUWEN.huis[2][1] + 1, r: 2.4, tekst: 'Jouw huis', als: () => !G.kerker && geb('huis') >= 1, doe: () => { bewaar(); sfx('genees', { vol: 0.5 }); stuur('huisScherm'); } });
-  op('runeGevonden', pos => { const t = kies(Object.keys(RUNEN)); S.runen ||= {}; S.runen[t] = (S.runen[t] || 0) + 1; getal(v3(pos.x, pos.y + 2.2, pos.z), RUNEN[t][0] + '!', 'krit'); sfx('ontgrendel', { toon: 7, vol: 0.6 }); stoot(v3(pos.x, pos.y + 1, pos.z), 16, [K.BUBBLEGUM, K.ZON, K.CREAM], 5, 7); });
+  op('runeGevonden', pos => { const t = kies(Object.keys(RUNEN)); S.runen ||= {}; S.runen[t] = (S.runen[t] || 0) + 1; getal(v3(pos.x, pos.y + 2.2, pos.z), RUNEN[t][0] + '!', 'krit'); sfx('rune'); stoot(v3(pos.x, pos.y + 1, pos.z), 16, [K.BUBBLEGUM, K.ZON, K.CREAM], 5, 7); });
 }
 // na elke expeditie: akkers groeien, aders zitten weer vol
 op('expeditieEinde', () => { akkers.forEach((d, i) => werkAkker(i)); for (const d of aders) d.ververs(); });

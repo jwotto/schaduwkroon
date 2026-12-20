@@ -269,8 +269,10 @@ op('gebruikt', id => { for (const q of Q.lijst()) q.doel.forEach((dd, i) => { if
 import { kerkers } from './kaart.js';
 let praatHaak = null; export const zetPraatHaak = f => { praatHaak = f; };
 export function praatMet(n) {
-  if (praatHaak && praatHaak(n)) { sfx('npc', { toon: (n.def.naam.length % 5) - 2 }); return; }
-  const def = n.def; sfx('npc', { toon: (def.naam.length % 5) - 2 });
+  // elke dorpeling zijn eigen stemmetje: klank en toonhoogte volgen uit de naam
+  const stemNr = [...n.id].reduce((a, ch) => a * 31 + ch.charCodeAt(0) | 0, 7) >>> 0; sfx('babbel' + 'ABCD'[stemNr % 4], { toon: (stemNr >> 3) % 11 - 5, vol: 0.9 });
+  if (praatHaak && praatHaak(n)) return;
+  const def = n.def;
   // een doel "praat met"
   for (const q of Q.lijst()) q.doel.forEach((dd, i) => { if (dd.t === 'praat' && dd.npc === n.id) Q.tel(q.id, i); });
   const inlever = QUESTS.find(q => S.quests[q.id]?.st === 'klaar' && (q.inlever || q.gever) === n.id);

@@ -104,7 +104,7 @@ op('movesScherm', () => {
   toon('moves', k); const lijst = k.querySelector('.zegens'); let eerst = true;
   for (const [id, [naam, tekst, lvl, kost]] of Object.entries(MOVES)) { const heb = !!S.moves[id], b = el('button', 'zegen' + (heb ? ' heb' : ''), `${svg('spring')}<div><b>${naam}${heb ? ' ✓' : ''}</b><span>${tekst}</span>${heb ? '' : `<span class="mloon" style="border:0;padding:0.2rem 0 0">${S.level < lvl ? 'Vanaf level ' + lvl : prijs(kost)}</span>`}</div>`);
     if (!heb && eerst) { b.dataset.eerst = 1; eerst = false; }
-    b.onclick = () => { if (heb) return; if (S.level < lvl) return stuur('melding', 'Daar ben je nog niet sterk genoeg voor'); if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } S.moves[id] = true; sfx('levelOp'); bewaar(); banier(naam.toUpperCase(), 'Geleerd! ' + tekst, 4.5); sluit(); }; lijst.appendChild(b); }
+    b.onclick = () => { if (heb) return; if (S.level < lvl) return stuur('melding', 'Daar ben je nog niet sterk genoeg voor'); if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } S.moves[id] = true; sfx('zegen'); bewaar(); banier(naam.toUpperCase(), 'Geleerd! ' + tekst, 4.5); sluit(); }; lijst.appendChild(b); }
 });
 // ------------------------------------------------------------------ hoe staat de stad ervoor
 op('stadScherm', () => {
@@ -220,7 +220,7 @@ op('huisScherm', () => {
   for (const [id, m] of Object.entries(MEUBELS)) { const heb = !!S.meubels[id], mag = geb('huis') >= m[2], kan = !heb && mag && kanBetalen(m[3]);
     const b = el('button', 'zegen' + (heb ? ' heb' : ''), `${svg('ster')}<div><b>${m[0]}${heb ? ' ✓' : ''}</b><span>${m[1]}</span>${heb ? '' : `<span class="mloon" style="border:0;padding:0.2rem 0 0">${mag ? prijs(m[3]) : 'Vanaf huis niveau ' + m[2]}</span>`}</div>`);
     if (kan && eerst) { b.dataset.eerst = 1; eerst = false; }
-    b.onclick = () => { if (heb || !mag) return sfx('fout', { vol: 0.5 }); if (!betaal(m[3])) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } S.meubels[id] = true; sfx('levelOp', { toon: 3 }); stuur('stats'); bewaar(); banier(m[0].toUpperCase(), 'Staat mooi. ' + m[1], 4); stuur('huisScherm'); }; lijst.appendChild(b); }
+    b.onclick = () => { if (heb || !mag) return sfx('fout', { vol: 0.5 }); if (!betaal(m[3])) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } S.meubels[id] = true; sfx('kopen'); stuur('stats'); bewaar(); banier(m[0].toUpperCase(), 'Staat mooi. ' + m[1], 4); stuur('huisScherm'); }; lijst.appendChild(b); }
 });
 op('kleedScherm', () => {
   S.mom ||= {}; S.kast ||= {};

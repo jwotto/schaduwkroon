@@ -117,6 +117,7 @@ const leeft = v => !v.dood && !v.weg && v.verdoofd <= 0 && v.bevroren <= 0;
 
 // ------------------------------------------------------------------ aanvallen
 function begin(v, a) {
+  if (Math.random() < 0.35) monsterStem(v, 0.3, 2);   // af en toe een kreet bij een aanval
   const doel = doelVan(v), sp = doel.pos, h = naarDoel(v), eigenY = v.pos.y - (v.def.vlieg || 0);
   v.staat = 'aanval'; v.aanval = { a, t: 0, klaar: a.wind + 0.45 }; v.richting = h; v.cd[a.t + (a.naam || '')] = a.cd * 0.78 * rnd(0.85, 1.15) * (v.fase ? 0.8 : 1); v.gevaren = [];
   const G_ = o => { const g = gevaar({ van: 'vijand', y0: eigenY, ...o }); v.gevaren.push(g); return g; };
@@ -201,7 +202,14 @@ function werkBommen() {
 }
 
 // ------------------------------------------------------------------ denken
-function waak(v) { if (v.staat === 'rust' || v.staat === 'terug') { v.staat = 'jaag'; v.t = 0; if (v.kampioen && !v.gezien) { v.gezien = true; stuur('kampioen', v); } if (v.def.baas) { sfx('baasBrul'); stuur('baasBegin', v); } } }
+// elk monster zijn eigen geluid: de familie hoort bij het soort beest, de toonhoogte bij het monster zelf
+const MSTEM = { wolf: 'mGrom', schemerwolf: 'mGrom', everzwijn: 'mGrom', hert: 'mPiep', konijn: 'mPiep', kip: 'mKakel', rat: 'mPiep', vleermuis: 'mPiep', goblin: 'mKrijs', goblinboog: 'mKrijs', goblinbaas: 'mBrul', bandiet: 'mKreun', imp: 'mKrijs', harpij: 'mKrijs',
+  spin: 'mSis', gifspin: 'mSis', spinnenkoningin: 'mSis', schorpioen: 'mSis', zandworm: 'mSis', skelet: 'mRammel', botmagier: 'mRammel', doodsridder: 'mRammel', mimic: 'mRammel', ork: 'mBrul', orksjamaan: 'mBrul', orkbaas: 'mBrul', trol: 'mBrul', steengolem: 'mBrul', draak: 'mBrul', demon: 'mBrul',
+  heks: 'mGil', schim: 'mGil', djinn: 'mGil', lich: 'mGil', farao: 'mKreun', mummie: 'mKreun', boomgeest: 'mKreun', slijm: 'mBlub', slijmpje: 'mBlub' };
+const TOONVAN = {}; let stemT = 0;
+export function monsterStem(v, vol = 0.5, extra = 0) { const naam = MSTEM[v.soort]; if (!naam || v.def.pop || G.tijd < stemT) return; stemT = G.tijd + 0.12;
+  const toon_ = TOONVAN[v.soort] ??= ([...v.soort].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 9) - 4; sfx(naam, { vol, toon: toon_ - (v.schaal > 1.2 ? 4 : 0) + extra }); }
+function waak(v) { if (v.staat === 'rust' || v.staat === 'terug') { monsterStem(v, 0.55); v.staat = 'jaag'; v.t = 0; if (v.kampioen && !v.gezien) { v.gezien = true; stuur('kampioen', v); } if (v.def.baas) { sfx('baasBrul'); stuur('baasBegin', v); } } }
 op('vijandGeraakt', v => { if (v.def.dier) { v.staat = 'vlucht'; v.t = 4; return; } if (v.def.pop) return; waak(v); v.doelBotto = v.geraaktDoor === 'botto' && !v.spelerRaakte; if (v.geraaktDoor === 'speler') v.spelerRaakte = true;
   for (const w of G.vijanden) if (w !== v && !w.dood && w.staat === 'rust' && !w.def.dier && !w.def.pop && w.pos.distanceTo(v.pos) < (v.lvl < 4 ? 6 : 9)) waak(w); });
 function werkVijand(v, dt) {
@@ -293,7 +301,7 @@ op('vijandDood', (v, o) => {
   if (v.dood) return; v.dood = true; v.doodT = 0; for (const g of v.gevaren || []) if (!g.gedaan) g.weg = true;
   if (v.onder) { v.onder = false; v.sp.visible = true; }
   const def = v.def, sp = G.speler;
-  sfx('dood', { vol: 0.6 }); stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), def.baas ? 60 : 16, [K.CREAM, 0x9a6bff, K.ZON], def.baas ? 12 : 6, def.baas ? 12 : 6, def.baas ? 1.6 : 1.1);
+  sfx('dood', { vol: 0.6 }); stemT = 0; monsterStem(v, 0.45, -3); stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), def.baas ? 60 : 16, [K.CREAM, 0x9a6bff, K.ZON], def.baas ? 12 : 6, def.baas ? 12 : 6, def.baas ? 1.6 : 1.1);
   { const gp = v3(v.pos.x, v.pos.y - (def.vlieg || 0), v.pos.z), gr = def.r * (v.schaal || 1); ring(gp, gr * 3 + 1.5, K.CREAM, 0.4); flits(v3(v.pos.x, v.pos.y + def.hoog * 0.5, v.pos.z), gr * 1.6 + 0.6, 0x9a6bff, 0.22); if (def.baas || v.kampioen || def.elite) { ring(gp, gr * 6 + 4, K.ZON, 0.8); setTimeout(() => ring(gp, gr * 5 + 3, K.KORAAL, 0.7), 150); stuur('schud', def.baas ? 0.6 : 0.3); } }
   if (v.plek) v.plek.terug = G.tijd + (def.baas || v.plek.kerker ? 1e9 : def.elite || v.kampioen ? 600 : 240);
   if (def.pop) { if (v.plek) v.plek.terug = G.tijd + 4; stuur('gedood', v.soort, v); return; }

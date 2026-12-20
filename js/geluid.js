@@ -94,6 +94,8 @@ function ruis(d, type, f1, f2, q, duur, v, aan = 0.003) {
   b.buffer = ruisBuf; b.loop = true; b.loopStart = R() * 0.5; b.connect(fl); bron(s, b);
   pluk(s.v.gain, t, v * sV, aan, duur - aan);
 }
+// een snel toonladdertje, zoals de geluidjes van een spelcomputer uit de jaren negentig. noten = midinoten
+function arp(noten, type, stap, duur, v, lp = 0, begin = 0) { noten.forEach((n, i) => toon(begin + i * stap, type, mf(n), 0, duur, v, lp ? { lp } : {})); }
 // belletje (FM): helder en glinsterend
 function bel(d, f, v, duur = 0.4) {
   const t = sT + d, s = stem(t, t + duur + 0.03); if (!s) return;
@@ -126,6 +128,53 @@ const klikje = (d, v = 0.2) => ruis(d, 'highpass', 3500, 0, 0.7, 0.02, v, 0.001)
 // ---------------- de geluidjes: naam → [duur in s, vlaggen, bouwfunctie]
 // vlaggen: e = met een korte echo (magische dingen), v = elke keer een fractie anders (zodat herhalen niet ratelt)
 const SFX = {
+  // --- stemmen van dorpelingen: een kort gebabbel. Vier klanken, de toonhoogte maakt het per persoon anders
+  babbelA: [0.5, '', () => { for (let i = 0; i < 5; i++) toon(i * 0.075, 'square', mf(64 + [0, 3, -2, 5, 1][i]), 0, 0.055, 0.045, { lp: 2400 }); }],
+  babbelB: [0.5, '', () => { for (let i = 0; i < 4; i++) toon(i * 0.1, 'triangle', mf(60 + [0, 4, 2, 7][i]), mf(60 + [2, 2, 5, 4][i]), 0.08, 0.13); }],
+  babbelC: [0.55, '', () => { for (let i = 0; i < 6; i++) toon(i * 0.065, 'sawtooth', mf(52 + [0, -1, 2, 0, 3, -2][i]), 0, 0.05, 0.05, { lp: 1100 }); }],
+  babbelD: [0.5, '', () => { for (let i = 0; i < 4; i++) toon(i * 0.11, 'sine', mf(72 + [0, 5, 3, 8][i]), mf(72 + [3, 3, 7, 5][i]), 0.09, 0.14, { vib: [9, 18] }); }],
+  // --- stemmen van monsters: per soort een familie, de toonhoogte maakt het per monster anders
+  mGrom: [0.4, 'v', () => { toon(0, 'sawtooth', 95, 70, 0.34, 0.1, { lp: 520, vib: [22, 40] }); ruis(0, 'lowpass', 500, 250, 0.8, 0.3, 0.25, 0.04); }],
+  mKrijs: [0.3, 'v', () => { toon(0, 'square', 700, 1250, 0.1, 0.05, { lp: 3800 }); toon(0.1, 'square', 1250, 620, 0.16, 0.05, { lp: 3800, vib: [28, 60] }); }],
+  mSis: [0.4, 'v', () => { ruis(0, 'highpass', 3600, 5200, 0.8, 0.34, 0.4, 0.03); ruis(0.05, 'bandpass', 2600, 3400, 3, 0.25, 0.2, 0.03); }],
+  mRammel: [0.35, 'v', () => { for (let i = 0; i < 5; i++) { ruis(i * 0.06, 'bandpass', 1900 + (i % 2) * 700, 0, 4, 0.035, 0.5); toon(i * 0.06, 'square', mf(70 + (i % 3) * 4), 0, 0.03, 0.03, { lp: 3000 }); } }],
+  mBrul: [0.55, 'v', () => { toon(0, 'sawtooth', 130, 62, 0.48, 0.13, { lp: 700, lp2: 300, vib: [14, 50] }); toon(0, 'square', 65, 48, 0.4, 0.07, { lp: 400 }); ruis(0, 'lowpass', 700, 200, 0.7, 0.4, 0.3, 0.05); }],
+  mGil: [0.5, 'v', () => { toon(0, 'sine', 520, 880, 0.2, 0.12, { vib: [7, 45] }); toon(0.2, 'sine', 880, 430, 0.26, 0.12, { vib: [11, 70] }); }],
+  mBlub: [0.35, 'v', () => { for (let i = 0; i < 3; i++) toon(i * 0.09, 'sine', 180 + i * 60, 420 + i * 80, 0.07, 0.2); }],
+  mPiep: [0.22, 'v', () => { toon(0, 'square', 1500, 2100, 0.06, 0.04, { lp: 5000 }); toon(0.08, 'square', 1900, 1500, 0.08, 0.04, { lp: 5000 }); }],
+  mKakel: [0.3, 'v', () => { for (let i = 0; i < 3; i++) toon(i * 0.08, 'square', 620 + (i % 2) * 260, 420, 0.06, 0.05, { lp: 2800 }); }],
+  mKreun: [0.6, 'v', () => { toon(0, 'triangle', 150, 105, 0.5, 0.2, { vib: [5, 35], aan: 0.08 }); ruis(0.05, 'bandpass', 400, 300, 1.5, 0.4, 0.14, 0.1); }],
+  // --- Super Nintendo-stijl: korte blokgolven, snelle toonladdertjes (arp) en ruisklapjes. Voor alle bewegingen, de kerkers en de stad
+  muursprong: [0.2, 'v', () => { ruis(0, 'bandpass', 1500, 600, 1.4, 0.05, 0.5); toon(0.02, 'square', 420, 980, 0.13, 0.06, { lp: 3200 }); }],
+  sprint: [0.24, 'v', () => { ruis(0, 'highpass', 3200, 700, 0.8, 0.2, 0.42, 0.01); toon(0, 'square', 880, 440, 0.11, 0.035, { lp: 2600 }); }],
+  zijsprong: [0.12, 'v', () => { toon(0, 'square', 520, 720, 0.07, 0.05, { lp: 2800 }); ruis(0, 'highpass', 2500, 0, 0.7, 0.05, 0.2); }],
+  glij: [0.36, 'v', () => ruis(0, 'bandpass', 950, 300, 1.1, 0.32, 0.5, 0.03)],
+  stampVal: [0.26, '', () => toon(0, 'sawtooth', 760, 110, 0.22, 0.07, { lp: 2400, lp2: 600 })],
+  stampKlap: [0.4, '', () => { toon(0, 'sine', 170, 42, 0.28, 0.5); ruis(0, 'lowpass', 1100, 180, 0.7, 0.2, 0.55); toon(0.02, 'square', 110, 55, 0.12, 0.06, { lp: 700 }); }],
+  pak: [0.1, '', () => { toon(0, 'square', mf(76), 0, 0.035, 0.05, { lp: 3500 }); toon(0.04, 'square', mf(83), 0, 0.05, 0.05, { lp: 3500 }); }],
+  klim: [0.16, '', () => { toon(0, 'triangle', mf(67), mf(72), 0.1, 0.12); ruis(0.02, 'lowpass', 700, 0, 0.7, 0.05, 0.2); }],
+  tegenstoot: [0.45, 'e', () => { ruis(0, 'highpass', 4500, 0, 0.7, 0.04, 0.5); arp([84, 88, 91, 96], 'square', 0.035, 0.09, 0.055, 4200); }],
+  wachtBreek: [0.4, '', () => { toon(0, 'sawtooth', 320, 70, 0.32, 0.09, { lp: 1800, lp2: 400 }); ruis(0, 'bandpass', 900, 300, 1.2, 0.2, 0.45); }],
+  pot: [0.2, 'v', () => { ruis(0, 'highpass', 2600, 5200, 0.9, 0.09, 0.5); ruis(0.03, 'bandpass', 1800, 900, 2, 0.08, 0.3); bel(0.05, mf(91), 0.06, 0.14); }],
+  lont: [0.5, '', () => { for (let i = 0; i < 5; i++) toon(i * 0.09, 'square', 1250 + i * 120, 0, 0.03, 0.045, { lp: 4500 }); }],
+  hart: [0.3, '', () => arp([76, 79, 84], 'triangle', 0.07, 0.11, 0.16)],
+  rune: [0.6, 'e', () => { arp([79, 84, 88, 91, 96], 'square', 0.055, 0.1, 0.045, 5000); bel(0.3, mf(100), 0.05, 0.3); }],
+  kamerS: [0.8, 'e', () => { arp([72, 76, 79, 84, 88], 'square', 0.075, 0.1, 0.06, 4200); toon(0.38, 'square', mf(91), 0, 0.35, 0.06, { lp: 4200, houd: true }); toon(0.38, 'triangle', mf(79), 0, 0.35, 0.1, { houd: true }); }],
+  kamerA: [0.5, '', () => { arp([72, 76, 79], 'square', 0.08, 0.1, 0.06, 3800); toon(0.24, 'square', mf(84), 0, 0.2, 0.06, { lp: 3800 }); }],
+  kamerB: [0.3, '', () => arp([72, 79], 'square', 0.1, 0.14, 0.055, 3400)],
+  reeks: [0.14, '', () => { toon(0, 'square', mf(84), 0, 0.045, 0.05, { lp: 4500 }); toon(0.05, 'square', mf(91), 0, 0.07, 0.05, { lp: 4500 }); }],
+  golf: [0.4, '', () => { toon(0, 'square', mf(52), 0, 0.14, 0.07, { lp: 1400 }); toon(0.16, 'square', mf(49), 0, 0.2, 0.07, { lp: 1400 }); }],
+  portaal: [0.7, 'e', () => { ruis(0, 'bandpass', 400, 2600, 1.6, 0.55, 0.35, 0.1); toon(0, 'sine', 200, 820, 0.55, 0.16, { aan: 0.1 }); arp([72, 79, 84], 'triangle', 0.12, 0.12, 0.08); }],
+  zegen: [0.6, 'e', () => arp([60, 64, 67, 72, 76, 79, 84, 88], 'square', 0.045, 0.08, 0.055, 4200)],
+  geheugen: [0.9, 'e', () => { arp([69, 72, 76, 81], 'triangle', 0.14, 0.24, 0.14); bel(0.5, mf(88), 0.06, 0.35); }],
+  kampioen: [0.5, '', () => { toon(0, 'sawtooth', mf(45), 0, 0.18, 0.09, { lp: 900 }); toon(0.2, 'sawtooth', mf(44), 0, 0.28, 0.09, { lp: 900 }); }],
+  lavaSis: [0.3, 'v', () => { ruis(0, 'highpass', 3000, 1500, 0.8, 0.26, 0.45, 0.01); toon(0, 'square', 300, 150, 0.1, 0.04, { lp: 1200 }); }],
+  bouw: [0.9, '', () => { for (let i = 0; i < 3; i++) { ruis(i * 0.13, 'lowpass', 1600, 500, 0.8, 0.05, 0.5); toon(i * 0.13, 'sine', 190, 120, 0.06, 0.2); } arp([72, 76, 79, 84], 'square', 0.07, 0.12, 0.055, 4000, 0.45); }],
+  oogst: [0.25, 'v', () => { toon(0, 'triangle', mf(72), mf(79), 0.09, 0.14); ruis(0, 'highpass', 1800, 0, 0.6, 0.06, 0.18); toon(0.1, 'triangle', mf(84), 0, 0.1, 0.1); }],
+  hak: [0.2, 'v', () => { ruis(0, 'bandpass', 2300, 1400, 2.2, 0.05, 0.6); toon(0, 'square', mf(55), 0, 0.06, 0.07, { lp: 1800 }); bel(0.02, mf(86), 0.04, 0.12); }],
+  visBeet: [0.3, '', () => { toon(0, 'sine', 300, 940, 0.11, 0.25); ruis(0.02, 'highpass', 2000, 4000, 0.7, 0.08, 0.2); arp([79, 84], 'triangle', 0.07, 0.1, 0.1, 0, 0.12); }],
+  visMis: [0.25, '', () => toon(0, 'sine', 420, 190, 0.2, 0.2)],
+  kopen: [0.3, '', () => { toon(0, 'square', mf(83), 0, 0.06, 0.06, { lp: 5000 }); toon(0.06, 'square', mf(88), 0, 0.08, 0.06, { lp: 5000 }); toon(0.15, 'square', mf(95), 0, 0.12, 0.05, { lp: 5000 }); }],
   // --- boog en pijl
   boogSpan: [0.55, '', () => {   // kort oplopend kraakje: trage zaagtand door een smal filter + oplopende spanning
     toon(0, 'sawtooth', 34, 92, 0.5, 0.5, { ft: 'bandpass', lp: 800, lp2: 2000, q: 7, aan: 0.03 });

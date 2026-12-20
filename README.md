@@ -14,7 +14,9 @@ bouwen en de scherven te vinden.
 **▶ https://jwotto.github.io/schaduwkroon/** (in de browser; gemaakt voor een controller op de pc en de iPad, toetsenbord
 en muis werken ook)
 
-Het spel bewaart zelf je voortgang (in de browser, per apparaat).
+Het spel bewaart zelf je voortgang in de browser. Je kunt meerdere spelstanden hebben (knop Spelstanden op het
+startscherm). Draait het spel via de eigen server van Studio Wotto, of is die server bereikbaar, dan staan de standen ook
+daar en speel je op de pc en de iPad met dezelfde voortgang verder. De nieuwste stand wint.
 
 - **Je eigen poppetje:** naam, huid, kapsel, gezicht, kleren en bouw kies je zelf.
 - **Expedities:** op het missiebord hangen steeds drie missies. Elke kerker wordt opnieuw opgebouwd uit kamers:
@@ -111,7 +113,8 @@ Geen bouwstap: `index.html` laadt de modules uit `js/` rechtstreeks (three.js 0.
 | `js/botto.js` | Botto in het spel: meelopen, vechten per klasse, praten |
 | `js/quests.js` | dorpelingen en gesprekken; de quests van de oude game staan er nog in maar zijn uitgeschakeld |
 | `js/ui.js` | balken, kaartje, tas, vaardighedenboom, instellingen en knoppen kiezen |
-| `js/geluid.js` | alle geluidjes, gemaakt met synths (geen muziek, zet zelf iets op) |
+| `js/geluid.js` | alle geluidjes, gemaakt met synths in Super Nintendo-stijl (geen muziek). Elke beweging, elke dorpeling (een eigen gebabbel) en elk monster (een eigen stem) heeft een geluid |
+| `js/wolk.js` | spelstanden delen via de eigen server: opsturen, ophalen, de nieuwste wint |
 | `js/main.js` | opstarten, de spellus, neergaan |
 | `botto/` | wie Botto in het spel is en de spelgids voor het taalmodel |
 | `tools/` | voorbeeldpagina's en testscripts |

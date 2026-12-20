@@ -46,7 +46,7 @@ export const GEHEUGEN = [
   'Als de kroon weer heel is, komt het lawaai terug. De fanfare. De kermis. Morvath gaat het verschrikkelijk vinden.',
   'Laatste kaart. Er staat alleen: "Vergeet niet de kip te voeren." Dat was dus het belangrijkste.',
 ];
-export function vindGeheugen() { const b = B(); if (b.geheugen >= GEHEUGEN.length) return false; b.geheugen++; bandXp(8); sfx('ontgrendel', { toon: 4 }); stuur('banier', `GEHEUGENKAART ${b.geheugen} VAN ${GEHEUGEN.length}`, GEHEUGEN[b.geheugen - 1], 9); stuur('bottoZegt', 'Wacht. Dat is van mij. Dat weet ik weer!'); return true; }
+export function vindGeheugen() { const b = B(); if (b.geheugen >= GEHEUGEN.length) return false; b.geheugen++; bandXp(8); sfx('geheugen'); stuur('banier', `GEHEUGENKAART ${b.geheugen} VAN ${GEHEUGEN.length}`, GEHEUGEN[b.geheugen - 1], 9); stuur('bottoZegt', 'Wacht. Dat is van mij. Dat weet ik weer!'); return true; }
 // ------------------------------------------------------------------ logboek: Botto schrijft elke expeditie op
 const LOG = { klaar: ['Missie gelukt. Ik heb vooral aangemoedigd.', 'Gewonnen. Ik stond op een goede plek om te kijken.', 'Alles volgens plan. Welk plan weet ik niet meer.'], terug: ['Eerder naar huis gegaan. Verstandig. Saai, maar verstandig.', 'We zijn weggelopen. Ik noem het strategisch wandelen.'], neer: ['Het ging mis. Ik heb gesleept. Mijn rug piept nu.', 'Neergegaan. Ik heb gezegd dat hij moest bukken. Niet hardop, maar toch.', 'We hebben verloren van iets met tanden.'] };
 op('expeditieEinde', u => { if (!u.m || !LOG[u.soort]) return; const b = B(); b.log.unshift(`Expeditie ${S.expedities}: ${u.m.naam}. ${kies(LOG[u.soort])}`); b.log.length = Math.min(b.log.length, 10);
