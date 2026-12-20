@@ -298,8 +298,9 @@ export const VIJAND = {
   mimic: { naam: 'Mimic', elite: true, hp: 3, dmg: 1.4, snel: 5, r: 0.9, hoog: 1.6, aanval: [mep({ cd: 1.5, r: 2.8, f: 1.3 }), sprong({ cd: 5 })], buit: 'elite' },
   oefenpop: { naam: 'Oefenpop', hp: 0.6, dmg: 0, snel: 0, r: 0.8, hoog: 2.1, pop: true, aanval: [], buit: 'niets' },
   kip: { naam: 'Kip', hp: 0.05, dmg: 0, snel: 4, r: 0.4, hoog: 0.8, dier: true, aanval: [], buit: 'niets' },
-  konijn: { naam: 'Konijn', hp: 0.05, dmg: 0, snel: 5, r: 0.4, hoog: 0.8, dier: true, aanval: [], buit: 'niets' },
-  hert: { naam: 'Hert', hp: 0.3, dmg: 0, snel: 6, r: 0.8, hoog: 1.9, dier: true, aanval: [], buit: 'dier' },
+  varken: { naam: 'Varken', hp: 0.3, dmg: 0, snel: 3, r: 0.6, hoog: 1, dier: true, aanval: [], buit: 'niets' },
+  schaap: { naam: 'Schaap', hp: 0.3, dmg: 0, snel: 3.2, r: 0.6, hoog: 1.1, dier: true, aanval: [], buit: 'niets' },
+  koe: { naam: 'Koe', hp: 0.6, dmg: 0, snel: 2, r: 0.9, hoog: 1.7, dier: true, aanval: [], buit: 'niets' },
 };
 // rommel die vijanden laten vallen (alleen om te verkopen)
 export const ROMMEL = {
@@ -309,7 +310,7 @@ export const ROMMEL = {
 };
 
 // ------------------------------------------------------------------ wat er op het eiland rondloopt (geen monsters: alleen dieren en oefenpoppen) [soort, plek, straal, aantal, level]
-export const KAMPEN = [['oefenpop', P.oefenveld, 5, 4, 1], ['kip', [-22, 240], 9, 7, 1], ['konijn', [-58, 195], 24, 6, 1], ['hert', [-30, 170], 20, 3, 1]];
+export const KAMPEN = [['oefenpop', P.oefenveld, 5, 4, 1], ['kip', [-12, 229], 5, 3, 1], ['varken', [19, 224], 3.5, 2, 1], ['schaap', [23, 227], 3.5, 2, 1], ['koe', [21, 223], 3, 1, 1]];
 
 // ------------------------------------------------------------------ de algemene boom: voor iedereen, ook als je later een klasse kiest (takken 4, 5 en 6)
 export const ALGEMEEN_TAKKEN = ['Lenig', 'Taai', 'Handig'];

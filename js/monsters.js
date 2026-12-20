@@ -1323,49 +1323,114 @@ function tekenKip(p, m) {
     });
   });
 }
-// konijn: hupt, lange oren, pluimstaartje
-function tekenKonijn(p, m) {
-  const K = '#d2ac8b', KD = '#ad8565', flap = 0.25 * m.hup - 0.3 * m.pijn;
-  lijf(m, { hup: 24, duik: 0, groei: 0.04 }, () => {
-    for (const k of [-1, 1]) vul(K, ovaal(128 + k * 30, 234 + 6 * m.hup, 18, 8));
-    const oren = () => { for (const k of [-1, 1]) om(128 + k * 14, 132, k * (0.16 + flap), 1, 1, () => { vul2(K, KD, ovaal(128 + k * 14, 96, 11, 38), -3, -3); if (!p.rug) vlak(BUBBLEGUM, ovaal(128 + k * 14, 98, 5, 26)); }); };
-    if (p.rug) {
-      oren(); vul2(K, KD, ovaal(128, 150, 32, 28), -5, -5); vul2(K, KD, ovaal(128, 198, 46, 38), -6, -6);
-      vul(CREAM, ster(128, 208, 12, 18, 9, 0.2)); return;
-    }
-    const lijf_ = ovaal(128, 198, 44, 38);
-    vul2(K, KD, lijf_, -6, -6); binnen(lijf_, () => vlak(CREAM, ovaal(128, 212, 24, 28))); rand(lijf_);
-    for (const k of [-1, 1]) vul(K, ovaal(128 + k * 14, 224, 9, 13), dun());
-    oren();
-    vul2(K, KD, ovaal(128, 150, 35, 30), -5, -5);
-    vlak(CREAM, ovaal(118, 162, 11, 9)); vlak(CREAM, ovaal(138, 162, 11, 9));
-    vul(BUBBLEGUM, veelhoek([[123, 153], [133, 153], [128, 160]]), fijn());
-    vul(CREAM, rechthoek(124, 166, 8, 8, 1), fijn()); streep([[128, 166], [128, 174]], fijn(), INK, false);
-    for (const k of [-1, 1]) { if (m.dicht) streep([[128 + k * 22, 144], [128 + k * 12, 144]], dun(), INK, false); else { vlak(INK, rond(128 + k * 17, 144, 4.5)); vlak(CREAM, rond(128 + k * 17 - 1.5, 142.5, 1.5)); } }
-  });
+// stip-oog voor de boerderijdieren (zoals de kip): zwart kraaltje met een lichtje, of een streepje bij knipperen
+function kraal(x, y, r, m, kl = INK) {
+  if (m.dicht) streep([[x - r * 1.1, y], [x, y + r * 0.5], [x + r * 1.1, y]], dun(), kl); else { vlak(INK, rond(x, y, r)); vlak(CREAM, rond(x - r * 0.35, y - r * 0.35, r * 0.34)); }
 }
-// hert: vreedzaam, met gewei
-function tekenHert(p, m) {
-  const H = '#cf9259', HD = '#a86f3f';
-  const gewei = (x, y, k) => { lijn([[x, y], [x + k * 8, y - 22], [x + k * 4, y - 44]], BOT, 4); lijn([[x + k * 7, y - 20], [x + k * 22, y - 30]], BOT, 3, false); lijn([[x + k * 5, y - 34], [x - k * 8, y - 46]], BOT, 3, false); };
+// varken: roze en rond, krulstaart, modderplek op de bil
+function tekenVarken(p, m) {
+  const V = BUBBLEGUM, VD = ROZE_D, SNUIT = '#f58fb5', krul = 3 * m.ad;
   if (p.rug) {
-    achterDier(p, m, { kl: H, kl2: HD, by: 160, bb: 40, bh: 40, pootDik: 8, hoef: NACHT_D }, {
-      kop: () => { for (const k of [-1, 1]) { gewei(128 + k * 10, 84, k); vul(H, ovaal(128 + k * 22, 92, 12, 7, k * -0.5)); } lijn([[128, 140], [128, 104]], H, 20, false); vul2(H, HD, rond(128, 98, 18), -4, -4); },
-      staart: () => vul(CREAM, kromme([[118, 150], [128, 136], [138, 150], [128, 172]])),
+    const bol = ovaal(128, 184, 54, 42);
+    achterDier(p, m, { kl: V, kl2: VD, by: 184, bb: 54, bh: 42, pootDik: 11, hoef: BRUIN_D, hup: 4 }, {
+      kop: () => { for (const k of [-1, 1]) vul(V, veelhoek([[128 + k * 12, 132], [128 + k * 40, 106 + 4 * m.hup], [128 + k * 36, 144]])); vul2(V, VD, rond(128, 144, 27), -4, -4); },
+      lijf: () => { binnen(bol, () => { vlak(BRUIN, kromme([[146, 204], [164, 190], [186, 200], [182, 226], [154, 230]])); vlak(BRUIN, rond(138, 196, 4)); }); rand(bol); },
+      staart: () => lijn([[128, 176], [144, 168 - krul], [140, 152], [124, 156], [132, 170 - krul]], VD, 4),
     });
     return;
   }
-  const pad = kromme([[60, 162], [72, 130], [124, 126], [176, 128], [198, 152], [186, 186], [126, 192], [72, 188]]);
-  viervoeter(p, m, { x0: 80, x1: 178, buikY: 186, kl: H, kl2: HD, pootDik: 8, hoef: NACHT_D, schaal: 0.82, dx: -20, duik: 5, hup: 7, lijf: pad }, {
-    staart: () => vul(CREAM, kromme([[66, 150], [48, 138], [50, 160], [64, 168]])),
-    lijf: () => { binnen(pad, () => { vlak(CREAM, ovaal(132, 198, 50, 14)); for (const [x, y] of [[96, 142], [116, 136], [138, 140], [106, 154]]) vlak(CREAM, rond(x, y, 3.5)); }); rand(pad); },
-    kop: () => om(184, 146, 0.3 * m.slag - 0.2 * m.terug + 0.1 * m.pijn, 1, 1, () => {
-      lijn([[182, 150], [202, 104]], H, 19, false);
-      gewei(200, 76, -1); gewei(210, 74, 1);
-      vul(H, ovaal(190, 84, 12, 7, 0.5));                                                                   // oor
-      vul2(H, HD, kromme([[192, 78], [210, 70], [236, 86], [246, 98], [238, 106], [212, 106], [194, 98]]), -4, -4);
-      vul(INK, ovaal(242, 98, 5, 4), 0);
-      if (m.dicht) streep([[210, 86], [220, 86]], dun(), INK, false); else { vlak(INK, rond(214, 86, 4.5)); vlak(CREAM, rond(213, 84.5, 1.5)); }
+  const pad = kromme([[46, 176], [54, 128], [110, 110], [170, 116], [200, 150], [192, 202], [130, 218], [60, 210]]);
+  viervoeter(p, m, { x0: 78, x1: 178, buikY: 212, kl: V, kl2: VD, pootDik: 11, hoef: BRUIN_D, schaal: 0.9, dx: -10, duik: 4, hup: 4, kantel: 0.04, stap: 11, til: 7, lijf: pad }, {
+    staart: () => lijn([[52, 158], [34, 154 - krul], [32, 136], [46, 134], [46, 148 - krul]], VD, 4),
+    lijf: () => { binnen(pad, () => { vlak(BRUIN, kromme([[60, 186], [78, 170], [104, 182], [108, 206], [84, 222], [58, 212]])); vlak(BRUIN, rond(120, 198, 5)); vlak(BRUIN, rond(112, 174, 3.5)); }); rand(pad); },
+    kop: () => om(182, 160, 0.25 * m.slag + 0.12 * m.pijn + 0.05 * m.s, 1, 1, () => {
+      vul(VD, veelhoek([[194, 132], [212, 102], [220, 136]]));                                                    // verre oor
+      vul2(V, VD, rond(194, 158, 35), -5, -5);
+      vlak(VD, rond(190, 172, 6));                                                                              // blos
+      streep([[200, 178], [208, 185], [217, 183]]);                                                             // lachje
+      vul(V, kromme([[212, 154], [238, 154], [248, 168], [240, 184], [216, 186], [206, 170]]));                 // snuit
+      vul(SNUIT, ovaal(244, 169, 7, 11.5)); vlak(INK, rond(244, 165, 1.8)); vlak(INK, rond(244, 173, 1.8));
+      vul(V, kromme([[160, 136], [164, 102], [190, 116], [190, 140 + 4 * m.hup], [174, 146]]));                 // flapoor
+      kraal(206, 144, 5, m);
+    }),
+  });
+}
+// wol: een wolk van bolletjes met één rand eromheen en een schaduwkant. cs = [[x, y, r], ...]
+function wol(cs, kl = CREAM, kl2 = BOT_D) {
+  for (const [x, y, r] of cs) rand(rond(x, y, r), LW * 2);
+  for (const [x, y, r] of cs) vlak(kl2, rond(x, y, r));
+  for (const [x, y, r] of cs) vlak(kl, rond(x - 4, y - 4, r - 4));
+}
+const krulletje = (x, y, r = 7) => streep([[x - r, y], [x - r * 0.3, y + r * 0.8], [x + r * 0.6, y + r * 0.2], [x + r, y - r * 0.5]], fijn(), BOT_D);
+// schaap: bol van wol op dunne zwarte pootjes, zwart koppie
+function tekenSchaap(p, m) {
+  if (p.rug) {
+    achterDier(p, m, { kl: ZWART, kl2: ZWART, by: 176, bb: 40, bh: 34, pootDik: 7, hoef: ZWART_D, hup: 5 }, {
+      kop: () => { for (const k of [-1, 1]) vul(ZWART, ovaal(128 + k * 30, 122 + 3 * m.hup, 15, 7, k * -0.35)); vul(ZWART, rond(128, 122, 20)); wol([[116, 108, 12], [140, 108, 12], [128, 102, 13]]); },
+      lijf: () => {
+        wol([[86, 176, 24], [96, 148, 24], [128, 138, 26], [160, 148, 24], [170, 176, 24], [156, 200, 24], [128, 206, 24], [100, 200, 24], [128, 172, 38]]);
+        for (const [x, y] of [[104, 160], [150, 164], [112, 192], [146, 196]]) krulletje(x, y);
+      },
+      staart: () => vul2(CREAM, BOT_D, kromme([[116, 176], [128, 166], [140, 176], [136, 198 + 2 * m.ad], [128, 206 + 2 * m.ad], [120, 198 + 2 * m.ad]]), -3, -3),
+    });
+    return;
+  }
+  viervoeter(p, m, { x0: 86, x1: 172, buikY: 204, kl: ZWART, kl2: ZWART_D, pootDik: 7, hoef: ZWART_D, schaal: 0.9, dx: -12, duik: 4, hup: 6, kantel: 0.04, stap: 12, til: 8, lijf: ovaal(126, 166, 52, 30) }, {
+    lijf: () => {
+      wol([[52, 158 + 2 * m.ad, 11]]);                                                                           // staartje
+      wol([[70, 168, 25], [84, 140, 26], [114, 126, 28], [148, 128, 27], [174, 146, 26], [180, 174, 24], [156, 190, 26], [124, 196, 26], [92, 192, 26], [124, 162, 42]]);
+      for (const [x, y] of [[92, 156], [126, 144], [160, 158], [108, 184], [146, 182]]) krulletje(x, y);
+    },
+    kop: () => om(186, 150, 0.3 * m.slag + 0.12 * m.pijn + 0.05 * m.s, 1, 1, () => {
+      vul(ZWART_D, ovaal(222, 136 + 3 * m.hup, 14, 6, 0.4));                                                     // verre oor
+      vul2(ZWART, ZWART_D, kromme([[186, 150], [190, 124], [214, 122], [226, 146], [228, 176], [210, 186], [196, 176]]), -4, -4);
+      vul(ZWART, ovaal(182, 142 + 3 * m.hup, 15, 7, -0.45));                                                     // oor
+      wol([[194, 124, 12], [208, 120, 12], [200, 112, 11]]);                                                     // kuif
+      vul(BUBBLEGUM, ovaal(218, 172, 6, 4), fijn());                                                             // neus
+      streep([[208, 180], [216, 183], [222, 179]], fijn(), GRIJS_L);
+      for (const [x, r] of [[204, 6], [220, 5]]) oog(x, 148, r, { dicht: m.dicht, au: m.au, kant: 1, kx: 0.5, lijn: CREAM });
+    }),
+  });
+}
+// koe: zwart-wit gevlekt, roze uier, hoorntjes en een bel om de nek
+function tekenKoe(p, m) {
+  const zwiep = 6 * m.s + 3 * m.ad;
+  if (p.rug) {
+    const bol = ovaal(128, 160, 50, 46);
+    achterDier(p, m, { kl: CREAM, kl2: BOT_D, by: 160, bb: 50, bh: 46, pootDik: 10, hoef: ZWART_D, hup: 4 }, {
+      kop: () => {
+        for (const k of [-1, 1]) { vul(BOT, veelhoek([[128 + k * 8, 88], [128 + k * 24, 66], [128 + k * 20, 92]])); vul(ZWART, ovaal(128 + k * 30, 100 + 3 * m.hup, 14, 7, k * -0.3)); }
+        const kop = rond(128, 104, 24); vul2(CREAM, BOT_D, kop, -4, -4); binnen(kop, () => vlak(ZWART, rond(142, 92, 14))); rand(kop);
+      },
+      lijf: () => {
+        binnen(bol, () => { vlak(ZWART, kromme([[76, 130], [104, 112], [120, 140], [102, 164], [76, 160]])); vlak(ZWART, kromme([[140, 164], [168, 150], [182, 176], [164, 200], [140, 192]])); vlak(ZWART, rond(152, 124, 9)); });
+        rand(bol);
+        for (const k of [-1, 1]) lijn([[128 + k * 8, 208], [128 + k * 9, 218]], BUBBLEGUM, 4, false);          // spenen
+        vul2(BUBBLEGUM, ROZE_D, ovaal(128, 202, 19, 13), -3, -3);                                                // uier
+      },
+      staart: () => { lijn([[128, 126], [138 + zwiep * 0.5, 150], [144 + zwiep, 176]], CREAM, 3); vul(ZWART, ovaal(144 + zwiep, 184, 6, 10)); },
+    });
+    return;
+  }
+  const pad = kromme([[48, 170], [50, 120], [108, 110], [176, 112], [204, 140], [198, 190], [130, 198], [58, 194]]);
+  viervoeter(p, m, { x0: 74, x1: 182, buikY: 192, kl: CREAM, kl2: BOT_D, pootDik: 10, hoef: ZWART_D, schaal: 0.9, dx: -12, duik: 4, hup: 4, kantel: 0.03, stap: 13, til: 7, lijf: pad }, {
+    staart: () => {
+      lijn([[54, 134], [38, 150], [36 - zwiep, 182]], CREAM, 4); vul(ZWART, ovaal(36 - zwiep, 190, 6, 10));
+      for (const x of [104, 118]) lijn([[x, 204], [x + 1, 214]], BUBBLEGUM, 4, false);                           // spenen
+      vul2(BUBBLEGUM, ROZE_D, kromme([[90, 184], [130, 184], [134, 202], [112, 212], [92, 204]]), -3, -3);       // uier
+    },
+    lijf: () => { binnen(pad, () => { vlak(ZWART, kromme([[56, 112], [100, 104], [112, 138], [84, 156], [54, 146]])); vlak(ZWART, kromme([[132, 152], [164, 142], [180, 166], [158, 190], [130, 180]])); vlak(ZWART, rond(142, 118, 11)); vlak(ZWART, rond(112, 178, 6)); }); rand(pad); },
+    kop: () => om(186, 140, 0.25 * m.slag + 0.12 * m.pijn + 0.04 * m.s, 1, 1, () => {
+      vul(ZWART_D, ovaal(238, 106 + 3 * m.hup, 13, 6, 0.35));                                                    // verre oor
+      vul(BOT, veelhoek([[190, 100], [184, 74], [202, 94]])); vul(BOT, veelhoek([[214, 94], [228, 72], [226, 100]]));   // hoorns
+      const kop = kromme([[174, 132], [182, 96], [212, 90], [236, 104], [236, 140], [212, 160], [184, 156]]);
+      vul2(CREAM, BOT_D, kop, -5, -5); binnen(kop, () => vlak(ZWART, kromme([[176, 96], [204, 88], [212, 116], [196, 134], [172, 124]]))); rand(kop);
+      vul(ZWART, ovaal(172, 110 + 3 * m.hup, 14, 7, -0.4));                                                      // oor
+      vul2(BUBBLEGUM, ROZE_D, ovaal(222, 150, 22, 15), -3, -3);                                                  // snuit
+      vlak(INK, ovaal(214, 146, 2.5, 3.5)); vlak(INK, ovaal(230, 146, 2.5, 3.5)); streep([[212, 156], [222, 160], [232, 156]], fijn());
+      oog(198, 116, 6.5, { dicht: m.dicht, au: m.au, kant: 1, kx: 0.5, lijn: CREAM }); oog(222, 118, 5.5, { dicht: m.dicht, au: m.au, kant: 1, kx: 0.5 });
+      streep([[176, 150], [184, 166], [196, 170]], 5, KORAAL);                                                   // halsband
+      om(192, 168, 0.3 * m.s + 0.08 * m.ad, 1, 1, () => { vul(ZON, veelhoek([[186, 168], [198, 168], [204, 186], [180, 186]])); vlak(INK, rond(192, 189, 3.2)); });   // bel
     }),
   });
 }
@@ -1419,7 +1484,8 @@ export const MONSTERS = {
   slijm: maak(1.6, 1.6, tekenSlijm, 0.92),
   mimic: maak(1.8, 1.8, tekenMimic, 0.94),
   kip: maak(0.9, 0.9, tekenKip),
-  konijn: maak(0.9, 0.9, tekenKonijn),
-  hert: maak(2.0, 2.0, tekenHert),
+  varken: maak(1.5, 1.5, tekenVarken),
+  schaap: maak(1.5, 1.5, tekenSchaap),
+  koe: maak(2.4, 2.4, tekenKoe),
   // ==== MEER SLEUTELS ====
 };

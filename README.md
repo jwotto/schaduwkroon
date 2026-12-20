@@ -100,11 +100,11 @@ Geen bouwstap: `index.html` laadt de modules uit `js/` rechtstreeks (three.js 0.
 | `js/expeditie.js` | de kerkerbouwer: werelden, thema's, kamers, missies, doelen, zegens, gevaren, afloop |
 | `js/stad.js` | bewoners, bewegingen leren, gesprekken in de stad |
 | `js/stadbouw.js` | gebouwen met niveaus en de ambachten (akkers, mijn, vissen, koken, smeden) |
-| `js/schildpad.js`, vlotten | de boerderij en het vissen liggen op vlotten voor de poorten (in `schildpad.js`) |
+| `js/schildpad.js`, vlotten | de boerderij en het vissen liggen op vlotten aan het eind van de wegen (in `schildpad.js`) |
 | `js/maat.js` | Botto's groei: level, klassen, onderdelen, gedrag, band, wensen, geheugenkaarten, logboek |
 | `js/schermen.js` | de schermen van stad en expeditie (missiebord, zegens, afloop, ontwerpen, bouwen, ambachten, Botto) |
 | `js/dingen.js` | voorwerpen die je kunt gebruiken (praten, pakken, openen), hun modellen, schatkisten |
-| `js/dorp.js` | de huizen, palissade, kramen en het kampvuur van de stad |
+| `js/dorp.js` | de stad zelf: het plein met put, lantaarns en slingers, huizen in een kring, kramen, het weitje voor de dieren |
 | `js/oefenkamer.js` | de oefenkamer, en het in- en uitgaan van een kerker |
 | `js/poppetjes.js` | mensen tekenen (jouw poppetje met houdingen per beweging, dorpelingen met eigen trekjes) en Botto |
 | `js/monsters.js` | alle 40 vijanden als tekenfuncties |

@@ -267,7 +267,11 @@ body.pad, body.pad * { cursor:none !important; }
 .mdoel { padding:0.5rem 0.7rem; flex:1; } .mdoel b { display:block; } .mdoel span { font-size:0.85rem; } .schedels { display:block; color:var(--koraal); letter-spacing:0.1em; font-size:1.1rem; }
 .mloon { display:flex; flex-wrap:wrap; gap:0.3rem 0.5rem; padding:0.4rem 0.7rem 0.55rem; font-size:0.82rem; font-weight:700; border-top:2px dashed rgba(26,26,46,.25); }
 .stof { display:inline-flex; align-items:center; gap:0.3rem; font-weight:700; margin-right:0.5rem; } .stof::before { content:''; width:0.8rem; height:0.8rem; border-radius:0.2rem; background:var(--kl, var(--cream)); border:2px solid var(--ink); }
-.voorraad { font-size:0.9rem; line-height:1.8; } .baasmerk { background:var(--zon); border:2px solid var(--ink); border-radius:0.5rem; padding:0 0.4rem; }
+.voorraad { font-size:0.9rem; line-height:1.8; }
+/* wat je hebt blijft bovenaan staan als je in een lang scherm naar beneden gaat, de knoppenuitleg blijft onderaan */
+.voorraad.vast { position:sticky; top:-0.8rem; z-index:3; background:var(--cream); margin:0 -1.1rem 0.5rem; padding:0.9rem 1.1rem 0.35rem; border-bottom:3px solid var(--ink); }
+.kaart .padvoet { position:sticky; bottom:-0.8rem; z-index:3; background:var(--cream); margin:0.7rem -1.1rem -1rem; padding:0.4rem 1.1rem 1rem; border-top:3px solid var(--ink); border-radius:0 0 1rem 1rem; }
+.kaart button, .kaart .missie, .kaart .zegen { scroll-margin:5rem 0; } .baasmerk { background:var(--zon); border:2px solid var(--ink); border-radius:0.5rem; padding:0 0.4rem; }
 .zegens { display:flex; flex-direction:column; gap:0.5rem; margin:0.6rem 0; }
 .zegen { font:inherit; color:var(--ink); display:flex; align-items:center; gap:0.7rem; text-align:left; background:var(--cream); border:3px solid var(--ink); border-radius:0.9rem; box-shadow:3px 3px 0 var(--ink); padding:0.5rem 0.7rem; cursor:pointer; }
 .zegen svg { width:2.4rem; height:2.4rem; flex:none; } .zegen b { display:block; } .zegen span { font-size:0.85rem; } .zegen:hover, .zegen:focus-visible { background:var(--zon); outline:none; transform:translate(-2px, -2px); box-shadow:5px 5px 0 var(--ink); }

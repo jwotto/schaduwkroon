@@ -17,7 +17,7 @@ const cirkels = g => [[D[0], D[1], straal(g)], [P.oefenveld[0], P.oefenveld[1] +
 const VLOT_Y = 2.0, HOUT = 0xb8935f, HOUT2 = 0x8a6f4d, vlotten = {};
 // het boerderijvlot groeit mee met de boerderij: je koopt land bij als je meer akkers wilt
 const vlotMaat = R => { const rijen = Math.ceil((2 + 2 * geb('boerderij')) / 4), bd = 9 + rijen * 3.2, bw = 16;
-  // elk vlot ligt recht voor een poort in de palissade: het visvlot voor de oostpoort, het boerderijvlot voor de zuidwestpoort
+  // elk vlot ligt aan het eind van een weg: het visvlot in het oosten, het boerderijvlot in het zuidwesten
   return { boerderij: [D[0] - 20, D[1] + R + 7.5 + bd / 2, bw, bd], steiger: [D[0] + R + 14, D[1] + 11, 10, 10], plankW: [D[0] - 14.6, D[1] + R + 1.5, 3.4, 14], plankO: [D[0] + R + 2, D[1] + 11, 14, 3.4] }; };
 export const vlotPlek = naam => { const v = vlotMaat(kernR || 42)[naam]; return { x: v[0], z: v[1], y: VLOT_Y, w: v[2], d: v[3] }; };
 let vlotSleutel = '';

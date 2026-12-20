@@ -110,7 +110,7 @@ window.testAlles = async function (alleen) {
     return alles(['eilandenkamer gevonden', gevonden], [n + ' sprongen gemeten', n >= 6], ['geen landing in de afgrond (' + fout + ' fout)', fout === 0]);
   });
   await T('kerker: een dichtvallende deur klemt de speler nooit', () => {
-    S().vrij = { 0: 2 }; const TG = 4, bo = G.botto, inDeur = (k, p, r) => k.deuren.some(b => b.aan && p.x > b.minX - r && p.x < b.maxX + r && p.z > b.minZ - r && p.z < b.maxZ + r && p.y < b.maxY && p.y + 1.8 > b.minY), binnen = (k, p) => p.x > k.ox + TG && p.x < k.ox + (k.w - 1) * TG;
+    S().klasse = 'avonturier'; s.level(1); S().vrij = { 0: 2 }; const TG = 4, bo = G.botto, inDeur = (k, p, r) => k.deuren.some(b => b.aan && p.x > b.minX - r && p.x < b.maxX + r && p.z > b.minZ - r && p.z < b.maxZ + r && p.y < b.maxY && p.y + 1.8 > b.minY), binnen = (k, p) => p.x > k.ox + TG && p.x < k.ox + (k.w - 1) * TG;
     let n = 0, open_ = 0, klem = 0, buiten = 0, bKlem = 0, bBuiten = 0, net = 0, terug = 0; const soorten = new Set();
     for (const z of [1, 7]) { S().missieZaad = z; for (const mis of ex.maakMissies().slice(0, 3)) { ex.startExpeditie(mis); s.onsterfelijk(); S().bottoVolg = true; const E = ex.expeditie();
       for (const k of E.kamers) { if (!k.def.slot || k.def.rIn < 0) continue; n++; soorten.add(k.type); const zi = k.cz(k.def.rIn), stil = n % 2 === 0;

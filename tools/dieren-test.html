@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bottopia: boerderijdieren</title>
+<style>
+  :root { --cel: 112px; --bg: #38c789; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 14px; background: var(--bg); color: #1a1a2e; font: 14px/1.3 system-ui, sans-serif; }
+  h1 { margin: 0 0 6px; font-size: 22px; }
+  .balk { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 12px; }
+  .balk label { display: flex; gap: 5px; align-items: center; }
+  .balk button { font: inherit; padding: 5px 12px; border: 3px solid #1a1a2e; border-radius: 10px; background: #fffefb; cursor: pointer; }
+  .rij { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-end; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px dashed #1a1a2e55; }
+  .naam { width: 100%; font-weight: 700; font-size: 16px; }
+  .naam small { font-weight: 400; }
+  .cel { display: flex; flex-direction: column; align-items: center; font-size: 11px; }
+  .cel canvas { width: var(--cel); height: var(--cel); display: block; }
+  .cel.groot canvas { width: calc(var(--cel) * 1.5); height: calc(var(--cel) * 1.5); }
+  body.lijnen .cel canvas { outline: 1px solid #1a1a2e44; background: linear-gradient(to bottom, transparent 93.75%, #1a1a2e55 93.75%, #1a1a2e55 94.1%, transparent 94.1%); }
+</style>
+</head>
+<body>
+<h1>Bottopia: boerderijdieren</h1>
+<div class="balk">
+  <label>Achtergrond
+    <select id="bg">
+      <option value="#38c789">mint</option><option value="#fffefb">crème</option><option value="#f2c46d">zand</option>
+      <option value="#7fc3ea">ijsblauw</option><option value="#3d3466">nacht</option><option value="#8a8fa6">grijs</option>
+    </select>
+  </label>
+  <label>Lijndikte <input id="lw" type="range" min="2" max="10" step="0.5" value="6"> <span id="lwUit">6</span></label>
+  <label>Grootte <input id="cel" type="range" min="64" max="256" step="8" value="112"></label>
+  <label><input id="lijnen" type="checkbox"> hulplijnen (rand en grond op y = 240)</label>
+  <label><input id="schaal" type="checkbox"> geanimeerde stand op ware grootte (mens = 2,1 m)</label>
+</div>
+<div id="lijst"></div>
+
+<script type="module">
+import { MONSTERS } from '../js/monsters.js';
+
+const vraag = new URLSearchParams(location.search);
+const alleen = vraag.get('alleen') ? vraag.get('alleen').split(',') : ['kip', 'varken', 'schaap', 'koe'];   // ?alleen=ruisje,baron
+const BAZEN = { goblinbaas: 1, spinnenkoningin: 1, orkbaas: 1, draak: 1, farao: 1, lich: 2 };   // hoogste fase per baas
+const basis = { loop: 0, adem: 0, aanval: 0, pijn: 0, rug: false, lw: 6, fase: 0 };
+let lw = +(vraag.get('lw') || 6);
+
+if (vraag.get('cel')) { document.documentElement.style.setProperty('--cel', vraag.get('cel') + 'px'); document.getElementById('cel').value = vraag.get('cel'); }
+if (vraag.get('bg')) document.documentElement.style.setProperty('--bg', '#' + vraag.get('bg'));
+if (vraag.get('lijnen')) { document.body.classList.add('lijnen'); document.getElementById('lijnen').checked = true; }
+
+const vast = [];      // stilstaande plaatjes: { cv, naam, p }
+const levend = [];    // geanimeerde plaatjes: { cv, naam, fase }
+function teken(cv, naam, p) {
+  const g = cv.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 256, 256);
+  try { MONSTERS[naam].teken(g, { ...basis, ...p, lw }); }
+  catch (fout) { console.error(naam, p, fout); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#ff5757'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#1a1a2e'; g.font = '16px sans-serif'; g.fillText(String(fout).slice(0, 30), 6, 128); }
+}
+function cel(rij, naam, tekst, p, groot) {
+  const d = document.createElement('div'); d.className = 'cel' + (groot ? ' groot' : '');
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  d.append(cv, tekst); rij.append(d);
+  if (p) { vast.push({ cv, naam, p }); teken(cv, naam, p); }
+  return cv;
+}
+
+const lijst = document.getElementById('lijst');
+for (const naam of Object.keys(MONSTERS)) {
+  if (alleen && !alleen.includes(naam)) continue;
+  const mon = MONSTERS[naam], maxFase = BAZEN[naam] || 0;
+  const rij = document.createElement('div'); rij.className = 'rij';
+  const kop = document.createElement('div'); kop.className = 'naam';
+  kop.innerHTML = `${naam} <small>${mon.b} × ${mon.h} m${maxFase ? ', baas' : ''}</small>`;
+  rij.append(kop);
+  for (let f = 0; f <= maxFase; f++) levend.push({ cv: cel(rij, naam, maxFase ? 'beweegt, fase ' + f : 'beweegt', null, true), naam, fase: f, mon });
+  cel(rij, naam, 'stil', {});
+  for (const l of [0.2, 0.4, 0.6, 0.8]) cel(rij, naam, 'loop ' + l, { loop: l });
+  for (const a of [0.3, 0.5, 0.75]) cel(rij, naam, 'aanval ' + a, { aanval: a });
+  cel(rij, naam, 'pijn', { pijn: 1 });
+  cel(rij, naam, 'knipper', { adem: 0.97 });
+  cel(rij, naam, 'rug', { rug: true });
+  cel(rij, naam, 'rug loop', { rug: true, loop: 0.25 });
+  cel(rij, naam, 'rug aanval', { rug: true, aanval: 0.5 });
+  for (let f = 1; f <= maxFase; f++) {
+    cel(rij, naam, 'fase ' + f, { fase: f });
+    cel(rij, naam, `fase ${f} loop`, { fase: f, loop: 0.25 });
+    cel(rij, naam, `fase ${f} aanval`, { fase: f, aanval: 0.5 });
+    cel(rij, naam, `fase ${f} pijn`, { fase: f, pijn: 1 });
+    cel(rij, naam, `fase ${f} rug`, { fase: f, rug: true });
+  }
+  lijst.append(rij);
+}
+
+// geanimeerde stand: een paar tellen stilstaan, lopen, aanvallen, pijn, omdraaien
+const DUUR = 9;
+function animeer(ms) {
+  const t = ms / 1000;
+  for (const d of levend) {
+    const u = t % DUUR, p = { adem: (t / 2.4) % 1, fase: d.fase };
+    if (u > 2 && u < 4.5) p.loop = ((u - 2) / 0.7) % 1;
+    else if (u >= 4.5 && u < 5.4) p.aanval = (u - 4.5) / 0.9;
+    else if (u >= 5.8 && u < 6.3) p.pijn = 1 - (u - 5.8) / 0.5;
+    else if (u >= 6.8) { p.rug = true; p.loop = ((u - 6.8) / 0.7) % 1; }
+    teken(d.cv, d.naam, p);
+  }
+  requestAnimationFrame(animeer);
+}
+if (!vraag.get('stil')) requestAnimationFrame(animeer);
+else for (const d of levend) teken(d.cv, d.naam, { fase: d.fase, adem: 0.25 });
+
+// knoppen
+const opnieuw = () => vast.forEach(v => teken(v.cv, v.naam, v.p));
+document.getElementById('bg').oninput = e => document.documentElement.style.setProperty('--bg', e.target.value);
+document.getElementById('lw').value = lw; document.getElementById('lwUit').textContent = lw;
+document.getElementById('lw').oninput = e => { lw = +e.target.value; document.getElementById('lwUit').textContent = lw; opnieuw(); };
+document.getElementById('cel').oninput = e => document.documentElement.style.setProperty('--cel', e.target.value + 'px');
+document.getElementById('lijnen').onchange = e => document.body.classList.toggle('lijnen', e.target.checked);
+// ware grootte: de geanimeerde plaatjes zo breed/hoog als b × h, met 60 px per meter
+const zetSchaal = aan => levend.forEach(d => { d.cv.style.width = aan ? d.mon.b * 60 + 'px' : ''; d.cv.style.height = aan ? d.mon.h * 60 + 'px' : ''; });
+document.getElementById('schaal').onchange = e => zetSchaal(e.target.checked);
+window.klaar = true;
+</script>
+</body>
+</html>

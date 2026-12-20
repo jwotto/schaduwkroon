@@ -8,7 +8,7 @@ export const LAND = { c: [0, 190], R: 125, lucht: K.BLAUW, gras: [0x38c789, 0x33
 // vaste plekken [x, z]
 export const P = { dorp: [0, 200], oefenveld: [38, 170], vijver: [44, 238] };
 
-// wegen op het eiland (worden vlak en zandkleurig). Ze lopen van het dorp naar de poorten; wat in zee valt verdwijnt vanzelf.
+// wegen op het eiland (worden vlak en zandkleurig). Ze lopen van het plein naar de rand van het eiland; wat in zee valt verdwijnt vanzelf.
 export const WEGEN = [
   [P.dorp, [0, 165], [-8, 148], [-50, 136], [-95, 124]],
   [[0, 165], [30, 140], [52, 118], [62, 104]],

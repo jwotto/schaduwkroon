@@ -202,14 +202,17 @@ function werkBommen() {
 
 // ------------------------------------------------------------------ denken
 // elk monster zijn eigen geluid: de familie hoort bij het soort beest, de toonhoogte bij het monster zelf
-const MSTEM = { wolf: 'mGrom', schemerwolf: 'mGrom', everzwijn: 'mGrom', hert: 'mPiep', konijn: 'mPiep', kip: 'mKakel', rat: 'mPiep', vleermuis: 'mPiep', goblin: 'mKrijs', goblinboog: 'mKrijs', goblinbaas: 'mBrul', bandiet: 'mKreun', imp: 'mKrijs', harpij: 'mKrijs',
+const MSTEM = { wolf: 'mGrom', schemerwolf: 'mGrom', everzwijn: 'mGrom', kip: 'mKakel', varken: 'mKnor', schaap: 'mBlaat', koe: 'mLoei', rat: 'mPiep', vleermuis: 'mPiep', goblin: 'mKrijs', goblinboog: 'mKrijs', goblinbaas: 'mBrul', bandiet: 'mKreun', imp: 'mKrijs', harpij: 'mKrijs',
   spin: 'mSis', gifspin: 'mSis', spinnenkoningin: 'mSis', schorpioen: 'mSis', zandworm: 'mSis', skelet: 'mRammel', botmagier: 'mRammel', doodsridder: 'mRammel', mimic: 'mRammel', ork: 'mBrul', orksjamaan: 'mBrul', orkbaas: 'mBrul', trol: 'mBrul', steengolem: 'mBrul', draak: 'mBrul', demon: 'mBrul',
   heks: 'mGil', schim: 'mGil', djinn: 'mGil', lich: 'mGil', farao: 'mKreun', mummie: 'mKreun', boomgeest: 'mKreun', slijm: 'mBlub', slijmpje: 'mBlub' };
 const TOONVAN = {}; let stemT = 0;
+// boerderijdieren blijven in hun wei: het midden en de straal van hun kamp uit KAMPEN (losse dieren zonder kamp hebben er geen)
+const weiVan = v => { const k = v.def.dier && v.plek && KAMPEN[v.plek.kamp]; return k ? [k[1][0], k[1][1], k[2]] : null; };
+function dierSchrik(v, t) { v.staat = 'vlucht'; v.t = t; if (G.tijd > (v.stemNa || 0)) { v.stemNa = G.tijd + 6; monsterStem(v, 0.3); } }
 export function monsterStem(v, vol = 0.5, extra = 0) { const naam = MSTEM[v.soort]; if (!naam || v.def.pop || G.tijd < stemT) return; stemT = G.tijd + 0.12;
   const toon_ = TOONVAN[v.soort] ??= ([...v.soort].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 9) - 4; sfx(naam, { vol, toon: toon_ - (v.schaal > 1.2 ? 4 : 0) + extra }); }
 function waak(v) { if (v.staat === 'rust' || v.staat === 'terug') { monsterStem(v, 0.55); v.staat = 'jaag'; v.t = 0; if (v.kampioen && !v.gezien) { v.gezien = true; stuur('kampioen', v); } if (v.def.baas) { sfx('baasBrul'); stuur('baasBegin', v); } } }
-op('vijandGeraakt', v => { if (v.def.dier) { v.staat = 'vlucht'; v.t = 4; return; } if (v.def.pop) return; waak(v); v.doelBotto = v.geraaktDoor === 'botto' && !v.spelerRaakte; if (v.geraaktDoor === 'speler') v.spelerRaakte = true;
+op('vijandGeraakt', v => { if (v.def.dier) { dierSchrik(v, weiVan(v) ? 2.5 : 4); return; } if (v.def.pop) return; waak(v); v.doelBotto = v.geraaktDoor === 'botto' && !v.spelerRaakte; if (v.geraaktDoor === 'speler') v.spelerRaakte = true;
   for (const w of G.vijanden) if (w !== v && !w.dood && w.staat === 'rust' && !w.def.dier && !w.def.pop && w.pos.distanceTo(v.pos) < (v.lvl < 4 ? 6 : 9)) waak(w); });
 function werkVijand(v, dt) {
   const sp = G.speler, def = v.def;
@@ -233,10 +236,12 @@ function werkVijand(v, dt) {
   const snel = def.snel * (v.traag > 0 ? 1 - (v.traagF || 0.4) : 1) * (v.fase ? 1.12 : 1);
   if (v.staat === 'rust') {
     v.t -= dt;
-    if (!def.pop && def.snel) { if (v.t <= 0) { v.t = rnd(3, 8); const a = rnd(TAU), r = rnd(1, 6); v.zwerf = [v.thuis[0] + Math.cos(a) * r, v.thuis[1] + Math.sin(a) * r]; } if (v.zwerf) { loopt = stap(v, v.zwerf[0], v.zwerf[1], snel * 0.3, dt); if (Math.hypot(v.zwerf[0] - v.pos.x, v.zwerf[1] - v.pos.z) < 0.4 || !loopt) v.zwerf = null; } }
-    if (def.dier) { if (d < 5) { v.staat = 'vlucht'; v.t = 3; } }
+    if (!def.pop && def.snel) { if (v.t <= 0) { v.t = rnd(3, 8); const w = weiVan(v), th = w || v.thuis, a = rnd(TAU), r = w ? Math.sqrt(rnd(1)) * w[2] : rnd(1, 6); v.zwerf = [th[0] + Math.cos(a) * r, th[1] + Math.sin(a) * r]; if (w && d < 12 && rnd(1) < 0.1) monsterStem(v, 0.2); } if (v.zwerf) { loopt = stap(v, v.zwerf[0], v.zwerf[1], snel * 0.3, dt); if (Math.hypot(v.zwerf[0] - v.pos.x, v.zwerf[1] - v.pos.z) < 0.4 || !loopt) v.zwerf = null; } }
+    if (def.dier) { const w = weiVan(v); if (d < (w ? 3 : 5)) dierSchrik(v, w ? 1.5 : 3); }
     else if (!def.pop && !sp.dood && d < (def.baas ? 20 : 11 + def.r) - klem((S.level - v.lvl - 2) * 1.2, 0, 6) && Math.abs(sp.pos.y - v.pos.y) < 7 && (!G.kerker || zichtlijn(v.pos.x, v.pos.y + 1.2, v.pos.z, sp.pos.x, sp.pos.y + 1.2, sp.pos.z))) { waak(v); for (const w of G.vijanden) if (w !== v && w.staat === 'rust' && !w.def.dier && !w.def.pop && w.pos.distanceTo(v.pos) < (v.lvl < 4 ? 4.5 : 7)) waak(w); }
-  } else if (v.staat === 'vlucht') { v.t -= dt; const h = Math.atan2(v.pos.x - sp.pos.x, v.pos.z - sp.pos.z); loopt = stap(v, v.pos.x + Math.sin(h) * 5, v.pos.z + Math.cos(h) * 5, snel, dt); if (v.t <= 0) { v.staat = 'rust'; v.thuis = [v.pos.x, v.pos.z]; } }
+  } else if (v.staat === 'vlucht') { v.t -= dt; const h = Math.atan2(v.pos.x - sp.pos.x, v.pos.z - sp.pos.z), w = weiVan(v); let tx = v.pos.x + Math.sin(h) * 5, tz = v.pos.z + Math.cos(h) * 5;
+    if (w) { const wd = Math.hypot(tx - w[0], tz - w[1]); if (wd > w[2]) { tx = w[0] + (tx - w[0]) / wd * w[2]; tz = w[1] + (tz - w[1]) / wd * w[2]; } }   /* een dier met een wei vlucht nooit verder dan de rand en blijft daar wonen */
+    loopt = stap(v, tx, tz, snel, dt); if (v.t <= 0) { v.staat = 'rust'; v.t = 0; v.zwerf = null; if (!w) v.thuis = [v.pos.x, v.pos.z]; } }
   else if (v.staat === 'terug') { loopt = stap(v, v.thuis[0], v.thuis[1], snel * 1.6, dt); v.terugT = (v.terugT || 0) + dt; if (v.terugT > 5) v.hp = Math.min(v.maxHp, v.hp + v.maxHp * 0.08 * dt); /* eerst vijf tellen teruglopen, dan pas langzaam herstellen */ if (Math.hypot(v.thuis[0] - v.pos.x, v.thuis[1] - v.pos.z) < 1.5 || !loopt) { v.staat = 'rust'; v.fase = 0; v.spelerRaakte = false; if (def.baas) stuur('baasEind', v, false); } }
   else if (v.staat === 'aanval') werkAanval(v, dt);
   else if (v.staat === 'jaag') {

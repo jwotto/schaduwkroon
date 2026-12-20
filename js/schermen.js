@@ -32,7 +32,7 @@ export const voorraadRij = () => Object.keys(STOF).filter(n => stof(n) > 0).map(
 op('banier', (a, b, c) => banier(a, b, c));
 // ------------------------------------------------------------------ het missiebord
 op('missiebord', () => {
-  const ms = maakMissies(), k = kaartEl('', `<h1>MISSIEBORD</h1><p>Kies een expeditie. Elke kerker is anders opgebouwd. Ga je neer, dan ben je de helft kwijt van wat je daar vond.</p><div class="missies"></div><p class="voorraad"><b>In de stad</b> ${voorraadRij()}</p>`);
+  const ms = maakMissies(), k = kaartEl('', `<h1>MISSIEBORD</h1><p>Kies een expeditie. Elke kerker is anders opgebouwd. Ga je neer, dan ben je de helft kwijt van wat je daar vond.</p><div class="missies"></div><p class="voorraad vast"><b>In de stad</b> ${voorraadRij()}</p>`);
   toon('missiebord', k); const lijst = k.querySelector('.missies');
   ms.forEach((m, i) => { const W = WERELDEN[m.wereld], d = DOELEN[m.doel];
     const b = el('button', 'missie' + (m.dag ? ' dag' : ''), `<div class="mkop" style="${m.dag ? kop(0x1a1a2e) : kop(W.kleur)}"><b>${m.naam}</b><span>${W.naam} · level ${m.lvl}${m.dag ? (S.dagKlaar === m.dag ? ' · vandaag al gehaald' : ' · vandaag dubbel goud') : ''}</span></div>
@@ -101,7 +101,7 @@ export function ontwerpScherm(f) {
 // ------------------------------------------------------------------ bewegingen leren bij Meester Do
 const prijs = k => Object.entries(k).map(([n, a]) => n === 'goud' ? `<span class="goud">${a}</span>` : `<span class="stof" style="--kl:${STOF[n][1]}">${a} ${STOF[n][0].toLowerCase()}</span>`).join('');
 op('movesScherm', () => {
-  const k = kaartEl('smal', `<h1>BEWEGINGEN</h1><p>Wat je hier leert, houd je voor altijd. Proberen kan in de oefenkamer.</p><div class="zegens"></div><p class="voorraad"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>`);
+  const k = kaartEl('smal', `<h1>BEWEGINGEN</h1><p>Wat je hier leert, houd je voor altijd. Proberen kan in de oefenkamer.</p><div class="zegens"></div><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>`);
   toon('moves', k); const lijst = k.querySelector('.zegens'); let eerst = true;
   for (const [id, [naam, tekst, lvl, kost]] of Object.entries(MOVES)) { const heb = !!S.moves[id], b = el('button', 'zegen' + (heb ? ' heb' : ''), `${svg('spring')}<div><b>${naam}${heb ? ' ✓' : ''}</b><span>${tekst}</span>${heb ? '' : `<span class="mloon" style="border:0;padding:0.2rem 0 0">${S.level < lvl ? 'Vanaf level ' + lvl : prijs(kost)}</span>`}</div>`);
     if (!heb && eerst) { b.dataset.eerst = 1; eerst = false; }
@@ -111,7 +111,7 @@ op('movesScherm', () => {
 op('stadScherm', () => {
   const thuis = BEWONERS.filter(b => S.stad.bewoners[b[0]]), weg = BEWONERS.length - thuis.length, volgende = BEWONERS.find(b => !S.stad.bewoners[b[0]]);
   const k = kaartEl('smal', `<h1>BOTTOPIA</h1><p><b>${aantalBewoners()} bewoners</b>, nog ${weg} vermist. Expedities gedaan: ${S.expedities || 0}, waarvan ${S.klaar || 0} geslaagd. Schildplaten terug: ${S.scherven} van 5.</p>
-    <p class="voorraad"><b>Voorraad</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>
+    <p class="voorraad vast"><b>Voorraad</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>
     <p>${thuis.length ? '<b>Teruggebracht:</b> ' + thuis.map(b => NPCS[b[0]].naam).join(', ') + '.' : 'Je hebt nog niemand teruggebracht. Kies op het missiebord een missie met "Bevrijd een bewoner".'}</p>
     <h2>Ambachten</h2><div class="toetsen">${Object.entries(AMBACHT).map(([a, naam]) => { const o = S.ambacht?.[a] || { lvl: 1, xp: 0 }, vp = PERKS[a].find(x => x[0] > o.lvl); return `<b>${naam} ${o.lvl}</b><span>${o.xp} van ${20 * o.lvl} naar het volgende niveau.${vp ? ` Op niveau ${vp[0]}: ${vp[1]}` : ' Alles vrijgespeeld.'}</span>`; }).join('')}</div>
     ${volgende ? `<p><b>Wie er hierna terugkomt:</b> ${NPCS[volgende[0]].naam}. ${volgende[2]}</p>` : '<p>Iedereen is thuis. Berta huilt een beetje.</p>'}<div class="rij"><button class="knop" data-eerst>Mooi</button></div>`);
@@ -120,7 +120,7 @@ op('stadScherm', () => {
 
 // ------------------------------------------------------------------ bouwen bij Jaimy
 op('bouwScherm', () => {
-  const k = kaartEl('breed', `<h1>BOUWEN</h1><p>Elk gebouw heeft vijf niveaus. Andere gebouwen mogen één niveau hoger dan het stadhuis.</p><p class="voorraad"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="missies"></div>`);
+  const k = kaartEl('breed', `<h1>BOUWEN</h1><p>Elk gebouw heeft vijf niveaus. Andere gebouwen mogen één niveau hoger dan het stadhuis.</p><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="missies"></div>`);
   toon('bouw', k); const lijst = k.querySelector('.missies'); let eerst = true;
   { const kost = offerKost(), kan = kanBetalen(kost), b = el('button', 'missie' + (kan ? ' kan' : ''), `<div class="mkop" style="${kop(0x38c789)}"><b>Altaar van de Schildpad</b><span>gunst ${gunst()} · zonder einde</span></div><div class="mdoel"><span>Offer goud en grondstoffen. Elke gunst geeft 1% meer leven en schade. Elke vijfde gunst groeit het eiland.</span></div><div class="mloon">${prijs(kost)}</div>`);
     b.onclick = () => { if (!betaal(kost)) { sfx('fout'); return stuur('melding', 'Je komt nog iets tekort'); } sluit(true); offer(); }; lijst.appendChild(b); }
@@ -133,7 +133,7 @@ op('bouwScherm', () => {
 // ------------------------------------------------------------------ zaaien
 const etenRij = () => Object.keys(VOEDSEL).filter(n => eten(n) > 0).map(n => `<span class="stof" style="--kl:${VOEDSEL[n][1]}">${eten(n)} ${VOEDSEL[n][0].toLowerCase()}</span>`).join('') || '<span class="stof">nog niets</span>';
 op('zaaiScherm', i => {
-  const k = kaartEl('smal', `<h1>ZAAIEN</h1><p>Boeren niveau ${ambLvl('boeren')}. Wat gaat erin?</p><div class="zegens"></div><p class="voorraad"><b>In de schuur</b> ${etenRij()}</p>`); toon('zaai', k); const lijst = k.querySelector('.zegens'); let eerst = true;
+  const k = kaartEl('smal', `<h1>ZAAIEN</h1><p>Boeren niveau ${ambLvl('boeren')}. Wat gaat erin?</p><div class="zegens"></div><p class="voorraad vast"><b>In de schuur</b> ${etenRij()}</p>`); toon('zaai', k); const lijst = k.querySelector('.zegens'); let eerst = true;
   for (const [id, v] of Object.entries(VOEDSEL)) { if (!v[2]) continue; const mag = geb('boerderij') + 1 >= v[3], b = el('button', 'zegen' + (mag ? '' : ' heb'), `<span class="stof" style="--kl:${v[1]}"></span><div><b>${v[0]}</b><span>${mag ? `Klaar na ${v[2]} expeditie${v[2] > 1 ? 's' : ''}` : 'Vanaf boerderij niveau ' + (v[3] - 1)}</span></div>`);
     if (mag && eerst) { b.dataset.eerst = 1; eerst = false; } b.onclick = () => { if (!mag) return sfx('fout'); zaai(i, id); sluit(); }; lijst.appendChild(b); }
 });
@@ -154,7 +154,7 @@ op('visScherm', () => {
 // ------------------------------------------------------------------ koken
 const ZEGENNAAM = z => ZEGENS[z][0];
 op('keukenScherm', () => {
-  const k = kaartEl('', `<h1>KEUKEN</h1><p>Koken niveau ${ambLvl('koken')}. Eén maaltijd gaat mee en werkt de hele volgende expeditie.${S.maaltijd ? ` <b>Klaar om mee te nemen: ${RECEPTEN[S.maaltijd][0]}.</b>` : ''}</p><p class="voorraad"><b>In de schuur</b> ${etenRij()}</p><div class="missies"></div>`);
+  const k = kaartEl('', `<h1>KEUKEN</h1><p>Koken niveau ${ambLvl('koken')}. Eén maaltijd gaat mee en werkt de hele volgende expeditie.${S.maaltijd ? ` <b>Klaar om mee te nemen: ${RECEPTEN[S.maaltijd][0]}.</b>` : ''}</p><p class="voorraad vast"><b>In de schuur</b> ${etenRij()}</p><div class="missies"></div>`);
   toon('keuken', k); const lijst = k.querySelector('.missies'); let eerst = true;
   for (const [id, r] of Object.entries(RECEPTEN)) { const mag = geb('keuken') + 1 >= r[3], kan = mag && Object.entries(r[1]).every(([n, a]) => eten(n) >= a);
     const b = el('button', 'missie', `<div class="mkop" style="background:var(--zon)"><b>${r[0]}</b><span>${r[4]}</span></div><div class="mdoel"><span>${Object.entries(r[2]).map(([z, n]) => ZEGENNAAM(z) + (n > 1 ? ' ×' + n : '')).join(', ')}</span></div><div class="mloon">${mag ? Object.entries(r[1]).map(([n, a]) => `<span class="stof" style="--kl:${VOEDSEL[n][1]};opacity:${eten(n) >= a ? 1 : 0.45}">${a} ${VOEDSEL[n][0].toLowerCase()}</span>`).join('') : 'Vanaf keuken niveau ' + (r[3] - 1)}</div>`);
@@ -162,7 +162,7 @@ op('keukenScherm', () => {
 });
 // ------------------------------------------------------------------ versterken in de smederij
 op('smeedScherm', () => {
-  const k = kaartEl('', `<h1>SMEDERIJ</h1><p>Smeden niveau ${ambLvl('smeden')}. Elk plusje maakt een stuk 10% sterker. De smederij is niveau ${geb('smederij')}, dus versterken kan tot +${geb('smederij')}.${geb('smederij') ? '' : ' Laat Jaimy eerst de smederij bouwen.'}</p><p class="voorraad"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><p class="voorraad"><b>Runen</b> ${Object.entries(S.runen || {}).filter(e => e[1] > 0).map(([t, n]) => `${n} ${RUNEN[t][0].toLowerCase()}`).join(', ') || 'nog geen. Kampioenen, grote vijanden en bazen laten ze vallen. Zeldzame stukken hebben vakjes.'}</p><div class="zegens"></div>`);
+  const k = kaartEl('', `<h1>SMEDERIJ</h1><p>Smeden niveau ${ambLvl('smeden')}. Elk plusje maakt een stuk 10% sterker. De smederij is niveau ${geb('smederij')}, dus versterken kan tot +${geb('smederij')}.${geb('smederij') ? '' : ' Laat Jaimy eerst de smederij bouwen.'}</p><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><p class="voorraad"><b>Runen</b> ${Object.entries(S.runen || {}).filter(e => e[1] > 0).map(([t, n]) => `${n} ${RUNEN[t][0].toLowerCase()}`).join(', ') || 'nog geen. Kampioenen, grote vijanden en bazen laten ze vallen. Zeldzame stukken hebben vakjes.'}</p><div class="zegens"></div>`);
   toon('smeed', k); const lijst = k.querySelector('.zegens'); let eerst = true;
   { const rij = el('div', 'verfrij', '<b>Verf je kleren</b>'); for (const [kl, kl2] of [[null, null], ['#ff5757', '#fff069'], ['#0061e0', '#fffefb'], ['#38c789', '#fff069'], ['#fff069', '#ff5757'], ['#f9b3d5', '#0061e0'], ['#1a1a2e', '#ff5757'], ['#fffefb', '#0061e0']]) { const b = el('button', 'verf' + (S.verf === kl ? ' aan' : ''), kl ? '' : '✕'); b.style.background = kl || 'var(--cream)'; b.title = kl ? 'Deze kleur' : 'Geen verf: de kleur van je uitrusting'; b.setAttribute('aria-label', b.title); b.onclick = () => { S.verf = kl; S.verf2 = kl2; stuur('uiterlijk'); sfx('klik'); bewaar(); stuur('smeedScherm'); }; rij.appendChild(b); } k.insertBefore(rij, lijst); }
   for (const slot of SLOTS) { const it = S.aan[slot]; if (!it) continue; const p = it.plus || 0, vol = p >= versterkMax(), kost = versterkKost(it), kan = !vol && kanBetalen(kost);
@@ -176,7 +176,7 @@ op('smeedScherm', () => {
 const WAARDE = { hout: 3, steen: 3, zijde: 6, ijzer: 8, glas: 11, schaduwsteen: 15, kristal: 40, onderdeel: 30 };
 op('marktScherm', () => {
   const L = geb('markt'), verkoop = n => Math.max(1, Math.round(WAARDE[n] * (0.5 + 0.08 * L))), koop = n => Math.round(WAARDE[n] * (3 - 0.25 * L));
-  const k = kaartEl('', `<h1>MARKT</h1><p>Mo koopt en verkoopt per vijf. ${L ? 'Markt niveau ' + L + ': betere prijzen.' : 'Met een markt (bouwen bij Jaimy) worden de prijzen beter.'}</p><p class="voorraad"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="okeuzes"></div>`);
+  const k = kaartEl('', `<h1>MARKT</h1><p>Mo koopt en verkoopt per vijf. ${L ? 'Markt niveau ' + L + ': betere prijzen.' : 'Met een markt (bouwen bij Jaimy) worden de prijzen beter.'}</p><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="okeuzes"></div>`);
   toon('markt', k); const lijst = k.querySelector('.okeuzes');
   for (const n of Object.keys(WAARDE)) { const rij = el('div', 'okeus', `<button class="knop twee mini">Verkoop 5 (+${verkoop(n) * 5})</button><b>${STOF[n][0]}</b><span class="ostaal" style="background:${STOF[n][1]}">${stof(n)}</span><button class="knop twee mini">Koop 5 (${koop(n) * 5})</button>`);
     const [v, kp] = rij.querySelectorAll('button'); v.onclick = () => { if (stof(n) < 5) return sfx('fout', { vol: 0.5 }); S.voorraad[n] -= 5; S.goud += verkoop(n) * 5; sfx('munt'); bewaar(); stuur('marktScherm'); };
@@ -190,7 +190,7 @@ op('bottoScherm', () => {
     <p>${kl ? kl[1] : 'Schiet lichtflitsen. Op level 10 kiest hij in Bottopia wat hij wordt.'}${inStad ? '' : ' <i>Onderdelen en zijn klasse regel je thuis in Bottopia.</i>'}</p>
     <h2>Praat met Botto</h2><div class="rij" id="bPraat" style="justify-content:flex-start;gap:0.4rem;flex-wrap:wrap"></div>
     <h2>Hoe hij zich gedraagt</h2><div class="okeuzes" id="bGedrag"></div>
-    <h2>Onderdelen</h2><p class="voorraad"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="zegens" id="bDelen"></div>
+    <h2>Onderdelen</h2><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><div class="zegens" id="bDelen"></div>
     ${b.lvl >= 10 && inStad ? `<h2>${kl ? 'Iets anders worden' : 'Wat wordt Botto?'}</h2><div class="zegens" id="bKlas"></div>` : ''}
     <h2>Zijn geheugen (${b.geheugen} van ${GEHEUGEN.length})</h2><div class="toetsen">${GEHEUGEN.slice(0, b.geheugen).map((t, i) => `<b>${i + 1}</b><span>${t}</span>`).join('') || '<b></b><span>Nog niets. Geheugenkaarten liggen op lastige plekken in de kerkers.</span>'}</div>
     <h2>Logboek van Botto</h2><div class="toetsen">${b.log.map(t => `<b>·</b><span>${t}</span>`).join('') || '<b></b><span>Nog leeg. "Dag één: we zijn nog nergens geweest."</span>'}</div>`;
@@ -215,7 +215,7 @@ op('bottoScherm', () => {
 // ------------------------------------------------------------------ je huis: meubels, trofeeën, de kleedkamer
 op('huisScherm', () => {
   const bazen = [0, 1, 2, 3, 4].filter(i => S.vlaggen['baasweg_' + i]); S.meubels ||= {};
-  const k = kaartEl('', `<h1>JOUW HUIS</h1><p>Huis niveau ${geb('huis')}. Hoe hoger het huis, hoe meer meubels je kwijt kunt. Je voortgang is bewaard.</p><p class="voorraad"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>
+  const k = kaartEl('', `<h1>JOUW HUIS</h1><p>Huis niveau ${geb('huis')}. Hoe hoger het huis, hoe meer meubels je kwijt kunt. Je voortgang is bewaard.</p><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>
     <div class="rij" style="justify-content:flex-start;gap:0.4rem;flex-wrap:wrap"><button class="knop twee" id="hStad">De stad en je ambachten</button>${S.meubels.kast ? '<button class="knop twee" id="hKast">Kleedkamer</button>' : ''}</div>
     <h2>Meubels</h2><div class="zegens"></div><h2>Trofeeën</h2><p>${bazen.length ? bazen.map(i => 'De kop van ' + VIJAND[WERELDEN[i].baas].naam).join(', ') + '.' : 'Nog niets aan de muur. Versla de baas van een wereld.'}${S.record ? ` Langste reeks zonder geraakt te worden: ${S.record}.` : ''}</p>`);
   toon('huis', k); k.querySelector('#hStad').onclick = () => stuur('stadScherm'); const kb = k.querySelector('#hKast'); if (kb) kb.onclick = () => stuur('kleedScherm');
