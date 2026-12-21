@@ -289,7 +289,7 @@ export function schadeSpeler(n, o = {}) {
     if (sp.blokT < 0.24) {   // precies op tijd: tegenstoot
       sfx('blok'); sfx('tegenstoot'); getal(tmp2.set(sp.pos.x, sp.pos.y + 2.3, sp.pos.z), 'TEGENSTOOT', 'krit'); flits(tmp2.set(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 1.6, K.ZON, 0.2); ring(sp.pos, 3, K.ZON, 0.35); stuur('schud', 0.12);
       sp.wacht = Math.min(100, sp.wacht + 20); sp.onkwetsbaar = Math.max(sp.onkwetsbaar, 0.3);
-      if (o.van && !o.van.dood) { if (!o.ver) schadeVijand(o.van, sp.stats.aanval * (kr ? 1.8 : 1.3) * (1 + 0.25 * T('a_tegen'))); if (Z('tegen') || sp.stats.effecten.r_spiegel) alleVijandenBij(sp.pos.x, sp.pos.z, 6, w => { if (!w.def.baas) w.verdoofd = Math.max(w.verdoofd || 0, 1.4); }); if (!o.van.def.baas) o.van.verdoofd = Math.max(o.van.verdoofd || 0, 1.6); else o.van.traag = 1.5; }
+      if (o.van && !o.van.dood) { if (!o.ver) schadeVijand(o.van, sp.stats.aanval * (kr ? 1.8 : 1.3) * (1 + 0.25 * T('a_tegen'))); if (Z('tegen') || sp.stats.effecten.r_spiegel) alleVijandenBij(sp.pos.x, sp.pos.z, 6, w => { if (!w.def.baas) w.verdoofd = Math.max(w.verdoofd || 0, 1.4); }); if (!o.van.def.baas) { o.van.verdoofd = Math.max(o.van.verdoofd || 0, 1.6); if (!o.ver) duw(o.van, sp.pos, 3); } else o.van.traag = 1.5; }
       return false;
     }
     d *= kr ? 0.15 - 0.03 * T('k_blok') : 0.42; sp.wacht -= (kr ? 20 : 34) * (1 - 0.15 * T('k_blok')) * (1 - 0.15 * T('a_wacht')) * (1 - (st.effecten.wachtF || 0)); sp.wachtT = 1.2; sfx('blok'); getal(sp.pos, 'geblokt', 'mis');
@@ -460,7 +460,8 @@ function werkSpeler(dt) {
     if (nam('ult')) gebruik(kl.ult, 4);
   } else for (const k of ['v1', 'v2', 'v3', 'v4', 'ult']) nam(k);
   if (nam('drank')) drink();
-  const vrij = sp.rolT <= 0 && !bezig && !sp.hang && !sp.stampt, vuur = I.houd.vuur && vrij, spec = I.houd.speciaal && vrij, vuur2 = I.houd.vuur2 && vrij;
+  const vrij = sp.rolT <= 0 && !bezig && !sp.hang && !sp.stampt, vuur = I.houd.vuur && vrij && !sp.draagt, spec = I.houd.speciaal && vrij, vuur2 = I.houd.vuur2 && vrij;
+  if (sp.draagt && I.houd.vuur && vrij) stuur('gooi');   // wie een pot of vat draagt, gooit met de aanvalsknop
   // verdedigen (alle klassen): van voren vang je klappen op zolang je verdediging het houdt; precies op tijd is een tegenstoot
   if (spec && sp.wachtBreek <= 0) { if (!sp.wasWacht) sp.blokT = 0; sp.blokT += dt; sp.blokt = true; sp.schietT = 0.3; snel *= S.klasse === 'krijger' ? 0.55 : 0.6; if (S.klasse !== 'krijger') sp.richt = true; }
   sp.wasWacht = spec && sp.wachtBreek <= 0;
@@ -630,7 +631,8 @@ function stampKlap() {
   const sp = G.speler; sfx('stampKlap'); const gr = (Z('stamp') ? 1.5 : 1) * (sp.stats.effecten.r_komeet ? 1.5 : 1); if (sp.stats.effecten.r_komeet) gevaar({ van: 'speler', vorm: 'cirkel', x: sp.pos.x, z: sp.pos.z, y: sp.pos.y, r: 3.6, wind: 0.05, blijf: 4, plas: 'vuur', tik: g => alleVijandenBij(g.x, g.z, 3.6, v => schadeVijand(v, sp.stats.aanval * 0.3, { dot: true })) }); stoot(sp.pos, 22, [K.CREAM, K.ZON], 8, 3, 1.1); ring(sp.pos, 4.2 * gr, K.CREAM, 0.35); ring(sp.pos, 2.6, K.ZON, 0.25); stuur('schud', 0.25); sp.onkwetsbaar = Math.max(sp.onkwetsbaar, 0.25);
   alleVijandenBij(sp.pos.x, sp.pos.z, 3.8 * gr, v => { if (Math.abs(v.pos.y - sp.pos.y) > 3) return; schadeVijand(v, sp.stats.aanval * 1.3 * gr); if (!v.def.baas) { v.verdoofd = Math.max(v.verdoofd || 0, 1.1); duw(v, sp.pos, 2.5); } });
 }
-export function duw(v, van, kracht) { const d = Math.hypot(v.pos.x - van.x, v.pos.z - van.z) || 1; v.duwX = (v.pos.x - van.x) / d * kracht * 4; v.duwZ = (v.pos.z - van.z) / d * kracht * 4; }
+// een monster wegduwen. Een harde duw (kracht 2 of meer) smijt het echt weg: dan kan het tegen een muur knallen, een ander monster omgooien of over een rand vallen. Elites en kampioenen zijn zwaarder
+export function duw(v, van, kracht) { const d = Math.hypot(v.pos.x - van.x, v.pos.z - van.z) || 1, hard = kracht >= 2, f = kracht * (hard ? 9 : 4) / (v.def.elite || v.kampioen ? 1.6 : 1); v.duwX = (v.pos.x - van.x) / d * f; v.duwZ = (v.pos.z - van.z) / d * f; if (hard) v.smijt = 0.7; }
 function drink() {
   const sp = G.speler; if (sp.drankCd > 0) { stuur('melding', 'Nog even wachten'); return; }
   if (S.run && S.run.drank > 0) {   // op expeditie drink je eerst je veldflessen; zijn die op, dan gaan de drankjes uit je tas eraan

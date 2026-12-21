@@ -4,7 +4,7 @@ Dit is het levende ontwerpdocument van Bottopia. Het heeft drie delen. Deel 1 ze
 we ons aan. Deel 2 zegt wat er al is. Deel 3 zegt wat we gaan aanpassen, in welke volgorde, en wat Jan heeft besloten.
 Wat gebouwd is krijgt een vinkje en een datum en schuift naar deel 2. De README beschrijft hoe de code in elkaar zit.
 
-Laatst bijgewerkt op 21 december 2026. Stand: plan geschreven, nog niets uit deel 3 gebouwd, wacht op akkoord van Jan.
+Laatst bijgewerkt op 21 december 2026. Stand: Jan heeft akkoord gegeven op alles, de bouw loopt.
 
 Werkwijze. Voor elke wijziging eerst dit document lezen. Past een idee niet bij deel 1, dan bouwen we het niet of
 passen we eerst deel 1 aan met Jan. Na elke stap dit document bijwerken.
@@ -163,20 +163,31 @@ de foto's zie je bij elke wereld dezelfde kamer in een andere kleur.
 Zeven stappen. Na elke stap is het spel gewoon speelbaar via de tegel onder Apps en draaien alle testen. De volgorde
 is gekozen op wat het snelst het meeste verschil maakt.
 
-### Stap 1. De kamer doet mee met het gevecht
+### Stap 1. De kamer doet mee met het gevecht (gebouwd 21 dec 2026)
 
 Klein om te bouwen, groot om te voelen. Geen nieuwe kamers nodig.
 
-- [ ] **Gevaren raken iedereen.** Stekels, zaagbladen en lava doen ook monsters pijn. Lokken wordt een tactiek.
-- [ ] **Wegslaan.** Een zware klap, grondstamp of tegenstoot duwt monsters echt weg. Tegen een muur geeft extra
+- [x] **Gevaren raken iedereen.** Stekels, zaagbladen en lava doen ook monsters pijn. Lokken wordt een tactiek.
+- [x] **Wegslaan.** Een zware klap, grondstamp of tegenstoot duwt monsters echt weg. Tegen een muur geeft extra
   schade, tegen een ander monster vallen ze allebei om, in een afgrond of in de lava zijn ze weg (bazen en elites
   klimmen terug met schade).
-- [ ] **Monsters kunnen vallen.** Wie op een knipperend platform staat dat verdwijnt, valt.
-- [ ] **Oppakken en gooien.** Een pot of vat pak je op met de pak-knop en gooi je met de aanvalsknop. Een vat rolt
+- [x] **Monsters kunnen vallen.** Wie op een knipperend platform staat dat verdwijnt, valt.
+- [x] **Oppakken en gooien.** Een pot of vat pak je op met de pak-knop en gooi je met de aanvalsknop. Een vat rolt
   door als het de grond raakt.
-- [ ] **Monsters gebruiken de vaten ook.** Goblins en bandieten rollen een vat jouw kant op of gooien een pot.
-- [ ] **Breekbaar decor.** Zuilen en kratten gaan kapot na genoeg klappen. Een omvallende zuil doet schade aan wie
+- [x] **Monsters gebruiken de vaten ook.** Goblins en bandieten rollen een vat jouw kant op of gooien een pot.
+- [x] **Breekbaar decor.** Zuilen en kratten gaan kapot na genoeg klappen. Een omvallende zuil doet schade aan wie
   eronder staat.
+
+### Stap 1b. Monsters die je wel raken (wens van Jan, 21 dec 2026)
+
+Jan draait rondjes om de monsters en wordt dan nooit geraakt.
+
+- [ ] Een klap draait met je mee tot vlak voor hij valt, op elk gevaar. Op het laatste moment wegrollen, opzij stappen
+  of verdedigen werkt nog wel, rondjes rennen niet.
+- [ ] Monsters mikken op waar je naartoe loopt.
+- [ ] Een uitval. Het monster stapt bij de klap naar voren, zodat achteruit lopen niet genoeg is.
+- [ ] Beter de weg vinden. Om een zuil of een gat heen in plaats van ertegenaan blijven lopen (een routekaart per
+  kamer, komt mee met stap 2 omdat de kamers dan andere vormen krijgen).
 
 ### Stap 2. Weg met de hokjes
 
@@ -286,6 +297,22 @@ Elke baas krijgt de mechaniek van zijn wereld in zijn arena. De goblinbaas tusse
 spinnenkoningin in een web met eierzakken, de orkbaas met mijnkarren, de farao met zuilen en drukplaten, de lich
 met lichtkringen die hij dooft.
 
+### Stap 8. Meteen een klasse
+
+- [ ] Bij een nieuw spel kies je na het ontwerpen van je poppetje meteen boogschutter, zwaardvechter of magiër.
+- [ ] Bestaande spelstanden die nog avonturier zijn krijgen de keuze zodra ze het spel openen.
+- [ ] De vaardigheden Lenig, Taai en Handig blijven het algemene begin van de boom.
+
+### Stap 9. De stad, de voortgang en de schermen
+
+Beter maken wat er al is, geen nieuwe systemen ernaast.
+
+- [ ] De stad naloop. Wat voelt leeg of onduidelijk, wat doen gebouwen zichtbaar als ze een niveau stijgen.
+- [ ] Voortgang en upgrades naloop met de voortgangstest. Elke upgrade moet je voelen in de kerker.
+- [ ] Schermen naloop op stijl. Wotto-kleuren, weinig tekst, alles bereikbaar met de controller.
+
+De precieze punten vul ik in als ik deze onderdelen heb doorgelezen.
+
 ### Klein onderhoud dat ik meteen mee wil nemen
 
 - [ ] Het scherm in de kerker rustiger. Botto zegt een zin één keer, en ballon, chatregels en banier staan niet
@@ -308,6 +335,8 @@ blijft soepel (elke kamer blijft één samengevoegd model), en de controlelijst 
 
 ## Open vragen voor Jan
 
+Allemaal beantwoord op 21 december 2026, zie Besluiten.
+
 1. Is de volgorde goed, of wil je eerst de hokjes weg (stap 2) en daarna pas stap 1?
 2. Nieuwe thema's erbij (de vijf buitenthema's), of eerst de vijftien bestaande echt verschillend maken?
 3. Mag een monster dat in de afgrond valt meteen dood zijn, of is dat te makkelijk?
@@ -319,7 +348,19 @@ blijft soepel (elke kamer blijft één samengevoegd model), en de controlelijst 
 | Datum | Besluit |
 |---|---|
 | 21 dec 2026 | Jan vraagt om een plan om de kerkers leuker te maken en om dit document bij te houden |
+| 21 dec 2026 | Akkoord op het hele plan, de volgorde van de zeven stappen is goed. Alles uitvoeren |
+| 21 dec 2026 | De vijf buitenthema's komen erbij (Boomtoppen, Moeras, Bergpas, Oase, Zwevende Ruïnes) |
+| 21 dec 2026 | Botto krijgt een rol in platformkamers |
+| 21 dec 2026 | Geen van de ideeën valt af |
+| 21 dec 2026 | Je kiest meteen aan het begin een van de drie klassen, de avonturier als tussenfase vervalt |
+| 21 dec 2026 | Ook de stad, de voortgang en upgrades, en de schermen mogen beter. Beter maken wat er al is, binnen de Wotto-stijl en -kleuren, afwijken mag als het erbij past |
+| 21 dec 2026 | Vallen in de afgrond. Gewone monsters zijn weg, elites en bazen klimmen terug met schade. Jan vindt dat een goede toevoeging |
+| 21 dec 2026 | Monsteraanvallen moeten beter. Rondjes om een monster rennen mag niet meer werken, monsters denken vooruit en vinden beter de weg |
 
 ## Gebouwd
 
-Nog niets uit dit plan.
+- **21 dec 2026, stap 1.** Stekels, zaagbladen en lava raken ook monsters. Een zware klap, grondstamp, tegenstoot of
+  ontploffing smijt monsters weg, tegen een muur (bonk), tegen elkaar of over een rand. Monsters vallen ook van een
+  knipperend platform. Potten en vaten til je op met de pak-knop en gooi je met de aanvalsknop, het spel mikt mee.
+  Goblins, bandieten, orks, imps en skeletten schoppen een rood vat jouw kant op. Zuilen in gevechtskamers zijn los
+  en breekbaar, een zwijn dat ertegenaan stormt knalt zichzelf verdoofd.

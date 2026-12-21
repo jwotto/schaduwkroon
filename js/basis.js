@@ -27,7 +27,7 @@ export function ruisF(x, z, oct = 4) { let s = 0, a = 0.5, f = 1, t = 0; for (le
 // een heel eenvoudige berichtenbus, zodat gevecht, quests, ui en geluid elkaar niet hoeven te kennen
 const luisteraars = {};
 export function op(naam, f) { (luisteraars[naam] ||= []).push(f); }
-export function stuur(naam, a, b, c) { const l = luisteraars[naam]; if (l) for (const f of l) f(a, b, c); }
+export function stuur(naam, a, b, c, d) { const l = luisteraars[naam]; if (l) for (const f of l) f(a, b, c, d); }
 
 // kleur mengen (voor tinten van een merkkleur)
 export function tint(k, f) {   // f < 1 donkerder, > 1 lichter

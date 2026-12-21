@@ -6,7 +6,7 @@ import { platform, bouw, bouwKerker, bouwLos, losBlok, zetVanger, ruimExpeditie,
 import { G, S, T, bewaar, krijgStof, krijgXp, inTas, Z, geb, krijgItem } from './staat.js';
 import { maakItem, maakUniek, xpQuest, VIJAND, verrijk, BAASBUIT, KLASSEN, willekeurigRelikwie } from './data.js';
 import { maakVijand, wisVijanden, laatVallen, monsterStem } from './vijanden.js';
-import { schadeVijand } from './spel.js';
+import { schadeVijand, duw } from './spel.js';
 import { stoot, ring, flits, getal, v3, schadeSpeler, zetSpeler, wisGevaren, wisProjectielen, genees, herreken, kan, cameraNu, projectielen } from './spel.js';
 import { ding, dingWeg, werkers, MODEL } from './dingen.js';
 import { plaatjeIn } from './buitplaatjes.js';
@@ -113,8 +113,9 @@ const KAMERS = {
     for (let n = c.ri(1, 4); n > 0; n--) { const i = c.ri(3, w - 4), j = c.ri(2, h - 3); if (j !== mid) zuil.add(i + ',' + j); }
     if (c.r() < 0.35) for (let n = c.ri(1, 3); n > 0; n--) { const i = c.ri(3, w - 4), j = c.ri(2, h - 3); if (j !== mid && !zuil.has(i + ',' + j)) gat.add(i + ',' + j); }
     const balkon = c.gevaar >= 2 && c.r() < 0.6;
-    return { w, h, rIn: mid, rOut: mid, uitY: 0, soort: 'gevecht', slot: true, teken: (i, j) => zuil.has(i + ',' + j) ? '#' : gat.has(i + ',' + j) ? ' ' : '.',
+    return { w, h, rIn: mid, rOut: mid, uitY: 0, soort: 'gevecht', slot: true, teken: (i, j) => gat.has(i + ',' + j) ? ' ' : '.',
       bouw(k) {
+        for (const s_ of zuil) { const [i, j] = s_.split(',').map(Number); k.zuil(i, j); }
         const vrij = []; for (let i = 3; i < w - 1; i++) for (let j = 1; j < h - 1; j++) if (!zuil.has(i + ',' + j) && !gat.has(i + ',' + j)) vrij.push([i, j]);
         const pak = () => vrij.splice(Math.floor(c.r() * vrij.length), 1)[0] || [w - 3, mid];
         if (balkon) for (const j of [1.5, h - 2.5]) { k.plat(w - 2.5, j, 2.9, 2, 2, { rand: true }); k.vijand(c.rk(c.W.schut), w - 2.5, j, { y: k.y + 3.5 }); }
@@ -251,7 +252,7 @@ function maakContext(m) {
 export function startExpeditie(m) {
   if (E) sluitExpeditie();
   const c = maakContext(m), sp = G.speler, meshes = [];
-  E = { m, c, kamers: [], dingen: [], meshes, stekels: [], zagen: [], lava: [], potten: [], rapers: [], kamerNu: -1, klaar: false, kristal: 0, jacht: 0, zegels: 0, terug: sp.pos.clone(), start: G.tijd };
+  E = { m, c, kamers: [], dingen: [], meshes, stekels: [], zagen: [], lava: [], potten: [], zuilen: [], rapers: [], kamerNu: -1, klaar: false, kristal: 0, jacht: 0, zegels: 0, terug: sp.pos.clone(), start: G.tijd };
   S.run = { m, zegens: {}, buit: {}, goud: 0, drank: Math.max(1, 3 + T('a_fles') + Math.floor(geb('kruidentuin') / 2) + (S.meubels?.kroonluchter ? 1 : 0) - (sp.stats.effecten.vloek?.dorst || 0)), begon: S.speeltijd, tweede: !!T('a_tweede') };
   if (c.eigen('droog')) S.run.drank = 1; if (c.eigen('broos')) S.run.broos = true;
   if (S.maaltijd) { stuur('maaltijdOp', S.maaltijd); S.maaltijd = null; }   // wat je gegeten hebt werkt deze hele expeditie
@@ -297,7 +298,10 @@ export function startExpeditie(m) {
       bonus(x, z, yy) { if (kristalKamers.has(nr) && !k.heeftKristal) { k.heeftKristal = true; k.raap('kristal', x, z, yy); } else k.raap(c.r() < 0.14 && (S.botto?.geheugen || 0) < 12 && !E.geheugen ? (E.geheugen = 'geheugen') : c.r() < 0.25 ? 'onderdeel' : c.r() < 0.5 ? 'goud' : 'stof', x, z, yy); },
       stekel(i, j, fase) { const x = k.cx(i), z = k.cz(j); bouw(x, z, MODEL.stekelplaat.clone().translate(x, Y0 + 0.02, z)); E.stekels.push({ x, z, y: Y0, fase, mesh: zetMesh(MODEL.stekels, x, Y0 - 1.4, z) }); },
       lava(tot) { const mesh = new THREE.Mesh(new THREE.BoxGeometry((k.w - 2) * TG, 0.5, (k.h - 2) * TG), new THREE.MeshBasicMaterial({ color: c.kl.lava || 0xff7a3c })); mesh.position.set(X0 + k.w * TG / 2, Y0 - 0.6, Z0 + k.h * TG / 2); mesh.visible = false; scene.add(mesh); E.meshes.push(mesh); E.lava.push({ k, mesh, y: Y0 - 0.6, y0: Y0 - 0.6, top: Y0 + tot }); },
-      pot(i, j, knal) { const x = k.cx(i) + c.rr(-1.2, 1.2), z = k.cz(j) + c.rr(-1.2, 1.2); E.potten.push({ x, z, y: Y0, knal, lont: 0, mesh: zetMesh(knal ? M_KNALVAT : M_POT, x, Y0, z) }); },
+      pot(i, j, knal) { const x = k.cx(i) + c.rr(-1.2, 1.2), z = k.cz(j) + c.rr(-1.2, 1.2), p = { x, z, y: Y0, knal, lont: 0 };
+        p.ding = voegDing({ x, z, y: Y0, model: knal ? M_KNALVAT : M_POT, tekst: knal ? 'Til het vat op' : 'Til de pot op', r: 1.9, als: () => !p.lont && !p.vlucht && !p.rol && !G.speler.draagt, doe: () => { G.speler.draagt = p; sfx('pak'); } }); p.mesh = p.ding.mesh; E.potten.push(p); },
+      // een losse zuil: dekking tegen schutters, en hij gaat kapot. Wie eronder staat als hij valt, heeft pech
+      zuil(i, j) { const x = k.cx(i), z = k.cz(j), b = losBlok(x, Y0, z, 2.7, MH - 0.4, 2.7, c.kl.muur, { muur: true }); b.mesh.geometry.dispose(); b.mesh.geometry = c.zuilGeo ||= vorm([[doos(2.3, MH - 0.4, 2.3), c.kl.muur], [doos(3, 0.6, 3), c.kl.rand], [doos(3, 0.6, 3, 0, MH - 1, 0), c.kl.rand]]); E.zuilen.push({ b, x, z, y: Y0, hp: 3, k }); },
       zaag(i, j, snel, fase) { E.zagen.push({ x: k.cx(i), z0: k.cz(j), y: Y0 + 1.35, snel, fase, amp: 4.3, mesh: zetMesh(M_ZAAG, k.cx(i), Y0 + 1.35, k.cz(j)) }); },
       kooi(i, j) { const x = k.cx(i), z = k.cz(j); const d = voegDing({ x, z, y: Y0, model: M_KOOI, tekst: 'Maak de kooi open', r: 3.2, als: () => !d.op && k.schoon, doe: () => { d.op = true; d.mesh.visible = false; sfx('ontgrendel'); stoot(v3(x, Y0 + 1.5, z), 30, [K.ZON, K.CREAM, K.MINT], 6, 8); stuur('bewonerVrij', m); klaarDoel(); } }); },
       zegel(i, j) { const x = k.cx(i), z = k.cz(j); const d = voegDing({ x, z, y: Y0, model: MODEL.zegel, tekst: 'Breek het zegel', r: 3, als: () => !d.op && !k.vijanden.some(v => !v.dood && !v.weg), doe: () => { d.op = true; d.mesh.visible = false; E.zegels++; sfx('explosie', { vol: 0.5 }); stoot(v3(x, Y0 + 1.5, z), 26, [0x9a6bff, K.CREAM], 6, 8); stuur('schud', 0.3);
@@ -399,6 +403,60 @@ op('gedood', (soort, v) => {
   }
 });
 
+// ------------------------------------------------------------------ de kamer doet mee
+// een val (stekels, zaagblad) raakt ook elk monster dat erin staat. f = deel van het leven; bazen voelen er weinig van
+function raakMonsters(bron, x, z, r, y, hoog, f, wacht, kleur, duwWeg) {
+  for (const v of G.vijanden) { if (v.dood || v.weg || v.onder || v.def.vlieg || v.kerkerVan !== 'expeditie') continue; if (Math.abs(v.pos.x - x) > r + v.def.r || Math.abs(v.pos.z - z) > r + v.def.r || v.pos.y > y + hoog || v.pos.y < y - 1) continue;
+    const m = bron.geraakt ||= new Map(); if (G.tijd < (m.get(v) || 0)) continue; m.set(v, G.tijd + wacht);
+    schadeVijand(v, v.maxHp * (v.def.baas ? f * 0.15 : v.def.elite || v.kampioen ? f * 0.5 : f), { vast: true, dot: true }); sfx('val', { vol: 0.5, toon: 3 }); stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), 8, kleur, 4, 3); if (duwWeg && !v.def.baas) duw(v, { x, z }, 1.2); }
+}
+function potWeg(p, i = E.potten.indexOf(p)) { dingWeg(p.ding); if (i >= 0) E.potten.splice(i, 1); if (G.speler.draagt === p) G.speler.draagt = null; }
+function breekPot(p, i) {
+  potWeg(p, i); stoot(v3(p.x, p.y + 0.5, p.z), 12, [0xc98a5a, 0xa86f45, K.CREAM], 5, 5, 0.9); sfx('pot');
+  const x = Math.random(); if (x < 0.65) laatVallen(v3(p.x, p.y + 0.4, p.z), { goud: Math.max(1, Math.round(E.m.lvl * rnd(1.5, 4) * (1 + 0.4 * Z('goud')))) }); else if (x < 0.75) E.rapers.push({ wat: 'hart', x: p.x, z: p.z, y: p.y + 0.1, mesh: zetRaper('hart', p.x, p.y + 0.2, p.z) }); else if (x < 0.85) { const wat = Math.random() < 0.5 ? 'hout' : 'steen'; E.rapers.push({ wat, x: p.x, z: p.z, y: p.y + 0.1, mesh: zetRaper(wat, p.x, p.y + 0.1, p.z) }); }
+}
+const zetPot = (p, x, y, z) => { p.x = x; p.y = y; p.z = z; p.mesh.position.set(x, y, z); p.ding.x = x; p.ding.z = z; p.ding.y = y; p.ding.pos.set(x, y, z); };
+// een pot of vat dat gedragen wordt, door de lucht vliegt of over de grond rolt. Geeft true als de gewone pottenregels dit beeldje niet gelden
+function werkPot(p, i, dt, t) {
+  const sp = G.speler;
+  if (sp.draagt === p) { if (sp.dood) { sp.draagt = null; zetPot(p, sp.pos.x, sp.pos.y, sp.pos.z); return true; } zetPot(p, sp.pos.x, sp.pos.y + 2.25, sp.pos.z); return true; }
+  if (p.vlucht) { const f = p.vlucht; f.vy -= 30 * dt; const nx = p.x + f.vx * dt, ny = p.y + f.vy * dt, nz = p.z + f.vz * dt; p.mesh.rotation.x += dt * 9;
+    let raak = null; for (const v of G.vijanden) if (!v.dood && !v.weg && !v.onder && Math.hypot(v.pos.x - nx, v.pos.z - nz) < v.def.r * (v.schaal || 1) + 0.6 && ny < v.pos.y + (v.zichtH || 2) && ny > v.pos.y - 1.2) { raak = v; break; }
+    const g = grond(nx, nz, p.y + 0.6, 0.6).y, muur = botst(nx, nz, ny, 0.4, 0.8);
+    if (raak || muur || ny <= g) { p.vlucht = null; p.mesh.rotation.x = 0; zetPot(p, muur ? p.x : nx, Math.max(g, muur ? p.y : ny), muur ? p.z : nz);
+      if (p.knal) p.lont = 0.02;   // een vat knalt waar het neerkomt
+      else { if (raak) { schadeVijand(raak, sp.stats.aanval * 1.6); if (!raak.def.baas) { raak.verdoofd = Math.max(raak.verdoofd || 0, 0.8); duw(raak, { x: p.x - f.vx, z: p.z - f.vz }, 2.2); } } if (g < p.y - 6 && !raak) potWeg(p, i); else breekPot(p, i); return true; }
+      return false; }
+    zetPot(p, nx, ny, nz); return true; }
+  if (p.rol) { const f = p.rol, nx = p.x + f.vx * dt, nz = p.z + f.vz * dt; p.mesh.rotation.z -= dt * 8;
+    if (botst(nx, nz, p.y, 0.5, 1) || grond(nx, nz, p.y + 0.6, 0.6).y < p.y - 0.8) p.rol = null; else zetPot(p, nx, p.y, nz); }
+  return false;
+}
+// iets beukt op deze plek (een ontploffing, een grondstamp, een trol, een zwijn dat tegen de muur rent): zuilen in de buurt krijgen een tik en vallen om als ze op zijn
+function beuk(x, z, r, kracht = 1) {
+  if (!E) return;
+  for (const q of E.zuilen) { if (q.weg || Math.hypot(q.x - x, q.z - z) > r + 1.6 || G.tijd < (q.raakT || 0)) continue; q.raakT = G.tijd + 0.35; q.hp -= kracht;
+    if (q.hp > 0) { sfx('barst'); stoot(v3(q.x, q.y + 2.5, q.z), 8, [E.c.kl.muur, K.CREAM], 4, 4); q.b.mesh.rotation.z = (q.hp === 1 ? 0.05 : 0.02) * (Math.random() < 0.5 ? 1 : -1); continue; }
+    q.weg = true; q.b.zet(false); sfx('puin'); stuur('schud', 0.3); stoot(v3(q.x, q.y + 2, q.z), 30, [E.c.kl.muur, E.c.kl.rand, K.CREAM], 8, 8, 1.3); ring(v3(q.x, q.y, q.z), 3.4, K.CREAM, 0.4);
+    let n = 0; for (const v of G.vijanden) if (!v.dood && !v.weg && Math.hypot(v.pos.x - q.x, v.pos.z - q.z) < 3.4 + v.def.r && Math.abs(v.pos.y - q.y) < 4) { schadeVijand(v, Math.max(G.speler.stats.aanval * 3, v.maxHp * (v.def.baas ? 0.05 : 0.3)), { vast: true }); if (!v.def.baas) v.verdoofd = Math.max(v.verdoofd || 0, 1.2); n++; }
+    if (n >= 2) getal(v3(q.x, q.y + 3, q.z), 'PUIN! ' + n + ' eronder', 'krit');
+    const sp = G.speler; if (Math.hypot(sp.pos.x - q.x, sp.pos.z - q.z) < 2.6 && Math.abs(sp.pos.y - q.y) < 4 && sp.onkwetsbaar <= 0) schadeSpeler(sp.stats.maxLeven * 0.14, { puur: true }); }
+}
+op('beuk', beuk);
+op('gooi', () => { const sp = G.speler, p = sp.draagt; if (!E || !p) return; sp.draagt = null; sp.vuurCd = Math.max(sp.vuurCd || 0, 0.35);
+  // mik op het monster waar je naar kijkt, anders recht vooruit
+  let h = G.cam.yaw, ver = 9, best = 0.5, dy = 0; for (const v of G.vijanden) { if (v.dood || v.weg || v.def.pop) continue; const d = Math.hypot(v.pos.x - sp.pos.x, v.pos.z - sp.pos.z), a = Math.atan2(v.pos.x - sp.pos.x, v.pos.z - sp.pos.z), da = Math.abs(Math.atan2(Math.sin(a - G.cam.yaw), Math.cos(a - G.cam.yaw))); if (d < 20 && d > 1.5 && da < best) { best = da; h = a; ver = d; dy = v.pos.y - sp.pos.y; } }
+  const snel = 17, tt = ver / snel; p.vlucht = { vx: Math.sin(h) * snel, vz: Math.cos(h) * snel, vy: 15 * tt + (dy - 2.25) / tt }; sfx('gooi'); });
+// monsters gebruiken de rode vaten: een goblin, bandiet, ork of imp die naast een vat staat schopt het jouw kant op, met de lont al aan
+const SCHOPPERS = new Set(['goblin', 'goblinboog', 'goblinbaas', 'bandiet', 'ork', 'imp', 'skelet']);
+let schopT = 0;
+function werkSchoppers(t) {
+  if (t < schopT) return; schopT = t + 0.5; const sp = G.speler;
+  for (const p of E.potten) { if (!p.knal || p.lont > 0 || p.rol || p.vlucht || sp.draagt === p) continue; const ds = Math.hypot(sp.pos.x - p.x, sp.pos.z - p.z); if (ds < 5 || ds > 17 || Math.abs(sp.pos.y - p.y) > 2) continue;
+    const v = G.vijanden.find(v => !v.dood && !v.weg && SCHOPPERS.has(v.soort) && v.staat === 'jaag' && !(v.verdoofd > 0) && !(v.bevroren > 0) && Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 2.4 && Math.abs(v.pos.y - p.y) < 1.5); if (!v || Math.random() > 0.45) continue;
+    p.rol = { vx: (sp.pos.x - p.x) / ds * 9.5, vz: (sp.pos.z - p.z) / ds * 9.5 }; p.lont = 0.5 + ds / 9.5 * 0.85; sfx('schop'); sfx('lont'); monsterStem(v, 0.4, 3); v.popT = 0.16; getal(v3(v.pos.x, v.pos.y + (v.zichtH || 2) + 0.4, v.pos.z), 'schop!', 'mis'); return; }
+}
+
 // ------------------------------------------------------------------ elke beeldje
 werkers.push(dt => {
   if (!E || G.kerker !== 'expeditie') return;
@@ -434,25 +492,28 @@ werkers.push(dt => {
   // stekels komen om de paar tellen omhoog
   for (const s of E.stekels) { const f = (t + s.fase) % 3, uit = f > 2 && f < 2.85;
     s.mesh.position.y = s.y - 1.4 + (uit ? 1.4 : f > 2.85 ? (3 - f) / 0.15 * 1.4 : f > 1.7 ? (f - 1.7) / 0.3 * 0.35 : 0);
+    if (uit) raakMonsters(s, s.x, s.z, 1.9, s.y, 1.5, 0.14, 1, [0xc9d2e3, K.CREAM]);
     if (uit && Math.abs(sp.pos.x - s.x) < 1.8 && Math.abs(sp.pos.z - s.z) < 1.8 && sp.pos.y < s.y + 1.2 && sp.pos.y > s.y - 0.5 && t > (s.raakT || 0)) { s.raakT = t + 1; schadeSpeler(sp.stats.maxLeven * 0.16 * (S.botto?.klasse === 'knutselaar' ? 0.5 : 1), { puur: true }); sfx('val'); } }
   // zaagbladen op borsthoogte: eronderdoor bukken of glijden
-  for (const z of E.zagen) { const zz = z.z0 + Math.sin(t * z.snel + z.fase) * z.amp; z.mesh.position.z = zz; z.mesh.rotation.y = t * 9;
+  for (const z of E.zagen) { const zz = z.z0 + Math.sin(t * z.snel + z.fase) * z.amp; z.mesh.position.z = zz; z.mesh.rotation.y = t * 9; raakMonsters(z, z.x, zz, 1.5, z.y - 1.35, 3, 0.16, 0.9, [0xc9d2e3, K.KORAAL], true);
     if (Math.abs(sp.pos.x - z.x) < 1.5 && Math.abs(sp.pos.z - zz) < 1.5 && !sp.buk && sp.pos.y < z.y + 0.3 && sp.pos.y + 1.8 > z.y && sp.onkwetsbaar <= 0 && t > (z.raakT || 0)) { z.raakT = t + 0.9; schadeSpeler(sp.stats.maxLeven * 0.18, { puur: true }); sfx('val', { toon: 4 }); stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 10, [0xc9d2e3, K.KORAAL], 5, 3); } }
   // stijgende lava: begint als je de toren in loopt, en zakt terug als je neergaat in de afgrond
-  for (const l of E.lava) { if (!l.k.actief) continue; l.mesh.visible = true; const inKamer = E.kamerNu === l.k.nr; if (inKamer && l.y < l.top) l.y = Math.min(l.top, l.y + dt * (0.5 + 0.05 * Math.min(6, E.m.gevaar))); l.mesh.position.y = l.y + Math.sin(t * 2) * 0.08;
+  for (const l of E.lava) { if (!l.k.actief) continue; l.mesh.visible = true; const inKamer = E.kamerNu === l.k.nr; if (inKamer && l.y < l.top) l.y = Math.min(l.top, l.y + dt * (0.5 + 0.05 * Math.min(6, E.m.gevaar))); l.mesh.position.y = l.y + Math.sin(t * 2) * 0.08; if (t > (l.monsterT || 0)) { l.monsterT = t + 0.5; for (const v of l.k.vijanden) if (!v.dood && !v.weg && !v.def.vlieg && v.pos.y < l.y + 0.2) { schadeVijand(v, v.maxHp * (v.def.baas ? 0.03 : 0.2), { vast: true, dot: true }); stoot(v3(v.pos.x, l.y + 0.4, v.pos.z), 10, [0xff9a3c, K.ZON], 5, 6); } }
     if (inKamer && sp.pos.y < l.y + 0.2 && sp.onkwetsbaar <= 0.01 && t > (l.raakT || 0)) { l.raakT = t + 0.6; schadeSpeler(sp.stats.maxLeven * 0.13, { puur: true, zeker: true }); sp.vy = 13; sp.opGrond = false; sfx('lavaSis'); stoot(v3(sp.pos.x, l.y + 0.4, sp.pos.z), 14, [0xff9a3c, K.ZON], 5, 6); } }
+  werkSchoppers(t);
+  // een klap of grondstamp van jou beukt ook op zuilen
+  if (sp.zwaai > 0) beuk(sp.pos.x + Math.sin(sp.richting) * 1.6, sp.pos.z + Math.cos(sp.richting) * 1.6, 1.2, 1); if (t < sp.stampLand) beuk(sp.pos.x, sp.pos.z, 2.6, 2);
   // potten gaan kapot als je er slaand, rollend of stampend tegenaan komt of erop schiet, en geven goud. Een rood vat sist even en ontploft dan: wegwezen, of lok er vijanden naartoe
   const druk = sp.zwaai > 0 || sp.rolT > 0 || sp.glijT > 0 || t < sp.stampLand + 0.1 || sp.kanaal;
-  for (let i = E.potten.length - 1; i >= 0; i--) { const p = E.potten[i], d = Math.hypot(sp.pos.x - p.x, sp.pos.z - p.z), dichtbij = d < (sp.zwaai > 0 ? 2.6 : 1.5) && Math.abs(sp.pos.y - p.y) < 2.2;
+  for (let i = E.potten.length - 1; i >= 0; i--) { const p = E.potten[i]; if (werkPot(p, i, dt, t)) continue; const d = Math.hypot(sp.pos.x - p.x, sp.pos.z - p.z), dichtbij = d < (sp.zwaai > 0 ? 2.6 : 1.5) && Math.abs(sp.pos.y - p.y) < 2.2;
     // ook een pijl, vuurbal of schot van Botto slaat een pot kapot
     const schot = p.lont > 0 ? null : projectielen.find(q => q.van !== 'vijand' && Math.hypot(q.pos.x - p.x, q.pos.z - p.z) < 0.95 && Math.abs(q.pos.y - (p.y + 0.6)) < 1.3); if (schot && !schot.door) schot.afgelegd = 1e9;
     if (p.lont > 0) { p.lont -= dt; p.mesh.scale.setScalar(1 + Math.sin(t * 40) * 0.08); if (Math.random() < 0.5) stoot(v3(p.x, p.y + 1.2, p.z), 1, [K.ZON, K.KORAAL], 1.5, 3, 0.6);
-      if (p.lont <= 0) { scene.remove(p.mesh); E.potten.splice(i, 1); const pp = v3(p.x, p.y + 0.6, p.z); stoot(pp, 40, [0xff9a3c, K.ZON, K.KORAAL], 11, 9, 1.5); flits(pp, 3.4, K.ZON, 0.3); ring(v3(p.x, p.y, p.z), 5, 0xff9a3c, 0.5); sfx('explosie'); stuur('schud', 0.35);
-        let n = 0; for (const v of G.vijanden) if (!v.dood && !v.weg && Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 4.6) { schadeVijand(v, Math.max(sp.stats.aanval * 4, v.maxHp * (v.def.baas ? 0.06 : 0.4)), { vast: true }); if (!v.def.baas) v.verdoofd = Math.max(v.verdoofd || 0, 1.2); n++; } if (n >= 3) getal(pp, 'KNAL! ' + n + ' in één keer', 'krit');
+      if (p.lont <= 0) { potWeg(p, i); const pp = v3(p.x, p.y + 0.6, p.z); stoot(pp, 40, [0xff9a3c, K.ZON, K.KORAAL], 11, 9, 1.5); flits(pp, 3.4, K.ZON, 0.3); ring(v3(p.x, p.y, p.z), 5, 0xff9a3c, 0.5); sfx('explosie'); stuur('schud', 0.35);
+        let n = 0; for (const v of G.vijanden) if (!v.dood && !v.weg && Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 4.6) { schadeVijand(v, Math.max(sp.stats.aanval * 4, v.maxHp * (v.def.baas ? 0.06 : 0.4)), { vast: true }); if (!v.def.baas) { v.verdoofd = Math.max(v.verdoofd || 0, 1.2); duw(v, p, 3.2); } n++; } beuk(p.x, p.z, 4.6, 3); if (n >= 3) getal(pp, 'KNAL! ' + n + ' in één keer', 'krit');
         if (d < 3.6 && sp.onkwetsbaar <= 0) schadeSpeler(sp.stats.maxLeven * 0.18, { puur: true });
         for (const q of E.potten) if (q.knal && q.lont <= 0 && Math.hypot(q.x - p.x, q.z - p.z) < 5) q.lont = 0.35; } }   // vaten steken elkaar aan
-    else if (schot || dichtbij && druk) { if (p.knal) { p.lont = 0.9; sfx('lont'); } else { scene.remove(p.mesh); E.potten.splice(i, 1); stoot(v3(p.x, p.y + 0.5, p.z), 12, [0xc98a5a, 0xa86f45, K.CREAM], 5, 5, 0.9); sfx('pot');
-        const x = Math.random(); if (x < 0.65) laatVallen(v3(p.x, p.y + 0.4, p.z), { goud: Math.max(1, Math.round(E.m.lvl * rnd(1.5, 4) * (1 + 0.4 * Z('goud')))) }); else if (x < 0.75) E.rapers.push({ wat: 'hart', x: p.x, z: p.z, y: p.y + 0.1, mesh: zetRaper('hart', p.x, p.y + 0.2, p.z) }); else if (x < 0.85) { const wat = Math.random() < 0.5 ? 'hout' : 'steen'; E.rapers.push({ wat, x: p.x, z: p.z, y: p.y + 0.1, mesh: zetRaper(wat, p.x, p.y + 0.1, p.z) }); } } } }
+    else if (schot || dichtbij && druk) { if (p.knal) { p.lont = 0.9; sfx('lont'); } else breekPot(p, i); } }
   // dingen die je oppakt door eroverheen te lopen
   for (let i = E.rapers.length - 1; i >= 0; i--) { const r = E.rapers[i]; r.mesh.position.y = r.y + 0.15 + Math.sin(t * 3 + i) * 0.12;
     if (Math.abs(sp.pos.x - r.x) < 1.5 && Math.abs(sp.pos.z - r.z) < 1.5 && Math.abs(sp.pos.y - r.y) < 2.2) {
@@ -498,7 +559,7 @@ export function eindeExpeditie(soort) {
 export const tijd = s_ => Math.floor(s_ / 60) + ':' + String(s_ % 60).padStart(2, '0');
 export function sluitExpeditie() {
   if (!E) return; wisVijanden(); wisGevaren(); wisProjectielen(); G.baas = null; G.vastDoel = null;
-  for (const d of E.dingen) dingWeg(d); for (const r of E.rapers) scene.remove(r.mesh); for (const p of E.potten) scene.remove(p.mesh);
+  for (const d of E.dingen) dingWeg(d); for (const r of E.rapers) scene.remove(r.mesh); G.speler.draagt = null;
   ruimExpeditie(E.meshes.filter(m => m.eigenGeo !== false)); for (const m of E.meshes) if (m.eigenGeo === false) scene.remove(m);
   E = null; G.kerker = null; delete kerkers.expeditie;
 }
