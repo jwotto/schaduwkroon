@@ -69,7 +69,7 @@ function toon(naam, kaart, o = {}) {
     const balk = el('div', 'tabbalk', '<kbd class="padhint">LB</kbd>' + TABS.map(([id, tekst, ic]) => `<button class="tab${id === naam ? ' aan' : ''}" data-tab-id="${id}">${svg(ic)}<span>${tekst}</span></button>`).join('') + '<kbd class="padhint">RB</kbd>');
     balk.querySelectorAll('.tab').forEach(b => b.onclick = () => { if (b.dataset.tabId !== open) naarTab(b.dataset.tabId); });
     kaart.prepend(balk); kaart.classList.add('mettabs');
-    kaart.appendChild(el('div', 'padvoet', { tas: '<kbd>X</kbd> meteen aandoen of gebruiken · <kbd>A</kbd> kiezen, nog eens <kbd>A</kbd> aandoen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug', boom: '<kbd>X</kbd> meteen leren · <kbd>A</kbd> kiezen, nog eens <kbd>A</kbd> leren · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug', quests: '<kbd>A</kbd> deze quest volgen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug' }[naam] || '<kbd>A</kbd> kiezen · links en rechts verstelt een schuif · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug'));
+    kaart.appendChild(el('div', 'padvoet', { tas: '<kbd>X</kbd> meteen aandoen of gebruiken · <kbd>A</kbd> kiezen, nog eens <kbd>A</kbd> aandoen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug', boom: '<kbd>A</kbd> leren · stick of pijltjes kiezen · rechterstick schuiven · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug', quests: '<kbd>A</kbd> deze quest volgen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug' }[naam] || '<kbd>A</kbd> kiezen · links en rechts verstelt een schuif · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug'));
   }
   const s = el('div', 'scherm' + (o.vol ? ' vol' : '')); s.id = 'scherm_' + naam; s.appendChild(kaart);
   if (!o.vast) { const x = el('button', 'sluit', '✕'); x.setAttribute('aria-label', 'Sluiten'); x.onclick = () => sluit(); kaart.appendChild(x); s.addEventListener('pointerdown', e => { if (e.target === s) sluit(); }); }
@@ -174,25 +174,28 @@ function boomScherm(gekozen) {
   veld.style.width = BREED + 'px'; veld.style.height = HOOG + 'px'; veld.style.margin = '0 auto';
   const kolom = t => (algemeen.includes(t) ? algemeen.indexOf(t) : vanKlasse.indexOf(t)), kleurVan = t => TAK_KLEUR[(algemeen.includes(t) ? 4 + algemeen.indexOf(t) : vanKlasse.indexOf(t)) % TAK_KLEUR.length];
   const plek = t => { const zelfde = alle.filter(x => x.tak === t.tak && x.rij === t.rij), nr = zelfde.indexOf(t); return [KOLOM * (kolom(t.tak) + 0.5) + (nr - (zelfde.length - 1) / 2) * UIT, (algemeen.includes(t.tak) ? TOP : POORT) + (t.rij + 1) * STAP]; };
-  const zichtbaar = t => (algemeen.includes(t.tak) || vanKlasse.includes(t.tak)) && talentBereikbaar(t), boomdeel = alle.filter(zichtbaar);
+  // je ziet de hele boom: wat je nog niet kunt bereiken staat er grijs bij, zodat je weet waar je naartoe werkt
+  const zichtbaar = t => algemeen.includes(t.tak) || vanKlasse.includes(t.tak) && heeftKlasse, boomdeel = alle.filter(zichtbaar);
   const lijn = (x1, y1, x2, y2, aan, kleur) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1a1a2e" stroke-width="${aan ? 13 : 7}" stroke-linecap="round" opacity="${aan ? 1 : 0.45}"/>` + (aan ? `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${kleur}" stroke-width="6" stroke-linecap="round"/>` : '');
   let lijnen = '';
   for (const t of boomdeel) { const [x, y] = plek(t), heb = T(t.id) > 0, kleur = kleurVan(t.tak);
     if (t.rij === 0) lijnen += algemeen.includes(t.tak) ? lijn(BREED / 2, TOP, x, y, heb, kleur) : lijn(KOLOM * (kolom(t.tak) + 0.5), POORT, x, y, heb, kleur);
-    else for (const v of alle.filter(x => x.tak === t.tak && x.rij === t.rij - 1 && T(x.id) > 0)) { const [vx, vy] = plek(v); lijnen += lijn(vx, vy, x, y, heb, kleur); } }
+    else { const boven = alle.filter(x => x.tak === t.tak && x.rij === t.rij - 1), geleerd = boven.filter(x => T(x.id) > 0); for (const v of geleerd.length ? geleerd : boven.slice(0, 1)) { const [vx, vy] = plek(v); lijnen += lijn(vx, vy, x, y, heb, kleur); } } }
   // de stam: van elke algemene tak loopt een lijn door naar de poort van je klasse
   for (const t of algemeen) { const onder = boomdeel.filter(x => x.tak === t).reduce((m, x) => Math.max(m, plek(x)[1]), TOP), x = KOLOM * (algemeen.indexOf(t) + 0.5); lijnen += `<line x1="${x}" y1="${onder}" x2="${x}" y2="${POORT}" stroke="#1a1a2e" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" opacity="0.4"/>`; }
   const poortTekst = heeftKlasse ? `<b>${kl.naam.toUpperCase()}</b><small>jouw klasse</small>` : S.level >= 10 ? '<b>KIES JE KLASSE</b><small>bij Meester Do op het oefenveld</small>' : `<b>KLASSE</b><small>vanaf level 10</small>`;
   veld.innerHTML = `<svg width="${BREED}" height="${HOOG}" style="position:absolute;left:0;top:0">${lijnen}</svg><div class="vmidden" style="left:${BREED / 2}px;top:${TOP}px"><canvas width="128" height="128"></canvas></div><div class="vpoort${heeftKlasse ? ' open' : S.level >= 10 ? ' klaar' : ''}" style="top:${POORT}px">${poortTekst}</div>`;
   tekenKop(veld.querySelector('canvas'), uiterlijk());
   const kies = t => { gekozen = t; const r = T(t.id), kan = kanTalent(t);
-    info.classList.remove('verborgen'); info.innerHTML = `<b>${t.naam}</b> <small>${takken[t.tak]} · rang ${r}/${t.max}${r < t.max ? ' · 1 punt' : ''}</small><p>${t.tekst}</p>`; };
+    const boven = alle.find(x => x.tak === t.tak && x.rij === t.rij - 1), stand = r >= t.max ? ['vol', 'Helemaal geleerd'] : kan ? ['kan', (I.soort === 'pad' ? '<kbd>A</kbd> leren' : 'Klik om te leren') + ' · kost 1 punt'] : !talentBereikbaar(t) ? ['slot', 'Leer eerst ' + (boven ? boven.naam : 'het vorige')] : ['slot', 'Geen punten. Elk level geeft er een'];
+    info.classList.remove('verborgen'); info.innerHTML = `<div class="vkop"><span class="vicoon" style="--tak:${kleurVan(t.tak)}">${svg(talentIcoon(t.id))}</span><div><b>${t.naam}</b><small>${takken[t.tak]} · rang ${r} van ${t.max}</small></div><em class="vstand ${stand[0]}">${stand[1]}</em></div><p>${t.tekst}</p>`; };
   for (const t of boomdeel) { const [x, y] = plek(t), rang = T(t.id);
-    const b = el('button', 'tn vn ' + (rang >= t.max ? 'vol' : rang ? 'heeft' : '') + (kanTalent(t) ? ' kan' : '') + (boomZicht && !boomZicht.has(t.id) ? ' nieuw' : '') + (boomNet === t.id ? ' net' : ''), svg(talentIcoon(t.id)) + `<em>${rang}/${t.max}</em>`);
+    const b = el('button', 'tn vn ' + (rang >= t.max ? 'vol' : rang ? 'heeft' : '') + (kanTalent(t) ? ' kan' : '') + (!talentBereikbaar(t) ? ' slot' : '') + (boomZicht && !boomZicht.has(t.id) ? ' nieuw' : '') + (boomNet === t.id ? ' net' : ''), svg(talentIcoon(t.id)) + `<em>${rang}/${t.max}</em>`);
     b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.setProperty('--tak', kleurVan(t.tak)); b.title = t.naam; b.dataset.tid = t.id; if (gekozen ? gekozen.id === t.id : false) b.dataset.eerst = 1;
     // aanwijzen (met de stick of de muis) laat zien wat het is, drukken leert het meteen
     const wijs = () => { veld.querySelectorAll('.tn').forEach(x => x.classList.remove('gekozen')); b.classList.add('gekozen'); kies(t); };
-    b.onfocus = wijs; b.onmouseenter = wijs;
+    // met de controller schuift de kaart mee, zodat wat je aanwijst in beeld staat en niet onder het uitlegvak
+    b.onfocus = () => { wijs(); if (I.soort === 'pad') kaart.scrollTo({ left: x - kaart.clientWidth / 2, top: y - (kaart.clientHeight - info.offsetHeight) / 2, behavior: 'smooth' }); }; b.onmouseenter = wijs;
     b.onclick = () => { if (kiesTalent(t)) { sfx('vaardigheid'); boomNet = t.id; gekozen = t; teken(false); setTimeout(bewaar, 250); } else { wijs(); if (T(t.id) < t.max) sfx('fout', { vol: 0.4 }); } }; veld.appendChild(b); }
   // de naam van elke tak boven zijn eerste vaardigheid
   for (const t of [...algemeen, ...(heeftKlasse ? vanKlasse : [])]) { const d = el('div', 'vtak klein', `<b>${takken[t]}</b>`); d.style.left = KOLOM * (kolom(t) + 0.5) + 'px'; d.style.top = (algemeen.includes(t) ? TOP : POORT) + 56 + 'px'; d.style.setProperty('--tak', kleurVan(t)); veld.appendChild(d); }
@@ -473,7 +476,7 @@ function tekenMini() {
 }
 
 // ------------------------------------------------------------------ menu's bedienen met een controller
-let padStil = 0;
+let padStil = 0, padRicht = '0,0', padLaatst = null;
 // met de controller: sta je op een voorwerp of vaardigheid, dan zie je meteen wat het is (zonder eerst op A te drukken)
 document.addEventListener('focusin', e => { const t = e.target; { const vak = t.closest && t.closest(VAKKEN); if (vak && open) padPlek = { scherm: open, vak: vak.id ? '#' + vak.id : '.' + vak.className.split(' ')[0], idx: [...vak.querySelectorAll('button:not(.leeg):not(:disabled)')].indexOf(t) }; } if (I.soort === 'pad' && t.matches && t.matches('.ding:not(.leeg), .tn') && !t.classList.contains('gekozen')) t.click(); });
 let padOpen = null, padWacht = 0;
@@ -485,11 +488,16 @@ export function padMenu(dt) {
   if (padWacht > 0) { padWacht -= dt; for (const k in m) delete m[k]; return; }
   const wortel = open === 'dialoog' ? $('dialoog') : $('schermen').lastElementChild; if (!wortel) { for (const k in m) delete m[k]; return; }
   if ((m[4] || m[5]) && TABS.some(t => t[0] === open) && wortel.querySelector('.tabbalk')) { const i = TABS.findIndex(t => t[0] === open); sfx('klik', { vol: 0.4 }); naarTab(TABS[(i + (m[5] ? 1 : TABS.length - 1)) % TABS.length][0]); for (const k in m) delete m[k]; return; }
-  if (I.soort === 'pad' && !wortel.contains(document.activeElement)) (wortel.querySelector('[data-eerst]') || wortel.querySelector('button:not(.sluit):not(:disabled)'))?.focus();
+  // het scherm is opnieuw getekend (na kopen, leren, bouwen) en de keuze is weg: terug naar dezelfde knop, anders de knop op dezelfde plek
+  { const nu = document.activeElement, knoppen = () => [...wortel.querySelectorAll('button:not(:disabled):not(.leeg):not(.sluit), input')].filter(b => b.offsetParent), sleutel = b => b.dataset.tid || b.dataset.id || b.textContent.trim().slice(0, 40);
+    if (nu && wortel.contains(nu) && nu !== wortel) { const ks = knoppen(); padLaatst = { scherm: open, sleutel: sleutel(nu), nr: ks.indexOf(nu) }; }
+    else if (I.soort === 'pad') { const ks = knoppen(), oud = padLaatst && padLaatst.scherm === open ? padLaatst : null; (oud && (ks.find(b => sleutel(b) === oud.sleutel) || ks[Math.min(oud.nr, ks.length - 1)]) || wortel.querySelector('[data-eerst]') || ks[0])?.focus(); } }
   // met de rechterstick schuif je door een lang scherm of over een kaart
   if (Math.abs(pad.rx) > 0.15 || Math.abs(pad.ry) > 0.15) { const doel = wortel.querySelector('.vkaart') || (open === 'dialoog' ? $('dialoog') : wortel.closest('.scherm') || wortel); doel.scrollBy(pad.rx * dt * 1100, pad.ry * dt * 1100); }
-  let dx = 0, dy = 0; if (m[12]) dy = -1; if (m[13]) dy = 1; if (m[14]) dx = -1; if (m[15]) dx = 1;
-  if (padStil <= 0 && (Math.abs(pad.x) > 0.6 || Math.abs(pad.z) > 0.6)) { if (Math.abs(pad.x) > Math.abs(pad.z)) dx = Math.sign(pad.x); else dy = -Math.sign(pad.z); padStil = 0.22; }
+  // richting van de pijltjes of de stick. Eén tik is één stap; vasthouden loopt na een korte pauze vlot door
+  let dx = 0, dy = 0; { const h = pad.nu || []; let rx = 0, ry = 0; if (h[12] || m[12]) ry = -1; else if (h[13] || m[13]) ry = 1; else if (h[14] || m[14]) rx = -1; else if (h[15] || m[15]) rx = 1;
+    else if (Math.abs(pad.x) > 0.6 || Math.abs(pad.z) > 0.6) { if (Math.abs(pad.x) > Math.abs(pad.z)) rx = Math.sign(pad.x); else ry = -Math.sign(pad.z); }
+    const richt = rx + ',' + ry; if (richt === '0,0') padRicht = richt; else if (richt !== padRicht) { padRicht = richt; padStil = 0.34; dx = rx; dy = ry; } else if (padStil <= 0) { padStil = 0.12; dx = rx; dy = ry; } }
   { const nu = document.activeElement;   // een schuif verstel je met links en rechts
     if (dx && nu && nu.type === 'range' && wortel.contains(nu)) { nu.value = +nu.value + dx * (+nu.step || 0.1); nu.dispatchEvent(new Event('input', { bubbles: true })); sfx('klik', { vol: 0.3 }); dx = 0; } }
   if (dx || dy) { const knoppen = [...wortel.querySelectorAll('button:not(:disabled):not(.leeg), input')].filter(b => b.offsetParent), nu = document.activeElement, r0 = knoppen.includes(nu) ? nu.getBoundingClientRect() : null;

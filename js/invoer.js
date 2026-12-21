@@ -117,7 +117,7 @@ function leesPad(dt) {
     for (const k2 in pad.menu) delete pad.menu[k2]; return;
   }
   if (pad.wacht > 0) { pad.wacht -= dt; return; }
-  for (const i of nieuw) pad.menu[i] = true;
+  for (const i of nieuw) pad.menu[i] = true; pad.nu = nu;   // nu = welke knoppen ingedrukt zijn (de menu's herhalen een richting die je vasthoudt)
   if (nu[9] !== !!padHoud.menu) { padHoud.menu = nu[9]; zet('menu', nu[9]); }
   const wisAan = wis >= 0 && nu[wis], combo = {};
   if (wisAan) for (const a in K) if (K[a] && K[a].startsWith('w+')) combo[K[a].slice(3)] = 1;
