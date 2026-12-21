@@ -15,7 +15,7 @@ window.vechtBot = async function (o) {
     for (const h in I.houd) I.houd[h] = false; s.naar(k.begin[0], k.begin[1], k.y + 0.2); s.sim(0.4, dt); const hp0 = sp.hp; let t = 0;
     while (t < 100 && !sp.dood && !(k.schoon && !G.vijanden.some(v => !v.dood && !v.weg))) {
       const lev = G.vijanden.filter(v => !v.dood && !v.weg && !v.def.pop).sort((a, b) => a.pos.distanceTo(sp.pos) - b.pos.distanceTo(sp.pos)), v = lev[0];
-      if (!v) { if (k.soort === 'eind' && m.doel === 'zegel') { const z = E.dingen.find(d => k.binnen(d.x, d.z, 0) && /zegel/.test(String(d.tekst)) && !d.op); if (z) { s.naar(z.x - 1.5, z.z, k.y + 0.2); z.doe(z); } } s.sim(0.2, dt); t += 0.2; continue; }
+      if (!v) { if (k.soort === 'eind' && (m.doel === 'zegel' || m.doel === 'lift')) { const z = E.dingen.find(d => k.binnen(d.x, d.z, 0) && /zegel|lift/.test(String(d.tekst)) && !d.op); if (z) { s.naar(z.x - 1.5, z.z, k.y + 0.2); z.doe(z); } } s.sim(0.2, dt); t += 0.2; continue; }
       const dx = v.pos.x - sp.pos.x, dz = v.pos.z - sp.pos.z, d = Math.hypot(dx, dz); G.cam.yaw = Math.atan2(dx, dz); G.cam.pitch = Math.atan2(2.6 - (v.pos.y - sp.pos.y) - v.def.hoog * 0.55, d + 7);
       I.houd.rechts = Math.floor(t / 2.2) % 2 === 0; I.houd.links = !I.houd.rechts;
       if (melee) { I.houd.op = d > 2.4; I.houd.neer = false; I.houd.vuur = d < 4.2; I.houd.vuur2 = d >= 4.2 || klasse === 'krijger' && Math.floor(t * 2) % 3 === 0; }

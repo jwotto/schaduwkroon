@@ -268,6 +268,7 @@ export const KAMERS = {
         if (m.doel === 'baas') { k.vijand(W.baas, ci, mid, { eind: true, hpF: 1.0 + 0.08 * Math.min(8, m.gevaar), baasLvl: 3 }); ar.bouw(k, c, w, h, mid); }
         else if (m.doel === 'red') { k.vijand(W.elite, ci - 1, mid, { eind: true, naam: 'Cipier ' + c.rk(['Bonk', 'Grom', 'Snauw', 'Knars', 'Mopper']), hpF: 1.4 * lf }); for (let a = 3 + c.gevaar - licht; a > 0; a--) k.vijand(c.rk([...W.zwak, ...W.schut]), c.ri(4, w - 4), c.ri(3, h - 4), { eind: true }); k.kooi(w - 2.5, mid); }
         else if (m.doel === 'jacht') { k.vijand(m.soort, ci, mid, { eind: true, schaal: 1.7, hpF: 5 * lf, kampioen: true, naam: c.rk(['Opperhoofd', 'Aanvoerder', 'Baasje', 'Voorzitter']) + ' ' + c.rk(['Knak', 'Snotter', 'Wiebel', 'Grijp', 'Plof']) }); for (let a = 2 + c.gevaar - licht; a > 0; a--) k.vijand(m.soort, c.ri(4, w - 4), c.ri(3, h - 4)); }
+        else if (m.doel === 'lift') { k.lift(ci, mid); for (const [i, j] of [[3, 3], [3, h - 4], [w - 4, 3], [w - 4, h - 4]]) k.zuil(i, j); for (const [i, j] of [[5, 2], [5, h - 3]]) k.pot(i, j, true); }
         else if (m.doel === 'zegel') for (const [i, j] of [[ci, 3], [ci, h - 4], [ci + 1, mid]]) k.zegel(i, j);
         else { k.vijand(W.elite, ci, mid, { eind: true, naam: 'Kristalwachter', hpF: 1.2 * lf }); for (let a = 1 + c.gevaar - licht; a > 0; a--) k.vijand(c.rk(W.zwak), c.ri(4, w - 4), c.ri(3, h - 4), { eind: true }); }
         k.uitgang(w - 2, mid);
@@ -279,6 +280,9 @@ export const KAMERS = {
 export const GANGEN = {
   // een rechte gang
   gang(c) { const w = 4 + c.ri(0, 3); return { w, h: 3, rIn: 1, rOut: 1, uitY: 0, soort: 'gang', hoek: 0, muurHoog: 5, bouw(k) { if (c.r() < 0.5) k.pot(c.ri(1, w - 2), 1, false); } }; },
+  // een gang met een gebarsten muur. Wie erop slaat vindt een nis met een kist
+  geheim(c) { const w = 6 + c.ri(0, 1), ni = c.ri(2, w - 3); return { w, h: 6, rIn: 4, rOut: 4, uitY: 0, soort: 'gang', hoek: 0, muurHoog: 5, teken: (i, j) => j === 4 || (j === 3 && i === ni) || (j <= 2 && j >= 1 && Math.abs(i - ni) <= 1) ? '.' : '#',
+    bouw(k) { k.barst(ni, 3); k.kist(ni, 1, 0, c.gevaar >= 3 ? 3 : 2); k.raap('stof', U(ni - 1), U(2), 0.1); k.raap('stof', U(ni + 1), U(2), 0.1); if (c.r() < 0.5) k.pot(ni + 1, 1, false); } }; },
   // een brede gang met zuilen aan weerszijden
   zuilengang(c) { const w = 6 + c.ri(0, 2); return { w, h: 5, rIn: 2, rOut: 2, uitY: 0, soort: 'gang', hoek: 1, muurHoog: 6, bouw(k) { for (let i = 2; i < w - 2; i += 2) { k.zuil(i, 1); k.zuil(i, 3); } } }; },
   // een bocht: a tegels rechtdoor, dan b tegels opzij

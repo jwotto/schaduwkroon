@@ -213,7 +213,8 @@ De grootste ombouw. Dit pakt de klacht hokkerig rechtstreeks aan.
 - [x] **Hoogte in gevechtskamers.** Trappen, hellingen, balkons waar je zelf op kunt, een verdiept middenstuk.
 - [x] **Open kamers.** (plateau en eilandjes, vanaf gevaar 2) Kamers zonder muren waar de rand een afgrond is, met uitzicht op de rest van de kerker.
 - [ ] **Splitsingen.** Af en toe twee deuren met een bordje. Kort en gevaarlijk, of lang met een schat.
-- [ ] **Geheime zijkamers** achter een muur met een barst.
+- [x] **Geheime zijkamers** achter een muur met een barst. Gebouwd als een gang met een gebarsten muur (`geheim`):
+  sla of schiet erop en er ligt een nis met een kist achter.
 - [x] **Vloeren per thema** in plaats van overal een dambord (planken, keien, zand, ijs, tegels met een patroon).
 - [x] **Vrijer ritme.** Niet meer strikt om en om. Elke kerker krijgt een opbouw met een rustig begin, een piek, een
   rustplek en een finale.
@@ -329,7 +330,9 @@ zien aankomen op hoger gevaar (op gevaar 1 lopen ze er dom in).
 
 ### Stap 6. Meer afwisseling in een expeditie
 
-- [ ] **Nieuwe doelen** die anders eindigen dan alles verslaan.
+- [ ] **Nieuwe doelen** die anders eindigen dan alles verslaan. Gebouwd (21 dec 2026): **Houd stand**. Je roept een
+  lift en overleeft de golven tot hij er is (34 tot 54 tellen). De testspeler haalt het 5 van de 5 keer. De rest van
+  de lijst staat open.
   - Ontsnap. Na het doel stort de kerker in en ren je terug.
   - Draag de sleutel. Wie draagt kan niet vechten, Botto of jij.
   - Bewaak Botto terwijl hij iets repareert.
@@ -484,3 +487,4 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   Drie zegens die de kamer gebruiken. De eindkamer is op gevaar 1 iets lichter gemaakt (een kwart minder leven voor
   de aanvoerder en één helper minder), omdat de vechtbot er 5 van de 8 keer neerging. Nu haalt hij 5 van de 8.
   Kampioenen hebben pas vanaf gevaar 2 een eigenschap.
+- **21 dec 2026.** Doel Houd stand (`lift`), de geheime nis achter een gebarsten muur.

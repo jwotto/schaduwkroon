@@ -89,3 +89,5 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Wapens hebben verschillende vormen. Soms valt er een grap, zoals een stokbrood, een bevroren makreel, een bezem of een emmer als helm. Ze werken gewoon.
 - Bij het kampvuur staat soms een altaar (een kwart van je leven voor een zegen) of een gokkist (goud inzetten, drie keer). Sommige schatkisten bijten, maar zitten voller.
 - Soms staat er een koopman bij het kampvuur. Hij verkoopt twee geneesdrankjes, de tweede is duurder.
+- Missie Houd stand: roep de lift in de laatste kamer en blijf overeind tot hij er is. Je hoeft niet alles te verslaan.
+- Een muur met een barst (lichter van kleur, een beetje scheef) kun je kapot slaan. Erachter ligt een kist.
