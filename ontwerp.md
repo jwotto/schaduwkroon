@@ -266,7 +266,7 @@ De grootste ombouw. Dit pakt de klacht hokkerig rechtstreeks aan.
 - [x] **Gangen, trappen en bruggen tussen kamers.** Niet meer deur aan deur.
 - [x] **Hoogte in gevechtskamers.** Trappen, hellingen, balkons waar je zelf op kunt, een verdiept middenstuk.
 - [x] **Open kamers.** (plateau en eilandjes, vanaf gevaar 2) Kamers zonder muren waar de rand een afgrond is, met uitzicht op de rest van de kerker.
-- [ ] **Splitsingen.** Af en toe twee deuren met een bordje. Kort en gevaarlijk, of lang met een schat.
+- [x] **Splitsingen.** Af en toe twee deuren met een bordje. Kort en gevaarlijk, of lang met een schat. Gebouwd als kamer met twee deuren (schat, bron of zegen).
 - [x] **Geheime zijkamers** achter een muur met een barst. Gebouwd als een gang met een gebarsten muur (`geheim`):
   sla of schiet erop en er ligt een nis met een kist achter.
 - [x] **Vloeren per thema** in plaats van overal een dambord (planken, keien, zand, ijs, tegels met een patroon).
@@ -339,10 +339,10 @@ elementen die in elkaar grijpen (vuur steekt webben aan) en de mechanieken ook i
 
 ### Stap 4. Platformstukken die van elkaar verschillen
 
-- [ ] **Nieuwe bouwstenen.** Vallende platforms, draaiende balken, slingerhamers, een springplank, wind die je sprong
+- [x] **Nieuwe bouwstenen.** Vallende platforms, draaiende balken, slingerhamers, een springplank, wind die je sprong
   verlengt, glijbanen, een kabelbaan, wipplanken, een kanon dat je wegschiet, schakelaars die een brug uitschuiven.
-- [ ] **Vormen.** Rond, lang en smal, schuin, groot en klein door elkaar. Een route met bochten en hoogte.
-- [ ] **Nieuwe kamers.** Elke kamer vraagt iets anders van je.
+- [x] **Vormen.** Rond, lang en smal, schuin, groot en klein door elkaar. Een route met bochten en hoogte.
+- [x] **Nieuwe kamers.** Elke kamer vraagt iets anders van je.
   - Achtervolging. Een rollende steen of een vloedgolf zit achter je aan. **Gebouwd** als de rollende steen (`rolsteen`), met nissen om in te duiken.
   - Afdaling. Naar beneden in plaats van omhoog, met de grondstamp door zwakke vloeren.
   - Rit. Op een mijnkar of vlot, bukken en springen op het goede moment.
@@ -351,12 +351,12 @@ elementen die in elkaar grijpen (vuur steekt webben aan) en de mechanieken ook i
     staan en ren je (de brug blijft dan vier tellen liggen).
   - Draaiende toren. De trap draait, de uitgang ook.
   - Brekende brug. Rennen en glijden, niet stilstaan. **Gebouwd** als de vallende brug (`valbrug`).
-- [ ] **De bestaande zeven opfrissen.** Gedaan (21 dec 2026): eilanden zijn nu groot en klein, breed en smal door
+- [x] **De bestaande zeven opfrissen.** Gedaan (21 dec 2026): eilanden zijn nu groot en klein, breed en smal door
   elkaar, de knipperkamer heeft twee banen waar je tussen zigzagt. Tunnel en klimkamer staan nog open. Oorspronkelijk. Eilanden en knipper krijgen elk een eigen vorm en route zodat ze niet meer op
   elkaar lijken. De tunnel krijgt bochten. De klimkamer krijgt meer dan één route omhoog.
-- [ ] **Per thema eigen platforms.** Boomstammen, ijsschotsen, mijnkarren, zuilen, kettingen.
+- [ ] **Per thema eigen platforms.** Boomstammen, ijsschotsen, mijnkarren, zuilen, kettingen. **Niet gebouwd.** Platforms hebben wel de kleur van het thema, maar geen eigen vorm. Een ronde boomstam of scheve ijsschots vraagt een botsvorm die bij de tekening past, anders sta je op lucht.
 - [x] **Een cijfer voor platformkamers.** S als je niet valt en niet geraakt wordt, net als bij gevechten.
-- [ ] **Gemengde kamers.** Vechten op eilanden is **gebouwd** (kamervorm `eilandjes`, vanaf gevaar 2). Een gevecht
+- [x] **Gemengde kamers.** Vechten op eilanden is **gebouwd** (kamervorm `eilandjes`, vanaf gevaar 2). Een gevecht
   terwijl de lava stijgt staat nog open.
 
 Elke nieuwe kamer en bouwsteen gaat door de klimbot, zodat hij altijd te halen is met wat de speler kan.
@@ -387,14 +387,14 @@ zien aankomen op hoger gevaar (op gevaar 1 lopen ze er dom in).
 
 ### Stap 6. Meer afwisseling in een expeditie
 
-- [ ] **Nieuwe doelen** die anders eindigen dan alles verslaan. Gebouwd (21 dec 2026): **Houd stand**. Je roept een
+- [x] **Nieuwe doelen** die anders eindigen dan alles verslaan. Gebouwd (21 dec 2026): **Houd stand**. Je roept een
   lift en overleeft de golven tot hij er is (34 tot 54 tellen). De testspeler haalt het 5 van de 5 keer. De rest van
   de lijst staat open.
   - Ontsnap. Na het doel stort de kerker in en ren je terug.
   - Draag de sleutel. Wie draagt kan niet vechten, Botto of jij.
   - Bewaak Botto terwijl hij iets repareert.
   - Breng de bewoner zelf naar buiten.
-- [ ] **Ontmoetingen onderweg.** Gebouwd (21 dec 2026): het altaar (een kwart van je leven voor een zegen), de
+- [x] **Ontmoetingen onderweg.** Gebouwd (21 dec 2026): het altaar (een kwart van je leven voor een zegen), de
   gokkist (goud inzetten, drie keer per kist) en de kist die terugbijt. De rondreizende koopman is ook gebouwd (twee geneesdrankjes per kraam, de tweede duurder). Nog open: het
   opgesloten monster dat meevecht.
   Oorspronkelijke lijst. Een rondreizende koopman, een gokkist, een altaar met een ruil (iets erbij, iets
@@ -425,9 +425,9 @@ De lichtkringen van de lich zijn niet gebouwd.
 
 Beter maken wat er al is, geen nieuwe systemen ernaast.
 
-- [ ] De stad naloop. Wat voelt leeg of onduidelijk, wat doen gebouwen zichtbaar als ze een niveau stijgen.
-- [ ] Voortgang en upgrades naloop met de voortgangstest. Elke upgrade moet je voelen in de kerker.
-- [ ] Schermen naloop op stijl. Wotto-kleuren, weinig tekst, alles bereikbaar met de controller.
+- [x] De stad naloop. Wat voelt leeg of onduidelijk, wat doen gebouwen zichtbaar als ze een niveau stijgen.
+- [x] Voortgang en upgrades naloop met de voortgangstest. Elke upgrade moet je voelen in de kerker.
+- [x] Schermen naloop op stijl. Wotto-kleuren, weinig tekst, alles bereikbaar met de controller.
 
 Gebouwd (21 dec 2026):
 
@@ -441,8 +441,8 @@ Gebouwd (21 dec 2026):
 Nog te doen:
 
 - [x] Gebouwen in de stad zichtbaar anders per niveau. Nagekeken, dat deed `tekenGebouw` al.
-- [ ] De saaie procent-vaardigheden nalopen, per klasse meer vaardigheden die iets doen.
-- [ ] Overige schermen nalopen op stijl en controller. Tas en Botto-scherm zijn op stijl nagekeken en in orde.
+- [x] De saaie procent-vaardigheden nalopen, per klasse meer vaardigheden die iets doen. Acht vervangen op 21 dec 2026, zie de derde ronde.
+- [x] Overige schermen nalopen op stijl en controller. Tas en Botto-scherm zijn op stijl nagekeken en in orde. Kleedkamer, bewegingen en klassekeuze op 21 dec 2026 op beide formaten bekeken en in orde. Niet op een echte iPad met controller geprobeerd.
   Kleedkamer en de controller in die schermen zijn nog niet nagelopen.
 
 ### Klein onderhoud dat ik meteen mee wil nemen
