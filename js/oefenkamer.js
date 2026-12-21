@@ -37,7 +37,7 @@ function bouwOefen(ox, oz, y) {
   platform(cx(33.5), y + 0.6, mid, 3.4, 3.4, MINT, { h: 0.7, rand: true });
   platform(cx(35) + 1, y + 1.2, mid, 4, 4, PAARS, { h: 0.7, los: true, werk: (b, t) => b.zetPos(b.x0 + Math.sin(t * 0.8) * 2.6, b.y0 + Math.sin(t * 0.8 + 1) * 1.2, b.z0) });
   platform(cx(33.5), y, mid + 12, 3, 3, 0xf9b3d5, { h: 0.7, veer: 19 });   // een veer, voor wie valt en het nog eens wil
-  ding({ id: 'oefen_klasse', x: cx(3), z: cz(2), y, model: M.hendel, tekst: 'Probeer een andere klasse', r: 3, doe: () => stuur('trainer', 'klasse') });
+  ding({ id: 'oefen_klasse', x: cx(3), z: cz(2), y, plaatje: 'hendel', maat: 1.9, scherp: 2, tekst: 'Probeer een andere klasse', r: 3, doe: () => stuur('trainer', 'klasse') });
   // uitleg per stuk, met de knoppen die jij hebt ingesteld
   const UITLEG = [[1, 'OEFENKAMER', k => `Sla de poppen: ${k('vuur')} aanval, ${k('vuur2')} tweede aanval. ${k('vast')} zet een vijand vast.`], [8, 'SPRINGEN', k => `${k('spring')} springen, in de lucht nog een keer.`],
     [11, 'LANGE SPRONG', k => `Ren, houd ${k('buk')} vast en druk ${k('spring')}: laag en ver.`], [15, 'BUKKEN EN GLIJDEN', k => `Houd ${k('buk')} vast om te bukken. Tik ${k('buk')} tijdens het rennen om te glijden.`],

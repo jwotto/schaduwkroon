@@ -107,6 +107,13 @@ Jan speelde een missie waarin een kristal op een muur lag en een monster in een 
 - Nieuwe dingen die in een kamer komen te liggen moeten door dezelfde controle. Geen eigen plekkeuze zonder.
 - De test bouwt kerkers in alle werelden en telt wat er vastzit. Dat getal moet nul zijn.
 
+## Vaste regels van Jan (21 december 2026, tweede ronde)
+
+- **Alles in de wereld is plat getekend.** Kisten, kruiken, vaten, kampvuur, altaar, hendels, de huizen en gebouwen in de stad en de dorpsmeubels zijn 2D-plaatjes in inktstijl, net als de poppetjes en monsters. Vloeren, muren, platforms, hekken en bomen blijven blokken.
+- **Menu's zijn altijd schermvullend.**
+- **In een menu hoef je nooit te scrollen.** Past iets niet, dan wordt het bladeren (LT en RT of de pijlen). Enige uitzondering is de vaardighedenboom; die schuif je met de rechterstick of door te slepen met de muis.
+- **Menu's zijn kort.** Weinig tekst, dingen dicht bij elkaar, makkelijk met controller en op de iPad.
+
 ## Wat Jan zei (21 december 2026)
 
 - Het is al echt leuk, maar het kan een stuk leuker.

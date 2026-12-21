@@ -45,7 +45,7 @@ export function stadVoor() {
   NPCS.wachter.p = bij(5, 2.8); NPCS.burgemeester.p = bij(-10.5, -11.8); NPCS.jaimy.p = bij(-3.5, -13); NPCS.mees.p = bij(-3.5, 5.5);
 }
 export function richtStadIn() {
-  ding({ id: 'missiebord', x: D[0] + 3.2, z: D[1] + 1.6, model: MODEL.bord, tekst: 'Bekijk het missiebord', r: 3.4, schaal: 1.6, bots: 0.8, als: () => !G.kerker, doe: () => stuur('missiebord') });
+  ding({ id: 'missiebord', x: D[0] + 3.2, z: D[1] + 1.6, plaatje: 'bord', maat: 3.6, scherp: 2, tekst: 'Bekijk het missiebord', r: 3.4, bots: 0.8, als: () => !G.kerker, doe: () => stuur('missiebord') });
   zetPraatHaak(n => {
     const def = n.def, opties = [];
     if (n.id === 'trainer') { opties.push({ t: 'Bewegingen leren', f: () => stuur('movesScherm'), hoofd: true });

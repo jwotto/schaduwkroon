@@ -6,6 +6,7 @@ import { hoogte } from './wereld.js';
 import { G, S, bewaar, stof, krijgStof, geb, krijgItem } from './staat.js';
 import { vlotPlek } from './schildpad.js';
 import { ding, MODEL } from './dingen.js';
+import { stadPlaatje } from './stadplaatjes.js';
 import { stoot, v3, getal } from './spel.js';
 import { sfx } from './geluid.js';
 import { willekeurigRelikwie, RUNEN } from './data.js';
@@ -52,18 +53,11 @@ function naambord(id, x, y, z, L) {
   c.clearRect(0, 0, breed, 128); c.beginPath(); c.roundRect(6, 14, breed - 12, 100, 26); c.fillStyle = L ? '#fffefb' : '#e2dfd2'; c.fill(); c.lineWidth = 10; c.strokeStyle = '#1a1a2e'; c.stroke();
   c.beginPath(); c.roundRect(20, 28, 22, 72, 10); c.fillStyle = kleur; c.fill(); c.lineWidth = 5; c.stroke();
   c.font = font; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#1a1a2e'; c.fillText(tekst, 58, 67);
-  n.tex.needsUpdate = true; n.sp.scale.set(breed / 128 * 0.9, 0.9, 1); n.sp.position.set(x, y + (L ? 3.3 + L * 0.95 : 2.6), z);
+  n.tex.needsUpdate = true; n.sp.scale.set(breed / 128 * 0.9, 0.9, 1); n.sp.position.set(x, y + (L ? 5.2 + L * 0.95 : 3.4) * 0.96 + 0.15, z);
 }
 function tekenGebouw(id) {
-  const g = GEBOUWEN[id], L = geb(id), vl = id === 'boerderij' || id === 'steiger' ? vlotPlek(id) : null, [x, z] = vl ? [vl.x + (id === 'boerderij' ? 5 : -2.5), vl.z + (id === 'boerderij' ? -vl.d / 2 + 2.4 : -2.5)] : g[2], y = vl ? vl.y : hoogte(x, z); if (bouwsels[id]) { scene.remove(bouwsels[id]); bouwsels[id].geometry.dispose(); bouwsels[id] = null; }
-  const delen = [[cil(0.09, 0.09, 2.2, 5), 0x6b4a32], [doos(1.5, 0.9, 0.12, 0, 1.5, 0), 0xfffefb], [doos(1.3, 0.2, 0.14, 0, 1.95, 0), g[3]]];   // een bord: hier komt iets
-  if (L >= 1) { delen.length = 0; const b = 1.6 + L * 0.25;
-    delen.push([doos(b, 1.2 + L * 0.5, b, 0, 0, 0), 0xf6e7b0], [kegel(b * 0.85, 1.1 + L * 0.15, 4, 0, 1.2 + L * 0.5, 0).rotateY(Math.PI / 4), g[3]], [doos(0.5, 0.9, 0.1, 0, 0, b / 2 + 0.02), 0x6b4a32]);
-    if (L >= 2) delen.push([cil(0.06, 0.06, 1.6, 5, 0, 2.2 + L * 0.65, 0), 0x6b4a32], [doos(0.7, 0.4, 0.05, 0.38, 3.3 + L * 0.65, 0), g[3]]);
-    if (L >= 3) delen.push([doos(0.9, 0.7 + L * 0.2, 0.9, b / 2 + 0.5, 0, 0), 0xeadfc4], [kegel(0.7, 0.6, 4, b / 2 + 0.5, 0.7 + L * 0.2, 0).rotateY(0), g[3]]);
-    if (L >= 4) delen.push([doos(0.35, 0.35, 0.05, -b * 0.25, 0.9, b / 2 + 0.03), 0x9fd8ff], [doos(0.35, 0.35, 0.05, b * 0.25, 1.5, b / 2 + 0.03), 0x9fd8ff]);
-    if (L >= 5) delen.push([bol(0.3, 1, 0, 3.9 + L * 0.65, 0), K.ZON]); }
-  const m = new THREE.Mesh(vorm(delen), MAT); m.position.set(x, y, z); scene.add(m); bouwsels[id] = m;
+  const g = GEBOUWEN[id], L = geb(id), vl = id === 'boerderij' || id === 'steiger' ? vlotPlek(id) : null, [x, z] = vl ? [vl.x + (id === 'boerderij' ? 5 : -2.5), vl.z + (id === 'boerderij' ? -vl.d / 2 + 2.4 : -2.5)] : g[2], y = vl ? vl.y : hoogte(x, z); if (bouwsels[id]) { scene.remove(bouwsels[id]); bouwsels[id].material.dispose(); bouwsels[id] = null; }
+  bouwsels[id] = stadPlaatje('gebouw_' + id + '_' + L, x, y, z, L ? 5.2 + L * 0.95 : 3.4, g[3]);   // plat getekend, groeit per niveau
   naambord(id, x, y, z, L);
 }
 export function bouw(id) {
