@@ -62,6 +62,7 @@ druk op de knop die je wilt; zat die knop al ergens op, dan wisselen de twee van
 | Krachten | LB vasthouden en dan A, B, X of Y. Ultieme kracht: LB en RT | Q R F V, ultieme kracht X |
 | Geneesdrankje | pijltje omlaag | Z |
 | Praten, pakken, gebruiken | Y | E |
+| Pot of vat optillen en gooien | Y om op te tillen, RT om te gooien (het spel mikt mee) | E, linkermuisknop |
 | Vijand vastzetten | rechterstick indrukken | T |
 | Kaart | View | M |
 | Camera dichterbij of verder | pijltje omhoog | muiswiel |
@@ -71,6 +72,9 @@ druk op de knop die je wilt; zat die knop al ergens op, dan wisselen de twee van
 **Bewegingen:** dubbele sprong, lange sprong (bukken en springen tijdens het rennen), randen met een lichte bies
 vastpakken en erop klimmen, van muur naar muur springen (niet twee keer achter elkaar van dezelfde kant) en na een
 grondstamp extra hoog springen. Kerkermuren kun je niet op.
+
+**De kamer doet mee:** stekels, zaagbladen en lava raken ook monsters. Een zware klap, grondstamp of tegenstoot smijt
+ze weg: tegen een muur, tegen elkaar of over de rand. Zuilen breken. Sommige monsters schoppen een rood vat jouw kant op.
 
 **Verdedigen:** klappen van voren vang je op zolang de groene balk (verdediging) het houdt. Druk je precies op tijd,
 dan geef je een tegenstoot: geen schade en de vijand is verdoofd.
@@ -152,6 +156,7 @@ missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules 
   zoals een mens (wint ruim zeven op de tien, gebruikt winkels en ambachten) en telt wat er per blok nieuw vrijkomt.
   Richtlijn: in elk blok van tien expedities tientallen nieuwe dingen, nooit meer dan twee expedities zonder iets
   nieuws, en geen goud of grondstoffen die zich opstapelen.
+- `tools/test/syntax.sh` kijkt elk js-bestand na op schrijffouten (`sh tools/test/syntax.sh`). Draai hem na elke wijziging.
 - `tools/test/speel.py` start het spel in de testbrowser en voert stappen uit (klikken, JavaScript, schermafbeelding).
 - `tools/test/klimbot.js` beklimt platformkamers echt (`klimBot(kamer)`): klimkamer, toren en schacht moeten altijd te halen zijn met de bewegingen die de speler heeft. `knipperBot(kamer)` steekt een knipperkamer over.
 - `tools/test/vechtbot.js` is een testbot die hele expedities vecht (`vechtBot({ wereld, gevaar, level, klasse, zeldzaam, vaardig })`), om de moeilijkheid af te stellen. Richtlijn: een bot die de helft ontwijkt haalt gevaar 1 tot 3 met twee of drie drankjes en gaat op baasmissies meestal neer zonder zegens en talenten.

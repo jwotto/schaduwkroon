@@ -182,10 +182,10 @@ Klein om te bouwen, groot om te voelen. Geen nieuwe kamers nodig.
 
 Jan draait rondjes om de monsters en wordt dan nooit geraakt.
 
-- [ ] Een klap draait met je mee tot vlak voor hij valt, op elk gevaar. Op het laatste moment wegrollen, opzij stappen
+- [x] Een klap draait met je mee tot vlak voor hij valt, op elk gevaar. Op het laatste moment wegrollen, opzij stappen
   of verdedigen werkt nog wel, rondjes rennen niet.
-- [ ] Monsters mikken op waar je naartoe loopt.
-- [ ] Een uitval. Het monster stapt bij de klap naar voren, zodat achteruit lopen niet genoeg is.
+- [x] Monsters mikken op waar je naartoe loopt.
+- [x] Een uitval. Het monster stapt bij de klap naar voren, zodat achteruit lopen niet genoeg is.
 - [ ] Beter de weg vinden. Om een zuil of een gat heen in plaats van ertegenaan blijven lopen (een routekaart per
   kamer, komt mee met stap 2 omdat de kamers dan andere vormen krijgen).
 
@@ -364,3 +364,8 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   knipperend platform. Potten en vaten til je op met de pak-knop en gooi je met de aanvalsknop, het spel mikt mee.
   Goblins, bandieten, orks, imps en skeletten schoppen een rood vat jouw kant op. Zuilen in gevechtskamers zijn los
   en breekbaar, een zwijn dat ertegenaan stormt knalt zichzelf verdoofd.
+- **21 dec 2026, stap 1b (deels).** Een klap draait met je mee en eindigt met een uitval, elke klap heeft een eigen
+  scherpte (de ene lui, de andere raak). Monsters rekenen de bocht mee die je loopt, zetten een sprintje in als je ze
+  voor blijft en lopen om een obstakel heen. Gemeten met een bot die dertig tellen rondjes rent om een goblin. Eerst
+  nul treffers, nu de helft op gevaar 1, driekwart op gevaar 2 en bijna alles op gevaar 4. De routekaart per kamer
+  volgt in stap 2.

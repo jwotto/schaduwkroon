@@ -120,6 +120,12 @@ function val(v) {
   if (v.def.baas || v.def.elite || v.kampioen || v.eind) { v.pos.set(p[0], p[1] + (v.def.vlieg || 0), p[2]); v.verdoofd = Math.max(v.verdoofd || 0, 1.5); stoot(v3(p[0], p[1] + 1, p[2]), 12, 0x9a6bff, 4, 5); schadeVijand(v, v.maxHp * (v.def.baas ? 0.06 : 0.2), { vast: true, dot: true }); }
   else { v.buitPos = v3(p[0], p[1], p[2]); schadeVijand(v, v.maxHp * 9, { vast: true, dot: true }); }
 }
+// zit de rechte weg dicht (een zuil, een gat, een hoek), dan loopt het monster er schuin omheen en houdt die kant even vast
+function omweg(v, tx, tz, snel, dt) {
+  const h = Math.atan2(tx - v.pos.x, tz - v.pos.z); if (!(v.omT > G.tijd)) { v.omKant = Math.random() < 0.5 ? 1 : -1; } v.omT = G.tijd + 0.9;
+  for (const [k, a] of [[1, 1.0], [1, 1.7], [-1, 1.0], [-1, 1.7]]) { const h2 = h + v.omKant * k * a; if (stap(v, v.pos.x + Math.sin(h2) * 3, v.pos.z + Math.cos(h2) * 3, snel, dt)) { if (k < 0) v.omKant *= -1; return true; } }
+  return false;
+}
 function zetOp(v, nx, nz) {
   const basisY = v.pos.y - (v.def.vlieg || 0), r = v.def.r * v.schaal * 0.6;
   let ok = false;
@@ -145,18 +151,24 @@ function raakIn(g, v, a, f = 1) {
   if (b && !b.neer && inGevaar(g, b.pos.x, b.pos.z)) stuur('bottoPijn', schadeVan(v, a) * f * 0.5);
   return raak;
 }
+// waar is de speler over t tellen? Loopt hij een bocht (rondjes om een monster), dan rekent dit de bocht mee. f = hoe goed het monster dat doorheeft (0 tot 1)
+function voorspel(t, f = 1, bochtF = 1) {
+  const sp = G.speler, vx = sp.vx || 0, vz = sp.vz || 0, sn = Math.hypot(vx, vz), w = (sp.bocht || 0) * bochtF; if (sn < 0.5 || t <= 0) return [0, 0];
+  let dx, dz; if (Math.abs(w) < 0.25) { dx = vx * t; dz = vz * t; } else { const h = Math.atan2(vx, vz); dx = sn / w * (Math.cos(h) - Math.cos(h + w * t)); dz = sn / w * (Math.sin(h + w * t) - Math.sin(h)); }
+  const l = Math.hypot(dx, dz), max = 7; if (l > max) { dx *= max / l; dz *= max / l; } return [dx * f, dz * f];
+}
 const leeft = v => !v.dood && !v.weg && v.verdoofd <= 0 && v.bevroren <= 0;
 
 // ------------------------------------------------------------------ aanvallen
-// hoe slim een monster vecht, van 0 tot 1: op gevaar 1 nog niet (een eerlijke start), daarna elke stap gevaar een kwart erbij; kampioenen en elites zijn een stap slimmer
-const slimheidVan = v => { const g = (S.run?.m?.gevaar || 1) - 1; return g <= 0 ? 0 : Math.min(1, g * 0.25 + (v.def.elite || v.kampioen ? 0.2 : 0)); };
+// hoe slim een monster vecht, van 0 tot 1: op gevaar 1 al een derde (rondjes rennen werkt nergens), daarna elke stap gevaar een stuk erbij; kampioenen en elites zijn een stap slimmer
+const slimheidVan = v => { const g = (S.run?.m?.gevaar || 1) - 1; return Math.min(1, 0.35 + g * 0.17 + (v.def.elite || v.kampioen ? 0.2 : 0)); };
 function begin(v, a) {
   if (Math.random() < 0.35) monsterStem(v, 0.3, 2);   // af en toe een kreet bij een aanval
   const doel = doelVan(v), sp = doel.pos, eigenY = v.pos.y - (v.def.vlieg || 0);
   // slim mikken: een deel van de aanvallen (een op de acht op gevaar 1, de helft vanaf gevaar 5, bazen en kampioenen vaker) komt neer waar je naartoe loopt, niet waar je nu staat.
   // Rondjes om een monster rennen is dus niet meer veilig; stilstaan of omkeren op het goede moment wel.
   const slim = !G.domAI && doel === G.speler && Math.random() < (v.def.baas ? 0.6 : slimheidVan(v) * 0.6);   // hoe gevaarlijker de missie, hoe vaker
-  const mik = t => { if (!slim) return sp; let lx = (G.speler.vx || 0) * t * 0.8, lz = (G.speler.vz || 0) * t * 0.8; const l = Math.hypot(lx, lz); if (l > 6) { lx *= 6 / l; lz *= 6 / l; } return { x: sp.x + lx, y: sp.y, z: sp.z + lz }; };
+  const mik = t => { if (!slim) return sp; const [lx, lz] = voorspel(t, 0.85); return { x: sp.x + lx, y: sp.y, z: sp.z + lz }; };
   const naar = t => { const m = mik(t); return Math.atan2(m.x - v.pos.x, m.z - v.pos.z); }, h = naar(a.wind * 0.7);
   v.staat = 'aanval'; v.aanval = { a, t: 0, klaar: a.wind + 0.45 }; v.richting = h; v.cd[a.t + (a.naam || '')] = a.cd * 0.78 * rnd(0.85, 1.15) * (v.fase ? 0.8 : 1); v.gevaren = [];
   const G_ = o => { const g = gevaar({ van: 'vijand', y0: eigenY, ...o }); v.gevaren.push(g); return g; };
@@ -194,8 +206,8 @@ function vuur(v, a) {   // het moment van de klap (na de aanloop)
   const doel = doelVan(v), sp = doel.pos, hoogY = v.pos.y + v.def.hoog * v.schaal * 0.6;
   switch (a.t) {
     case 'schot': {
-      const n = a.n || 1, snel = a.snel, van = v3(v.pos.x, hoogY, v.pos.z), d = van.distanceTo(sp), vooruit = d / snel * 0.55;
-      const naar = v3(sp.x + (G.speler.vx || 0) * vooruit, sp.y + 1.2, sp.z + (G.speler.vz || 0) * vooruit).sub(van).normalize();
+      const n = a.n || 1, snel = a.snel, van = v3(v.pos.x, hoogY, v.pos.z), d = van.distanceTo(sp), sl_ = slimheidVan(v), vooruit = d / snel * (G.domAI ? 0.55 : 0.55 + 0.45 * sl_ + rnd(-0.25, 0.25) * (1.2 - sl_));
+      const [lx, lz] = doel === G.speler ? voorspel(vooruit, 1, G.domAI ? 0 : sl_) : [0, 0], naar = v3(sp.x + lx, sp.y + 1.2, sp.z + lz).sub(van).normalize();
       for (let i = 0; i < n; i++) {
         const r = naar.clone().applyAxisAngle(THREE.Object3D.DEFAULT_UP, (i - (n - 1) / 2) * (a.spreid || 0));
         projectiel({ pos: van, richting: r, snel, van: 'vijand', soort: a.soort || 'steen', r: 0.42, bereik: 45, spoor: a.soort === 'vuur' ? 0xff9a3c : null,
@@ -220,8 +232,12 @@ function werkAanval(v, dt) {
   const A = v.aanval, a = A.a; A.t += dt;
   // een klap volgt je nog even terwijl het monster uithaalt en staat daarna vast: om hem heen rennen helpt dus niet, op het goede moment wegrollen of verdedigen wel.
   // Hoe gevaarlijker de missie, hoe langer hij volgt.
-  if (!G.domAI && a.t === 'mep' && v.gevaren?.[0] && !v.gevaren[0].weg && A.t < a.wind * (v.def.baas ? 0.7 : slimheidVan(v) * 0.7)) {
-    const g = v.gevaren[0], af = a.r * 0.55; v.richting = naarHoek(v.richting, naarDoel(v), dt * 7);
+  if (!G.domAI && a.t === 'mep' && v.gevaren?.[0] && !v.gevaren[0].weg && A.t < a.wind) {
+    // de klap draait met je mee (naar waar je heen loopt) tot het laatste stuk van de uithaal; daarna ligt de richting vast en stapt het monster naar voren (de uitval).
+    // Rondjes rennen of achteruit lopen helpt dus niet; op het laatste moment wegrollen, opzij springen of verdedigen wel
+    const g = v.gevaren[0], af = a.r * 0.55, sl = A.sl ??= v.def.baas ? 0.8 : klem(slimheidVan(v) * rnd(0.3, 1.4), 0, 1), volg = 0.15 + 0.7 * sl, d_ = doelVan(v), rest = a.wind - A.t;
+    if (A.t < a.wind * volg) { const [lx, lz] = d_ === G.speler ? voorspel(rest, sl, sl) : [0, 0], tx = d_.pos.x + lx, tz = d_.pos.z + lz; v.richting = naarHoek(v.richting, Math.atan2(tx - v.pos.x, tz - v.pos.z), dt * (0.4 + 5.5 * sl ** 1.5)); }
+    else if (v.def.snel && !v.def.baas && Math.hypot(d_.pos.x - v.pos.x, d_.pos.z - v.pos.z) > a.r * 0.6) { const s_ = Math.max(0, 1.9 * sl - 0.5) / (a.wind * (1 - volg)) * dt; zetOp(v, v.pos.x + Math.sin(v.richting) * s_, v.pos.z + Math.cos(v.richting) * s_); }
     g.x = v.pos.x + Math.sin(v.richting) * af; g.z = v.pos.z + Math.cos(v.richting) * af; for (const m of [g.rand, g.vul]) if (m) { m.position.x = g.x; m.position.z = g.z; } }
   if (!A.gevuurd && A.t >= a.wind) { A.gevuurd = true; vuur(v, a); }
   if (a.t === 'sprong' && A.t > a.wind) { const u = Math.min(1, (A.t - a.wind) / 0.3); v.pos.lerpVectors(A.van, A.naar, u); v.pos.y += Math.sin(u * Math.PI) * 3; }
@@ -286,7 +302,9 @@ function werkVijand(v, dt) {
   if (v.bevroren > 0) v.bevroren -= dt; if (v.verdoofd > 0) v.verdoofd -= dt;
   if (vast) { if (v.aanval && v.staat === 'aanval' && !v.aanval.gevuurd) { for (const g of v.gevaren || []) g.weg = true; v.staat = 'jaag'; v.aanval = null; if (v.onder) { v.onder = false; v.sp.visible = v.schaduw.visible = true; } } if (werkHoogte(v, dt)) return; tekenVijand(v, dt, false); return; }
   let loopt = false;
-  const snel = def.snel * (v.traag > 0 ? 1 - (v.traagF || 0.4) : 1) * (v.fase ? 1.12 : 1);
+  // blijf je een monster voor, dan zet het af en toe een sprintje in: weglopen en rondjes rennen houd je zo niet eeuwig vol
+  if (v.sprintT > 0) { v.sprintT -= dt; if (Math.random() < dt * 14) stoot(v3(v.pos.x, v.pos.y + 0.2, v.pos.z), 1, K.CREAM, 1.5, 1, 0.6); }
+  const snel = def.snel * (v.traag > 0 ? 1 - (v.traagF || 0.4) : 1) * (v.fase ? 1.12 : 1) * (v.sprintT > 0 ? 1.2 + 0.6 * slimheidVan(v) : 1);
   if (v.staat === 'rust') {
     v.t -= dt;
     if (!def.pop && def.snel) { if (v.t <= 0) { v.t = rnd(3, 8); const w = weiVan(v), th = w || v.thuis, a = rnd(TAU), r = w ? Math.sqrt(rnd(1)) * w[2] : rnd(1, 6); v.zwerf = [th[0] + Math.cos(a) * r, th[1] + Math.sin(a) * r]; if (w && d < 12 && rnd(1) < 0.1) monsterStem(v, 0.2); } if (v.zwerf) { loopt = stap(v, v.zwerf[0], v.zwerf[1], snel * 0.3, dt); if (Math.hypot(v.zwerf[0] - v.pos.x, v.zwerf[1] - v.pos.z) < 0.4 || !loopt) v.zwerf = null; } }
@@ -304,19 +322,20 @@ function werkVijand(v, dt) {
     // bazen worden bozer naarmate ze minder leven hebben
     if (def.baas) { const f = v.hp < v.maxHp * 0.3 ? 2 : v.hp < v.maxHp * 0.62 ? 1 : 0; if (f > v.fase) { v.fase = f; stuur('baasFase', v, f); sfx('baasBrul', { toon: f * 3 }); stoot(v.pos, 30, [K.KORAAL, K.ZON], 9, 9); for (const k in v.cd) v.cd[k] = Math.min(v.cd[k], 1.5); } }
     let gekozen = null;
-    if (v.t > 0.35) for (const a of def.aanval) { if (v.cd[a.t + (a.naam || '')] > 0 || dd < a.bereik[0] || dd > a.bereik[1]) continue; if (a.t === 'roep' && v.hp > v.maxHp * 0.85) continue; if (a.t === 'genees' && !G.vijanden.some(w => !w.dood && w.hp < w.maxHp * 0.7 && w.pos.distanceTo(v.pos) < 18)) continue; if (!gekozen || a.t !== 'mep' && Math.random() < 0.6) gekozen = a; }
+    if (v.t > 0.35) for (const a of def.aanval) { if (v.cd[a.t + (a.naam || '')] > 0 || dd < a.bereik[0] || dd > a.bereik[1] + (a.t === 'mep' && def.snel && !def.baas && !G.domAI ? 0.2 + slimheidVan(v) : 0)) continue; if (a.t === 'roep' && v.hp > v.maxHp * 0.85) continue; if (a.t === 'genees' && !G.vijanden.some(w => !w.dood && w.hp < w.maxHp * 0.7 && w.pos.distanceTo(v.pos) < 18)) continue; if (!gekozen || a.t !== 'mep' && Math.random() < 0.6) gekozen = a; }
     if (gekozen && Math.abs(doel.pos.y - v.pos.y) < 6 + (def.vlieg || 0)) begin(v, gekozen);
     else if (def.snel) {
       const h = Math.atan2(doel.pos.x - v.pos.x, doel.pos.z - v.pos.z);
       if (def.afstand) {
-        if (dd > def.afstand) loopt = stap(v, doel.pos.x, doel.pos.z, snel, dt);
+        if (dd > def.afstand) loopt = stap(v, doel.pos.x, doel.pos.z, snel, dt) || omweg(v, doel.pos.x, doel.pos.z, snel, dt);
         else if (dd < def.afstand * 0.5) loopt = stap(v, v.pos.x - Math.sin(h) * 4, v.pos.z - Math.cos(h) * 4, snel * 0.8, dt);
         else { v.zij = v.zij || (Math.random() < 0.5 ? 1 : -1); if (Math.random() < dt * 0.4) v.zij *= -1; loopt = stap(v, v.pos.x + Math.cos(h) * v.zij * 3, v.pos.z - Math.sin(h) * v.zij * 3, snel * 0.45, dt); v.richting = naarHoek(v.richting, h, dt * 9); }
       } else if (dd > 1.5 + def.r) {
         // loop niet naar waar je staat maar naar waar je heen gaat, en elk monster kiest zijn eigen kant: zo snijden ze je af en omsingelen ze je
-        v.flank ??= Math.random() * TAU; const slimheid = G.domAI ? 0 : slimheidVan(v), voor = Math.min(0.6, dd / 12) * slimheid, fr = dd > 3.5 ? 1.6 * slimheid : 0;   // op gevaar 1 lopen ze nog recht op je af
+        if (!G.domAI && dd > 2.6 + def.r) { v.achterT = (v.achterT || 0) + dt; if (v.achterT > 1.6 - slimheidVan(v) * 0.7 && G.tijd > (v.sprintNa || 0)) { v.sprintT = 0.5 + 0.5 * slimheidVan(v); v.sprintNa = G.tijd + 4.2 - slimheidVan(v) * 1.6; v.achterT = 0; monsterStem(v, 0.25, 4); } } else v.achterT = 0;
+        v.flank ??= Math.random() * TAU; const slimheid = G.domAI ? 0 : slimheidVan(v), voor = Math.min(0.6, dd / 12) * slimheid, fr = dd > 3.5 ? 1.6 * slimheid : 0;
         const tx = doel.pos.x + (doel === sp ? (sp.vx || 0) * voor : 0) + Math.sin(v.flank) * fr, tz = doel.pos.z + (doel === sp ? (sp.vz || 0) * voor : 0) + Math.cos(v.flank) * fr;
-        loopt = stap(v, tx, tz, snel, dt); if (!loopt) loopt = stap(v, doel.pos.x, doel.pos.z, snel, dt); }
+        loopt = v.omT > G.tijd ? omweg(v, doel.pos.x, doel.pos.z, snel, dt) : stap(v, tx, tz, snel, dt); if (!loopt) loopt = stap(v, doel.pos.x, doel.pos.z, snel, dt) || omweg(v, doel.pos.x, doel.pos.z, snel, dt); }
       else v.richting = naarHoek(v.richting, h, dt * 8);
     } else v.richting = naarHoek(v.richting, naarDoel(v), dt * 5);
   }
@@ -445,7 +464,7 @@ op('klem', pos => { const g = gevaar({ van: 'speler', vorm: 'cirkel', x: pos.x, 
 function werkKlemmen() { for (let i = klemmen.length - 1; i >= 0; i--) { const g = klemmen[i]; if (g.weg || g.t > g.wind + g.blijf) { klemmen.splice(i, 1); continue; } if (!g.gedaan) continue;
   for (const v of G.vijanden) if (!v.dood && !v.def.dier && !v.def.pop && inGevaar(g, v.pos.x, v.pos.z, v.def.r)) { if (v.def.baas) v.traag = 3; else v.verdoofd = 3; schadeVijand(v, G.speler.stats.aanval * 0.8); sfx('val'); g.weg = true; klemmen.splice(i, 1); break; } } }
 
-let vorigePos = null, schatT = 150;
+let vorigePos = null, vorigeKoers = null, schatT = 150;
 function werkSchat(dt) {   // af en toe duikt er een schatgoblin op
   const sp = G.speler; if (G.kerker || sp.dood || sp.gevecht > 0 || S.level < 2) return;
   schatT -= dt; if (schatT > 0) return; schatT = rnd(200, 330);
@@ -457,6 +476,7 @@ function werkSchat(dt) {   // af en toe duikt er een schatgoblin op
 export function werkVijanden(dt) {
   const sp = G.speler;
   if (vorigePos && dt > 0) { sp.vx = lerp(sp.vx || 0, (sp.pos.x - vorigePos.x) / dt, 0.3); sp.vz = lerp(sp.vz || 0, (sp.pos.z - vorigePos.z) / dt, 0.3); } vorigePos = (vorigePos || v3()).copy(sp.pos);
+  { const sn = Math.hypot(sp.vx || 0, sp.vz || 0), h = Math.atan2(sp.vx || 0, sp.vz || 0); sp.bocht = sn > 2 && dt > 0 && vorigeKoers !== null ? lerp(sp.bocht || 0, klem(hoekVerschil(vorigeKoers, h) / dt, -4, 4), 0.15) : (sp.bocht || 0) * 0.8; vorigeKoers = sn > 2 ? h : null; }
   werkPlekken(dt); werkSchat(dt);
   for (const v of [...G.vijanden]) if (!v.weg) werkVijand(v, dt);
   werkBommen(); werkBuit(dt); werkKlemmen();
