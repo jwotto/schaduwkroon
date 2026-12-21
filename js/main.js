@@ -145,7 +145,7 @@ function lus() {
   requestAnimationFrame(lus);
   const nu = performance.now(), ruw = (nu - vorige) / 1000; vorige = nu; const dt = Math.min(ruw, 0.05);
   stuurKwaliteit(ruw); leesInvoer(dt);
-  if (!gestart) { const h = nu / 1000 * 0.07 + 0.6; camera.position.set(Math.sin(h) * 125, 52, 200 + Math.cos(h) * 125); camera.lookAt(0, 4, 200); werkSchildpad(nu / 1000);   // het startscherm: de camera draait langzaam om de schildpad
+  if (!gestart) { const h = nu / 1000 * 0.07 + 0.6; camera.position.set(Math.sin(h) * 96, 40, 200 + Math.cos(h) * 96); camera.lookAt(0, -8, 200); werkSchildpad(nu / 1000);   // het startscherm: de camera draait langzaam om de schildpad
     werkWereld(camera.position, { x: 0, z: 200 }, dt, nu / 1000); renderer.render(scene, camera); padMenu(dt); wisKijk(); return; }
   const sp = G.speler; G.camPos = camera.position;
   // toetsen voor de schermen (ook als het spel stilstaat)
