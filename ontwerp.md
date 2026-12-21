@@ -116,6 +116,16 @@ Jan speelde een missie waarin een kristal op een muur lag en een monster in een 
 - **In een menu hoef je nooit te scrollen.** Past iets niet, dan wordt het bladeren (LT en RT of de pijlen). Enige uitzondering is de vaardighedenboom; die schuif je met de rechterstick of door te slepen met de muis.
 - **Menu's zijn kort.** Weinig tekst, dingen dicht bij elkaar, makkelijk met controller en op de iPad.
 
+### Gebouwd in de tweede ronde (21 december 2026)
+
+- Kisten, kruiken, vaten, kampvuur, altaar, gokkist, koopman, hendel, zegel, kooi en krat zijn platte plaatjes.
+- De stad: huizen, de twaalf gebouwen (met een eigen teken en groei per niveau), kramen, put, lantaarns, bloemperken, banken, tonnen, hooi, trog en wegwijzers zijn plat getekend.
+- Themadingen in kerkers: paddenstoelen, palmen, sporenbollen, kristallen, ijspegels, bottenstapels, mijnkarren, rolvaten en sneeuwballen zijn plat. De vlekken op de vloer blijven schijven.
+- Menu's: je eigen menu's zijn schermvullend, de tas is opnieuw ingedeeld met grote vakken, instellingen staan in twee kolommen. Kaarten bij mensen passen altijd op het scherm. Lange lijsten bladeren met LT en RT of de pijlen. De vaardighedenboom schuif je met de rechterstick of door te slepen.
+- Goud staat linksboven in beeld, in de stad met je grondstoffen.
+
+Nog te doen uit deze ronde: bomen en hekken zijn nog blokken; de schermen na een expeditie (uitslag, zegen kiezen) zijn nog niet nagelopen met echte gegevens.
+
 ## Wat Jan zei (21 december 2026)
 
 - Het is al echt leuk, maar het kan een stuk leuker.

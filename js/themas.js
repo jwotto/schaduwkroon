@@ -15,6 +15,10 @@ import { G } from './staat.js';
 import { grond } from './wereld.js';
 import { stoot, ring, getal, v3, schadeSpeler, projectielen, duw } from './spel.js';
 import { sfx } from './geluid.js';
+import { plaatjeIn } from './buitplaatjes.js';
+// de dingen zelf zijn platte plaatjes in inktstijl; de vlek op de vloer blijft een schijf
+const hx = n => '#' + n.toString(16).padStart(6, '0');
+const plat = (E, soort, x, y, z, maat, kl, kl2) => { const sp = plaatjeIn(scene, soort, x, y, z, maat, 2, kl !== undefined ? hx(kl) : undefined, kl2 !== undefined ? hx(kl2) : undefined); sp.eigenGeo = false; sp.maat = maat; E.meshes.push(sp); return sp; };
 
 const schijf = new THREE.CylinderGeometry(1, 1, 0.1, 22), bolG = new THREE.IcosahedronGeometry(1, 1), kegelG = new THREE.ConeGeometry(1, 1, 6), doosG = new THREE.BoxGeometry(1, 1, 1), hoed = new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
 const mats = {}; const mat = (kleur, door = 1) => mats[kleur + ':' + door] ||= new THREE.MeshBasicMaterial({ color: kleur, transparent: door < 1, opacity: door, depthWrite: door >= 1 });
@@ -36,13 +40,13 @@ export function themaDing(E, k, c, naam, x, z, o2 = {}) {
   const s = SOORT[naam]; if (!s) return null; E.zones ||= [];
   const o = { naam, s, k, x, z, y: k.y, r: s.r, fase: c.r() * 6, hp: s.hp || 0, t: 0 };
   if (s.vloer) o.vlek = zet(E, schijf, mat(s.vloer, s.door || 0.8), x, k.y + 0.07, z, s.r, 1, s.r);
-  if (s.kind === 'stuiter') { o.steel = zet(E, schijf, mat(s.ding), x, k.y + 0.4, z, 0.45, 8, 0.45); o.ding = zet(E, hoed, mat(s.vloer), x, k.y + 0.8, z, 1.4, 0.8, 1.4); o.vlek.visible = false; }
+  if (s.kind === 'stuiter') { o.ding = plat(E, naam === 'palm' ? 'stuiterpalm' : 'stuiterzwam', x, k.y, z, 2.6, s.vloer, s.ding); o.vlek.visible = false; }
   if (s.kind === 'klap' || s.kind === 'plaat') o.kring = zet(E, schijf, mat(K.KORAAL, 0.75), x, k.y + 0.1, z, 0.01, 1, 0.01);
-  if (s.kind === 'wolk') { o.ding = zet(E, bolG, mat(s.ding), x, k.y + 0.8, z, 0.9); o.gas = zet(E, bolG, mat(s.ding, 0.3), x, k.y + 1, z, 4, 1.6, 4); o.gas.visible = false; }
-  if (s.kind === 'kristal') o.ding = zet(E, kegelG, mat(s.ding), x, k.y + 1.1, z, 0.8, 2.2, 0.8);
-  if (s.kind === 'stapel') o.ding = zet(E, hoed, mat(s.ding), x, k.y, z, 1.3, 0.9, 1.3);
+  if (s.kind === 'wolk') { o.ding = plat(E, 'sporenbol', x, k.y, z, 2, s.ding); o.gas = zet(E, bolG, mat(s.ding, 0.3), x, k.y + 1, z, 4, 1.6, 4); o.gas.visible = false; }
+  if (s.kind === 'kristal') o.ding = plat(E, 'spits', x, k.y, z, 2.6, s.ding);
+  if (s.kind === 'stapel') o.ding = plat(E, 'bottenstapel', x, k.y, z, 2.4, s.ding);
   if (s.kind === 'kar') { const langs = o2.langs ?? c.r() < 0.5, [ax, az] = langs ? k.voor : [-k.voor[1], k.voor[0]], uit = (x - k.midden[0]) * ax + (z - k.midden[1]) * az; o.ax = ax; o.az = az; o.half = Math.max(4, ((langs ? k.w : k.h) / 2 - 2) * 4); o.mx = x - ax * uit; o.mz = z - az * uit; o.r = 1.5;
-    o.ding = s.rond ? zet(E, bolG, mat(s.ding), x, k.y + 0.9, z, 0.95) : zet(E, doosG, mat(s.ding), x, k.y + 0.75, z, 1.7, 1.1, 1.7); o.snel = 0.7 + c.r() * 0.4; }
+    o.ding = plat(E, naam === 'mijnkar' ? 'mijnkar' : naam === 'wijnvat' ? 'rolvat' : 'sneeuwbal', x, k.y, z, naam === 'mijnkar' ? 2.6 : 2.1, s.ding); if (s.rond) { o.ding.center.set(0.5, 0.5); o.ding.position.y = k.y + 1.05; } o.snel = 0.7 + c.r() * 0.4; }
   E.zones.push(o); return o;
 }
 // zet de dingen van het thema in een kamer. c is de context van de bouwer (kleuren, vaste toevalsgetallen)
@@ -76,7 +80,7 @@ export function themaWerk(E, dt, t, hulp) {
       if (s.ook) for (const v of vij) if (!v.dood && !v.def.vlieg && Math.hypot(v.pos.x - o.x, v.pos.z - o.z) < o.r) { v.traag = Math.max(v.traag || 0, 0.3); v.traagF = 0.4; }
       if (s.hp && geslagen(o, t)) { stoot(v3(o.x, o.y + 0.6, o.z), 10, s.vloer, 4, 3); sfx('webWeg'); if (--o.hp <= 0) weg(o); else o.vlek.scale.multiplyScalar(0.75), o.r *= 0.75; }
     } else if (s.kind === 'stuiter') {
-      const veer = (t - (o.veerT || -9)) * 6; o.ding.scale.y = 0.8 * (veer < 3 ? 1 - 0.45 * Math.cos(veer * 3) * Math.exp(-veer) : 1);
+      const veer = (t - (o.veerT || -9)) * 6; o.ding.scale.y = o.ding.maat * (veer < 3 ? 1 - 0.45 * Math.cos(veer * 3) * Math.exp(-veer) : 1);
       if (d < o.r + 0.2 && sp.pos.y < o.y + 1.5 && sp.pos.y > o.y + 0.2 && sp.vy <= 0) { sp.vy = 19; sp.opGrond = false; sp.sprongen = 1; o.veerT = t; sfx('stuiter'); stoot(v3(o.x, o.y + 1, o.z), 8, [s.vloer, K.CREAM], 4, 4); }
       for (const v of vij) if (!v.dood && !v.def.vlieg && !v.def.baas && t > (v.stuiterT || 0) && Math.hypot(v.pos.x - o.x, v.pos.z - o.z) < o.r) { v.stuiterT = t + 2; o.veerT = t; duw(v, { x: o.x + (Math.random() - 0.5), z: o.z + (Math.random() - 0.5) }, 2.5); sfx('stuiter', { toon: -4 }); }
     } else if (s.kind === 'klap' || s.kind === 'plaat') {
@@ -91,18 +95,18 @@ export function themaWerk(E, dt, t, hulp) {
       else o.kring.visible = false;
     } else if (s.kind === 'wolk') {
       if (o.gasT > t) { o.gas.visible = true; o.gas.scale.x = o.gas.scale.z = 4 + Math.sin(t * 3) * 0.3; hulp.raakMonsters(o, o.x, o.z, 4, o.y, 3, 0.07, 0.6, [s.ding, K.CREAM]); if (d < 4 && opVloer && t > (o.pijnT || 0)) { o.pijnT = t + 0.7; schadeSpeler(sp.stats.maxLeven * 0.04, { puur: true }); } }
-      else { o.gas.visible = false; const terug = t > (o.terugT || 0); o.ding.visible = terug; o.ding.scale.setScalar(0.9 + Math.sin(t * 2 + o.fase) * 0.06);
+      else { o.gas.visible = false; const terug = t > (o.terugT || 0); o.ding.visible = terug; o.ding.scale.setScalar(o.ding.maat * (1 + Math.sin(t * 2 + o.fase) * 0.06));
         if (terug && (geslagen(o, t) || vij.some(v => !v.dood && v.smijt > 0 && Math.hypot(v.pos.x - o.x, v.pos.z - o.z) < 1.6))) { o.gasT = t + 5; o.terugT = t + 14; sfx('plof'); stoot(v3(o.x, o.y + 1, o.z), 26, [s.ding, K.CREAM], 6, 8); } }
     } else if (s.kind === 'kristal') {
-      const terug = t > (o.terugT || 0); o.ding.visible = terug; o.ding.rotation.y = t * 0.6 + o.fase; o.ding.scale.y = 2.2 + Math.sin(t * 2.5 + o.fase) * 0.15;
+      const terug = t > (o.terugT || 0); o.ding.visible = terug; o.ding.scale.y = o.ding.maat * (1 + Math.sin(t * 2.5 + o.fase) * 0.06);
       if (terug && geslagen(o, t)) { o.terugT = t + 9; sfx('glas'); stoot(v3(o.x, o.y + 1.2, o.z), 30, [s.ding, K.CREAM], 9, 9); ring(v3(o.x, o.y + 0.2, o.z), 5, s.ding, 0.4, 0.06); hulp.raakMonsters(o, o.x, o.z, 5, o.y, 3.5, 0.3, 0.2, [s.ding, K.CREAM], true); }
     } else if (s.kind === 'stapel') {
-      const levend = vij.filter(v => !v.dood && !v.weg), eigen = levend.filter(v => v.uitStapel === o).length; o.ding.rotation.y = Math.sin(t * 8) * (t < (o.schudT || 0) ? 0.2 : 0);
+      const levend = vij.filter(v => !v.dood && !v.weg), eigen = levend.filter(v => v.uitStapel === o).length; o.ding.material.rotation = Math.sin(t * 8) * (t < (o.schudT || 0) ? 0.12 : 0);
       if (o.k.actief && !o.k.schoon && levend.length - eigen <= 0 && !(o.k.komt && o.k.komt.length) && t > o.k.t0 + 2) { stoot(v3(o.x, o.y + 0.6, o.z), 18, [s.ding, K.CREAM], 5, 5); sfx('puin'); weg(o); continue; }   // alleen de stapel is nog over: hij zakt in elkaar
       if (o.k.actief && !o.k.schoon && eigen < 2 && t > (o.komT ||= t + 4)) { o.komT = t + 8; o.schudT = t + 0.6; const v = hulp.roep(o.k, 'skelet', o.x + 1.2, o.z + 0.6, { hulpje: true, hpF: 0.6 }); if (v) v.uitStapel = o; sfx('botten'); stoot(v3(o.x, o.y + 0.8, o.z), 10, [s.ding, K.CREAM], 4, 5); }
       if (geslagen(o, t)) { o.schudT = t + 0.3; stoot(v3(o.x, o.y + 0.8, o.z), 8, [s.ding, K.CREAM], 4, 3); sfx('botten', { toon: 3 }); if (--o.hp <= 0) { getal(v3(o.x, o.y + 1.5, o.z), 'gebroken', 'krit'); sfx('puin'); weg(o); } }
     } else if (s.kind === 'kar') {
-      const uit = Math.sin(t * o.snel + o.fase) * o.half, x = o.mx + o.ax * uit, z = o.mz + o.az * uit; o.ding.position.x = x; o.ding.position.z = z; if (s.rond) o.ding.rotation.x = uit * 1.1 * (o.az ? 1 : 0), o.ding.rotation.z = -uit * 1.1 * (o.ax ? 1 : 0);
+      const uit = Math.sin(t * o.snel + o.fase) * o.half, x = o.mx + o.ax * uit, z = o.mz + o.az * uit; o.ding.position.x = x; o.ding.position.z = z; if (s.rond) o.ding.material.rotation = -uit * 1.1;
       if (t > (o.ratelT || 0) && d < 30 && o.k.nr === E.kamerNu) { o.ratelT = t + 0.5; sfx('ratel', { vol: Math.max(0.05, 0.3 - Math.hypot(sp.pos.x - x, sp.pos.z - z) * 0.012) }); }
       hulp.raakMonsters(o, x, z, 1.5, o.y, 2, 0.14, 0.9, [s.ding, K.CREAM], true);
       if (Math.hypot(sp.pos.x - x, sp.pos.z - z) < 1.5 && sp.pos.y < o.y + 1.2 && sp.pos.y > o.y - 1 && sp.onkwetsbaar <= 0 && t > (o.raakT || 0)) { o.raakT = t + 0.9; schadeSpeler(sp.stats.maxLeven * 0.15, { puur: true }); sfx('bonk'); stoot(v3(sp.pos.x, sp.pos.y + 1, sp.pos.z), 10, [s.ding, K.KORAAL], 5, 3); }
