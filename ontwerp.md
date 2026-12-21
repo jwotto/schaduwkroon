@@ -94,6 +94,19 @@ zijn, en met wat je meeneemt de stad op de rug van schildpad Dobber weer opbouwt
 
 # Deel 3. Wat we gaan aanpassen
 
+### Vaste regel: niets verschijnt in iets anders (Jan, 21 december 2026)
+
+Jan speelde een missie waarin een kristal op een muur lag en een monster in een pilaar verscheen. Dat mag nooit.
+
+- Niets verschijnt in een muur, zuil, blok of ander ding. Geen monsters, geen kristallen, geen potten, geen buit.
+- Alles wat je moet of kunt pakken ligt op een plek waar je bij kunt. Een kristal ligt nooit boven een afgrond.
+- De bouwer kijkt dit zelf na, niet de kamer. Als een kamer klaar is loopt `zetVrij` (in `js/expeditie.js`) alles
+  na wat erin ligt en verhuist wat vastzit naar de dichtstbijzijnde vrije plek op dezelfde hoogte. Elk monster dat
+  in een kerker verschijnt (ook golven, opgeroepen hulpjes en opstaande skeletten) gaat door `vrijePlek` in
+  `js/wereld.js`.
+- Nieuwe dingen die in een kamer komen te liggen moeten door dezelfde controle. Geen eigen plekkeuze zonder.
+- De test bouwt kerkers in alle werelden en telt wat er vastzit. Dat getal moet nul zijn.
+
 ## Wat Jan zei (21 december 2026)
 
 - Het is al echt leuk, maar het kan een stuk leuker.
@@ -494,3 +507,7 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
 - **21 dec 2026.** Doel Houd stand (`lift`), de geheime nis achter een gebarsten muur.
 - **21 dec 2026.** Eilanden en knipperkamer opgefrist. Spinnen zakken aan een draad van het plafond voor ze aanvallen.
 - **21 dec 2026.** De schakelkamer met Botto op de drukplaat.
+- **21 dec 2026, niets in iets anders.** In 120 proefkerkers lagen 44 van de 77 kristallen in een muur of boven een
+  afgrond (het kristal kreeg een vaste tegel die in ronde, achthoekige en kruisvormige kamers muur is). Schutters op
+  een balkon in een ronde kamer stonden in de schuine muur. Na de reparatie: nul kristallen, nul potten en nul van
+  de 3114 monsters zitten vast.

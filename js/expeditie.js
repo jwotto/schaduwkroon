@@ -2,7 +2,7 @@
 // met een eigen doel per missie, zegens onderweg en een einde als je neergaat.
 import { THREE, scene, MAT, vorm, doos, cil, kegel, bol } from './render.js';
 import { K, TAU, klem, rnd, kies, zaad, stuur, op, tint } from './basis.js';
-import { platform, bouw, bouwKerker, bouwLos, losBlok, blok, zetVanger, ruimExpeditie, botst, botstMuur, grond, puntVast } from './wereld.js';
+import { platform, bouw, bouwKerker, bouwLos, losBlok, blok, zetVanger, ruimExpeditie, botst, botstMuur, grond, puntVast, vrijePlek, zitVast } from './wereld.js';
 import { G, S, T, bewaar, krijgStof, krijgXp, inTas, Z, geb, krijgItem } from './staat.js';
 import { maakItem, maakUniek, xpQuest, VIJAND, verrijk, BAASBUIT, KLASSEN, willekeurigRelikwie } from './data.js';
 import { maakVijand, wisVijanden, laatVallen, monsterStem } from './vijanden.js';
@@ -222,7 +222,7 @@ export function startExpeditie(m) {
       stofKrat(i, j, hh = 0) { const [x, z] = k.p(i, j), d = voegDing({ x, z, y: Y0 + hh, model: M_KRAT, tekst: 'Breek de krat open', r: 2.4, als: () => !d.op, doe: () => { d.op = true; d.mesh.visible = false; sfx('kist', { toon: -4 }); stuur('kratOpen'); stoot(v3(d.x, d.y + 0.7, d.z), 14, [0xb8935f, 0x6b4a32], 5, 5); geefStof('steen', 2 + Math.ceil(m.gevaar / 2), d); geefStof('hout', 1 + Math.ceil(m.gevaar / 2), d); if (Math.random() < 0.4) geefStof(c.W.stof, 1 + Math.ceil(m.gevaar / 3), d); if (Math.random() < 0.15) geefStof('onderdeel', 1, d); } }); },
       // wat je opraapt ligt nooit in een blok of platform: zit er iets op die plek, dan komt het erbovenop te liggen. (u, w) in meters, hh boven de vloer
       raap(wat, u, ww, hh) { const [x, z] = fr.m(u, ww); k.raapW(wat, x, z, Y0 + hh); },
-      raapW(wat, x, z, yy) { for (let n = 0; n < 6 && botst(x, z, yy + 0.2, 0.35, 1.2); n++) yy = Math.max(yy + 0.5, grond(x, z, yy + 4, 4).y + 0.1); E.rapers.push({ wat, x, z, y: yy, mesh: zetRaper(wat, x, yy, z) }); },
+      raapW(wat, x, z, yy) { E.rapers.push({ wat, x, z, y: yy, mesh: zetRaper(wat, x, yy, z) }); },   // of de plek vrij is wordt nagekeken als de hele kamer staat (zetVrij)
       bonus(u, ww, hh) { if (kristalKamers.has(nr) && !k.heeftKristal) { k.heeftKristal = true; k.raap('kristal', u, ww, hh); } else k.raap(c.r() < 0.14 && (S.botto?.geheugen || 0) < 12 && !E.geheugen ? (E.geheugen = 'geheugen') : c.r() < 0.25 ? 'onderdeel' : c.r() < 0.5 ? 'goud' : 'stof', u, ww, hh); },
       // een punt op de route voor de klimbot: tegel (i, j) op hoogte hh
       routeP(i, hh, j) { const [x, z] = k.p(i, j); (k.route ||= []).push([x, Y0 + hh, z]); },
@@ -250,8 +250,10 @@ export function startExpeditie(m) {
     for (const [i, j, si, sj] of schuineTegels(def)) { const pt = (a, b) => fr.m((i + 0.5 + a * 0.5) * TG, (j + 0.5 + b * 0.5) * TG);
       bouw(...k.p(i, j), vorm([[prisma([pt(si, sj), pt(-si, sj), pt(si, -sj)], Y0 - 0.2, Y0 + MH), (t, mm, n) => n.y > 0.5 ? c.kl.rand : c.kl.muur, 1.5]]));
       for (let s_ = 0; s_ < 5; s_++) { const lang = (5 - s_) / 5 * TG, [x, z] = fr.m((i + 0.5) * TG + si * (TG / 2 - lang / 2), (j + 0.5) * TG + sj * (TG / 2 - (s_ + 0.5) * TG / 5)); blok(x, z, q % 2 ? TG / 5 : lang, q % 2 ? lang : TG / 5, Y0 - 1, Y0 + MH, { muur: true }); } }
+    const r0 = E.rapers.length, p0 = E.potten.length, d0 = E.dingen.length;
     def.bouw(k); themaBouw(E, k, c);
     if (kristalKamers.has(nr) && !k.heeftKristal) { k.heeftKristal = true; k.raap('kristal', (w - 3 + 0.5) * TG, 1.5 * TG, 0.1); }
+    zetVrij(k, E.rapers.slice(r0), E.potten.slice(p0), E.dingen.slice(d0));
     // deuren: dicht zolang er in een gevechtskamer nog iemand leeft. Elke deur weet welke kant de kamer in is
     const deurIn = def.rIn >= 0 ? [0, def.rIn, 1, 0] : null, deurUit = def.uit === 'rechts' ? [def.cOut, h - 1, 0, -1] : def.uit === 'links' ? [def.cOut, 0, 0, 1] : def.rOut >= 0 ? [w - 1, def.rOut, -1, 0] : null;
     if (def.slot) for (const d of [deurIn, deurUit]) { if (!d) continue; const [x, z] = k.p(d[0], d[1]), b = losBlok(x, Y0 + (d === deurUit ? def.uitY || 0 : 0), z, TG, 6.5, TG, c.kl.rand, { muur: true }); [b.inX, b.inZ] = draai(q, d[2], d[3]); b.zet(false); k.deuren.push(b); }
@@ -288,6 +290,18 @@ function ontklem() {
   for (const p of E.potten) { const y = omhoog(p.x, p.z, p.y); if (y !== p.y) { p.y = y; p.mesh.position.y = y; } }
   for (const d of E.dingen) { const y = omhoog(d.x, d.z, d.y); if (y !== d.y) { d.y = y; d.pos.y = y; if (d.mesh) d.mesh.position.y = y; } }
 }
+// Als de hele kamer staat: alles wat je kunt pakken of gebruiken moet vrij liggen. Zit iets in een muur, zuil of blok, of ligt een
+// kristal boven een afgrond, dan verhuist het naar de dichtstbijzijnde vrije plek op dezelfde hoogte (of anders naar het begin van de kamer)
+function zetVrij(k, rapers, potten, dingen) {
+  E.verzet ||= {}; const zet = (o, r, hoog, moetVloer, soort) => { const y = o.y - (o.wat ? 0.1 : 0); let p = null;
+    const zweeft = moetVloer && grond(o.x, o.z, y + 1.2, 1.5).y < y - 1.5;
+    if (!zweeft && !zitVast(o.x, o.z, y, r, hoog)) return;
+    p = zweeft ? null : vrijePlek(o.x, o.z, y, r, hoog); let ny = o.y;
+    if (!p) { const [bx, bz] = k.begin; p = vrijePlek(bx + 2 * k.voor[0], bz + 2 * k.voor[1], k.y, r, hoog) || [bx, bz]; ny = k.y + (o.wat ? 0.1 : 0); }
+    E.verzet[soort] = (E.verzet[soort] || 0) + 1; o.x = p[0]; o.z = p[1]; o.y = ny; if (o.ding) { o.ding.x = o.x; o.ding.z = o.z; o.ding.y = ny; } if (o.mesh) o.mesh.position.set(o.x, o.mesh.position.y + (ny - (o.mesh.userData.y0 ?? ny)), o.z); };
+  for (const r_ of rapers) { r_.mesh.userData.y0 = r_.y; zet(r_, 0.5, 1.4, r_.wat === 'kristal', r_.wat === 'kristal' ? 'kristal' : 'raper'); }
+  for (const p of potten) { if (p.mesh) p.mesh.userData.y0 = p.y; zet(p, 0.6, 1.2, false, 'pot'); }
+}
 function voegDing(o) { const d = ding({ id: 'exp' + E.dingen.length, ...o }); E.dingen.push(d); return d; }
 function geefStof(naam, n, bij) { n = Math.max(1, Math.round(n * (1 + 0.4 * Z('stof') + 0.08 * T('a_stof') + (S.botto?.klasse === 'knutselaar' ? 0.25 : 0) + (G.speler?.stats.effecten.r_koning ? 0.5 : 0) + (S.meubels?.plant ? 0.05 : 0)))); krijgStof(naam, n); const p = bij ? v3(bij.x, (bij.y ?? G.speler.pos.y) + 1.6, bij.z) : G.speler.pos; getal(p, `+${n} ${STOF[naam][0].toLowerCase()}`, 'genees'); stuur('stof', naam, n); }
 // doel Houd stand: elke paar tellen een golf, tot de lift er is. Daarna druipen de monsters af
@@ -302,7 +316,7 @@ function werkLift(dt) {
     klaarDoel(); }
 }
 function roep(k, soort, x, z, o = {}) {
-  const v = maakVijand(soort, x, z, E.m.lvl + (o.baasLvl || 0) + (k.nr > E.kamers.length / 2 ? 1 : 0), { y: (o.y ?? k.y) + 1, kerkerVan: 'expeditie', kamer: k.nr, ...o, hpF: (o.hpF || 1) * (E.c.eigen('taai') ? 1.4 : 1) });
+  const v = maakVijand(soort, x, z, E.m.lvl + (o.baasLvl || 0) + (k.nr > E.kamers.length / 2 ? 1 : 0), { y: (o.y ?? k.y) + 1, kerkerVan: 'expeditie', kamer: k.nr, vloerY: k.y, ...o, hpF: (o.hpF || 1) * (E.c.eigen('taai') ? 1.4 : 1) });
   v.staat = 'jaag'; v.t = 0; k.vijanden.push(v); stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), 10, [0x9a6bff, K.CREAM], 3, 4); monsterStem(v, 0.4); return v;
 }
 // een kring op de grond waar zo een vijand verschijnt

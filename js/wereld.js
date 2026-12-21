@@ -169,6 +169,15 @@ export function plafond(x, z, y, hoog = 1.9) {
 }
 // raakt een punt (pijl, toverbal) de grond of een muur?
 // minR: ronde dingen die dunner zijn tellen niet mee (de camera hoeft niet opzij voor een lantaarnpaal of een hekpaaltje)
+// Staat hier iets in de weg? En zo ja: waar is de dichtstbijzijnde plek op dezelfde hoogte waar het wel past?
+// Regel van het spel: niets verschijnt ooit in een muur, zuil of blok, en alles wat je moet pakken ligt op een plek waar je bij kunt.
+export const zitVast = (x, z, y, r = 0.45, hoog = 1.6) => !!(botst(x, z, y + 0.25, r, hoog, 0.3) || botstMuur(x, z, y + 0.25, r, hoog, 0.3));
+export function vrijePlek(x, z, y, r = 0.45, hoog = 1.6, ver = 12) {
+  if (!zitVast(x, z, y, r, hoog)) return [x, z];
+  for (let d = 1; d <= ver; d += 1) for (let a = 0; a < 12; a++) { const h = a / 12 * Math.PI * 2 + d * 0.4, px = x + Math.sin(h) * d, pz = z + Math.cos(h) * d;
+    if (!zitVast(px, pz, y, r, hoog) && Math.abs(grond(px, pz, y + 1.2, 1.5).y - y) < 0.5) return [px, pz]; }
+  return null;
+}
 export function puntVast(x, y, z, minR = 0) {
   if (y < hoogte(x, z)) return true;
   let raak = false;

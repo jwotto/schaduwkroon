@@ -3,7 +3,7 @@ import { THREE, scene, schaduwGeo, schaduwMat } from './render.js';
 import { buitPlaatje } from './buitplaatjes.js';
 import { K, TAU, klem, lerp, rnd, rndInt, kies, hoekVerschil, naarHoek, stuur, op, zaad, HEX } from './basis.js';
 import { loopVrij, routeStap } from './route.js';
-import { hoogte, grond, botst, botstMuur, steilheid, masker, zichtlijn } from './wereld.js';
+import { hoogte, grond, botst, botstMuur, steilheid, masker, zichtlijn, vrijePlek } from './wereld.js';
 import { G, S, T, krijgXp, inTas, tasVol, boekRang, BOEK_TRAP, instel, isBeter, trekAan, maakPlaats } from './staat.js';
 import { VIJAND, KAMPEN, ROMMEL, vijandLeven, vijandSchade, xpVijand, rolBuit, maakItem, maakUniek, ZELDZAAM, SPUL } from './data.js';
 import { MONSTERS } from './monsters.js';
@@ -46,6 +46,8 @@ function zichtHoogte(plaatje, m) {
 }
 export function maakVijand(soort, x, z, lvl, o = {}) {
   const def = VIJAND[soort], m = MONSTERS[def.plaatje || soort] || { b: def.hoog * 1.1, h: def.hoog * 1.1 }, schaal = (o.schaal || def.schaal || 1) * (def.dier || def.pop || def.baas ? 1 : 1.5);   // monsters zijn flink groter getekend, zodat ze indruk maken
+  if (o.kerkerVan) { const r_ = def.r * schaal * 0.6; let p = vrijePlek(x, z, grond(x, z, o.y ?? 500, 999).y, r_, 1.6);   // nooit in een muur of zuil verschijnen: eerst een vrije plek op dezelfde hoogte, anders op de vloer van de kamer
+    if (!p && o.vloerY !== undefined) { p = vrijePlek(x, z, o.vloerY, r_, 1.6); if (p) o = { ...o, y: o.vloerY + 1 }; } if (p) [x, z] = p; }   // nooit in een muur of zuil verschijnen
   const v = { soort, plaatje: def.plaatje || soort, def, lvl, schaal, pos: v3(x, 0, z), thuis: [x, z], richting: rnd(TAU), staat: 'rust', t: rnd(3), cd: {}, pijnT: 0, bevroren: 0, verdoofd: 0, traag: 0, merk: 0,
     loop: rnd(1), duwX: 0, duwZ: 0, fase: 0, popT: 0, ...o };
   v.zichtH = (MONSTERS[v.plaatje] ? zichtHoogte(v.plaatje, MONSTERS[v.plaatje]) : def.hoog) * schaal;
