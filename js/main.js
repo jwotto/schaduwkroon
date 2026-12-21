@@ -19,7 +19,7 @@ import { eindeExpeditie, doelTekst, expeditie } from './expeditie.js';
 import { ontwerpScherm } from './schermen.js';
 import { stadVoor, richtStadIn } from './stad.js';
 import { richtBouwIn } from './stadbouw.js';
-import { zetSchildpad, werkSchildpad, stadKleur, zetVlotten } from './schildpad.js';
+import { zetSchildpad, werkSchildpad, stadKleur, zetVlotten, toonSchildpadVast } from './schildpad.js';
 import { wolkStart, wolkStatus, nuOpsturen } from './wolk.js';
 import { slot } from './staat.js';
 import { zetZeeFilter } from './wereld.js';
@@ -47,6 +47,7 @@ async function opstarten() {
   // net vanzelf ververst na een update: meteen verder waar je was, zonder startscherm
   let verder = false; try { verder = sessionStorage.getItem('schaduwkroon-verder') === '1'; sessionStorage.removeItem('schaduwkroon-verder'); } catch {}
   if (verder && heeftSpel() && laad()) { begin(false); setTimeout(() => stuur('melding', 'Bijgewerkt naar de nieuwste versie'), 1500); return lus(); }
+  try { toonSchildpadVast(); } catch (e) { console.warn('schildpad voor het startscherm', e); }
   startScherm(heeftSpel(), keuze => {
     if (keuze === 'verder' && laad()) return begin(false);
     wisSpel(); ontwerpScherm(o => klasseScherm(false, klasse => { nieuwSpel({ ...o, klasse }); verhaalScherm(() => begin(true)); }));   // je kiest meteen een van de drie klassen
@@ -144,7 +145,8 @@ function lus() {
   requestAnimationFrame(lus);
   const nu = performance.now(), ruw = (nu - vorige) / 1000; vorige = nu; const dt = Math.min(ruw, 0.05);
   stuurKwaliteit(ruw); leesInvoer(dt);
-  if (!gestart) { werkWereld(camera.position, { x: 0, z: 200 }, dt, nu / 1000); renderer.render(scene, camera); padMenu(dt); wisKijk(); return; }
+  if (!gestart) { const h = nu / 1000 * 0.07 + 0.6; camera.position.set(Math.sin(h) * 125, 52, 200 + Math.cos(h) * 125); camera.lookAt(0, 4, 200); werkSchildpad(nu / 1000);   // het startscherm: de camera draait langzaam om de schildpad
+    werkWereld(camera.position, { x: 0, z: 200 }, dt, nu / 1000); renderer.render(scene, camera); padMenu(dt); wisKijk(); return; }
   const sp = G.speler; G.camPos = camera.position;
   // toetsen voor de schermen (ook als het spel stilstaat)
   if (!typt()) {

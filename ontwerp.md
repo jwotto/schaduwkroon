@@ -511,3 +511,5 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   afgrond (het kristal kreeg een vaste tegel die in ronde, achthoekige en kruisvormige kamers muur is). Schutters op
   een balkon in een ronde kamer stonden in de schuine muur. Na de reparatie: nul kristallen, nul potten en nul van
   de 3114 monsters zitten vast.
+- **21 dec 2026, startscherm (wens van Jan).** Achter het startscherm, het poppetje ontwerpen en de klassekeuze zie je
+  de schildpad met het eiland, de camera draait er langzaam omheen. Het effen blauwe vlak is weg.

@@ -73,6 +73,8 @@ function bouwSchildpad(R) {
   maak(vorm([[kegel(3.2, 12, 5).rotateX(Math.PI / 2).translate(0, -0.4, 10), HUID_]]), 0, 0, R + 4, { deel: 'staart' });
 }
 // na een verandering (start, nieuwe bewoner, stadhuis hoger): land, schildpad en vlotten opnieuw op maat
+// voor het startscherm: de schildpad met het kleinste eiland, nog voordat er een spelstand is. Daarna bouwt zetSchildpad hem op maat
+export function toonSchildpadVast() { if (delen.length) return; vormEiland(cirkels(0)); bouwSchildpad(straal(0)); groeiNu = -1; }
 export function zetSchildpad(meld) {
   if (S.v < 2) return false; const g = groei(), was = groeiNu; if (g === groeiNu) return false; groeiNu = g;
   vormEiland(cirkels(g)); bouwSchildpad(straal(g)); zetVlotten(straal(g)); stuur('eilandGroeit');
