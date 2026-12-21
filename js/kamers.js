@@ -7,7 +7,7 @@
 // teken(i, j) geeft de plattegrond ('.' vloer, '#' muur, ' ' afgrond, '^' lava), hoek = hoe groot de afgeschuinde hoeken zijn,
 // open = geen muren (de rand is een afgrond), bouw(k) zet alles neer.
 import { kan, schadeSpeler, stoot, v3 } from './spel.js';
-import { G } from './staat.js';
+import { G, S } from './staat.js';
 import { sfx } from './geluid.js';
 import { klem, kies, stuur } from './basis.js';
 
@@ -121,9 +121,9 @@ export const KAMERS = {
         const pak = () => vrij.splice(Math.floor(c.r() * vrij.length), 1)[0] || [w - 3, mid];
         const op = (i, j) => hoogOp.get(i + ',' + j) || 0;
         if (balkon) for (const j of [1.5, h - 2.5]) { k.plat(w - 2.5, j, 2.9, 2, 2, { rand: true }); k.vijand(c.rk(c.W.schut), w - 2.5, j, { meteen: true, y: k.y + 3.5 }); }
-        const n = Math.min(12, 3 + Math.ceil(Math.min(9, c.gevaar) * 0.75) + (k.nr > 3 && c.gevaar > 1 ? 1 : 0) + (c.eigen('druk') ? 2 : 0));   // loopt rustig op: gevaar 1 vier, gevaar 4 zes of zeven, gevaar 8 negen of tien
+        const n = Math.min(12, 3 + Math.ceil(Math.min(9, c.gevaar) * 0.75) + (k.nr > 3 && c.gevaar > 3 ? 1 : 0) + (c.eigen('druk') ? 2 : 0));   // loopt rustig op: gevaar 1 vier, gevaar 4 zes of zeven, gevaar 8 negen of tien
         for (let a = 0; a < n; a++) { const [i, j] = pak(), x = c.r(); k.vijand(c.jacht && c.r() < 0.6 ? c.jacht : x < 0.6 ? c.rk(c.W.zwak) : x < 0.85 ? c.rk(c.W.schut) : c.rk(c.W.sterk), i, j, { y: k.y + op(i, j) + 1 }); }
-        if (c.gevaar >= 3 && c.r() < 0.4) { const [i, j] = pak(); k.vijand(c.W.elite, i, j, { schaal: 1.1, y: k.y + op(i, j) + 1 }); }
+        if (c.gevaar >= 3 && c.r() < (c.gevaar === 3 ? 0.15 : 0.4)) { const [i, j] = pak(); k.vijand(c.W.elite, i, j, { schaal: 1.1, y: k.y + op(i, j) + 1 }); }
         else if (k.nr > 1 && c.r() < 0.3) { const [i, j] = pak(); k.vijand(c.rk(c.W.zwak), i, j, { y: k.y + op(i, j) + 1, schaal: 1.45, hpF: 2.6, kampioen: true, naam: c.rk(['Dikke', 'Boze', 'Stinkende', 'Chagrijnige', 'Schele', 'Ongewassen', 'Luidruchtige']) + ' ' + c.rk(['Henk', 'Truus', 'Kevin', 'Sjaak', 'Bep', 'Ronnie', 'Greet']) }); }   // een kampioen: groot, taai, met een naam en extra buit
         if (c.r() < 0.5) { const [i, j] = pak(); k.stofKrat(i, j, op(i, j)); }
         for (let a = c.ri(2, 5); a > 0; a--) { const [i, j] = pak(); k.pot(i, j, false, op(i, j)); }
@@ -323,7 +323,7 @@ export const KAMERS = {
     const poel = (i, j) => groot && ar.poelen && (i <= 3 || i >= w - 4) && (j <= 3 || j >= h - 4) && Math.min(i - 1, w - 2 - i) + Math.min(j - 1, h - 2 - j) <= 4;   // lavapoelen in de vier hoeken van een baasarena
     return { w, h, rIn: mid, rOut: -1, uitY: 0, soort: 'eind', slot: true, muurHoog: 9, hoek: groot ? 4 : 3, teken: (i, j) => poel(i, j) && !!c.kl.lava ? '^' : '.', eigenDingen: ar ? ar.dingen(w, h, mid) : null,
       bouw(k) {
-        const m = c.m, W = c.W, ci = w - 4, licht = c.gevaar < 2 ? 1 : 0, lf = licht ? 0.75 : 1;   // de eerste expedities eindigen iets lichter
+        const m = c.m, W = c.W, ci = w - 4, groen = c.gevaar < 2 && (S.expedities || 0) < 3, licht = groen ? 2 : c.gevaar < 2 ? 1 : 0, lf = groen ? 0.6 : licht ? 0.75 : 1;   // je eerste drie expedities nog een stap lichter   // de eerste expedities eindigen iets lichter
         if (m.doel === 'baas') { k.vijand(W.baas, ci, mid, { eind: true, hpF: 1.0 + 0.08 * Math.min(8, m.gevaar), baasLvl: 3 }); ar.bouw(k, c, w, h, mid); }
         else if (m.doel === 'red') { k.vijand(W.elite, ci - 1, mid, { eind: true, naam: 'Cipier ' + c.rk(['Bonk', 'Grom', 'Snauw', 'Knars', 'Mopper']), hpF: 1.4 * lf }); for (let a = 3 + c.gevaar - licht; a > 0; a--) k.vijand(c.rk([...W.zwak, ...W.schut]), c.ri(4, w - 4), c.ri(3, h - 4), { eind: true }); k.kooi(w - 2.5, mid); }
         else if (m.doel === 'jacht') { k.vijand(m.soort, ci, mid, { eind: true, schaal: 1.7, hpF: 5 * lf, kampioen: true, naam: c.rk(['Opperhoofd', 'Aanvoerder', 'Baasje', 'Voorzitter']) + ' ' + c.rk(['Knak', 'Snotter', 'Wiebel', 'Grijp', 'Plof']) }); for (let a = 2 + c.gevaar - licht; a > 0; a--) k.vijand(m.soort, c.ri(4, w - 4), c.ri(3, h - 4)); }

@@ -146,6 +146,20 @@ Daarna afgemaakt (21 december 2026, derde ronde). De lijst van de tweede ronde i
 - **Minder tekst.** De uitleg van alle gebouwen is één korte zin, net als het altaar en de runen in de smederij.
 - **Plaatjes voor de camera.** Een stadsplaatje dat pal voor de camera staat (de lantaarn bij de beginplek) verdwijnt even.
 
+### Alle tests gedraaid en de verbeterlijst die daaruit kwam (21 december 2026)
+
+Gedraaid: de testreeks (53 tests), de voortgangstest over tachtig expedities, zestig kerkers met alle negen doelen nalopen (niets in een muur, niets blijft achter), de klim van Grijp en ren, de vechtproef, acht eerste expedities en alle menu's op 1280 bij 720 en 1024 bij 768.
+
+Wat eruit kwam en wat eraan gedaan is:
+
+- **Grijp en ren deed pijn voordat je kon klimmen.** De lava stond na één tel al boven de vloer, terwijl de eerste tree twee tellen lopen is. Nu rommelt de grond eerst tweeënhalve tel. De proefspeler klimt in ruim zes tellen naar boven zonder de lava te raken.
+- **Gevaar 3 was te steil.** De proefspeler ging met elke klasse ongeveer de helft van de keren neer. Het extra monster in latere kamers komt nu pas vanaf gevaar 4 en een elite is op gevaar 3 zeldzamer. Daarna tien van de twaalf gehaald.
+- **De eerste drie expedities** eindigen nog een stap lichter. De proefspeler haalt er zes van de acht.
+- **Botto's wens stond drie keer in beeld** (ballon, chatregel en bij het doel). De chatregel is weg.
+- **Het bottenkruis** op platforms in de Beenderkelder was wit op wit en is nu donker.
+- Geen fout, wel uitgezocht. Schutters stonden volgens de eerste meting in een muur, maar ze stonden er alleen dicht tegenaan in achthoekige kamers. De ringen die na een expeditie achterbleven verdwijnen vanzelf binnen drie tellen. De menutest meldt een fout bij de expeditie-uitslag omdat hij dat scherm opent zonder expeditie.
+
+
 Wat nog kan, maar niet meer op de lijst van Jan staat: de themadingen ook in platformkamers leggen, en de vaardigheden voor lopen en leven (nog steeds procenten) een eigen trekje geven.
 
 ## Wat Jan zei (21 december 2026)
@@ -354,7 +368,7 @@ elementen die in elkaar grijpen (vuur steekt webben aan) en de mechanieken ook i
 - [x] **De bestaande zeven opfrissen.** Gedaan (21 dec 2026): eilanden zijn nu groot en klein, breed en smal door
   elkaar, de knipperkamer heeft twee banen waar je tussen zigzagt. Tunnel en klimkamer staan nog open. Oorspronkelijk. Eilanden en knipper krijgen elk een eigen vorm en route zodat ze niet meer op
   elkaar lijken. De tunnel krijgt bochten. De klimkamer krijgt meer dan één route omhoog.
-- [ ] **Per thema eigen platforms.** Boomstammen, ijsschotsen, mijnkarren, zuilen, kettingen. **Niet gebouwd.** Platforms hebben wel de kleur van het thema, maar geen eigen vorm. Een ronde boomstam of scheve ijsschots vraagt een botsvorm die bij de tekening past, anders sta je op lucht.
+- [x] **Per thema eigen platforms.** Boomstammen, ijsschotsen, mijnkarren, zuilen, kettingen. Gebouwd (21 dec 2026): de bovenkant van elk platform past bij het thema (boomstam, ijsschots, mijnspoor, tegel, botten, stippen, zandribbels). De botsvorm blijft een rechthoek, dus je staat nooit op lucht.
 - [x] **Een cijfer voor platformkamers.** S als je niet valt en niet geraakt wordt, net als bij gevechten.
 - [x] **Gemengde kamers.** Vechten op eilanden is **gebouwd** (kamervorm `eilandjes`, vanaf gevaar 2). Een gevecht
   terwijl de lava stijgt staat nog open.

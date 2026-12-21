@@ -156,7 +156,7 @@ git add versie.txt
 missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules zelf laad je in de testbrowser met
 `import('./js/expeditie.js')` en dergelijke.
 
-- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 48 tests): bewegen, vechten, klassen,
+- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 53 tests): bewegen, vechten, klassen,
   knoppen, expedities en alle vijf de doelen, kerkers, de stad, ambachten, Botto, uitrusting, huis, opslaan, geluid en
   alle schermen. Elke test zegt wat er mis is. Draai hem na elke wijziging; alles moet slagen.
 - **`tools/test/voortgang.js` meet of het interessant blijft** (`await voortgangTest(80)`): een bot speelt tachtig expedities

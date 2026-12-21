@@ -104,3 +104,4 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Staat er in een gevechtskamer een kooi met een monster, laat het dan vrij. Het wordt mintgroen en vecht de rest van de expeditie met je mee.
 - In de tunnel stampt soms een pers. Wacht tot hij omhoog gaat en ren eronderdoor.
 - Een paar vaardigheden zijn veranderd. Arendsoog, Zwakke plek en Vonkenregen maken elke zesde treffer zeker kritiek. Heter vuur geeft om de zoveel schoten een reuzenvuurbal. Scherp staal maakt elke rake klap sterker dan de vorige.
+- Bij Grijp en ren rommelt de grond eerst een paar tellen voordat de lava komt. Ren meteen naar de eerste tree.
