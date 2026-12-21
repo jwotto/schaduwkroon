@@ -24,13 +24,14 @@ window.knipperBot = async function (k, maxSec = 60) {
   const w = await import('../../js/wereld.js'), s = __spel, G = s.G, I = s.I, sp = G.speler, dt = 1 / 60;
   for (const h in I.houd) I.houd[h] = false; s.naar(...k.p(2, 4), k.y + 0.2); s.sim(0.3, dt);
   const doel = [...k.knip, { x: k.p(k.w - 3, 4)[0], z: k.p(k.w - 3, 4)[1], b: null }]; let nr = 0, t = 0, vallen = 0, vorigY = sp.pos.y;
-  const tik = () => { for (const b of w.bewegers) if (b.werk) b.werk(b, G.tijd, dt); s.sim(dt, dt); t += dt; if (sp.pos.y > vorigY + 5 || Math.hypot(sp.pos.x - sp.veilig.x, sp.pos.z - sp.veilig.z) < 0.01 && sp.pos.y - vorigY > 2) vallen++; vorigY = sp.pos.y; };
+  const tik = () => { for (const b of w.bewegers) if (b.werk) b.werk(b, G.tijd, dt); for (const d of doel) if (d.b) { if (d.b.aan && !d.b.was_) d.b.sinds_ = t; d.b.was_ = d.b.aan; } s.sim(dt, dt); t += dt; if (sp.pos.y > vorigY + 5 || Math.hypot(sp.pos.x - sp.veilig.x, sp.pos.z - sp.veilig.z) < 0.01 && sp.pos.y - vorigY > 2) vallen++; vorigY = sp.pos.y; };
   while (t < maxSec && nr < doel.length) { const d = doel[nr], dx = d.x - sp.pos.x, dz = d.z - sp.pos.z, af = Math.hypot(dx, dz);
     if (af < 1.3 && sp.opGrond) { nr++; I.houd.op = false; continue; }
     G.cam.yaw = Math.atan2(dx, dz);
     // staat hij stil op een platform: wachten tot het doel er is en er nog even blijft
-    if (sp.opGrond && d.b && !(d.b.aan && d.b.mesh.visible && !(sp.doos && sp.doos.los && !sp.doos.mesh.visible))) { I.houd.op = false; tik(); continue; }
-    I.houd.op = true; if (sp.opGrond && af > 2.2) I.druk.spring = true;
+    if (sp.opGrond && d.b && !(d.b.aan && d.b.mesh.visible && t - (d.b.sinds_ ?? -9) < 0.5 && !(sp.doos && sp.doos.los && !sp.doos.mesh.visible))) {   // alleen springen naar een platform dat er net staat
+      I.houd.op = false; tik(); continue; }
+    I.houd.op = true; if (sp.opGrond && af > 2.2 && (af < 5.3 || w.grond(sp.pos.x + dx / af * 0.7, sp.pos.z + dz / af * 0.7, sp.pos.y + 0.3, 0.6).y < sp.pos.y - 1)) I.druk.spring = true;   // afzetten op de rand, niet midden op het platform
     tik(); if (sp.pos.y < k.y - 6) { I.houd.op = false; for (let i = 0; i < 40; i++) tik(); nr = Math.max(0, nr - 1); vallen++; }
   }
   for (const h in I.houd) I.houd[h] = false; return { gehaald: nr >= doel.length, sec: Math.round(t), vallen };

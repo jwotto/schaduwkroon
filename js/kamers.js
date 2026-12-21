@@ -167,6 +167,7 @@ export const KAMERS = {
         while (u + 5 < eind - 1.5) { u += c.rr(4.6, 5.6); ww = klem(ww + c.rr(-3, 3), U(2), U(h - 3)); const groep = n++ % 2, vast = n % 3 === 0, [x, z] = k.m(u, ww);
           if (vast) { k.blok(u, ww, 0, 3.2, 3.2, c.kl.plat, { h: 0.7, rand: true }); k.knip.push({ x, z, b: null }); if (c.r() < 0.3) k.raap('stof', u, ww, 0.1); }
           else k.knip.push({ x, z, b: k.blok(u, ww, 0, 3.4, 3.4, c.kl.beweeg, { h: 0.5, los: true, werk: (b, t) => { const f = (t * tempo + groep * 0.5) % 1, aan = f < 0.62; b.aan = aan; b.mesh.visible = aan && (f < 0.5 || Math.floor(t * 14) % 2 === 0); } }) }); }
+        if (eind + 2 - u > 5.2) { const tu = (u + eind + 2) / 2, [x, z] = k.m(tu, ww); k.blok(tu, ww, 0, 2.6, 2.6, c.kl.plat, { h: 0.7, rand: true }); k.knip.push({ x, z, b: null }); }   // de laatste sprong naar de overkant is nooit verder dan de rest
         if (c.r() < 0.6) { const bu = (U(2) + 2 + eind) / 2, bw = c.r() < 0.5 ? U(1) : U(h - 2); k.blok(bu, bw, 2.4, 2.6, 2.6, c.kl.rand, { h: 0.7, rand: true }); k.bonus(bu, bw, 2.5); }
       } };
   },

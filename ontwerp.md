@@ -214,7 +214,7 @@ De grootste ombouw. Dit pakt de klacht hokkerig rechtstreeks aan.
 - [ ] **Open kamers.** Kamers zonder muren waar de rand een afgrond is, met uitzicht op de rest van de kerker.
 - [ ] **Splitsingen.** Af en toe twee deuren met een bordje. Kort en gevaarlijk, of lang met een schat.
 - [ ] **Geheime zijkamers** achter een muur met een barst.
-- [ ] **Vloeren per thema** in plaats van overal een dambord (planken, keien, zand, ijs, tegels met een patroon).
+- [x] **Vloeren per thema** in plaats van overal een dambord (planken, keien, zand, ijs, tegels met een patroon).
 - [ ] **Vrijer ritme.** Niet meer strikt om en om. Elke kerker krijgt een opbouw met een rustig begin, een piek, een
   rustplek en een finale.
 
@@ -249,6 +249,38 @@ door water. Je zegens Lucifer, Gifbeker en Statisch krijgen zo een tweede nut.
 
 Voorstel voor nieuwe thema's (pas na de vijftien bestaande, en alleen als Jan het wil). Eén buitenthema per wereld,
 omdat buiten het hokjesgevoel het sterkst breekt. Boomtoppen, Moeras, Bergpas, Oase, Zwevende Ruïnes.
+
+**Eerste ronde gebouwd (21 dec 2026).** Elk thema heeft nu één of twee eigen dingen op de vloer van gevechtskamers en
+gangen (`js/themas.js`) en een eigen vloerpatroon. Alles raakt ook de monsters.
+
+| Thema | Wat er nu ligt | Vloer |
+|---|---|---|
+| Mosgroeve | Stuiterpaddenstoelen | keien |
+| Rovershol | Struikeldraad met pijlen, rollende wijnvaten | planken |
+| Oude Kelder | Rollende wijnvaten, drukplaten | grote ruiten |
+| Spinnengrot | Webben die jou vertragen en de spinnen niet. Wegslaan kan | keien |
+| Zwammenkelder | Sporenzwammen die een gifwolk geven als je ze raakt, stuiterzwammen | effen |
+| Wortelgangen | Wortels die vastgrijpen op een ritme, modder | banen |
+| Orkenmijn | Mijnkarren die heen en weer rijden, stoomgeisers | planken |
+| IJsgrot | Gladde vloer, ijspegels die uiteenspatten tussen de monsters | effen |
+| Dwergenhal | Stamphamers op een ritme | kruistegels |
+| Tombe | Drukplaten met pijlen | grote ruiten |
+| Verzonken Tempel | Ondiep water dat iedereen vertraagt | kruistegels |
+| Glasgrot | Kristallen die uiteenspatten als je ze raakt | effen |
+| Schaduwburcht | Schaduwvuur op een ritme | kruistegels |
+| Beenderkelder | Bottenstapels waar skeletten uit blijven opstaan tot je de stapel breekt | keien |
+| Niemandsland | Vuurgeisers | effen |
+| **Boomtoppen** (nieuw, buiten) | Stuiterpaddenstoelen, windvlagen die je optillen | planken |
+| **Moeras** (nieuw, buiten) | Modder, sporenzwammen | keien |
+| **Bergpas** (nieuw, buiten) | Rollende sneeuwballen, windvlagen, gladde vloer | effen |
+| **Oase** (nieuw, buiten) | Water, stuiterpalmen | effen |
+| **Zwevende Ruïnes** (nieuw, buiten) | Kristallen, schaduwvuur, windvlagen | grote ruiten |
+
+Een buitenthema heeft lage muren en een lichte lucht, je kijkt over de rand de rest van de kerker in.
+
+Nog open voor een tweede ronde. Decor per thema (nu staan er alleen de mechanieken), de dingen in de inktstijl van de
+rest van het spel tekenen, het donker van de Oude Kelder, het waterpeil van de Tempel, de alarmbel van het Rovershol,
+elementen die in elkaar grijpen (vuur steekt webben aan) en de mechanieken ook in platformkamers.
 
 ### Stap 4. Platformstukken die van elkaar verschillen
 
@@ -399,3 +431,5 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
 - **21 dec 2026, stap 8.** Een nieuw spel begint met de keuze boogschutter, zwaardvechter of magiër, meteen na het
   ontwerpen van je poppetje. Een oude spelstand zonder klasse krijgt de keuze bij het laden en bij Meester Do op elk
   level. De avonturier bestaat alleen nog in oude standen.
+- **21 dec 2026, stap 3 (eerste ronde).** Twintig thema's met elk een eigen mechaniek en vloerpatroon, waarvan vijf
+  nieuwe buitenthema's. De laatste sprong in de knipperkamer heeft een vaste tussensteen gekregen als hij te ver was.

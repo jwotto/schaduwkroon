@@ -333,6 +333,9 @@ export const blok = (x, z, w, d, y0, y1, extra) => doosToe({ minX: x - w / 2, ma
 
 // ------------------------------------------------------------------ kerkers uit een plattegrond van letters
 // # muur, . vloer, spatie = afgrond, andere tekens = vloer met een merkteken (de aanroeper krijgt de plekken terug)
+// welke van de twee vloerkleuren een tegel krijgt. Elk thema heeft een eigen patroon, zodat niet elke kerker een dambord is
+const wissel = (i, j) => { const h = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return h - Math.floor(h); };
+const patroon = (soort, i, j) => soort === 'planken' ? i % 2 : soort === 'banen' ? j % 2 : soort === 'keien' ? +(wissel(i, j) < 0.45) : soort === 'effen' ? +(wissel(i, j) < 0.12) : soort === 'ruit' ? ((i >> 1) + (j >> 1)) % 2 : soort === 'kruis' ? +(i % 3 === 0 || j % 3 === 0) : (i + j) % 2;
 export function bouwKerker(def) {
   const T = def.tegel || 4, ox = def.x, oz = def.z, oy = def.y ?? 10, rijen = def.kaart, merken = {}, MH = def.muurHoog || 2.8;
   const vloer = [], muur = [];
@@ -352,7 +355,7 @@ export function bouwKerker(def) {
       if (s !== soort) { sluit(i); soort = s; if (s) start = i; }
       if (s === '^') vloer.push([ox + i * T + T / 2, oz + j * T + T / 2, 2]);
       if (s === '.') {
-        vloer.push([ox + i * T + T / 2, oz + j * T + T / 2, (i + j) % 2]);
+        vloer.push([ox + i * T + T / 2, oz + j * T + T / 2, patroon(kl.patroon, i, j)]);
         if (c !== '.') (merken[c] ||= []).push([ox + i * T + T / 2, oz + j * T + T / 2]);
       }
     }

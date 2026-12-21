@@ -538,6 +538,7 @@ function werkSpeler(dt) {
   const inWater = hoogte(sp.pos.x, sp.pos.z) < -0.9 && !G.kerker; if (inWater) snel *= 0.6;
   let vx = wx * snel, vz = wz * snel;
   if (sp.glijT > 0) { sp.glijT -= dt; const f = 8 + 12 * sp.glijT; vx = sp.glijRicht[0] * f; vz = sp.glijRicht[1] * f; if (Math.random() < 0.5) stoot(sp.pos, 1, K.CREAM, 1, 0.5, 0.6); }
+  if (G.glad && sp.opGrond && sp.rolT <= 0 && sp.glijT <= 0) { const f = Math.min(1, dt * 2.4); vx = sp.gladX = (sp.gladX || 0) + (vx - (sp.gladX || 0)) * f; vz = sp.gladZ = (sp.gladZ || 0) + (vz - (sp.gladZ || 0)) * f; } else { sp.gladX = vx; sp.gladZ = vz; }   // op ijs glij je door
   if (sp.vast > 0) vx = vz = 0;
   if (sp.rolT > 0) { sp.rolT -= dt; vx = sp.rolRicht[0] * sp.rolAfst / sp.rolDuur; vz = sp.rolRicht[1] * sp.rolAfst / sp.rolDuur; if (sp.rolSoort === 'sprint') sp.vy = Math.max(sp.vy, 0); }
   if (bezig === 'stormloop' || bezig === 'klap' || sp.stampt) vx = vz = 0;

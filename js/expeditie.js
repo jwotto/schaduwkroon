@@ -13,6 +13,7 @@ import { plaatjeIn } from './buitplaatjes.js';
 import { kerkers } from './oefenkamer.js';
 import { TG, KAMERS, GANGEN, zetNeer, plattegrond, draaiKaart, schuineTegels, draai } from './kamers.js';
 import { sfx } from './geluid.js';
+import { themaBouw, themaWerk } from './themas.js';
 import { wensTekst } from './maat.js';
 
 const OX = 3000, OZ = 0, OY = 20;
@@ -21,25 +22,30 @@ const OX = 3000, OZ = 0, OY = 20;
 // elk thema: eigen monsters (zwak, schut, sterk, vlieg) en kleuren van vloer, muur en platforms. Per expeditie wordt er één gekozen, zodat dezelfde wereld er steeds anders uitziet
 export const WERELDEN = [
   { id: 'marken', kleur: K.MINT, naam: 'De Groene Marken', lvl: 1, stof: 'hout', baas: 'goblinbaas', zwak: ['goblin', 'wolf', 'everzwijn'], schut: ['goblinboog'], sterk: ['bandiet'], vlieg: ['vleermuis'], elite: 'trol',
-    themas: [{ naam: 'Mosgroeve', zwak: ['goblin', 'wolf', 'slijm'], schut: ['goblinboog'], sterk: ['boomgeest'], vlieg: ['vleermuis'], lucht: 0x16302a, vloer: [0x4f8a5f, 0x477e56], muur: 0x2d4a3a, rand: 0x7fc08a, plat: 0x8fd49a, beweeg: 0xf2c14e },
-      { naam: 'Rovershol', zwak: ['rat', 'goblin', 'rat'], schut: ['goblinboog'], sterk: ['bandiet'], vlieg: ['vleermuis'], lucht: 0x2a2018, vloer: [0x8a6f4d, 0x7d6444], muur: 0x4a3a28, rand: 0xb8935f, plat: 0xd9a866, beweeg: 0xff8a5c },
-      { naam: 'Oude Kelder', zwak: ['rat', 'spin', 'rat'], schut: ['goblinboog'], sterk: ['skelet'], vlieg: ['vleermuis'], lucht: 0x1c2233, vloer: [0x5d688a, 0x545e7e], muur: 0x2f3654, rand: 0x8c98c4, plat: 0x7fd6b0, beweeg: 0x9a6bff }] },
+    themas: [{ naam: 'Mosgroeve', mech: ['paddenstoel'], patroon: 'keien', zwak: ['goblin', 'wolf', 'slijm'], schut: ['goblinboog'], sterk: ['boomgeest'], vlieg: ['vleermuis'], lucht: 0x16302a, vloer: [0x4f8a5f, 0x477e56], muur: 0x2d4a3a, rand: 0x7fc08a, plat: 0x8fd49a, beweeg: 0xf2c14e },
+      { naam: 'Rovershol', mech: ['struikeldraad', 'wijnvat'], patroon: 'planken', zwak: ['rat', 'goblin', 'rat'], schut: ['goblinboog'], sterk: ['bandiet'], vlieg: ['vleermuis'], lucht: 0x2a2018, vloer: [0x8a6f4d, 0x7d6444], muur: 0x4a3a28, rand: 0xb8935f, plat: 0xd9a866, beweeg: 0xff8a5c },
+      { naam: 'Oude Kelder', mech: ['wijnvat', 'drukplaat'], patroon: 'ruit', zwak: ['rat', 'spin', 'rat'], schut: ['goblinboog'], sterk: ['skelet'], vlieg: ['vleermuis'], lucht: 0x1c2233, vloer: [0x5d688a, 0x545e7e], muur: 0x2f3654, rand: 0x8c98c4, plat: 0x7fd6b0, beweeg: 0x9a6bff },
+      { naam: 'Boomtoppen', buiten: true, mech: ['paddenstoel', 'windvlaag'], patroon: 'planken', lucht: 0x7ec8e3, vloer: [0xb8935f, 0xa9854f], muur: 0x3f7a4a, rand: 0x6fd13f, plat: 0xd9a866, beweeg: 0xf2c14e }] },
   { id: 'woud', kleur: K.BUBBLEGUM, naam: 'Het Schemerwoud', lvl: 7, stof: 'zijde', baas: 'spinnenkoningin', zwak: ['spin', 'gifspin', 'schemerwolf', 'slijm'], schut: ['heks'], sterk: ['boomgeest'], vlieg: ['vleermuis'], elite: 'trol',
-    themas: [{ naam: 'Spinnengrot', zwak: ['spin', 'gifspin', 'gifspin'], schut: ['heks'], sterk: ['boomgeest'], vlieg: ['vleermuis'], lucht: 0x0e1620, vloer: [0x2a4a55, 0x24424d], muur: 0x1b2e3a, rand: 0x3a6a70, plat: 0x58a39a, beweeg: 0x6fd13f, lava: 0x6fd13f },
-      { naam: 'Zwammenkelder', zwak: ['slijm', 'gifspin', 'rat'], schut: ['heks', 'imp'], sterk: ['boomgeest'], vlieg: ['schim'], lucht: 0x1a1030, vloer: [0x4a3a6a, 0x423360], muur: 0x2a1f44, rand: 0x9a6bff, plat: 0xf9b3d5, beweeg: 0x6fd13f, lava: 0x6fd13f },
-      { naam: 'Wortelgangen', zwak: ['schemerwolf', 'everzwijn', 'wolf'], schut: ['goblinboog', 'heks'], sterk: ['steengolem'], vlieg: ['vleermuis'], lucht: 0x12180e, vloer: [0x55603a, 0x4c5633], muur: 0x2e3420, rand: 0x8a9a55, plat: 0xb8c46a, beweeg: 0xf2c14e }] },
+    themas: [{ naam: 'Spinnengrot', mech: ['web'], patroon: 'keien', zwak: ['spin', 'gifspin', 'gifspin'], schut: ['heks'], sterk: ['boomgeest'], vlieg: ['vleermuis'], lucht: 0x0e1620, vloer: [0x2a4a55, 0x24424d], muur: 0x1b2e3a, rand: 0x3a6a70, plat: 0x58a39a, beweeg: 0x6fd13f, lava: 0x6fd13f },
+      { naam: 'Zwammenkelder', mech: ['sporen', 'zwam'], patroon: 'effen', zwak: ['slijm', 'gifspin', 'rat'], schut: ['heks', 'imp'], sterk: ['boomgeest'], vlieg: ['schim'], lucht: 0x1a1030, vloer: [0x4a3a6a, 0x423360], muur: 0x2a1f44, rand: 0x9a6bff, plat: 0xf9b3d5, beweeg: 0x6fd13f, lava: 0x6fd13f },
+      { naam: 'Wortelgangen', mech: ['wortel', 'modder'], patroon: 'banen', zwak: ['schemerwolf', 'everzwijn', 'wolf'], schut: ['goblinboog', 'heks'], sterk: ['steengolem'], vlieg: ['vleermuis'], lucht: 0x12180e, vloer: [0x55603a, 0x4c5633], muur: 0x2e3420, rand: 0x8a9a55, plat: 0xb8c46a, beweeg: 0xf2c14e },
+      { naam: 'Moeras', buiten: true, mech: ['modder', 'sporen'], patroon: 'keien', lucht: 0x5a7a6a, vloer: [0x5f7a4a, 0x556e42], muur: 0x33442a, rand: 0x8a9a55, plat: 0xb8c46a, beweeg: 0x6fd13f, lava: 0x6fd13f }] },
   { id: 'berg', kleur: K.BLAUW, naam: 'De Donderbergen', lvl: 13, stof: 'ijzer', baas: 'orkbaas', zwak: ['ork', 'rat', 'ork'], schut: ['orksjamaan', 'harpij'], sterk: ['steengolem'], vlieg: ['harpij'], elite: 'trol',
-    themas: [{ naam: 'Orkenmijn', zwak: ['ork', 'rat', 'ork'], schut: ['orksjamaan'], sterk: ['steengolem'], vlieg: ['vleermuis'], lucht: 0x1a1214, vloer: [0x6b5a52, 0x5f4f48], muur: 0x3d302c, rand: 0x8a7468, plat: 0xc98a5a, beweeg: 0xff9a3c, lava: 0xff7a3c },
-      { naam: 'IJsgrot', zwak: ['schemerwolf', 'ork', 'slijm'], schut: ['harpij'], sterk: ['steengolem'], vlieg: ['harpij'], lucht: 0x10203a, vloer: [0x7f9fc4, 0x7494b8], muur: 0x3d5a80, rand: 0xbfe0ff, plat: 0xdff0ff, beweeg: 0x6aa8ff },
-      { naam: 'Dwergenhal', zwak: ['skelet', 'ork', 'bandiet'], schut: ['orksjamaan', 'botmagier'], sterk: ['doodsridder'], vlieg: ['schim'], lucht: 0x161420, vloer: [0x5a5870, 0x514f66], muur: 0x33313f, rand: 0xe8b84a, plat: 0xe8b84a, beweeg: 0xff5757, lava: 0xff7a3c }] },
+    themas: [{ naam: 'Orkenmijn', mech: ['mijnkar', 'geiser'], patroon: 'planken', zwak: ['ork', 'rat', 'ork'], schut: ['orksjamaan'], sterk: ['steengolem'], vlieg: ['vleermuis'], lucht: 0x1a1214, vloer: [0x6b5a52, 0x5f4f48], muur: 0x3d302c, rand: 0x8a7468, plat: 0xc98a5a, beweeg: 0xff9a3c, lava: 0xff7a3c },
+      { naam: 'IJsgrot', mech: ['glad', 'ijspegel'], patroon: 'effen', zwak: ['schemerwolf', 'ork', 'slijm'], schut: ['harpij'], sterk: ['steengolem'], vlieg: ['harpij'], lucht: 0x10203a, vloer: [0x7f9fc4, 0x7494b8], muur: 0x3d5a80, rand: 0xbfe0ff, plat: 0xdff0ff, beweeg: 0x6aa8ff },
+      { naam: 'Dwergenhal', mech: ['hamer'], patroon: 'kruis', zwak: ['skelet', 'ork', 'bandiet'], schut: ['orksjamaan', 'botmagier'], sterk: ['doodsridder'], vlieg: ['schim'], lucht: 0x161420, vloer: [0x5a5870, 0x514f66], muur: 0x33313f, rand: 0xe8b84a, plat: 0xe8b84a, beweeg: 0xff5757, lava: 0xff7a3c },
+      { naam: 'Bergpas', buiten: true, mech: ['sneeuwbal', 'windvlaag', 'glad'], patroon: 'effen', lucht: 0xa9cdf0, vloer: [0xe6eef8, 0xd6e2f0], muur: 0x6a7a94, rand: 0xfffefb, plat: 0xbfe0ff, beweeg: 0x9a6bff }] },
   { id: 'zand', kleur: K.ZON, naam: 'De Gloeiende Zanden', lvl: 19, stof: 'glas', baas: 'farao', zwak: ['skelet', 'schorpioen', 'skelet'], schut: ['djinn'], sterk: ['mummie'], vlieg: ['djinn'], elite: 'trol',
-    themas: [{ naam: 'Tombe', zwak: ['skelet', 'schorpioen', 'rat'], schut: ['botmagier'], sterk: ['mummie'], vlieg: ['schim'], lucht: 0x1f1608, vloer: [0xe6c27e, 0xdcb56e], muur: 0xb07a48, rand: 0xe6b877, plat: 0xfff069, beweeg: 0x38c789 },
-      { naam: 'Verzonken Tempel', zwak: ['schorpioen', 'slijm', 'spin'], schut: ['djinn'], sterk: ['steengolem'], vlieg: ['djinn'], lucht: 0x0e2a30, vloer: [0x6fb0a0, 0x65a394], muur: 0x2f6a66, rand: 0xa8e0c8, plat: 0xe6c27e, beweeg: 0xff8a5c },
-      { naam: 'Glasgrot', zwak: ['schorpioen', 'gifspin', 'skelet'], schut: ['djinn', 'zandworm'], sterk: ['mummie'], vlieg: ['imp'], lucht: 0x2a1020, vloer: [0xd98aa0, 0xcc7f95], muur: 0x7a3a55, rand: 0xffc4d6, plat: 0xfff069, beweeg: 0x9fd8ff }] },
+    themas: [{ naam: 'Tombe', mech: ['drukplaat'], patroon: 'ruit', zwak: ['skelet', 'schorpioen', 'rat'], schut: ['botmagier'], sterk: ['mummie'], vlieg: ['schim'], lucht: 0x1f1608, vloer: [0xe6c27e, 0xdcb56e], muur: 0xb07a48, rand: 0xe6b877, plat: 0xfff069, beweeg: 0x38c789 },
+      { naam: 'Verzonken Tempel', mech: ['water'], patroon: 'kruis', zwak: ['schorpioen', 'slijm', 'spin'], schut: ['djinn'], sterk: ['steengolem'], vlieg: ['djinn'], lucht: 0x0e2a30, vloer: [0x6fb0a0, 0x65a394], muur: 0x2f6a66, rand: 0xa8e0c8, plat: 0xe6c27e, beweeg: 0xff8a5c },
+      { naam: 'Glasgrot', mech: ['kristal'], patroon: 'effen', zwak: ['schorpioen', 'gifspin', 'skelet'], schut: ['djinn', 'zandworm'], sterk: ['mummie'], vlieg: ['imp'], lucht: 0x2a1020, vloer: [0xd98aa0, 0xcc7f95], muur: 0x7a3a55, rand: 0xffc4d6, plat: 0xfff069, beweeg: 0x9fd8ff },
+      { naam: 'Oase', buiten: true, mech: ['water', 'palm'], patroon: 'effen', lucht: 0xf2c98a, vloer: [0xe6c27e, 0xdcb56e], muur: 0xb07a48, rand: 0x6fd13f, plat: 0xfff069, beweeg: 0x4fb3d9 }] },
   { id: 'schaduw', kleur: K.KORAAL, naam: 'De Schaduwlanden', lvl: 25, stof: 'schaduwsteen', baas: 'lich', zwak: ['doodsridder', 'imp', 'skelet'], schut: ['botmagier', 'imp'], sterk: ['schim'], vlieg: ['imp'], elite: 'demon',
-    themas: [{ naam: 'Schaduwburcht', lucht: 0x120a1c, vloer: [0x4a4560, 0x423d57], muur: 0x2a2440, rand: 0x7a4fc4, plat: 0x9a6bff, beweeg: 0xff5757, lava: 0x9a6bff },
-      { naam: 'Beenderkelder', zwak: ['skelet', 'rat', 'skelet'], schut: ['botmagier'], sterk: ['mummie', 'doodsridder'], vlieg: ['schim'], lucht: 0x14141c, vloer: [0x8a8a98, 0x7e7e8c], muur: 0x44444f, rand: 0xdcdce6, plat: 0xfffefb, beweeg: 0x9a6bff, lava: 0x9a6bff },
-      { naam: 'Niemandsland', lucht: 0x200a10, vloer: [0x6a3a44, 0x60333d], muur: 0x3a1a22, rand: 0xff5757, plat: 0xff8a5c, beweeg: 0xfff069, lava: 0xff5757 }] },
+    themas: [{ naam: 'Schaduwburcht', mech: ['schaduwvuur'], patroon: 'kruis', lucht: 0x120a1c, vloer: [0x4a4560, 0x423d57], muur: 0x2a2440, rand: 0x7a4fc4, plat: 0x9a6bff, beweeg: 0xff5757, lava: 0x9a6bff },
+      { naam: 'Beenderkelder', mech: ['botten'], patroon: 'keien', zwak: ['skelet', 'rat', 'skelet'], schut: ['botmagier'], sterk: ['mummie', 'doodsridder'], vlieg: ['schim'], lucht: 0x14141c, vloer: [0x8a8a98, 0x7e7e8c], muur: 0x44444f, rand: 0xdcdce6, plat: 0xfffefb, beweeg: 0x9a6bff, lava: 0x9a6bff },
+      { naam: 'Niemandsland', mech: ['geiser'], patroon: 'effen', lucht: 0x200a10, vloer: [0x6a3a44, 0x60333d], muur: 0x3a1a22, rand: 0xff5757, plat: 0xff8a5c, beweeg: 0xfff069, lava: 0xff5757 },
+      { naam: 'Zwevende Ruïnes', buiten: true, mech: ['kristal', 'schaduwvuur', 'windvlaag'], patroon: 'ruit', lucht: 0x3a2a5c, vloer: [0x8a8aa8, 0x7c7c9a], muur: 0x4a4560, rand: 0xdcdce6, plat: 0x9a6bff, beweeg: 0xff5757, lava: 0x9a6bff }] },
 ];
 export const STOF = { hout: ['Hout', '#38c789'], steen: ['Steen', '#fffefb'], zijde: ['Zijde', '#f9b3d5'], ijzer: ['IJzer', '#0061e0'], glas: ['Glas', '#fff069'], schaduwsteen: ['Schaduwsteen', '#1a1a2e'], kristal: ['Kristal', '#ff5757'], onderdeel: ['Onderdelen', '#fff069'] };
 
@@ -179,7 +185,7 @@ export function startExpeditie(m) {
   const kristalKamers = new Set(); if (m.doel === 'kristal') { const kan_ = plan.map((s, i) => i).filter(i => ['eilanden', 'klim', 'tunnel', 'schacht', 'arena'].includes(plan[i].soort)); while (kristalKamers.size < Math.min(m.n, kan_.length)) kristalKamers.add(c.rk(kan_)); m.n = kristalKamers.size; }
   let minX = OX, maxX = OX, minZ = OZ, maxZ = OZ;
   plan.forEach(({ soort, def, fr, y: yIn }, nr) => {
-    const { w, h } = def, Y0 = yIn + (def.inY || 0), MH = (def.muurHoog || 7) - (def.inY || 0), q = fr.q, U = i => i * TG + TG / 2;
+    const { w, h } = def, Y0 = yIn + (def.inY || 0), MH = (c.kl.buiten && def.soort !== 'platform' ? 2.4 : (def.muurHoog || 7) - (def.inY || 0)),   /* een buitenthema heeft lage muren: je kijkt over de rand de kerker in */ q = fr.q, U = i => i * TG + TG / 2;
     bouwKerker({ x: fr.minX, z: fr.minZ, y: Y0, kaart: draaiKaart(plattegrond(def), q), kleuren: c.kl, lucht: c.kl.lucht, naam: m.naam, muurHoog: MH });
     const schuin = new Set(schuineTegels(def).map(([i, j]) => i + ',' + j));
     const k = { nr, soort: def.soort, type: soort, def, fr, q, y: Y0, w, h, vijanden: [], wacht: [], actief: false, schoon: !def.slot, deuren: [], minX: fr.minX, maxX: fr.maxX, minZ: fr.minZ, maxZ: fr.maxZ,
@@ -224,7 +230,7 @@ export function startExpeditie(m) {
     for (const [i, j, si, sj] of schuineTegels(def)) { const pt = (a, b) => fr.m((i + 0.5 + a * 0.5) * TG, (j + 0.5 + b * 0.5) * TG);
       bouw(...k.p(i, j), vorm([[prisma([pt(si, sj), pt(-si, sj), pt(si, -sj)], Y0 - 0.2, Y0 + MH), (t, mm, n) => n.y > 0.5 ? c.kl.rand : c.kl.muur, 1.5]]));
       for (let s_ = 0; s_ < 5; s_++) { const lang = (5 - s_) / 5 * TG, [x, z] = fr.m((i + 0.5) * TG + si * (TG / 2 - lang / 2), (j + 0.5) * TG + sj * (TG / 2 - (s_ + 0.5) * TG / 5)); blok(x, z, q % 2 ? TG / 5 : lang, q % 2 ? lang : TG / 5, Y0 - 1, Y0 + MH, { muur: true }); } }
-    def.bouw(k);
+    def.bouw(k); themaBouw(E, k, c);
     if (kristalKamers.has(nr) && !k.heeftKristal) { k.heeftKristal = true; k.raap('kristal', (w - 3 + 0.5) * TG, 1.5 * TG, 0.1); }
     // deuren: dicht zolang er in een gevechtskamer nog iemand leeft. Elke deur weet welke kant de kamer in is
     const deurIn = def.rIn >= 0 ? [0, def.rIn, 1, 0] : null, deurUit = def.uit === 'rechts' ? [def.cOut, h - 1, 0, -1] : def.uit === 'links' ? [def.cOut, 0, 0, 1] : def.rOut >= 0 ? [w - 1, def.rOut, -1, 0] : null;
@@ -419,6 +425,7 @@ werkers.push(dt => {
   // stijgende lava: begint als je de toren in loopt, en zakt terug als je neergaat in de afgrond
   for (const l of E.lava) { if (!l.k.actief) continue; l.mesh.visible = true; const inKamer = E.kamerNu === l.k.nr; if (inKamer && l.y < l.top) l.y = Math.min(l.top, l.y + dt * (0.5 + 0.05 * Math.min(6, E.m.gevaar))); l.mesh.position.y = l.y + Math.sin(t * 2) * 0.08; if (t > (l.monsterT || 0)) { l.monsterT = t + 0.5; for (const v of l.k.vijanden) if (!v.dood && !v.weg && !v.def.vlieg && v.pos.y < l.y + 0.2) { schadeVijand(v, v.maxHp * (v.def.baas ? 0.03 : 0.2), { vast: true, dot: true }); stoot(v3(v.pos.x, l.y + 0.4, v.pos.z), 10, [0xff9a3c, K.ZON], 5, 6); } }
     if (inKamer && sp.pos.y < l.y + 0.2 && sp.onkwetsbaar <= 0.01 && t > (l.raakT || 0)) { l.raakT = t + 0.6; schadeSpeler(sp.stats.maxLeven * 0.13, { puur: true, zeker: true }); sp.vy = 13; sp.opGrond = false; sfx('lavaSis'); stoot(v3(sp.pos.x, l.y + 0.4, sp.pos.z), 14, [0xff9a3c, K.ZON], 5, 6); } }
+  themaWerk(E, dt, t, { raakMonsters, roep });
   werkSchoppers(t);
   // een klap of grondstamp van jou beukt ook op zuilen
   if (sp.zwaai > 0) beuk(sp.pos.x + Math.sin(sp.richting) * 1.6, sp.pos.z + Math.cos(sp.richting) * 1.6, 1.2, 1); if (t < sp.stampLand) beuk(sp.pos.x, sp.pos.z, 2.6, 2);
@@ -480,7 +487,7 @@ export function sluitExpeditie() {
   if (!E) return; wisVijanden(); wisGevaren(); wisProjectielen(); G.baas = null; G.vastDoel = null;
   for (const d of E.dingen) dingWeg(d); for (const r of E.rapers) scene.remove(r.mesh); G.speler.draagt = null;
   ruimExpeditie(E.meshes.filter(m => m.eigenGeo !== false)); for (const m of E.meshes) if (m.eigenGeo === false) scene.remove(m);
-  E = null; G.kerker = null; delete kerkers.expeditie;
+  E = null; G.kerker = null; G.glad = false; delete kerkers.expeditie;
 }
 // zegens kiezen: drie willekeurige, eenmalige alleen als je ze nog niet hebt
 export function kiesZegens() { const kan_ = Object.keys(ZEGENS).filter(z => !(ZEGENS[z][3] && S.run.zegens[z])), uit = []; while (uit.length < (geb('bibliotheek') ? 4 : 3) && kan_.length) uit.push(kan_.splice(Math.floor(Math.random() * kan_.length), 1)[0]); return uit; }
