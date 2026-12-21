@@ -472,3 +472,8 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   kampioenen met een eigenschap.
 - **21 dec 2026, stap 4.** Nieuwe platformkamer de rollende steen en de gevechtsvorm eilandjes. Een bot zonder
   geleerde bewegingen blijft de steen 5 van de 5 keer voor.
+- **21 dec 2026, vormen (wens van Jan).** Wapens hebben meer vormen. Zwaard: recht, breed, krom, gekarteld. Boog: gewoon,
+  recurve, lang. Staf: bol, ster, maan, kristal. Ongeveer één op de veertien stukken is een grap met een eigen naam en
+  tekening, zoals het Stokbrood van gisteren, de Bevroren makreel, de Banaan met een touwtje, de Ontstopper, de Emmer
+  en de Theemuts. Kleding krijgt soms een grappige naam (Kamerjas, Badslippers, Ovenwanten). De lijsten staan in
+  `js/data.js` (`WAPENVORM`, `HOEDGRAP`, `KLEDINGGRAP`), de tekeningen in `js/poppetjes.js`.

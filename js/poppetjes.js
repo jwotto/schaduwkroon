@@ -97,8 +97,7 @@ export function tekenMens(g, o, p) {
         for (const [k, d] of [[HEX.INK, w + 2 * lw], [HEX.CREAM, w]]) { g.strokeStyle = k; g.lineWidth = d; g.beginPath(); g.ellipse(romp[0], romp[1] - 44, 104, 50, 0, Math.PI * (1.9 - u * 0.95), Math.PI * (1.9 - Math.max(0, u - 0.35) * 0.95), false); g.stroke(); } }
       g.save(); g.translate(hx, hy); g.rotate(a); if (rug) g.scale(1, zwaai > 0 ? 0.78 : 1); const L = o.wapenLang || 84;
       if (o.wapenGloed) { g.strokeStyle = o.wapenGloed; g.lineWidth = 22; g.beginPath(); g.moveTo(0, -12); g.lineTo(0, -L); g.stroke(); }
-      vul(() => { g.moveTo(-7, -8); g.lineTo(-7, -L + 12); g.lineTo(0, -L); g.lineTo(7, -L + 12); g.lineTo(7, -8); g.closePath(); }, o.wapenKleur || '#c9d2e3');
-      vul(() => g.roundRect(-18, -12, 36, 9, 3), o.wapenKleur2 || HEX.ZON, 3); vul(() => g.roundRect(-4, -4, 8, 18, 3), '#6b4a32', 3); g.restore(); };
+      tekenKling(g, vul, ovaal, o, L); g.restore(); };
     if (o.schild && !rug) handen[0] = [sch[0][0] - 16, sch[0][1] + 34 - (p.blok ? 26 : 0)];
   } else if (o.wapen === 'staf') {
     const hx = sch[1][0] + 22, hy = sch[1][1] + 30 - zwaai * 30 * (zwaai < 0.5 ? 2 * zwaai : 2 - 2 * zwaai) - (zwaai > 0 ? 24 : 0);
@@ -106,7 +105,7 @@ export function tekenMens(g, o, p) {
     naTekenen = () => { g.save(); g.translate(hx, hy); g.rotate(0.12 - (zwaai > 0 ? 0.5 * Math.sin(zwaai * Math.PI) : 0));
       vul(() => g.roundRect(-4, -92, 8, 150, 3), o.wapenKleur || '#8a5a3c');
       if (o.wapenGloed || zwaai > 0) { g.fillStyle = o.wapenGloed || HEX.ZON; g.beginPath(); g.arc(0, -100, 20 + (zwaai > 0 ? 8 * Math.sin(zwaai * Math.PI) : 0), 0, TAU); g.fill(); }
-      vul(ovaal(0, -100, 12, 12), o.wapenKleur2 || HEX.BLAUW); g.restore(); };
+      tekenStafkop(g, vul, ovaal, o); g.restore(); };
   }
   if (p.blok && o.schild && !rug) handen[0] = [sch[0][0] + 20, sch[0][1] + 20];
   if (p.wijs) handen[1] = [sch[1][0] + 52, sch[1][1] - 26];
@@ -195,6 +194,21 @@ export function tekenMens(g, o, p) {
   } else if (helm === 'punthoed') {
     vul(() => { g.moveTo(kx - 40, ky - 34); g.quadraticCurveTo(kx - 6, ky - 120, kx + 30 + kijk * 10, ky - 128); g.quadraticCurveTo(kx + 16, ky - 90, kx + 40, ky - 34); g.closePath(); }, hk);
     vul(ovaal(kx, ky - 32, 62, 13), hk); g.strokeStyle = hk2; g.lineWidth = 6; g.beginPath(); g.moveTo(kx - 36, ky - 44); g.lineTo(kx + 36, ky - 44); g.stroke();
+  } else if (helm === 'emmer') {   // een emmer op zijn kop, met het hengsel onder de kin
+    vul(() => { g.moveTo(kx - 50, ky - 14); g.lineTo(kx - 38, ky - 76); g.lineTo(kx + 38, ky - 76); g.lineTo(kx + 50, ky - 14); g.closePath(); }, hk);
+    g.strokeStyle = hk2; g.lineWidth = 5; g.beginPath(); g.moveTo(kx - 46, ky - 30); g.lineTo(kx + 46, ky - 30); g.stroke();
+    if (!rug) { g.strokeStyle = HEX.INK; g.lineWidth = 4; g.beginPath(); g.arc(kx, ky - 6, 52, 0.25, Math.PI - 0.25); g.stroke(); }
+  } else if (helm === 'pan') {     // een steelpan, de steel steekt opzij
+    vul(() => g.roundRect(kx + 40, ky - 52, 56, 12, 5), '#3a3f4b');
+    vul(() => { g.moveTo(kx - 50, ky - 20); g.quadraticCurveTo(kx - 52, ky - 70, kx - 34, ky - 70); g.lineTo(kx + 34, ky - 70); g.quadraticCurveTo(kx + 52, ky - 70, kx + 50, ky - 20); g.closePath(); }, hk);
+  } else if (helm === 'theemuts') { // gebreid, met strepen en een pompon
+    vul(() => { g.moveTo(kx - 52, ky - 10); g.quadraticCurveTo(kx - 56, ky - 84, kx, ky - 84); g.quadraticCurveTo(kx + 56, ky - 84, kx + 52, ky - 10); g.closePath(); }, hk);
+    g.strokeStyle = hk2; g.lineWidth = 6; for (const yy of [-28, -48, -66]) { g.beginPath(); g.moveTo(kx - 50 + (yy < -60 ? 12 : 0), ky + yy); g.lineTo(kx + 50 - (yy < -60 ? 12 : 0), ky + yy); g.stroke(); }
+    vul(ovaal(kx, ky - 92, 13, 13), hk2, 4);
+  } else if (helm === 'vergiet') { // een vergiet met gaatjes en twee oren
+    for (const s of [-1, 1]) vul(ovaal(kx + s * 52, ky - 36, 10, 7), hk2, 4);
+    vul(() => { g.moveTo(kx - 50, ky - 22); g.quadraticCurveTo(kx - 50, ky - 78, kx, ky - 78); g.quadraticCurveTo(kx + 50, ky - 78, kx + 50, ky - 22); g.closePath(); }, hk);
+    g.fillStyle = HEX.INK; for (const [dx, dy] of [[-28, -38], [-10, -34], [10, -34], [28, -38], [-18, -54], [0, -52], [18, -54], [-8, -68], [8, -68]]) { g.beginPath(); g.arc(kx + dx, ky + dy, 3, 0, TAU); g.fill(); }
   } else if (helm === 'band') { g.strokeStyle = HEX.INK; g.lineWidth = 12 + lw; g.beginPath(); g.arc(kx, ky, 45, Math.PI * 1.12, Math.PI * 1.88); g.stroke(); g.strokeStyle = hk; g.lineWidth = 11; g.stroke(); }
   if (helm && helm !== 'band') {   // pracht: juweel voorop, pluim bovenop
     if (o.helmPluim && helm !== 'punthoed' && helm !== 'veer') vul(() => { g.moveTo(kx - 6, ky - 58); g.quadraticCurveTo(kx - 26, ky - 118, kx + 20, ky - 122); g.quadraticCurveTo(kx + 52, ky - 112, kx + 46, ky - 78); g.quadraticCurveTo(kx + 26, ky - 100, kx + 10, ky - 58); g.closePath(); }, o.helmPluim, 4);
@@ -237,10 +251,41 @@ export function tekenMens(g, o, p) {
     g.restore(); }
   g.restore();
 }
+// de kling van een zwaard, in het stelsel van de hand (de punt wijst omhoog, L = lengte). o.wapenVorm kiest de vorm
+function tekenKling(g, vul, ovaal, o, L) {
+  const kl = o.wapenKleur || '#c9d2e3', kl2 = o.wapenKleur2 || HEX.ZON, vorm = o.wapenVorm, greep = () => vul(() => g.roundRect(-4, -4, 8, 18, 3), '#6b4a32', 3), stang = () => vul(() => g.roundRect(-18, -12, 36, 9, 3), kl2, 3);
+  if (vorm === 'stokbrood') { vul(() => g.roundRect(-10, -L - 4, 20, L + 14, 10), '#e0b06a'); g.strokeStyle = '#a8763a'; g.lineWidth = 3; for (let y = -L + 14; y < -6; y += 16) { g.beginPath(); g.moveTo(-6, y + 6); g.lineTo(6, y - 4); g.stroke(); } return; }
+  if (vorm === 'makreel') { vul(() => { g.moveTo(0, -10); g.lineTo(-13, 8); g.lineTo(13, 8); g.closePath(); }, '#7f95ad'); vul(() => { g.moveTo(0, -8); g.quadraticCurveTo(-17, -L * 0.5, 0, -L - 2); g.quadraticCurveTo(17, -L * 0.5, 0, -8); }, '#9fb6cc'); vul(ovaal(-4, -L + 16, 3.5, 3.5), HEX.CREAM, 2); g.strokeStyle = HEX.INK; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-9, -L + 30); g.quadraticCurveTo(0, -L + 36, 9, -L + 30); g.stroke(); return; }
+  if (vorm === 'koekenpan') { vul(() => g.roundRect(-4, -L + 40, 8, L - 26, 3), '#3a3f4b'); vul(ovaal(0, -L + 22, 24, 24), '#3a3f4b'); vul(ovaal(0, -L + 22, 15, 15), '#5a606e', 3); return; }
+  if (vorm === 'pollepel') { vul(() => g.roundRect(-4, -L + 26, 8, L - 12, 3), '#b98a55'); vul(ovaal(0, -L + 12, 13, 17), '#b98a55'); vul(ovaal(0, -L + 12, 7, 10), '#8a6238', 3); return; }
+  if (vorm === 'breed') vul(() => { g.moveTo(-11, -8); g.lineTo(-12, -L + 8); g.lineTo(-6, -L); g.lineTo(6, -L); g.lineTo(12, -L + 8); g.lineTo(11, -8); g.closePath(); }, kl);
+  else if (vorm === 'krom') vul(() => { g.moveTo(-6, -8); g.quadraticCurveTo(-10, -L * 0.6, 12, -L); g.quadraticCurveTo(16, -L * 0.5, 8, -8); g.closePath(); }, kl);
+  else if (vorm === 'zaag') vul(() => { g.moveTo(-7, -8); g.lineTo(-7, -L + 12); g.lineTo(0, -L); for (let y = -L + 12; y < -14; y += 12) { g.lineTo(11, y); g.lineTo(5, y + 7); } g.lineTo(7, -8); g.closePath(); }, kl);
+  else vul(() => { g.moveTo(-7, -8); g.lineTo(-7, -L + 12); g.lineTo(0, -L); g.lineTo(7, -L + 12); g.lineTo(7, -8); g.closePath(); }, kl);
+  stang(); greep();
+}
+// de kop van een staf, op (0, -100) boven de hand
+function tekenStafkop(g, vul, ovaal, o) {
+  const kl2 = o.wapenKleur2 || HEX.BLAUW, vorm = o.wapenVorm, y = -100;
+  if (vorm === 'ster') vul(() => { for (let i = 0; i < 10; i++) { const r = i % 2 ? 7 : 17, a = i / 10 * TAU - Math.PI / 2; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); }, kl2, 4);
+  else if (vorm === 'maan') vul(() => { g.arc(0, y, 16, Math.PI * 0.3, Math.PI * 1.7); g.quadraticCurveTo(-4, y, 9.4, y + 12.9); g.closePath(); }, kl2, 4);
+  else if (vorm === 'kristal') vul(() => { g.moveTo(0, y - 22); g.lineTo(11, y - 4); g.lineTo(0, y + 14); g.lineTo(-11, y - 4); g.closePath(); }, kl2, 4);
+  else if (vorm === 'bezem') { vul(() => { g.moveTo(-7, y + 14); g.lineTo(-20, y - 26); g.lineTo(20, y - 26); g.lineTo(7, y + 14); g.closePath(); }, '#e8c15a'); g.strokeStyle = HEX.INK; g.lineWidth = 2.5; for (const x of [-8, 0, 8]) { g.beginPath(); g.moveTo(x * 0.5, y + 8); g.lineTo(x * 1.3, y - 22); g.stroke(); } vul(() => g.roundRect(-9, y + 8, 18, 8, 3), HEX.KORAAL, 3); }
+  else if (vorm === 'ontstopper') vul(() => { g.moveTo(-20, y + 6); g.quadraticCurveTo(-18, y - 22, 0, y - 22); g.quadraticCurveTo(18, y - 22, 20, y + 6); g.closePath(); }, '#d94b3a');
+  else if (vorm === 'lolly') { vul(ovaal(0, y, 20, 20), HEX.CREAM); g.strokeStyle = HEX.BUBBLEGUM || '#ff8ac4'; g.lineWidth = 5; g.beginPath(); for (let a = 0; a < 14; a += 0.25) { const r = a * 1.25; g[a ? 'lineTo' : 'moveTo'](Math.cos(a) * r, y + Math.sin(a) * r); } g.stroke(); }
+  else if (vorm === 'vork') { for (const x of [-12, 0, 12]) vul(() => g.roundRect(x - 3, y - 26, 6, 34, 2), '#c9d2e3', 3); vul(() => g.roundRect(-16, y + 4, 32, 7, 3), '#c9d2e3', 3); }
+  else vul(ovaal(0, y, 12, 12), kl2);
+}
 function tekenBoog(g, x, y, r, trek, o, lw, pijl) {
-  const kl = o.wapenKleur || '#8a5a3c';
+  const vorm = o.wapenVorm, kl = vorm === 'banaan' ? '#ffd84a' : vorm === 'kleerhanger' ? '#c9d2e3' : o.wapenKleur || '#8a5a3c', dik = vorm === 'banaan' ? 17 : vorm === 'kleerhanger' ? 5 : vorm === 'lang' ? 7 : 9;
+  if (vorm === 'lang') r *= 1.18;
   if (o.wapenGloed) { g.strokeStyle = o.wapenGloed; g.lineWidth = 20; g.beginPath(); g.arc(x + r * 0.55, y, r, Math.PI * 0.68, Math.PI * 1.32); g.stroke(); }
-  for (const [k, w] of [[HEX.INK, 9 + 2 * lw * 0.8], [kl, 9]]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); g.arc(x + r * 0.55, y, r, Math.PI * 0.68, Math.PI * 1.32); g.stroke(); }
+  for (const [k, w] of [[HEX.INK, dik + 2 * lw * 0.8], [kl, dik]]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath();
+    if (vorm === 'kleerhanger') { const tx = x + r * 0.55 + r * Math.cos(Math.PI * 0.68), ty = r * Math.sin(Math.PI * 0.68); g.moveTo(tx, y + ty); g.lineTo(x - r * 0.42, y); g.lineTo(tx, y - ty); g.moveTo(x - r * 0.42, y); g.arc(x - r * 0.42 - 9, y, 9, 0, Math.PI * 1.4, true); }
+    else { g.arc(x + r * 0.55, y, r, Math.PI * 0.68, Math.PI * 1.32); if (vorm === 'recurve') for (const s of [-1, 1]) { const tx = x + r * 0.55 + r * Math.cos(Math.PI * 0.68), ty = y + s * r * Math.sin(Math.PI * 0.68); g.moveTo(tx, ty); g.quadraticCurveTo(tx + 4, ty + s * 12, tx - 12, ty + s * 16); } }
+    g.stroke(); }
+  if (vorm === 'banaan') { g.fillStyle = '#5a4632'; for (const s of [-1, 1]) { g.beginPath(); g.arc(x + r * 0.55 + r * Math.cos(Math.PI * 0.68), y + s * r * Math.sin(Math.PI * 0.68), 5, 0, TAU); g.fill(); } }
+  if (vorm === 'harp') { g.strokeStyle = o.wapenKleur2 || HEX.CREAM; g.lineWidth = 2; for (const d of [-0.5, -0.25, 0.25, 0.5]) { g.beginPath(); g.moveTo(x + r * 0.55 + r * Math.cos(Math.PI * 0.68), y + d * r); g.lineTo(x - r * 0.4 + Math.abs(d) * r * 0.25, y + d * r); g.stroke(); } }
   const top = [x + r * 0.55 + r * Math.cos(Math.PI * 0.68), y + r * Math.sin(Math.PI * 0.68)], bot = [top[0], y - r * Math.sin(Math.PI * 0.68)];
   g.strokeStyle = o.wapenKleur2 || HEX.CREAM; g.lineWidth = 3; g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(x + 16 + trek, y); g.lineTo(bot[0], bot[1]); g.stroke();
   if (pijl) { g.strokeStyle = HEX.INK; g.lineWidth = 5; g.beginPath(); g.moveTo(x + 16 + trek, y); g.lineTo(x - 30, y); g.stroke(); g.fillStyle = HEX.KORAAL; g.beginPath(); g.moveTo(x - 44, y); g.lineTo(x - 28, y - 8); g.lineTo(x - 28, y + 8); g.closePath(); g.fill(); g.lineWidth = 3; g.stroke(); }

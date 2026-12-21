@@ -199,6 +199,7 @@ export function uiterlijk() {
   if (a.hoofd) { o.helm = a.hoofd.stijl || { jager: pr(a.hoofd) >= 2 ? 'veer' : 'kap', krijger: pr(a.hoofd) >= 4 ? 'vleugel' : pr(a.hoofd) >= 3 ? 'hoorn' : a.hoofd.tier ? 'helm' : 'leer', magier: 'punthoed' }[stijl()]; o.helmKleur = a.hoofd.kl; o.helmKleur2 = a.hoofd.kl2; if (pr(a.hoofd) >= 4) o.helmJuweel = a.hoofd.kl2; if (pr(a.hoofd) >= 5) o.helmPluim = a.hoofd.kl2; }
   if (a.wapen) { o.wapenKleur = stijl() === 'krijger' ? (a.wapen.tier >= 2 ? '#c9d2e3' : '#aab2c4') : a.wapen.kl; o.wapenKleur2 = a.wapen.kl2; o.wapenGloed = a.wapen.gloed || (pr(a.wapen) >= 4 ? a.wapen.kl2 : null); if (stijl() === 'krijger' && a.wapen.gloed) o.wapenKleur = a.wapen.kl; }
   { const st = ['hoofd', 'schouders', 'borst', 'handen', 'benen', 'voeten', 'wapen'].map(s_ => pr(a[s_])); if (st.reduce((x, y) => x + y, 0) / st.length >= 5) o.fonkel = true; }
+  if (a.wapen?.vorm) o.wapenVorm = a.wapen.vorm;
   if (S.klasse === 'jager') o.koker = a.wapen?.kl || '#8a5a3c';
   if (S.klasse === 'krijger') { o.schild = a.borst?.kl || K.BLAUW; o.schild = typeof o.schild === 'number' ? HEX.BLAUW : o.schild; o.schild2 = a.borst?.kl2; }
   return o;

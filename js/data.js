@@ -166,6 +166,15 @@ const NAAM = {
   krijger: { wapen: ['Kortzwaard', 'Slagzwaard', 'Strijdzwaard', 'Zonnekling', 'Schaduwkling'], hoofd: 'Helm', schouders: 'Schouderplaten', borst: 'Kuras', handen: 'Handschoenen', benen: 'Beenplaten', voeten: 'Laarzen', ring: 'Ring' },
   magier: { wapen: ['Wandelstaf', 'Eikenstaf', 'Runenstaf', 'Zonnestaf', 'Schaduwstaf'], hoofd: 'Punthoed', schouders: 'Mantelkraag', borst: 'Gewaad', handen: 'Handschoenen', benen: 'Rok', voeten: 'Sloffen', ring: 'Ring' },
 };
+// Vormen van wapens en hoofddeksels. Gewone vormen wisselen vrij, een grap valt af en toe (met een eigen naam en tekening)
+export const WAPENVORM = {
+  krijger: { gewoon: ['recht', 'breed', 'krom', 'zaag'], grap: [['stokbrood', 'Stokbrood van gisteren'], ['makreel', 'Bevroren makreel'], ['koekenpan', 'Koekenpan van oma'], ['pollepel', 'Pollepel']] },
+  jager: { gewoon: ['gewoon', 'recurve', 'lang'], grap: [['kleerhanger', 'Kleerhanger met elastiek'], ['banaan', 'Banaan met een touwtje'], ['harp', 'Valse harp']] },
+  magier: { gewoon: ['bol', 'ster', 'maan', 'kristal'], grap: [['bezem', 'Bezem'], ['ontstopper', 'Ontstopper'], ['lolly', 'Reuzenlolly'], ['vork', 'Hooivork']] },
+};
+const HOEDGRAP = [['emmer', 'Emmer'], ['pan', 'Steelpan'], ['theemuts', 'Theemuts'], ['vergiet', 'Vergiet']];
+const KLEDINGGRAP = { borst: ['Kamerjas', 'Kersttrui', 'Regenton'], handen: ['Ovenwanten', 'Afwashandschoenen'], benen: ['Pyjamabroek', 'Zwembroek'], voeten: ['Badslippers', 'Klompen', 'Geitenwollen sokken'], schouders: ['Sierkussens', 'Epauletten van opa'] };
+const GRAPTEKST = ['Het werkt. Niemand weet waarom.', 'Gevonden, dus van jou.', 'Botto vindt dit een prima keuze.', 'Iemand mist dit vast.', 'Ruikt een beetje vreemd.'];
 const ACHTER = [['van de Beer', 'leven'], ['van de Valk', 'krit'], ['van de Wolf', 'aanval'], ['van de Haas', 'haast'], ['van de Schildpad', 'pantser']];
 // eigen krachten per soort voorwerp: [effect, voorvoegsel, uitleg, gloed]
 const KRACHTEN = {
@@ -188,6 +197,11 @@ export function maakItem(slot, ilvl, zeldzaam, klasse, o = {}) {
     it.st.leven = Math.round(3.8 * w * ilvl * r + 2);
     it.naam = (slot === 'ring' ? ['Koperen', 'Zilveren', 'Stalen', 'Gouden', 'Obsidiaan'][tier] : stof[0]) + ' ' + NAAM[klasse][slot].toLowerCase();
   }
+  // de vorm: wapens wisselen van vorm, en soms valt er iets wat eigenlijk geen wapen of harnas is
+  if (!o.naam && !o.stijl && slot !== 'ring') { const gr = Math.random() < 0.07, wv = WAPENVORM[klasse];
+    if (slot === 'wapen' && wv) { if (gr) { const [vorm, naam] = kies(wv.grap); it.vorm = vorm; it.naam = naam; it.grap = kies(GRAPTEKST); } else it.vorm = kies(wv.gewoon); }
+    else if (slot === 'hoofd' && gr) { const [stijl, naam] = kies(HOEDGRAP); it.stijl = stijl; it.naam = naam; it.grap = kies(GRAPTEKST); }
+    else if (gr && KLEDINGGRAP[slot]) { it.naam = kies(KLEDINGGRAP[slot]); it.grap = kies(GRAPTEKST); } }
   // bijzonder of beter: een bonus
   if (zeldzaam >= 1 || slot === 'ring') {
     const [achter, stat] = o.bonus ? ACHTER.find(a => a[1] === o.bonus) : kies(ACHTER);
@@ -209,6 +223,7 @@ export function maakItem(slot, ilvl, zeldzaam, klasse, o = {}) {
   if (o.tekst) it.tekst = o.tekst;
   if (o.stijl) it.stijl = o.stijl;
   if (o.gloed) it.gloed = o.gloed;
+  if (it.grap && !it.tekst) it.tekst = it.grap;
   return it;
 }
 // unieke voorwerpen (bazen en quests): [slot, ilvl, zeldzaamheid, opties]
