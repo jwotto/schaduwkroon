@@ -120,10 +120,11 @@ op('movesScherm', () => {
 // ------------------------------------------------------------------ hoe staat de stad ervoor
 op('stadScherm', () => {
   const thuis = BEWONERS.filter(b => S.stad.bewoners[b[0]]), weg = BEWONERS.length - thuis.length, volgende = BEWONERS.find(b => !S.stad.bewoners[b[0]]);
-  const k = kaartEl('smal', `<h1>BOTTOPIA</h1><p><b>${aantalBewoners()} bewoners</b>, nog ${weg} vermist. Expedities gedaan: ${S.expedities || 0}, waarvan ${S.klaar || 0} geslaagd. Schildplaten terug: ${S.scherven} van 5.</p>
+  const k = kaartEl('smal', `<h1>BOTTOPIA</h1>
+    <div class="tegels"><div><b>${aantalBewoners()}</b><span>bewoners</span><small>nog ${weg} vermist</small></div><div><b>${S.klaar || 0}</b><span>expedities gehaald</span><small>van ${S.expedities || 0}</small></div><div><b>${S.scherven} / 5</b><span>schildplaten</span><small>van Dobber</small></div></div>
     <p class="voorraad vast"><b>Voorraad</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>
     <p>${thuis.length ? '<b>Teruggebracht:</b> ' + thuis.map(b => NPCS[b[0]].naam).join(', ') + '.' : 'Je hebt nog niemand teruggebracht. Kies op het missiebord een missie met "Bevrijd een bewoner".'}</p>
-    <h2>Ambachten</h2><div class="toetsen">${Object.entries(AMBACHT).map(([a, naam]) => { const o = S.ambacht?.[a] || { lvl: 1, xp: 0 }, vp = PERKS[a].find(x => x[0] > o.lvl); return `<b>${naam} ${o.lvl}</b><span>${o.xp} van ${20 * o.lvl} naar het volgende niveau.${vp ? ` Op niveau ${vp[0]}: ${vp[1]}` : ' Alles vrijgespeeld.'}</span>`; }).join('')}</div>
+    <h2>Ambachten</h2><div class="ambachten">${Object.entries(AMBACHT).map(([a, naam]) => { const o = S.ambacht?.[a] || { lvl: 1, xp: 0 }, vp = PERKS[a].find(x => x[0] > o.lvl), deel_ = Math.min(100, Math.round(o.xp / (20 * o.lvl) * 100)); return `<b>${naam} ${o.lvl}</b><div class="maat"><i style="width:${deel_}%"></i><em>${o.xp} / ${20 * o.lvl}</em></div><span>${vp ? `Niveau ${vp[0]}. ${vp[1]}` : 'Alles vrijgespeeld.'}</span>`; }).join('')}</div>
     ${volgende ? `<p><b>Wie er hierna terugkomt:</b> ${NPCS[volgende[0]].naam}. ${volgende[2]}</p>` : '<p>Iedereen is thuis. Berta huilt een beetje.</p>'}<div class="rij"><button class="knop" data-eerst>Mooi</button></div>`);
   toon('stad', k); k.querySelector('.knop').onclick = () => sluit();
 });
