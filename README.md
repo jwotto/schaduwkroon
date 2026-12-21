@@ -104,6 +104,7 @@ Geen bouwstap: `index.html` laadt de modules uit `js/` rechtstreeks (three.js 0.
 | `js/expeditie.js` | de kerkerbouwer: werelden, thema's, missies, doelen, zegens, gevaren, afloop. Zet de kamers in kwartslagen achter elkaar met bochten en gangen |
 | `js/kamers.js` | alle kamers en tussenstukken (vormen, arena's, platformkamers, gangen, bochten, trappen, brug), elk in eigen maten |
 | `js/themas.js` | de eigen mechaniek van elk thema (webben, stuiterzwammen, geisers, drukplaten, mijnkarren, bottenstapels, glad ijs) |
+| `js/trekjes.js` | wat een soort monster extra doet (vluchten, weer opstaan) en de eigenschappen van kampioenen |
 | `js/route.js` | routekaart voor monsters: de kortste loopweg naar de speler om muren, zuilen, gaten en lava heen |
 | `js/stad.js` | bewoners, bewegingen leren, gesprekken in de stad |
 | `js/stadbouw.js` | gebouwen met niveaus en de ambachten (akkers, mijn, vissen, koken, smeden) |

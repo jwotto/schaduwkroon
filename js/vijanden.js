@@ -9,6 +9,7 @@ import { VIJAND, KAMPEN, ROMMEL, vijandLeven, vijandSchade, xpVijand, rolBuit, m
 import { MONSTERS } from './monsters.js';
 import { projectielen, gevaar, golf, inGevaar, projectiel, schadeSpeler, schadeVijand, stoot, getal, v3, alleVijandenBij, ring, flits } from './spel.js';
 import { sfx } from './geluid.js';
+import { trekje, trekjeDood } from './trekjes.js';
 
 // ------------------------------------------------------------------ plaatjes: per soort en stand één keer getekend
 const cache = new Map();
@@ -332,6 +333,7 @@ function werkVijand(v, dt) {
   if (v.dood) return;
   const d = Math.hypot(sp.pos.x - v.pos.x, sp.pos.z - v.pos.z), vast = v.bevroren > 0 || v.verdoofd > 0;
   if (v.bevroren > 0) v.bevroren -= dt; if (v.verdoofd > 0) v.verdoofd -= dt;
+  if (!vast && !def.pop && !def.dier) trekje(v, dt);
   if (vast) { if (v.aanval && v.staat === 'aanval' && !v.aanval.gevuurd) { for (const g of v.gevaren || []) g.weg = true; v.staat = 'jaag'; v.aanval = null; if (v.onder) { v.onder = false; v.sp.visible = v.schaduw.visible = true; } } if (werkHoogte(v, dt)) return; tekenVijand(v, dt, false); return; }
   let loopt = false;
   // blijf je een monster voor, dan zet het af en toe een sprintje in: weglopen en rondjes rennen houd je zo niet eeuwig vol
@@ -465,7 +467,7 @@ op('vijandDood', (v, o) => {
   if (S.aan.hoofd?.effect === 'wijs') xp *= 1.1;
   // ervaring valt als blauwe sterretjes uit de vijand en vliegt daarna naar je toe
   if (xp < 1) krijgXp(xp); else { const n = def.baas ? 8 : klem(Math.round(Math.sqrt(xp) / 3), 1, 5), van = v3(v.pos.x, v.pos.y + 0.6, v.pos.z); for (let i = 0; i < n; i++) buitStuk(v.buitPos ? v3(v.buitPos.x, v.buitPos.y + 0.6, v.buitPos.z) : van, { xp: xp / n }, buitPlaatje('xp'), 0, 0.6); }
-  stuur('gedood', v.soort, v);
+  stuur('gedood', v.soort, v); trekjeDood(v);
   if (def.splits && !v.hulpje) for (let i = 0; i < 2; i++) { const w = maakVijand(def.splits, v.pos.x + rnd(-1, 1), v.pos.z + rnd(-1, 1), v.lvl, { hulpje: true, y: v.pos.y + 1, kerkerVan: v.kerkerVan }); w.staat = 'jaag'; }
   if (def.baas) stuur('baasEind', v, true);
   if (v.hulpje || def.dier && def.buit === 'niets' || def.buit === 'niets') return;

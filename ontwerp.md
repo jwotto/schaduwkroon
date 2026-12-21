@@ -319,6 +319,10 @@ Elk soort monster krijgt één ding dat het met de omgeving doet. Geen nieuwe mo
 | Skeletten, mummie | Staan op uit een bottenstapel of sarcofaag |
 | Imps, schimmen | Doven fakkels, gaan door muren |
 
+Gebouwd (21 dec 2026): ratten, goblinschutters en imps slaan op de vlucht als ze bijna dood zijn en komen terug.
+Skeletten, mummies en doodsridders staan één keer weer op, vaker op hoger gevaar. Slijm splitst al, het zwijn knalt
+al tegen de muur, zware monsters breken zuilen met hun klap. De rest van de tabel staat nog open.
+
 Daarbij voor allemaal. Monsters volgen je de platformkamer in als ze kunnen springen, en ontwijken een val die ze
 zien aankomen op hoger gevaar (op gevaar 1 lopen ze er dom in).
 
@@ -333,14 +337,19 @@ zien aankomen op hoger gevaar (op gevaar 1 lopen ze er dom in).
   eraf), een opgesloten monster dat een kamer meevecht, een kist die terugbijt.
 - [ ] **Zegens die de kamer gebruiken.** Vaten doen dubbel, gevallen monsters laten extra buit vallen, je laat een
   vuurspoor achter bij het glijden.
-- [ ] **Kampioenen met een eigenschap** (laat vuur achter, splitst, trekt je naar zich toe) in plaats van alleen
-  groter en taaier.
+- [x] **Kampioenen met een eigenschap.** Gloeiende (laat vuur achter), Grijpende (trekt je naar zich toe) en
+  Dubbele (valt uiteen in twee). Gebouwd 21 dec 2026.
 
 ### Stap 7. Bazen met een eigen arena
 
 Elke baas krijgt de mechaniek van zijn wereld in zijn arena. De goblinbaas tussen de vaten en valluiken, de
 spinnenkoningin in een web met eierzakken, de orkbaas met mijnkarren, de farao met zuilen en drukplaten, de lich
 met lichtkringen die hij dooft.
+
+Gebouwd (21 dec 2026). Snagga vecht in een rommelhol met kruitvaten, struikeldraad en rollende wijnvaten. Yssa in een
+web met sporenbollen en spinnetjes uit de hoeken. Gorruk in een smederij met mijnkarren, hamers en lava. Khepra in
+een tempelzaal met een kring van acht zuilen en drukplaten. Morvath in een troonzaal met schaduwvuur en kristallen.
+De lichtkringen van de lich zijn niet gebouwd.
 
 ### Stap 8. Meteen een klasse
 
@@ -457,3 +466,6 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
 - **21 dec 2026, uitrusting.** Hoe hoger het level en de zeldzaamheid van een stuk, hoe meer je ervan ziet. Eerst een
   embleem en een cape, dan stekels op de schouders, een zoom aan de cape en een juweel op de helm, daarna een pluim,
   dubbele schouderstekels en bij een heel stel van de hoogste trap fonkelt het poppetje.
+- **21 dec 2026, stap 7.** Elke baas een eigen arena met de mechaniek van zijn wereld (`BAASARENA` in `js/kamers.js`).
+- **21 dec 2026, stap 5 en 6 (begin).** Nieuw bestand `js/trekjes.js`. Vluchtende ratten, ondoden die opstaan,
+  kampioenen met een eigenschap.

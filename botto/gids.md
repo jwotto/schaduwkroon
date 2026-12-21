@@ -83,3 +83,6 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 10. De monsters zijn bewoners die te lang in het grijs hebben gezeten. Behalve de goblins.
 11. Als het schild weer heel is, komt het lawaai terug.
 12. De laatste kaart zegt alleen dat je de kip moet voeren.
+- Kampioenen in een kerker hebben een eigenschap. Een Gloeiende laat vuur achter, een Grijpende trekt je naar zich toe, een Dubbele valt uiteen in twee.
+- Skeletten en mummies kunnen één keer weer opstaan. Ratten vluchten als ze bijna dood zijn.
+- Elke baas vecht in een eigen arena: vaten bij Snagga, webben bij Yssa, mijnkarren bij Gorruk, zuilen bij Khepra, schaduwvuur bij Morvath.
