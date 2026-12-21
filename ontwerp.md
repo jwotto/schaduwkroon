@@ -292,7 +292,9 @@ elementen die in elkaar grijpen (vuur steekt webben aan) en de mechanieken ook i
   - Achtervolging. Een rollende steen of een vloedgolf zit achter je aan. **Gebouwd** als de rollende steen (`rolsteen`), met nissen om in te duiken.
   - Afdaling. Naar beneden in plaats van omhoog, met de grondstamp door zwakke vloeren.
   - Rit. Op een mijnkar of vlot, bukken en springen op het goede moment.
-  - Schakelkamer. Botto houdt een schakelaar vast terwijl jij oversteekt, of andersom.
+  - Schakelkamer. Botto houdt een schakelaar vast terwijl jij oversteekt, of andersom. **Gebouwd** (`schakel`). Vraag het
+    bij het bordje, Botto gaat op de plaat staan en de brug schuift uit. Ligt Botto plat, dan ga je zelf op de plaat
+    staan en ren je (de brug blijft dan vier tellen liggen).
   - Draaiende toren. De trap draait, de uitgang ook.
   - Brekende brug. Rennen en glijden, niet stilstaan. **Gebouwd** als de vallende brug (`valbrug`).
 - [ ] **De bestaande zeven opfrissen.** Gedaan (21 dec 2026): eilanden zijn nu groot en klein, breed en smal door
@@ -491,3 +493,4 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   Kampioenen hebben pas vanaf gevaar 2 een eigenschap.
 - **21 dec 2026.** Doel Houd stand (`lift`), de geheime nis achter een gebarsten muur.
 - **21 dec 2026.** Eilanden en knipperkamer opgefrist. Spinnen zakken aan een draad van het plafond voor ze aanvallen.
+- **21 dec 2026.** De schakelkamer met Botto op de drukplaat.

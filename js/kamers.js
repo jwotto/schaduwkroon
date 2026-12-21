@@ -9,7 +9,7 @@
 import { kan, schadeSpeler, stoot, v3 } from './spel.js';
 import { G } from './staat.js';
 import { sfx } from './geluid.js';
-import { klem } from './basis.js';
+import { klem, kies, stuur } from './basis.js';
 
 export const TG = 4;
 const U = i => i * TG + TG / 2;   // het midden van tegel i, in meters
@@ -198,6 +198,25 @@ export const KAMERS = {
           else k.knip.push({ x, z, b: k.blok(u, ww, 0, 3.4, 3.4, c.kl.beweeg, { h: 0.5, los: true, werk: (b, t) => { const f = (t * tempo + groep * 0.5) % 1, aan = f < 0.62; b.aan = aan; b.mesh.visible = aan && (f < 0.5 || Math.floor(t * 14) % 2 === 0); } }) }); }
         if (eind + 2 - u > 5.2) { const tu = (u + eind + 2) / 2, [x, z] = k.m(tu, ww); k.blok(tu, ww, 0, 2.6, 2.6, c.kl.plat, { h: 0.7, rand: true }); k.knip.push({ x, z, b: null }); }   // de laatste sprong naar de overkant is nooit verder dan de rest
         if (c.r() < 0.6) { const bu = (U(2) + 2 + eind) / 2, bw = c.r() < 0.5 ? U(1) : U(h - 2); k.blok(bu, bw, 2.4, 2.6, 2.6, c.kl.rand, { h: 0.7, rand: true }); k.bonus(bu, bw, 2.5); }
+      } };
+  },
+  // de schakelkamer: een brug die er alleen ligt zolang er iemand op de drukplaat staat. Botto doet dat voor je
+  schakel(c) {
+    const w = 11, h = 7, lava = !!c.kl.lava && c.r() < 0.5, pj = c.rk([1, 5]);
+    return { w, h, rIn: 3, rOut: 3, uitY: 0, soort: 'platform', hoek: 0, teken: (i) => i <= 3 || i >= w - 3 ? '.' : lava ? '^' : ' ',
+      bouw(k) {
+        const [px, pz] = k.p(2, pj), S_ = k.schakel = { px, pz, aan: 0, vast: false, tot: 0, zei: false }, delen = [];
+        k.blok(U(2), U(pj), 0, 3, 3, c.kl.beweeg, { h: 0.12 });   // de plaat zelf
+        k.post(2, pj, () => { if (!S_.zei) { S_.zei = true; stuur('bottoZeg', G.botto?.neer ? 'Ik lig even. Ga zelf op die plaat staan en ren.' : kies(['Ik sta. Ga maar. Ik sta hier prima.', 'Plaat ingedrukt. Dit is mijn hele taak nu.', 'Loop maar. Ik houd hem vast. Denk ik.'])); } });
+        for (let n = 0; n < 5; n++) delen.push(k.blok(U(4) - 2 + 0.2 + n * 3.6 + 1.8, U(3), 0, 3.6, 3.4, c.kl.plat, { h: 0.5, los: true, werk: (b, t) => {
+          if (n === 0) { const sp = G.speler, bo = G.botto, op = (o, r) => o && Math.hypot(o.pos.x - px, o.pos.z - pz) < r && Math.abs(o.pos.y - k.y) < 2.5, [x0, z0] = k.m(0, U(3)), pu = (sp.pos.x - x0) * k.voor[0] + (sp.pos.z - z0) * k.voor[1];
+            if (op(sp, 1.7) || (bo && !bo.neer && op(bo, 2.2))) S_.tot = t + (bo && bo.neer ? 4 : 0.6);
+            if (!S_.vast && pu > U(w - 3) - 1 && Math.abs(sp.pos.y - k.y) < 2.5 && k.binnen(sp.pos.x, sp.pos.z, 0)) { S_.vast = true; if (bo) bo.postPos = null; sfx('questKlaar', { vol: 0.5 }); }
+            const wil = S_.vast || t < S_.tot; if (wil && S_.aan === 0) sfx('brugUit'); S_.aan = klem(S_.aan + (wil ? 1 : -1) * 0.07, 0, 1); }
+          const zie = S_.aan * 5 > n + 0.5; if (zie !== b.aan) { b.aan = zie; b.mesh.visible = zie; } b.zetLok(0, zie ? 0 : -0.4, 0);
+        } }));
+        for (const b of delen) { b.aan = false; b.mesh.visible = false; }
+        if (c.r() < 0.6) k.raap('stof', U(w - 2), U(c.rk([1, 5])), 0.1);
       } };
   },
   // een brug die onder je voeten wegvalt: rennen en niet stilstaan. Om de paar tegels ligt een vaste steen om adem te halen

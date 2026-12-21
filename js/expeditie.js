@@ -131,7 +131,7 @@ function maakContext(m) {
 }
 // welke kamers, in welke volgorde: vechten en platformstukken wisselen elkaar af maar niet meer strikt om en om, met halverwege een rustplek en ergens een schatkamer
 function kiesRij(c, m) {
-  const platform_ = ['eilanden', 'klim', 'tunnel', 'knipper', 'eilanden', 'tunnel', 'valbrug', 'rolsteen']; if (kan('muur')) platform_.push('schacht', 'schacht'); if (m.gevaar >= 2) platform_.push('knipper'); if (m.gevaar >= 2 && kan('dubbel')) platform_.push('toren', 'toren');   // de toren vraagt om de dubbele sprong
+  const platform_ = ['eilanden', 'klim', 'tunnel', 'knipper', 'eilanden', 'tunnel', 'valbrug', 'rolsteen', 'schakel']; if (kan('muur')) platform_.push('schacht', 'schacht'); if (m.gevaar >= 2) platform_.push('knipper'); if (m.gevaar >= 2 && kan('dubbel')) platform_.push('toren', 'toren');   // de toren vraagt om de dubbele sprong
   const rij = ['start'], n = m.kamers, rustOp = m.doel === 'baas' ? n - 1 : Math.round(n * 0.55), schatOp = c.ri(2, n - 2); let vorige = '', reeks = 0;   // voor een baas is er altijd een kampvuur vlak voor de laatste kamer
   for (let i = 1; i < n; i++) {
     if (i === rustOp) { rij.push('rust'); continue; }
@@ -237,6 +237,8 @@ export function startExpeditie(m) {
       // een zaagblad dat dwars op de looprichting heen en weer gaat
       zaag(i, j, snel, fase) { const [x, z] = k.p(i, j), [dx, dz] = draai(q, 0, 1); E.zagen.push({ x, z, dx, dz, y: Y0 + 1.35, snel, fase, amp: 4.3, mesh: zetMesh(M_ZAAG, x, Y0 + 1.35, z) }); },
       kooi(i, j) { const [x, z] = k.p(i, j); const d = voegDing({ x, z, y: Y0, model: M_KOOI, tekst: 'Maak de kooi open', r: 3.2, als: () => !d.op && k.schoon, doe: () => { d.op = true; d.mesh.visible = false; sfx('ontgrendel'); stoot(v3(x, Y0 + 1.5, z), 30, [K.ZON, K.CREAM, K.MINT], 6, 8); stuur('bewonerVrij', m); klaarDoel(); } }); },
+      // een plek waar Botto op wacht gaat staan als je het vraagt (de drukplaat van de schakelkamer)
+      post(i, j, na) { const [x, z] = k.p(i, j), d = voegDing({ x: x - 2.2 * k.voor[0], z: z - 2.2 * k.voor[1], y: Y0, model: MODEL.bord, tekst: 'Vraag Botto om op de plaat te gaan staan', r: 3.2, als: () => !G.botto?.postPos && !k.schakel?.vast, doe: () => { const b = G.botto; if (b && !b.neer) b.postPos = v3(x, Y0, z); sfx('klik'); na?.(); } }); },
       // de lift: een hendel. Wie hem overhaalt moet standhouden tot de lift er is (werkLift)
       lift(i, j) { const [x, z] = k.p(i, j), d = voegDing({ x, z, y: Y0, model: MODEL.hendel, tekst: 'Roep de lift', r: 3, als: () => !d.op, doe: () => { d.op = true; E.lift = { k, tot: 30 + 4 * Math.min(6, m.gevaar), t: 0, golf: 0, x, z }; sfx('hendel'); sfx('alarm'); stuur('banier', 'HOUD STAND', 'De lift komt eraan. Dat hoort iedereen.', 3); stuur('missieTel'); } }); },
       zegel(i, j) { const [x, z] = k.p(i, j); const d = voegDing({ x, z, y: Y0, model: MODEL.zegel, tekst: 'Breek het zegel', r: 3, als: () => !d.op && !k.vijanden.some(v => !v.dood && !v.weg), doe: () => { d.op = true; d.mesh.visible = false; E.zegels++; sfx('explosie', { vol: 0.5 }); stoot(v3(x, Y0 + 1.5, z), 26, [0x9a6bff, K.CREAM], 6, 8); stuur('schud', 0.3);
@@ -521,7 +523,7 @@ export function eindeExpeditie(soort) {
 }
 export const tijd = s_ => Math.floor(s_ / 60) + ':' + String(s_ % 60).padStart(2, '0');
 export function sluitExpeditie() {
-  if (!E) return; wisVijanden(); wisGevaren(); wisProjectielen(); G.baas = null; G.vastDoel = null;
+  if (!E) return; wisVijanden(); wisGevaren(); wisProjectielen(); G.baas = null; G.vastDoel = null; if (G.botto) G.botto.postPos = null;
   for (const d of E.dingen) dingWeg(d); for (const r of E.rapers) scene.remove(r.mesh); G.speler.draagt = null;
   ruimExpeditie(E.meshes.filter(m => m.eigenGeo !== false)); for (const m of E.meshes) if (m.eigenGeo === false) scene.remove(m);
   E = null; G.kerker = null; G.glad = false; delete kerkers.expeditie;

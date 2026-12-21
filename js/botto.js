@@ -59,7 +59,8 @@ export function werkBotto(dt) {
     const mikt = sp.schietT > 0 || sp.span > 0 || sp.richt || !!doel;
     if (mikt && S.bottoVolg && (inBeeld(b.plek[0], b.plek[1]) || inBeeld(b.pos.x, b.pos.z)) && !(b.opzijT > G.tijd)) { b.opzijT = G.tijd + 0.8; b.kant = b.kant || 1; const zijkant = G.cam.yaw + b.kant * Math.PI / 2; b.plek = kiesPlek(sp.pos.x, sp.pos.z, 3.5, 6, zijkant, 0.7); b.plekT = 2.5; }
     const plekVer = Math.hypot(b.plek[0] - sp.pos.x, b.plek[1] - sp.pos.z);
-    if (!S.bottoVolg && b.blijfPos) b.plek = [b.blijfPos.x, b.blijfPos.z];
+    if (b.postPos) b.plek = [b.postPos.x, b.postPos.z];   // hij staat ergens op wacht (een drukplaat in een kerker)
+    else if (!S.bottoVolg && b.blijfPos) b.plek = [b.blijfPos.x, b.blijfPos.z];
     else if (doel && B().klasse === 'wachter') {   // de wachter gaat vooraan staan: tussen jou en de vijand die het dichtst bij je is
       if (b.plekT <= 0) { b.plekT = 0.5; let dichtst = doel, dd = 1e9; for (const v of G.vijanden) { if (v.dood || v.weg || v.def.dier || v.def.pop || v.staat !== 'jaag' && v.staat !== 'aanval') continue; const a = v.pos.distanceTo(sp.pos); if (a < dd) { dd = a; dichtst = v; } }
         b.plek = kiesPlek(dichtst.pos.x, dichtst.pos.z, 1.8, 2.8, Math.atan2(sp.pos.x - dichtst.pos.x, sp.pos.z - dichtst.pos.z), 0.35); }
@@ -73,7 +74,7 @@ export function werkBotto(dt) {
     }
     const [tx, tz] = b.plek, d = Math.hypot(tx - b.pos.x, tz - b.pos.z);
     const flits = () => { const [x, z] = kiesPlek(sp.pos.x, sp.pos.z, 2, 4, G.cam.yaw + Math.PI, 1.2); stoot(v3(b.pos.x, b.pos.y + 1, b.pos.z), 10, K.ZON, 3, 4); b.pos.set(x, sp.pos.y, z); b.plek = [x, z]; b.vastT = 0; stoot(v3(x, sp.pos.y + 1, z), 10, K.ZON, 3, 4); };
-    if (S.bottoVolg && (ver > 30 || Math.abs(b.pos.y - sp.pos.y) > 9)) flits();
+    if (S.bottoVolg && !b.postPos && (ver > 30 || Math.abs(b.pos.y - sp.pos.y) > 9)) flits();
     b.loopt = false;
     if (d > 0.9 && b.tover <= 0 && b.dans <= 0) {
       const snel = ver > 12 ? 16 : ver > 6 || doel ? 11.5 : sp.loopt ? 9.5 : 6, s = Math.min(d, snel * dt), ux = (tx - b.pos.x) / d, uz = (tz - b.pos.z) / d, x0 = b.pos.x, z0 = b.pos.z;
@@ -175,6 +176,7 @@ op('baasBegin', v => { setTimeout(() => zeg(kies(LIJN.baas)), 1800); });
 op('baasEind', (v, dood) => { if (dood) setTimeout(() => opmerking(`Jantje heeft zojuist de baas ${v.def.naam} verslagen.`, LIJN.baasDood), 1200); });
 op('level', L => setTimeout(() => { if (G.tijd - laatsteZin > 4) zeg(kies(LIJN.level)); }, 1500));
 op('buit', o => { if (o.item && o.item.z >= 3) setTimeout(() => zeg(kies(LIJN.episch)), 600); });
+op('bottoZeg', t => zeg(t));
 op('gedood', (soort, v) => { const b = G.botto; if (b && T('b_overuren') && !v.def.pop && !v.def.dier) { b.overTot = G.tijd + 4; stoot(v3(b.pos.x, b.pos.y + 2, b.pos.z), 6, K.ZON, 3, 3); } });
 op('gedood', (soort, v) => { if (!v.def.pop && !v.def.dier && !v.def.baas && !G.vijanden.some(w => !w.dood && w !== v && (w.staat === 'jaag' || w.staat === 'aanval'))) zegSoms(LIJN.winst, 0.22); });
 

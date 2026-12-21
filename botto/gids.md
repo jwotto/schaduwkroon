@@ -91,3 +91,4 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Soms staat er een koopman bij het kampvuur. Hij verkoopt twee geneesdrankjes, de tweede is duurder.
 - Missie Houd stand: roep de lift in de laatste kamer en blijf overeind tot hij er is. Je hoeft niet alles te verslaan.
 - Een muur met een barst (lichter van kleur, een beetje scheef) kun je kapot slaan. Erachter ligt een kist.
+- In de schakelkamer ligt de brug er alleen als er iemand op de drukplaat staat. Vraag het Botto bij het bordje, dan houdt hij de plaat vast tot je over bent.
