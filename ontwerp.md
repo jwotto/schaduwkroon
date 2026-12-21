@@ -1,10 +1,98 @@
 # Bottopia, ontwerp
 
-Dit is het levende ontwerpdocument van Bottopia. Hier staat wat we willen verbeteren, waarom, in welke volgorde, en
-wat Jan heeft besloten. Wat gebouwd is krijgt een vinkje en een datum. De README beschrijft hoe het spel nu werkt, dit
-document beschrijft waar het heen gaat.
+Dit is het levende ontwerpdocument van Bottopia. Het heeft drie delen. Deel 1 zegt wat de game moet zijn, daar houden
+we ons aan. Deel 2 zegt wat er al is. Deel 3 zegt wat we gaan aanpassen, in welke volgorde, en wat Jan heeft besloten.
+Wat gebouwd is krijgt een vinkje en een datum en schuift naar deel 2. De README beschrijft hoe de code in elkaar zit.
 
-Laatst bijgewerkt op 21 december 2026. Stand: plan geschreven, nog niets gebouwd, wacht op akkoord van Jan.
+Laatst bijgewerkt op 21 december 2026. Stand: plan geschreven, nog niets uit deel 3 gebouwd, wacht op akkoord van Jan.
+
+Werkwijze. Voor elke wijziging eerst dit document lezen. Past een idee niet bij deel 1, dan bouwen we het niet of
+passen we eerst deel 1 aan met Jan. Na elke stap dit document bijwerken.
+
+# Deel 1. Wat Bottopia moet zijn
+
+## In één zin
+
+Een vrolijke rogue-lite waarin je met je eigen poppetje en Botto op expeditie gaat in kerkers die elke keer anders
+zijn, en met wat je meeneemt de stad op de rug van schildpad Dobber weer opbouwt.
+
+## De kern
+
+- **De kerkers zijn de hoofdzaak.** Daar zit het plezier. De stad is de plek waar je uitrust, groeit en ziet wat je
+  hebt bereikt.
+- **Elke expeditie voelt anders.** Andere kamers, een ander thema, andere monsters, een ander doel.
+- **Het is niet te makkelijk.** Je kunt neergaan en dat kost je de helft van wat je vond. Het gevaar loopt zonder
+  einde op.
+- **Je voelt dat je sterker wordt.** Gewone missies blijven op hun eigen level, belangrijke missies groeien mee.
+- **Wat je leert maakt de kerkers lastiger.** Nieuwe bewegingen geven bredere gaten en hogere treden.
+- **Er komt steeds iets nieuws vrij.** Nooit meer dan twee expedities zonder iets nieuws, en goud en grondstoffen
+  stapelen zich niet op.
+- **Meer is niet altijd leuker.** Liever iets bestaands toffer maken dan er iets naast zetten. Niets weghalen.
+
+## Het verhaal en de sfeer
+
+- Echte middeleeuwse fantasy (orks, goblins, trollen, een draak), vrolijk en met een knipoog.
+- Bottopia ligt op de rug van de reuzenschildpad Dobber. Buurman Morvath brak vijf platen uit zijn schild. Elke plaat
+  die terugkomt laat het eiland groeien.
+- Botto is een robot-priester met zijn eigen gezicht. Hij is zijn geheugen kwijt en zoekt het samen met jou uit.
+- De stad heeft geen hek, wel een plein met lantaarns en slingers, huizen in een kring en een weitje met
+  boerderijdieren.
+
+## Hoe het eruitziet en klinkt
+
+- Platte getekende figuren met een inktrand in een hoekige 3D-wereld, scherp getekend, geen zichtbare pixels.
+- Dorpelingen zijn even groot als de speler, monsters anderhalf keer zo groot.
+- Buit, hartjes, kristallen en portalen zijn platte plaatjes.
+- Menu's en het missiebord in de Wotto-kleuren. In de kerkers en de wereld mogen andere kleuren, als ze erbij passen.
+- Geen muziek. Wel bij alles een passend geluidje in Super Nintendo-stijl, ook voor elke dorpeling en elk monster.
+
+## Hoe het speelt
+
+- Gemaakt voor een controller op de pc en de iPad. Toetsenbord en muis werken ook. Telefoon en aanraakknoppen tellen
+  niet mee.
+- Je richt zelf, in de derde persoon.
+- Je kunt niet overal op klimmen. Kerkermuren kun je niet op.
+- Deuren klemmen je nooit. Niets staat ooit in een blok of platform.
+- Monsters mikken vooruit, zodat rondjes rennen niet veilig is.
+- Elke platformkamer is altijd te halen met de bewegingen die je hebt.
+
+## Schermen
+
+- Weinig uitlegtekst. Geen alinea's onder titels, uitleg alleen als klein vak bij aanwijzen.
+- Kopen sluit een scherm nooit, en je blijft op dezelfde knop staan.
+- Met de controller blijft altijd alles zichtbaar.
+- Balken tonen alleen wat je al hebt.
+
+## Hoe we bouwen
+
+- Eerst een plan, bouwen pas na akkoord van Jan.
+- Na elke stap is het spel te spelen via de tegel onder Apps. Jan speelt mee terwijl er gebouwd wordt.
+- De code blijft clean, modulair en goed georganiseerd.
+- Na elke wijziging draaien de testreeks, de voortgangstest, de klimbot en de vechtbot.
+- Voortgang wordt bewaard, op meerdere apparaten en in meerdere standen.
+
+# Deel 2. Wat er al is
+
+| Onderdeel | Wat er staat |
+|---|---|
+| Je poppetje | Naam, huid, twaalf kapsels, gezicht, kleren en bouw zelf kiezen |
+| Expedities | Missiebord met drie missies en een kerker van de dag met records |
+| Werelden | Vijf (Groene Marken, Schemerwoud, Donderbergen, Gloeiende Zanden, Schaduwlanden), elk met drie thema's en een baas |
+| Kamers | Elf soorten. Start, gevecht, eilanden, klimkamer, schacht, tunnel, knipperende platforms, toren met lava, rustplek, schatkamer, eindkamer |
+| Doelen | Vijf. Baas, bewoner bevrijden, kristallen zoeken, grote schoonmaak, zegels breken |
+| In de kerker | Kaartje, golven, cijfer per gevechtskamer, stijlmeter, hartjes, kampioenen, potten, ontplofvaten, zeventien zegens, vijf eigenaardigheden op hoger gevaar |
+| Monsters | Veertig, elk met eigen tekening en stem. Ze mikken vooruit, snijden af en omsingelen vanaf gevaar 2. Bazen met fases |
+| Bewegingen | Dubbele sprong, muursprong, luchtsprint, grondstamp, lange sprong, glijden, randen vastpakken |
+| Vechten | Avonturier tot level 10, daarna boogschutter, zwaardvechter of magiër. Krachten, verdedigen met tegenstoot, tweede klasse vanaf level 25. Geen hoogste level |
+| Botto | Eigen level, vier klassen met eigen wapen, onderdelen, gedrag, wens per expeditie, geheugenkaarten, logboek, praten via de eigen server |
+| De stad | Twaalf gebouwen met vijf niveaus, eenentwintig bewoners om te bevrijden, een eiland dat groeit per schildplaat, vlotten voor boerderij en vissen |
+| Ambachten | Boeren, mijnen, vissen, koken en smeden, elk met een niveau en mijlpalen |
+| Uitrusting | Sets per wereld met eigen uiterlijk, vervloekte stukken, mantels en amuletten, runen, versterken en verven, kleedkamer |
+| Je huis | Meubels met een kleine bonus, trofeeën van bazen |
+| Vaardigheden | Een boom van boven naar beneden voor jou en een voor Botto |
+| Techniek | Spelstanden in de browser en op de eigen server, zelf verversen bij een nieuwe versie, knoppen zelf in te stellen, testreeks met bots |
+
+# Deel 3. Wat we gaan aanpassen
 
 ## Wat Jan zei (21 december 2026)
 
