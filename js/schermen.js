@@ -35,7 +35,7 @@ op('banier', (a, b, c) => banier(a, b, c));
 // ------------------------------------------------------------------ het missiebord
 op('missiebord', () => {
   if (groeiGevaar()) { bewaar(); stuur('bottoZegt', 'Die makkelijke missies zijn niks meer voor jou. Ik heb zwaardere opgehangen.'); stuur('melding', 'Je bent sterker geworden. Er hangt een hoger gevaar op het bord'); sfx('ontgrendel'); }
-  const ms = maakMissies(), k = kaartEl('', `<h1>MISSIEBORD</h1><div class="missies"></div><p class="voorraad vast"><b>In de stad</b> ${voorraadRij()}</p>`);
+  const ms = maakMissies(), k = kaartEl('bord geenblad', `<h1>MISSIEBORD</h1><div class="missies"></div><p class="voorraad vast"><b>In de stad</b> ${voorraadRij()}</p>`);
   toon('missiebord', k); const lijst = k.querySelector('.missies');
   // wat levert deze missie op voor het verhaal? Een bewoner of een schildplaat is belangrijk, de rest is een gewone missie.
   const volgende = BEWONERS.find(x => !S.stad.bewoners[x[0]]);
@@ -124,7 +124,7 @@ op('stadScherm', () => {
     <div class="tegels"><div><b>${aantalBewoners()}</b><span>bewoners</span><small>nog ${weg} vermist</small></div><div><b>${S.klaar || 0}</b><span>expedities gehaald</span><small>van ${S.expedities || 0}</small></div><div><b>${S.scherven} / 5</b><span>schildplaten</span><small>van Dobber</small></div></div>
     <p class="voorraad vast"><b>Voorraad</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>
     <p>${thuis.length ? '<b>Teruggebracht:</b> ' + thuis.map(b => NPCS[b[0]].naam).join(', ') + '.' : 'Je hebt nog niemand teruggebracht. Kies op het missiebord een missie met "Bevrijd een bewoner".'}</p>
-    <h2>Ambachten</h2><div class="ambachten">${Object.entries(AMBACHT).map(([a, naam]) => { const o = S.ambacht?.[a] || { lvl: 1, xp: 0 }, vp = PERKS[a].find(x => x[0] > o.lvl), deel_ = Math.min(100, Math.round(o.xp / (20 * o.lvl) * 100)); return `<b>${naam} ${o.lvl}</b><div class="maat"><i style="width:${deel_}%"></i><em>${o.xp} / ${20 * o.lvl}</em></div><span>${vp ? `Niveau ${vp[0]}. ${vp[1]}` : 'Alles vrijgespeeld.'}</span>`; }).join('')}</div>
+    <h2>Ambachten</h2><div class="ambachten">${Object.entries(AMBACHT).map(([a, naam]) => { const o = S.ambacht?.[a] || { lvl: 1, xp: 0 }, vp = PERKS[a].find(x => x[0] > o.lvl), deel_ = Math.min(100, Math.round(o.xp / (20 * o.lvl) * 100)); return `<b>${naam} ${o.lvl}</b><div class="maat"><i style="width:${deel_}%"></i><em>${o.xp} / ${20 * o.lvl}</em></div><span>${vp ? `${vp[1].split(':')[0]} op niveau ${vp[0]}` : 'Alles vrijgespeeld'}</span>`; }).join('')}</div>
     ${volgende ? `<p><b>Wie er hierna terugkomt:</b> ${NPCS[volgende[0]].naam}. ${volgende[2]}</p>` : '<p>Iedereen is thuis. Berta huilt een beetje.</p>'}<div class="rij"><button class="knop" data-eerst>Mooi</button></div>`);
   toon('stad', k); k.querySelector('.knop').onclick = () => sluit();
 });
@@ -267,7 +267,7 @@ op('bottoScherm', () => {
 // ------------------------------------------------------------------ je huis: meubels, trofeeën, de kleedkamer
 op('huisScherm', () => {
   const bazen = [0, 1, 2, 3, 4].filter(i => S.vlaggen['baasweg_' + i]); S.meubels ||= {};
-  const k = kaartEl('', `<h1>JOUW HUIS</h1><p>Huis niveau ${geb('huis')}. </p><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>
+  const k = kaartEl('breed', `<h1>JOUW HUIS</h1><p>Huis niveau ${geb('huis')}. </p><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>
     <div class="rij" style="justify-content:flex-start;gap:0.4rem;flex-wrap:wrap"><button class="knop twee" id="hStad">De stad en je ambachten</button>${S.meubels.kast ? '<button class="knop twee" id="hKast">Kleedkamer</button>' : ''}</div>
     <h2>Meubels</h2><div class="zegens"></div><h2>Trofeeën</h2><p>${bazen.length ? bazen.map(i => 'De kop van ' + VIJAND[WERELDEN[i].baas].naam).join(', ') + '.' : 'Nog niets aan de muur. Versla de baas van een wereld.'}${S.record ? ` Langste reeks zonder geraakt te worden: ${S.record}.` : ''}</p>`);
   toon('huis', k); k.querySelector('#hStad').onclick = () => stuur('stadScherm'); const kb = k.querySelector('#hKast'); if (kb) kb.onclick = () => stuur('kleedScherm');

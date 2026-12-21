@@ -16,6 +16,7 @@ import { uiterlijk, vaardigheidKlaar, buff, genees } from './spel.js';
 import { kerkers } from './oefenkamer.js';
 import { praat, heeftServer, geefBanaan, wisselStand, zoekServer } from './botto.js';
 import { sfx, zetVolume } from './geluid.js';
+import { bladen, blader } from './bladen.js';
 import { groei, vlotPlek, opSchild } from './schildpad.js';
 
 const $ = id => document.getElementById(id);
@@ -50,6 +51,7 @@ const talentIcoon = id => TALENT_ICOON[id.split('_')[1]] || 'ster';
 let open = null;
 export const schermOpen = () => open;
 export const typt = () => document.activeElement && (document.activeElement.tagName === 'INPUT');
+const VOLUIT = ['bottoboom', 'standen', 'klasse'];
 const TABS = [['instel', 'Pauze', 'tandwiel'], ['tas', 'Tas', 'tas'], ['boom', 'Krachten', 'boom'], ['quests', 'Botto', 'robot'], ['kaart', 'Kaart', 'kaart']];
 const naarTab = id => ({ instel: () => instelScherm(), tas: () => tasScherm(), boom: () => boomScherm(), quests: () => questScherm(), kaart: () => kaartScherm() })[id]();
 let padPlek = null;   // waar stond de controller het laatst (scherm, vak, hoeveelste)
@@ -73,6 +75,8 @@ function toon(naam, kaart, o = {}) {
     kaart.appendChild(el('div', 'padvoet', { tas: '<kbd>X</kbd> meteen aandoen of gebruiken · <kbd>A</kbd> kiezen, nog eens <kbd>A</kbd> aandoen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug', boom: '<kbd>A</kbd> leren · stick of pijltjes kiezen · rechterstick schuiven · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug', quests: '<kbd>A</kbd> deze quest volgen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug' }[naam] || '<kbd>A</kbd> kiezen · links en rechts verstelt een schuif · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug'));
   }
   const s = el('div', 'scherm' + (o.vol ? ' vol' : '')); s.id = 'scherm_' + naam; s.appendChild(kaart);
+  // je eigen menu's (pauze, tas, krachten, Botto, kaart) vullen het scherm; wat je bij iemand of iets in de wereld opent blijft een kaart. Scrollen hoeft nergens
+  if (!o.vol && naam !== 'verhaal') { kaart.classList.add(TABS.some(t => t[0] === naam) || VOLUIT.includes(naam) ? 'schermvullend' : 'past'); bladen(kaart, naam); }
   if (!o.vast) { const x = el('button', 'sluit', '✕'); x.setAttribute('aria-label', 'Sluiten'); x.onclick = () => sluit(); kaart.appendChild(x); s.addEventListener('pointerdown', e => { if (e.target === s) sluit(); }); }
   $('schermen').appendChild(s); document.body.classList.add('menu'); G.pauze = true; laatLos(); sfx('open', { vol: 0.5 });
   // het scherm vult zijn knoppen pas na deze functie: daarom direct daarna (nog voor er iets getekend wordt) terug naar dezelfde knop en dezelfde schuifstand
@@ -95,6 +99,13 @@ export function sluit(stil) {
   const was = open; open = null; document.body.classList.remove('menu'); G.pauze = false;
   if (!stil && was && G.modus === 'spel' && !heeftTouch) vraagVast();
   if (was === 'winkel' || was === 'tas') bewaar();
+}
+// linksboven staat altijd je goud; in de stad staan daar ook je grondstoffen (kleurblokje met aantal)
+const STOFKLEUR = { hout: '#38c789', steen: '#fffefb', zijde: '#f9b3d4', ijzer: '#0061e0', glas: '#fff069', schaduwsteen: '#1a1a2e', kristal: '#ff5757', onderdeel: '#fff069' };
+let bezitOud = '';
+function toonBezit() {
+  const v = S.voorraad || {}, stad = !G.kerker, sleutel = S.goud + '|' + stad + '|' + (stad ? Object.entries(v).join() : ''); if (sleutel === bezitOud) return; bezitOud = sleutel;
+  $('bezit').innerHTML = `<span class="goud">${S.goud}</span>` + (stad ? Object.entries(v).filter(([, a]) => a > 0).map(([n, a]) => `<span class="stof" title="${n}" style="--kl:${STOFKLEUR[n] || '#c9d2e3'}">${a}</span>`).join('') : '');
 }
 const kaartEl = (cls, html) => el('div', 'kaart ' + (cls || ''), html);
 
@@ -135,7 +146,7 @@ function tasScherm(gekozen) {
   k.innerHTML = `<h1>TAS EN UITRUSTING</h1><div class="tasindeling"><div class="pop"><canvas width="256" height="320"></canvas><div class="aangrid" id="aangrid"></div>
     <div class="statlijst"><span>Niveau</span><span>${S.level}</span><span>Leven</span><span>${st.maxLeven}</span><span>Aanval</span><span>${st.aanval}</span><span>Pantser</span><span>${st.pantser}</span><span>Kritiek</span><span>${Math.round(st.krit)}%</span><span>Haast</span><span>${Math.round(st.haast * 100)}%</span></div></div>
     <div><div class="rij" style="justify-content:space-between"><b>Tas ${S.tas.length}/${TAS_MAX}</b><span class="goud">${S.goud}</span></div><div class="tasgrid" id="tasgrid" style="margin-top:0.4rem"></div><div class="info" id="info"></div></div></div>`;
-  toon('tas', k); tekenPop(k.querySelector('canvas'), look); jagersboek(k);
+  toon('tas', k); tekenPop(k.querySelector('canvas'), look); jagersboek(k.querySelector('.tasindeling > div:last-child'));
   const info = k.querySelector('#info'), kies = (it, aan) => {
     gekozen = it; k.querySelectorAll('.ding').forEach(d => d.classList.remove('gekozen'));
     info.innerHTML = itemInfo(it) + '<div class="rij"></div>'; const rij = info.querySelector('.rij'); if (!it) return;
@@ -427,6 +438,7 @@ export function werkHud(dt, prompt) {
   // balken
   const hp = klem(sp.hp / st.maxLeven, 0, 1) * 100 + '%'; $('hpBalk').style.width = $('hpBalk2').style.width = hp; $('bronBalk').style.width = $('bronBalk2').style.width = sp.bron + '%';
   hudT -= dt; if (hudT <= 0) { hudT = 0.2;
+    toonBezit();
     $('hpTekst').textContent = $('hpTekst2').textContent = Math.ceil(sp.hp) + ' / ' + st.maxLeven + (sp.schild > 0 ? ' (+' + Math.round(sp.schild) + ')' : ''); $('bronTekst').textContent = KLASSEN[S.klasse].bron;
     $('lvl').textContent = S.level; $('xpBalk').style.width = (S.level >= MAX_LEVEL ? 100 : S.xp / xpNodig(S.level) * 100) + '%'; $('xpTekst').textContent = S.level >= MAX_LEVEL ? 'hoogste level' : `level ${S.level} · ${S.xp} / ${xpNodig(S.level)}`;
     $('bottoBalk').style.width = klem(b.hp / b.maxHp, 0, 1) * 100 + '%'; $('bottoStand').textContent = b.neer ? 'neer' : !S.bottoVolg ? 'wacht' : { gewoon: 'gewoon', vecht: 'vechten', genees: 'genezen' }[S.bottoStand];
@@ -497,8 +509,9 @@ export function padMenu(dt) {
   { const nu = document.activeElement, knoppen = () => [...wortel.querySelectorAll('button:not(:disabled):not(.leeg):not(.sluit), input')].filter(b => b.offsetParent), sleutel = b => b.dataset.tid || b.dataset.id || b.textContent.trim().slice(0, 40);
     if (nu && wortel.contains(nu) && nu !== wortel) { const ks = knoppen(); padLaatst = { scherm: open, sleutel: sleutel(nu), nr: ks.indexOf(nu) }; }
     else if (I.soort === 'pad') { const ks = knoppen(), oud = padLaatst && padLaatst.scherm === open ? padLaatst : null; (oud && (ks.find(b => sleutel(b) === oud.sleutel) || ks[Math.min(oud.nr, ks.length - 1)]) || wortel.querySelector('[data-eerst]') || ks[0])?.focus(); } }
-  // met de rechterstick schuif je door een lang scherm of over een kaart
-  if (Math.abs(pad.rx) > 0.15 || Math.abs(pad.ry) > 0.15) { const doel = wortel.querySelector('.vkaart') || (open === 'dialoog' ? $('dialoog') : wortel.closest('.scherm') || wortel); doel.scrollBy(pad.rx * dt * 1100, pad.ry * dt * 1100); }
+  // met de rechterstick schuif je over de vaardighedenboom; LT en RT bladeren door een lange lijst
+  if (Math.abs(pad.rx) > 0.15 || Math.abs(pad.ry) > 0.15) { const doel = wortel.querySelector('.vkaart') || (open === 'dialoog' ? $('dialoog') : null); doel?.scrollBy(pad.rx * dt * 1100, pad.ry * dt * 1100); }
+  if (m[6] || m[7]) { blader(m[7] ? 1 : -1); for (const k in m) delete m[k]; return; }
   // richting van de pijltjes of de stick. Eén tik is één stap; vasthouden loopt na een korte pauze vlot door
   let dx = 0, dy = 0; { const h = pad.nu || []; let rx = 0, ry = 0; if (h[12] || m[12]) ry = -1; else if (h[13] || m[13]) ry = 1; else if (h[14] || m[14]) rx = -1; else if (h[15] || m[15]) rx = 1;
     else if (Math.abs(pad.x) > 0.6 || Math.abs(pad.z) > 0.6) { if (Math.abs(pad.x) > Math.abs(pad.z)) rx = Math.sign(pad.x); else ry = -Math.sign(pad.z); }

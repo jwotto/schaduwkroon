@@ -112,6 +112,8 @@ Geen bouwstap: `index.html` laadt de modules uit `js/` rechtstreeks (three.js 0.
 | `js/maat.js` | Botto's groei: level, klassen, onderdelen, gedrag, band, wensen, geheugenkaarten, logboek |
 | `js/schermen.js` | de schermen van stad en expeditie (missiebord, zegens, afloop, ontwerpen, bouwen, ambachten, Botto) |
 | `js/buitplaatjes.js` | platte plaatjes voor buit op de grond: munt, elk soort uitrusting en spul (proefvel: `tools/buit-test.html`) |
+| `js/stadplaatjes.js` | Platte tekeningen voor de stad: huizen, gebouwen per niveau, kramen, put, lantaarns, meubels |
+| `js/bladen.js` | Menu's zonder scrollen: bladeren (LT en RT), schermvullend, slepen over de vaardighedenboom |
 | `js/dingen.js` | voorwerpen die je kunt gebruiken (praten, pakken, openen), hun modellen, schatkisten |
 | `js/dorp.js` | de stad zelf: het plein met put, lantaarns en slingers, huizen in een kring, kramen, het weitje voor de dieren |
 | `js/oefenkamer.js` | de oefenkamer, en het in- en uitgaan van een kerker |

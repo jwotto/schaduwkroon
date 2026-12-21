@@ -110,7 +110,9 @@ Jan speelde een missie waarin een kristal op een muur lag en een monster in een 
 ## Vaste regels van Jan (21 december 2026, tweede ronde)
 
 - **Alles in de wereld is plat getekend.** Kisten, kruiken, vaten, kampvuur, altaar, hendels, de huizen en gebouwen in de stad en de dorpsmeubels zijn 2D-plaatjes in inktstijl, net als de poppetjes en monsters. Vloeren, muren, platforms, hekken en bomen blijven blokken.
-- **Menu's zijn altijd schermvullend.**
+- **Je eigen menu's zijn schermvullend** (pauze, tas, krachten, Botto, kaart). Wat je bij iemand of iets in de wereld opent (winkel, markt, smederij, missiebord, een gesprek) blijft een kaart en hoeft niet schermvullend.
+- **De ruimte wordt gebruikt.** Een schermvullend menu is opnieuw ingedeeld (kolommen, grote vakken), geen smalle kolom in het midden.
+- **Goud staat altijd in beeld**, linksboven onder je balken. In de stad staan daar ook je grondstoffen.
 - **In een menu hoef je nooit te scrollen.** Past iets niet, dan wordt het bladeren (LT en RT of de pijlen). Enige uitzondering is de vaardighedenboom; die schuif je met de rechterstick of door te slepen met de muis.
 - **Menu's zijn kort.** Weinig tekst, dingen dicht bij elkaar, makkelijk met controller en op de iPad.
 
