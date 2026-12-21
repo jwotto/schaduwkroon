@@ -17,6 +17,7 @@ const EIGENSCHAP = {
 };
 const OPSTAAN = new Set(['skelet', 'mummie', 'doodsridder']);   // staan één keer weer op
 const SPIN = new Set(['spin', 'gifspin']);                      // zakken aan een draad van het plafond
+const HANGT = new Set(['vleermuis']);                           // hangen aan het plafond tot je eronderdoor loopt of ze raakt
 const BANG = new Set(['rat', 'goblinboog', 'imp']);             // slaan op de vlucht als ze bijna dood zijn
 
 export function trekje(v, dt) {
@@ -24,6 +25,11 @@ export function trekje(v, dt) {
   if (v.kampioen && v.kerkerVan === 'expeditie' && v.eig === undefined) { v.eig = def.baas || gevaarNu() < 2 ? null : kies(Object.keys(EIGENSCHAP)); if (v.eig && v.naam) v.naam = EIGENSCHAP[v.eig].naam + ' ' + v.naam.charAt(0).toLowerCase() + v.naam.slice(1); }
   // spinnen in een kerker komen van boven: ze zakken aan een draad en kunnen dan nog niets
   if (v.zakT === undefined) { v.zakT = SPIN.has(v.soort) && v.kerkerVan === 'expeditie' && !v.def.baas && !v.eind && G.tijd - (S.run?.t0 || 0) >= 0 ? 0.9 + Math.random() * 0.4 : 0; if (v.zakT) { v.t = -v.zakT; v.zakX = v.pos.x; v.zakZ = v.pos.z; sfx('draad', { vol: 0.3 }); } }
+  // vleermuizen in een kerker slapen aan het plafond: kom je dichtbij of raak je er een, dan laat hij los
+  if (v.hangt === undefined) { v.hangt = HANGT.has(v.soort) && v.kerkerVan === 'expeditie' && !v.kampioen && !v.hulpje && Math.random() < 0.6; if (v.hangt) { v.zakX = v.pos.x; v.zakZ = v.pos.z; } }
+  if (v.hangt) { const d = Math.hypot(sp.pos.x - v.pos.x, sp.pos.z - v.pos.z);
+    if (d < 5.5 || v.hp < v.maxHp) { v.hangt = false; v.zakT = 0.4; v.t = -0.4; sfx('piep', { vol: 0.5, toon: 4 }); getal(v3(v.pos.x, v.pos.y + 3, v.pos.z), 'wakker!', 'mis'); }
+    else { v.zakT = 0.42; v.t = -0.5; v.pos.x = v.zakX; v.pos.z = v.zakZ; return; } }
   if (v.zakT > 0) { v.zakT = Math.max(0, v.zakT - dt); if (v.zakT > 0 && Math.random() < 0.3) stoot(v3(v.pos.x, v.pos.y + v.zakT * v.zakT * 9 + 2.5, v.pos.z), 1, K.CREAM, 0.5, 0.5, 0.4); if (v.zakT > 0) { v.pos.x = v.zakX; v.pos.z = v.zakZ; return; } }
   if (v.staat === 'rust' && v.vluchtte && v.kerkerVan) { v.staat = 'jaag'; v.t = 0; }   // uitgevlucht: hij komt terug
   if (v.staat !== 'jaag' && v.staat !== 'aanval') return;

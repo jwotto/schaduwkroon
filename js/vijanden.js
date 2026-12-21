@@ -336,6 +336,7 @@ function werkVijand(v, dt) {
   const d = Math.hypot(sp.pos.x - v.pos.x, sp.pos.z - v.pos.z), vast = v.bevroren > 0 || v.verdoofd > 0;
   if (v.bevroren > 0) v.bevroren -= dt; if (v.verdoofd > 0) v.verdoofd -= dt;
   if (!vast && !def.pop && !def.dier) trekje(v, dt);
+  if (v.hangt) { tekenVijand(v, dt, false); return; }   // slaapt aan het plafond (trekjes.js): doet niets tot hij wakker wordt
   if (vast) { if (v.aanval && v.staat === 'aanval' && !v.aanval.gevuurd) { for (const g of v.gevaren || []) g.weg = true; v.staat = 'jaag'; v.aanval = null; if (v.onder) { v.onder = false; v.sp.visible = v.schaduw.visible = true; } } if (werkHoogte(v, dt)) return; tekenVijand(v, dt, false); return; }
   let loopt = false;
   // blijf je een monster voor, dan zet het af en toe een sprintje in: weglopen en rondjes rennen houd je zo niet eeuwig vol

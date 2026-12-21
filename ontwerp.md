@@ -124,6 +124,8 @@ Jan speelde een missie waarin een kristal op een muur lag en een monster in een 
 - Menu's: je eigen menu's zijn schermvullend, de tas is opnieuw ingedeeld met grote vakken, instellingen staan in twee kolommen. Kaarten bij mensen passen altijd op het scherm. Lange lijsten bladeren met LT en RT of de pijlen. De vaardighedenboom schuif je met de rechterstick of door te slepen.
 - Goud staat linksboven in beeld, in de stad met je grondstoffen.
 
+- Vleermuizen slapen aan het plafond en laten los als je dichtbij komt of er een raakt.
+
 Nog te doen uit deze ronde: bomen en hekken zijn nog blokken; de schermen na een expeditie (uitslag, zegen kiezen) zijn nog niet nagelopen met echte gegevens.
 
 ## Wat Jan zei (21 december 2026)

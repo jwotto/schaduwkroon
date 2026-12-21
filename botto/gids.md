@@ -92,3 +92,7 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Missie Houd stand: roep de lift in de laatste kamer en blijf overeind tot hij er is. Je hoeft niet alles te verslaan.
 - Een muur met een barst (lichter van kleur, een beetje scheef) kun je kapot slaan. Erachter ligt een kist.
 - In de schakelkamer ligt de brug er alleen als er iemand op de drukplaat staat. Vraag het Botto bij het bordje, dan houdt hij de plaat vast tot je over bent.
+
+- Vleermuizen in een kerker hangen vaak te slapen aan het plafond. Loop je eronderdoor of raak je er een, dan worden ze wakker.
+- Je goud staat altijd linksboven in beeld. In de stad zie je daar ook je grondstoffen.
+- In een lang menu blader je met LT en RT. De vaardighedenboom schuif je met de rechterstick of door te slepen.
