@@ -242,14 +242,15 @@ let bottoZicht = null, netGeleerd = null;
 let laatsteDeel = null;   // het onderdeel dat je net inbouwde houdt de aandacht
 op('bottoScherm', () => {
   const b = B(), inStad = !S.run, k = kaartEl('breed'), kl = b.klasse ? BOTTO_KLASSEN[b.klasse] : null, grens = bottoGrens();
-  k.innerHTML = `<h1>BOTTO</h1><div class="rij" style="justify-content:space-between;margin-bottom:0.4rem"><b>${kl ? kl[0] : 'Hulpje'}, level ${b.lvl}${b.lvl >= grens ? ' (max)' : ` · ${b.xp} / ${bottoXpNodig(b.lvl)}`}</b><b>Band ${b.band.lvl}</b></div>
-    <div class="rij" style="justify-content:flex-start;margin:0.5rem 0"><button class="knop" id="bBoom" data-eerst>Onderdelen en vaardigheden${b.punten > 0 ? ' · ' + b.punten + (b.punten === 1 ? ' punt' : ' punten') : ''}</button></div>
+  k.innerHTML = `<h1>BOTTO</h1><div class="bottoindeling"><div class="pop"><canvas id="bKop" width="256" height="256"></canvas>
+      <b>${kl ? kl[0] : 'Hulpje'}, level ${b.lvl}${b.lvl >= grens ? ' (max)' : ''}</b>${b.lvl >= grens ? '' : `<div class="maat"><i style="width:${Math.min(100, Math.round(b.xp / bottoXpNodig(b.lvl) * 100))}%"></i><em>${b.xp} / ${bottoXpNodig(b.lvl)}</em></div>`}<b>Band ${b.band.lvl}</b>
+      <button class="knop" id="bBoom" data-eerst>Onderdelen${b.punten > 0 ? ' · ' + b.punten + (b.punten === 1 ? ' punt' : ' punten') : ''}</button></div><div>
     <div class="rij" id="bPraat" style="justify-content:flex-start;gap:0.4rem;flex-wrap:wrap"></div>
     ${b.lvl >= 10 && inStad ? `<h2>${kl ? 'Rol van Botto (wisselen kan altijd)' : 'Kies een rol voor Botto'}</h2><div class="zegens" id="bKlas"></div>` : ''}
     <h2>Gedrag</h2><div class="okeuzes" id="bGedrag"></div>
     <details class="vouw"><summary>Geheugen (${b.geheugen} van ${GEHEUGEN.length})</summary><div class="toetsen">${GEHEUGEN.slice(0, b.geheugen).map((t, i) => `<b>${i + 1}</b><span>${t}</span>`).join('') || '<b></b><span>Nog niets.</span>'}</div></details>
-    <details class="vouw"><summary>Logboek</summary><div class="toetsen">${b.log.map(t => `<b>·</b><span>${t}</span>`).join('') || '<b></b><span>Nog leeg.</span>'}</div></details>`;
-  toon('quests', k);
+    <details class="vouw"><summary>Logboek</summary><div class="toetsen">${b.log.map(t => `<b>·</b><span>${t}</span>`).join('') || '<b></b><span>Nog leeg.</span>'}</div></details></div></div>`;
+  toon('quests', k); tekenKop(k.querySelector('#bKop'), null, true);
   { const VRAGEN = S.run ? ['Wat moeten we hier doen?', 'Heb je een tip voor dit gevecht?', 'Hoe gaat het met je?', 'Vertel een grap'] : ['Wat zullen we nu doen?', 'Wat weet je nog van Bottopia?', 'Wat zal ik bouwen?', 'Vertel een grap'];
     for (const v of VRAGEN) { const kn = el('button', 'knop twee mini', v); kn.onclick = () => { sluit(); praat(v); }; k.querySelector('#bPraat').appendChild(kn); } }
   const gd = k.querySelector('#bGedrag');

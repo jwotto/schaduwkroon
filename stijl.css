@@ -206,6 +206,9 @@ button:focus-visible, .ding:focus-visible { outline:4px solid var(--blauw); outl
 .kaart.schermvullend { --vak:clamp(3rem, 5vw, 4.4rem); } .kaart.schermvullend .tasindeling { grid-template-columns:calc(var(--vak) * 5 + 1.6rem) minmax(0, 1fr); gap:1.4rem; flex:1; min-height:0; align-content:start; }
 .kaart.schermvullend .tasgrid { grid-template-columns:repeat(auto-fill, var(--vak)); justify-content:start; gap:0.4rem; } .kaart.schermvullend .aangrid { grid-template-columns:repeat(5, var(--vak)); gap:0.4rem; } .kaart.schermvullend .tasindeling .ding { width:var(--vak); height:var(--vak); }
 .kaart.schermvullend .pop canvas { width:calc(var(--vak) * 3.2); height:calc(var(--vak) * 4); } .kaart.schermvullend .statlijst { font-size:1rem; } .kaart.schermvullend .info { font-size:1.08rem; min-height:7rem; }
+/* Botto: links zijn portret met level en band, rechts wat je met hem kunt */
+.bottoindeling { display:grid; grid-template-columns:minmax(0, 16rem) minmax(0, 1fr); gap:1.6rem; align-items:start; } .bottoindeling .pop canvas { width:11rem; height:11rem; background:var(--zon); } .bottoindeling .pop .maat { width:100%; } .bottoindeling .pop .knop { width:100%; } .bottoindeling .pop { gap:0.5rem; }
+.bottoindeling h2:first-of-type { margin-top:0.8rem; } @media (max-width:640px) { .bottoindeling { grid-template-columns:1fr; } }
 /* een kaart bij iemand of iets in de wereld: niet schermvullend, maar ook daar hoef je nooit te scrollen */
 .scherm:has(.kaart.past) { overflow:hidden; } .kaart.past { max-height:calc(100dvh - 1.6rem); display:flex; flex-direction:column; overflow:hidden; } .kaart.past > * { flex:none; } .kaart.past > .padvoet, .kaart.past .voorraad.vast { position:static; }
 .kaart.bord { max-width:min(98vw, 76rem); } .kaart.bord .missies { grid-template-columns:repeat(4, minmax(0, 1fr)); } @media (max-width:900px) { .kaart.bord .missies { grid-template-columns:repeat(2, minmax(0, 1fr)); } }

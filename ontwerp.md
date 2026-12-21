@@ -133,7 +133,9 @@ Jan speelde een missie waarin een kristal op een muur lag en een monster in een 
 - Drie nieuwe platformkamers. Afdaling: je komt bovenin binnen en springt van tree naar tree omlaag, met stekels of lava beneden. Rit: twee platforms varen naast elkaar over de afgrond, met balken waar je overheen springt of omheen stapt. Draaiende toren: een wenteltrap van losse treden die om een zuil draait.
 - Let op bij het afstellen: de test "eerste expeditie" wisselt per ronde (2 van 5, 4 van 5, geslaagd). De testspeler gaat steeds neer in de laatste kamer op gevaar 1. Dat is toeval in het gevecht, maar de marge is klein.
 
-Nog te doen: tunnel en klimkamer opfrissen; doelen ontsnappen en sleutel dragen; een opgesloten monster dat meevecht; de procent-vaardigheden vervangen; decor per thema; Botto-scherm en kaart opnieuw indelen.
+- Het Botto-scherm is opnieuw ingedeeld: links zijn portret met level, band en de knop naar zijn onderdelen, rechts de vragen en zijn gedrag.
+
+Nog te doen: tunnel en klimkamer opfrissen; doelen ontsnappen en sleutel dragen; een opgesloten monster dat meevecht; de procent-vaardigheden vervangen; decor per thema; de tekst in bouwen, keuken en smederij inkorten.
 
 ## Wat Jan zei (21 december 2026)
 
