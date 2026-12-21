@@ -142,7 +142,7 @@ export const KAMERS = {
           const s = c.rr(2.8, 3.8), soort = c.r(), beweegt = soort < 0.28 && n > 0 && !sprintGat;
           k.pad.push({ p: k.m(u, ww), y, s, vast: !beweegt, sprint: sprintGat });
           if (beweegt) { const as = c.r() < 0.5, amp = c.rr(1.8, 3), snel = c.rr(0.8, 1.4), f = c.r() * 6; k.blok(u, ww, y, s, s, c.kl.beweeg, { h: 0.7, los: true, werk: (b, t) => b.zetLok(as ? 0 : Math.sin(t * snel + f) * amp, 0, as ? Math.sin(t * snel + f) * amp : 0) }); }
-          else k.blok(u, ww, y, sprintGat ? s + 0.8 : s, sprintGat ? s + 0.8 : s, sprintGat ? c.kl.rand : c.kl.plat, { h: 0.7, rand: sprintGat || soort > 0.7 });
+          else { const breed = sprintGat ? s + 0.8 : s * c.rk([0.8, 1, 1, 1.5, 2.1]); k.blok(u, ww, y, sprintGat ? s + 0.8 : s, breed, sprintGat ? c.kl.rand : c.kl.plat, { h: breed > s * 1.4 ? 1.1 : 0.7, rand: sprintGat || soort > 0.7 }); }
           if (c.r() < 0.22) k.raap('stof', u, ww, y + 0.1);
         }
         // een zijpad met iets moois: verder springen dan nodig
@@ -192,7 +192,8 @@ export const KAMERS = {
     return { w, h, rIn: 4, rOut: 4, uitY: 0, soort: 'platform', hoek: 0, teken: (i) => i <= 2 || i >= w - 3 ? '.' : ' ',
       bouw(k) {
         let u = U(2) + 2, ww = U(4), n = 0; const eind = U(w - 3) - 2, tempo = c.rr(0.34, 0.46) * (1 + 0.12 * ['dubbel', 'sprint', 'muur'].filter(kan).length); k.knip = [];
-        while (u + 5 < eind - 1.5) { u += c.rr(4.6, 5.6); ww = klem(ww + c.rr(-3, 3), U(2), U(h - 3)); const groep = n++ % 2, vast = n % 3 === 0, [x, z] = k.m(u, ww);
+        const baan = [U(4) - c.rr(1.9, 2.5), U(4) + c.rr(1.9, 2.5)]; if (c.r() < 0.5) baan.reverse();
+        while (u + 5 < eind - 1.5) { u += c.rr(3.3, 4.1); ww = baan[n % 2]; const groep = n++ % 2, vast = n % 3 === 0, [x, z] = k.m(u, ww);
           if (vast) { k.blok(u, ww, 0, 3.2, 3.2, c.kl.plat, { h: 0.7, rand: true }); k.knip.push({ x, z, b: null }); if (c.r() < 0.3) k.raap('stof', u, ww, 0.1); }
           else k.knip.push({ x, z, b: k.blok(u, ww, 0, 3.4, 3.4, c.kl.beweeg, { h: 0.5, los: true, werk: (b, t) => { const f = (t * tempo + groep * 0.5) % 1, aan = f < 0.62; b.aan = aan; b.mesh.visible = aan && (f < 0.5 || Math.floor(t * 14) % 2 === 0); } }) }); }
         if (eind + 2 - u > 5.2) { const tu = (u + eind + 2) / 2, [x, z] = k.m(tu, ww); k.blok(tu, ww, 0, 2.6, 2.6, c.kl.plat, { h: 0.7, rand: true }); k.knip.push({ x, z, b: null }); }   // de laatste sprong naar de overkant is nooit verder dan de rest

@@ -425,7 +425,7 @@ function tekenVijand(v, dt, loopt) {
   const kant = -Math.sin(dh) * (rug ? -1 : 1) >= 0 ? 1 : -1;
   v.popT -= dt; const pop = v.popT > 0 ? v.popT / 0.16 : 0;
   if (!v.dood) v.sp.scale.set(v.b * kant * (1 + 0.14 * pop), v.h * (1 - 0.12 * pop), 1);
-  v.sp.position.copy(v.pos);
+  v.sp.position.copy(v.pos); if (v.zakT > 0) v.sp.position.y += v.zakT * v.zakT * 9;   // een spin zakt aan zijn draad van het plafond
   v.sp.material.color.setHex(v.pijnT > 0.1 ? 0xff9090 : v.bevroren > 0 ? 0x9fd0ff : v.verdoofd > 0 ? 0xfff7a8 : v.merk > 0 ? 0xfff069 : v.gif?.t > 0 ? 0xc4f0a8 : v.brand?.t > 0 ? 0xffc890 : 0xffffff);
   const gy = def.vlieg ? grond(v.pos.x, v.pos.z, v.pos.y + 0.5, 1).y : v.pos.y; v.schaduw.position.set(v.pos.x, gy + 0.07, v.pos.z);
 }

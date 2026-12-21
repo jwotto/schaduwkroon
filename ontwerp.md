@@ -295,7 +295,8 @@ elementen die in elkaar grijpen (vuur steekt webben aan) en de mechanieken ook i
   - Schakelkamer. Botto houdt een schakelaar vast terwijl jij oversteekt, of andersom.
   - Draaiende toren. De trap draait, de uitgang ook.
   - Brekende brug. Rennen en glijden, niet stilstaan. **Gebouwd** als de vallende brug (`valbrug`).
-- [ ] **De bestaande zeven opfrissen.** Eilanden en knipper krijgen elk een eigen vorm en route zodat ze niet meer op
+- [ ] **De bestaande zeven opfrissen.** Gedaan (21 dec 2026): eilanden zijn nu groot en klein, breed en smal door
+  elkaar, de knipperkamer heeft twee banen waar je tussen zigzagt. Tunnel en klimkamer staan nog open. Oorspronkelijk. Eilanden en knipper krijgen elk een eigen vorm en route zodat ze niet meer op
   elkaar lijken. De tunnel krijgt bochten. De klimkamer krijgt meer dan één route omhoog.
 - [ ] **Per thema eigen platforms.** Boomstammen, ijsschotsen, mijnkarren, zuilen, kettingen.
 - [x] **Een cijfer voor platformkamers.** S als je niet valt en niet geraakt wordt, net als bij gevechten.
@@ -385,7 +386,8 @@ Nog te doen:
 
 - [x] Gebouwen in de stad zichtbaar anders per niveau. Nagekeken, dat deed `tekenGebouw` al.
 - [ ] De saaie procent-vaardigheden nalopen, per klasse meer vaardigheden die iets doen.
-- [ ] Overige schermen (tas, werkplaats, kleedkamer) nalopen op stijl en controller.
+- [ ] Overige schermen nalopen op stijl en controller. Tas en Botto-scherm zijn op stijl nagekeken en in orde.
+  Kleedkamer en de controller in die schermen zijn nog niet nagelopen.
 
 ### Klein onderhoud dat ik meteen mee wil nemen
 
@@ -488,3 +490,4 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   de aanvoerder en één helper minder), omdat de vechtbot er 5 van de 8 keer neerging. Nu haalt hij 5 van de 8.
   Kampioenen hebben pas vanaf gevaar 2 een eigenschap.
 - **21 dec 2026.** Doel Houd stand (`lift`), de geheime nis achter een gebarsten muur.
+- **21 dec 2026.** Eilanden en knipperkamer opgefrist. Spinnen zakken aan een draad van het plafond voor ze aanvallen.

@@ -16,11 +16,15 @@ const EIGENSCHAP = {
   tweeling: { naam: 'Dubbele', kleur: 0x7fd6b0 },    // valt uiteen in twee kleinere
 };
 const OPSTAAN = new Set(['skelet', 'mummie', 'doodsridder']);   // staan één keer weer op
+const SPIN = new Set(['spin', 'gifspin']);                      // zakken aan een draad van het plafond
 const BANG = new Set(['rat', 'goblinboog', 'imp']);             // slaan op de vlucht als ze bijna dood zijn
 
 export function trekje(v, dt) {
   const sp = G.speler, def = v.def;
   if (v.kampioen && v.kerkerVan === 'expeditie' && v.eig === undefined) { v.eig = def.baas || gevaarNu() < 2 ? null : kies(Object.keys(EIGENSCHAP)); if (v.eig && v.naam) v.naam = EIGENSCHAP[v.eig].naam + ' ' + v.naam.charAt(0).toLowerCase() + v.naam.slice(1); }
+  // spinnen in een kerker komen van boven: ze zakken aan een draad en kunnen dan nog niets
+  if (v.zakT === undefined) { v.zakT = SPIN.has(v.soort) && v.kerkerVan === 'expeditie' && !v.def.baas && !v.eind && G.tijd - (S.run?.t0 || 0) >= 0 ? 0.9 + Math.random() * 0.4 : 0; if (v.zakT) { v.t = -v.zakT; v.zakX = v.pos.x; v.zakZ = v.pos.z; sfx('draad', { vol: 0.3 }); } }
+  if (v.zakT > 0) { v.zakT = Math.max(0, v.zakT - dt); if (v.zakT > 0 && Math.random() < 0.3) stoot(v3(v.pos.x, v.pos.y + v.zakT * v.zakT * 9 + 2.5, v.pos.z), 1, K.CREAM, 0.5, 0.5, 0.4); if (v.zakT > 0) { v.pos.x = v.zakX; v.pos.z = v.zakZ; return; } }
   if (v.staat === 'rust' && v.vluchtte && v.kerkerVan) { v.staat = 'jaag'; v.t = 0; }   // uitgevlucht: hij komt terug
   if (v.staat !== 'jaag' && v.staat !== 'aanval') return;
   if (BANG.has(v.soort) && !v.vluchtte && !v.kampioen && v.hp < v.maxHp * 0.35 && v.staat === 'jaag') { v.vluchtte = true; v.staat = 'vlucht'; v.t = 2.2; getal(v3(v.pos.x, v.pos.y + (v.zichtH || 1.5) + 0.4, v.pos.z), 'vlucht!', 'mis'); sfx('piep', { vol: 0.5 }); return; }
