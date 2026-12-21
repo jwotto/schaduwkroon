@@ -194,11 +194,11 @@ Jan draait rondjes om de monsters en wordt dan nooit geraakt.
 
 ### Stap 1c. Echt slimme monsters en een eindbaas die als eindbaas voelt (wens van Jan, 21 dec 2026)
 
-- [ ] **Ontwijken.** Vlugge monsters springen opzij of achteruit als je uithaalt of als er een pijl aankomt. Hoe
+- [x] **Ontwijken.** Vlugge monsters springen opzij of achteruit als je uithaalt of als er een pijl aankomt. Hoe
   gevaarlijker de missie, hoe vaker. Zware monsters ontwijken niet.
-- [ ] **Springen.** Wolven, spinnen, goblins en andere lichte monsters springen over een gat of op een platform als
+- [x] **Springen.** Wolven, spinnen, goblins en andere lichte monsters springen over een gat of op een platform als
   lopen niet kan, en bespringen je van een afstand.
-- [ ] **De eindbaas.** Een opkomst, aanvallen die op elkaar volgen (combo's), een rondomslag als je achter hem blijft
+- [x] **De eindbaas.** Een opkomst, aanvallen die op elkaar volgen (combo's), een rondomslag als je achter hem blijft
   staan, een sprong naar je toe als je wegrent, een gebrul met schokgolf bij elke nieuwe fase en een wanhoopsaanval
   in de laatste fase waarbij de zuilen je dekking zijn.
 
@@ -390,3 +390,9 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
 - **21 dec 2026, stap 1b af.** Routekaart voor monsters en dekking achter muren en zuilen. Gemeten met een speler die
   achter een zuil staat. Eerst kwam een goblin nooit dichterbij dan 5 meter, nu staat hij er in 2 tellen. Een
   schutter die je niet ziet loopt naar een plek met vrij zicht.
+- **21 dec 2026, stap 1c.** Vlugge monsters springen weg na een klap, als je klaarstaat om te slaan of als er een pijl
+  aankomt (gemeten: 2 van de 20 klappen op gevaar 1, 6 van de 20 op gevaar 4, daarna iets verhoogd). Wolven, spinnen,
+  goblins, bandieten, imps, ratten en slijmen springen over een gat naar je toe en bespringen je vanaf gevaar 2 ook
+  zomaar. Een baas brult bij zijn opkomst en bij elke fase (even niet te raken, schokgolf), rijgt klappen aan elkaar,
+  slaat rondom als je drie keer snel op hem inhakt, springt naar je toe als je wegrent en gooit in de laatste fase
+  een regen van inslagen waar je achter een zuil voor kunt schuilen. De eigen arena per baas komt in stap 7.

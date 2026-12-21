@@ -7,7 +7,7 @@ import { hoogte, grond, botst, botstMuur, steilheid, masker, zichtlijn } from '.
 import { G, S, T, krijgXp, inTas, tasVol, boekRang, BOEK_TRAP, instel, isBeter, trekAan, maakPlaats } from './staat.js';
 import { VIJAND, KAMPEN, ROMMEL, vijandLeven, vijandSchade, xpVijand, rolBuit, maakItem, maakUniek, ZELDZAAM, SPUL } from './data.js';
 import { MONSTERS } from './monsters.js';
-import { gevaar, golf, inGevaar, projectiel, schadeSpeler, schadeVijand, stoot, getal, v3, alleVijandenBij, ring, flits } from './spel.js';
+import { projectielen, gevaar, golf, inGevaar, projectiel, schadeSpeler, schadeVijand, stoot, getal, v3, alleVijandenBij, ring, flits } from './spel.js';
 import { sfx } from './geluid.js';
 
 // ------------------------------------------------------------------ plaatjes: per soort en stand één keer getekend
@@ -139,6 +139,26 @@ function zetOp(v, nx, nz) {
   }
   return ok;
 }
+// lichte monsters die over een gat of op een platform springen en je van een afstand bespringen
+const SPRINGERS = { wolf: 1, schemerwolf: 1, spin: 1, gifspin: 1, goblin: 1, bandiet: 1, imp: 1, rat: 1, slijm: 1, slijmpje: 1 };
+const BESPRING = { t: 'sprong', naam: 'bespring', cd: 8, bereik: [0, 12], wind: 0.6, r: 2.2, f: 1 };
+// extra zetten van een baas: een slag rondom als je op hem blijft inhakken, een sprong naar je toe als je wegrent, een regen van inslagen in de laatste fase
+const ROND = { t: 'mep', naam: 'rondomslag', rond: true, cd: 5, bereik: [0, 99], wind: 0.7, r: 6, f: 1.25 };
+const BAASSPRONG = { t: 'sprong', naam: 'baassprong', cd: 7, bereik: [0, 99], wind: 0.8, r: 4.6, f: 1.4 };
+const WANHOOP = { t: 'cirkel', naam: 'wanhoop', cd: 15, bereik: [0, 99], wind: 1.3, r: 3.4, n: 12, f: 1.3 };
+// vlugge monsters springen weg: na een klap (zodat je volgende mist), als je vlak voor ze klaarstaat om te slaan, of als er een pijl of toverbal aankomt
+const isVlug = v => !G.domAI && !v.def.baas && !v.def.pop && v.def.snel >= 4 && v.def.r <= 1.05 && !v.kampioen;
+function ontwijk(v, dd) {
+  if (!isVlug(v) || G.tijd < (v.ontwijkNa || 0) || v.traag > 0) return false;
+  const sp = G.speler, sl = slimheidVan(v), dt = G.dt || 1 / 60; let vx = 0, vz = 0, kans = 0;
+  if (v.hp < (v.hpZag ?? v.hp) - 0.5 && dd < 5) { kans = sl * 0.8; vx = v.pos.x - sp.pos.x; vz = v.pos.z - sp.pos.z; }
+  else if (dd < 3.4 && sp.vuurCd <= 0.12 && Math.abs(hoekVerschil(sp.richting, Math.atan2(v.pos.x - sp.pos.x, v.pos.z - sp.pos.z))) < 0.8) { kans = sl * 1.1 * dt; vx = v.pos.x - sp.pos.x; vz = v.pos.z - sp.pos.z; }
+  else for (const p of projectielen) { if (p.van !== 'speler' || p.ontw?.has(v)) continue; const dx = v.pos.x - p.pos.x, dz = v.pos.z - p.pos.z, d = Math.hypot(dx, dz), sn = Math.hypot(p.v.x, p.v.z); if (d > 9 || d < 0.5 || sn < 1 || (dx * p.v.x + dz * p.v.z) / (d * sn) < 0.97) continue; (p.ontw ||= new Set()).add(v); kans = sl * 0.55; vx = p.v.x; vz = p.v.z; break; }
+  if (!kans || Math.random() > kans) return false;
+  const l = Math.hypot(vx, vz) || 1, kant = Math.random() < 0.5 ? 1 : -1, terug = dd < 5 ? 0.6 : 0; vx /= l; vz /= l;
+  v.ontwX = vx * terug + vz * kant * 0.8; v.ontwZ = vz * terug - vx * kant * 0.8; v.ontwijkT = 0.22; v.ontwijkNa = G.tijd + 2 + (1 - sl) * 3;
+  sfx('ontwijk', { vol: 0.45 }); stoot(v3(v.pos.x, v.pos.y + 0.3, v.pos.z), 6, K.CREAM, 3, 2); return true;
+}
 const BLIND = { roep: 1, genees: 1, teleport: 1, graaf: 1, bom: 1 };   // aanvallen die geen vrij zicht nodig hebben
 const doelVan = v => ((v.doelBotto || v.lokT > G.tijd) && G.botto && !G.botto.neer) ? G.botto : G.speler;
 const naarDoel = v => { const d = doelVan(v); return Math.atan2(d.pos.x - v.pos.x, d.pos.z - v.pos.z); };
@@ -183,7 +203,7 @@ function begin(v, a) {
   const plas = (g, soort) => { if (!a.plas) return {}; return { blijf: a.plas, plas: soort, tik: gg => { if (inGevaar(gg, G.speler.pos.x, G.speler.pos.z) && Math.abs(G.speler.pos.y - gg.rand.position.y) < 2.5) schadeSpeler(schadeVan(v, a) * 0.22, { lvl: v.lvl, ver: true }); } }; };
   const plasSoort = { gifplas: 'gif', vuurbal: 'vuur', hellevuur: 'vuur', schaduwkolk: 'schaduw' }[a.naam] || (v.soort === 'slijm' ? 'gif' : 'vuur');
   switch (a.t) {
-    case 'mep': { const af = a.r * 0.55; G_({ vorm: 'cirkel', x: v.pos.x + Math.sin(h) * af, z: v.pos.z + Math.cos(h) * af, y: eigenY, r: a.r, wind: a.wind, raak: g => { if (!leeft(v)) return; raakIn(g, v, a); sfx('zwaard', { vol: 0.4, toon: -6 }); ring(v3(g.x, g.rand.position.y, g.z), a.r, K.KORAAL, 0.3, 0.05); if (a.r > 3) { stuur('schud', 0.15); stuur('beuk', g.x, g.z, a.r, 2); } } }); break; }
+    case 'mep': { const af = a.rond ? 0 : a.r * 0.55; G_({ vorm: 'cirkel', x: v.pos.x + Math.sin(h) * af, z: v.pos.z + Math.cos(h) * af, y: eigenY, r: a.r, wind: a.wind, raak: g => { if (!leeft(v)) return; raakIn(g, v, a); sfx('zwaard', { vol: 0.4, toon: -6 }); ring(v3(g.x, g.rand.position.y, g.z), a.r, K.KORAAL, 0.3, 0.05); if (a.r > 3) { stuur('schud', 0.15); stuur('beuk', g.x, g.z, a.r, 2); } } }); break; }
     case 'sprong': {
       const A = v.aanval; A.van = v.pos.clone(); const m = mik(a.wind + 0.3); A.naar = v3(m.x, grond(m.x, m.z, sp.y + 1, 2).y + (v.def.vlieg || 0), m.z); A.klaar = a.wind + 0.3 + 0.45;
       G_({ vorm: 'cirkel', x: m.x, z: m.z, y: sp.y, r: a.r, wind: a.wind + 0.3, ...plas(null, plasSoort), raak: g => { if (v.dood || v.weg) return; raakIn(g, v, a); stoot(v.pos, 8, K.CREAM, 5, 2); sfx('land'); } }); break;
@@ -243,7 +263,7 @@ function werkAanval(v, dt) {
   if (!G.domAI && a.t === 'mep' && v.gevaren?.[0] && !v.gevaren[0].weg && A.t < a.wind) {
     // de klap draait met je mee (naar waar je heen loopt) tot het laatste stuk van de uithaal; daarna ligt de richting vast en stapt het monster naar voren (de uitval).
     // Rondjes rennen of achteruit lopen helpt dus niet; op het laatste moment wegrollen, opzij springen of verdedigen wel
-    const g = v.gevaren[0], af = a.r * 0.55, sl = A.sl ??= v.def.baas ? 0.8 : klem(slimheidVan(v) * rnd(0.3, 1.4), 0, 1), volg = 0.15 + 0.7 * sl, d_ = doelVan(v), rest = a.wind - A.t;
+    const g = v.gevaren[0], af = a.rond ? 0 : a.r * 0.55, sl = A.sl ??= v.def.baas ? 0.8 : klem(slimheidVan(v) * rnd(0.3, 1.4), 0, 1), volg = 0.15 + 0.7 * sl, d_ = doelVan(v), rest = a.wind - A.t;
     if (A.t < a.wind * volg) { const [lx, lz] = d_ === G.speler ? voorspel(rest, sl, sl) : [0, 0], tx = d_.pos.x + lx, tz = d_.pos.z + lz; v.richting = naarHoek(v.richting, Math.atan2(tx - v.pos.x, tz - v.pos.z), dt * (0.4 + 5.5 * sl ** 1.5)); }
     else if (v.def.snel && !v.def.baas && Math.hypot(d_.pos.x - v.pos.x, d_.pos.z - v.pos.z) > a.r * 0.6) { const s_ = Math.max(0, 1.9 * sl - 0.5) / (a.wind * (1 - volg)) * dt; zetOp(v, v.pos.x + Math.sin(v.richting) * s_, v.pos.z + Math.cos(v.richting) * s_); }
     g.x = v.pos.x + Math.sin(v.richting) * af; g.z = v.pos.z + Math.cos(v.richting) * af; for (const m of [g.rand, g.vul]) if (m) { m.position.x = g.x; m.position.z = g.z; } }
@@ -260,7 +280,9 @@ function werkAanval(v, dt) {
   }
   if (a.t === 'kegel' && A.kegel && a.draai && A.t > a.wind) { A.kegel.richting = naarHoek(A.kegel.richting, naarDoel(v), a.draai * dt); v.richting = A.kegel.richting; }
   if (a.t === 'kegel' && A.t > a.wind && A.t < a.wind + a.duur) { const kl = { gif: 0x6fd13f, schaduw: 0x9a6bff }[A.kegel.plas] || 0xff9a3c, d = rnd(2, a.lang), h = A.kegel.richting + rnd(-a.hoek, a.hoek); stoot(v3(v.pos.x + Math.sin(h) * d, v.pos.y + 1.2 - (v.def.vlieg || 0), v.pos.z + Math.cos(h) * d), 2, [kl, K.ZON], 2, 3); }
-  if (A.t >= A.klaar) { v.staat = 'jaag'; v.aanval = null; v.t = 0; }
+  if (A.t >= A.klaar) { v.staat = 'jaag'; v.aanval = null; v.t = 0;
+    // een baas rijgt klappen aan elkaar: na een mep volgt soms meteen de volgende, vaker naarmate hij bozer is
+    if (v.def.baas && !G.domAI && a.t === 'mep' && !a.rond && Math.random() < 0.3 + 0.2 * v.fase && (v.combo = (v.combo || 0) + 1) <= 1 + v.fase) { v.t = 0.36; v.cd['mep' + (a.naam || '')] = 0; } else v.combo = 0; }
 }
 const bommen = [];
 function werkBommen() {
@@ -280,7 +302,9 @@ const weiVan = v => { const k = v.def.dier && v.plek && KAMPEN[v.plek.kamp]; ret
 function dierSchrik(v, t) { v.staat = 'vlucht'; v.t = t; if (G.tijd > (v.stemNa || 0)) { v.stemNa = G.tijd + 6; monsterStem(v, 0.3); } }
 export function monsterStem(v, vol = 0.5, extra = 0) { const naam = MSTEM[v.soort]; if (!naam || v.def.pop || G.tijd < stemT) return; stemT = G.tijd + 0.12;
   const toon_ = TOONVAN[v.soort] ??= ([...v.soort].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 9) - 4; sfx(naam, { vol, toon: toon_ - (v.schaal > 1.2 ? 4 : 0) + extra }); }
-function waak(v) { if (v.staat === 'rust' || v.staat === 'terug') { monsterStem(v, 0.55); v.staat = 'jaag'; v.t = 0; if (v.kampioen && !v.gezien) { v.gezien = true; stuur('kampioen', v); } if (v.def.baas) { sfx('baasBrul'); stuur('baasBegin', v); } } }
+function waak(v) { if (v.staat === 'rust' || v.staat === 'terug') { monsterStem(v, 0.55); v.staat = 'jaag'; v.t = 0; if (v.kampioen && !v.gezien) { v.gezien = true; stuur('kampioen', v); } if (v.def.baas) { sfx('baasBrul'); stuur('baasBegin', v); brul(v, 1.2); } } }
+// een baas brult: even onkwetsbaar, de grond trilt, daarna gaat hij los
+function brul(v, duur) { v.t = -duur; v.schildT = G.tijd + duur; stuur('schud', 0.3); ring(v3(v.pos.x, v.pos.y + 0.3, v.pos.z), 9, K.KORAAL, 0.6, 0.08); stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), 26, [K.KORAAL, K.ZON], 9, 9); }
 op('vijandGeraakt', v => { if (v.def.dier) { dierSchrik(v, weiVan(v) ? 2.5 : 4); return; } if (v.def.pop) return; waak(v); v.doelBotto = v.lokT > G.tijd || v.geraaktDoor === 'botto' && !v.spelerRaakte;   // wie door de wachter is gelokt blijft op Botto gericht if (v.geraaktDoor === 'speler') v.spelerRaakte = true;
   for (const w of G.vijanden) if (w !== v && !w.dood && w.staat === 'rust' && !w.def.dier && !w.def.pop && w.pos.distanceTo(v.pos) < (v.lvl < 4 ? 6 : 9)) waak(w); });
 function werkVijand(v, dt) {
@@ -327,16 +351,27 @@ function werkVijand(v, dt) {
     const doel = doelVan(v), dd = doel === sp ? d : Math.hypot(doel.pos.x - v.pos.x, doel.pos.z - v.pos.z), thuisD = Math.hypot(v.thuis[0] - v.pos.x, v.thuis[1] - v.pos.z);
     if (sp.dood || thuisD > (def.baas ? 80 : v.kerkerVan ? 200 : 130) || d > 80) { v.staat = 'terug'; v.terugT = 0; v.doelBotto = false; tekenVijand(v, dt, false); return; }
     v.t += dt;
+    if (v.ontwijkT > 0 || ontwijk(v, dd)) { v.ontwijkT -= dt; if (!zetOp(v, v.pos.x + v.ontwX * 11 * dt, v.pos.z + v.ontwZ * 11 * dt)) v.ontwijkT = 0; v.richting = naarHoek(v.richting, naarDoel(v), dt * 12); loopt = true; v.hpZag = v.hp; } else {
     // bazen worden bozer naarmate ze minder leven hebben
-    if (def.baas) { const f = v.hp < v.maxHp * 0.3 ? 2 : v.hp < v.maxHp * 0.62 ? 1 : 0; if (f > v.fase) { v.fase = f; stuur('baasFase', v, f); sfx('baasBrul', { toon: f * 3 }); stoot(v.pos, 30, [K.KORAAL, K.ZON], 9, 9); for (const k in v.cd) v.cd[k] = Math.min(v.cd[k], 1.5); } }
+    if (def.baas) { const f = v.hp < v.maxHp * 0.3 ? 2 : v.hp < v.maxHp * 0.62 ? 1 : 0; if (f > v.fase) { v.fase = f; stuur('baasFase', v, f); sfx('baasBrul', { toon: f * 3 }); for (const k in v.cd) v.cd[k] = Math.min(v.cd[k], 1.5); brul(v, 1.4); golf(v.pos.x, v.pos.z, v.pos.y - (def.vlieg || 0), { max: 18, raak() {} }); if (f === 2) { v.cd.cirkelwanhoop = 2.5; stuur('melding', 'Zoek dekking'); } } }
     let gekozen = null;
     if (v.t > 0.35) for (const a of def.aanval) { if (v.cd[a.t + (a.naam || '')] > 0 || dd < a.bereik[0] || dd > a.bereik[1] + (a.t === 'mep' && def.snel && !def.baas && !G.domAI ? 0.2 + slimheidVan(v) : 0)) continue; if (a.t === 'roep' && v.hp > v.maxHp * 0.85) continue; if (a.t === 'genees' && !G.vijanden.some(w => !w.dood && w.hp < w.maxHp * 0.7 && w.pos.distanceTo(v.pos) < 18)) continue; if (!gekozen || a.t !== 'mep' && Math.random() < 0.6) gekozen = a; }
     // in een kerker: zonder vrij zicht geen aanval (die zou toch tegen de muur of de zuil slaan), en zonder vrije looplijn loopt het monster via de routekaart om het obstakel heen
     const binnen = G.kerker && !G.domAI, ziet = !binnen || zichtlijn(v.pos.x, v.pos.y + 1.2, v.pos.z, doel.pos.x, doel.pos.y + 1.2, doel.pos.z);
+    const omheen = binnen && doel === sp && dd > 1.5 + def.r && !loopVrij(v.pos.x, v.pos.z), rt = omheen ? routeStap(v.pos.x, v.pos.z) : null, sl0 = slimheidVan(v);
+    if (def.baas && !G.domAI && doel === sp && v.t > 0.35) {
+      if (v.hp < (v.hpZag ?? v.hp) - 0.5 && dd < def.r + 4.5) { v.klapN = (G.tijd < (v.klapT || 0) ? v.klapN : 0) + 1; v.klapT = G.tijd + 2.5; }
+      v.verT = dd > 13 ? (v.verT || 0) + dt : 0;
+      if (v.klapN >= 3 && !(v.cd.meprondomslag > 0)) { gekozen = { ...ROND, r: def.r + 4.4 }; v.klapN = 0; }
+      else if (v.verT > 1.6 && !(v.cd.sprongbaassprong > 0)) gekozen = BAASSPRONG;
+      else if (v.fase >= 2 && !(v.cd.cirkelwanhoop > 0)) gekozen = WANHOOP;
+    }
+    // springers: kan lopen niet (een gat, een platform), dan springen ze naar je toe; op een slimmere missie bespringen ze je ook zomaar van een afstand
+    if (!gekozen && SPRINGERS[v.soort] && !G.domAI && doel === sp && v.t > 0.35 && !(v.cd.sprongbespring > 0) && dd < 12 && (omheen && !rt || sl0 >= 0.5 && dd > 4.5 && dd < 9 && Math.random() < dt * 0.7)) gekozen = BESPRING;
+    v.hpZag = v.hp;
     if (gekozen && !ziet && !BLIND[gekozen.t]) gekozen = null;
-    const rt = binnen && doel === sp && dd > 1.5 + def.r && !loopVrij(v.pos.x, v.pos.z) ? routeStap(v.pos.x, v.pos.z) : null;
     if (gekozen && Math.abs(doel.pos.y - v.pos.y) < 6 + (def.vlieg || 0)) begin(v, gekozen);
-    else if (def.snel) {
+    else if (def.snel && v.t >= 0) {
       const h = Math.atan2(doel.pos.x - v.pos.x, doel.pos.z - v.pos.z);
       if (def.afstand) {
         if (rt && (!ziet || dd > def.afstand)) loopt = stap(v, rt[0], rt[1], snel, dt) || omweg(v, rt[0], rt[1], snel, dt);
@@ -352,6 +387,7 @@ function werkVijand(v, dt) {
         loopt = v.omT > G.tijd ? omweg(v, doel.pos.x, doel.pos.z, snel, dt) : stap(v, tx, tz, snel, dt); if (!loopt) loopt = stap(v, doel.pos.x, doel.pos.z, snel, dt) || omweg(v, doel.pos.x, doel.pos.z, snel, dt); }
       else v.richting = naarHoek(v.richting, h, dt * 8);
     } else v.richting = naarHoek(v.richting, naarDoel(v), dt * 5);
+    }
   }
   // uit elkaar blijven
   if (loopt) for (const w of G.vijanden) { if (w === v || w.dood) continue; const dx = v.pos.x - w.pos.x, dz = v.pos.z - w.pos.z, m = (def.r + w.def.r) * 0.8, q = dx * dx + dz * dz; if (q < m * m && q > 0.001) { const l = Math.sqrt(q); zetOp(v, v.pos.x + dx / l * dt * 2.5, v.pos.z + dz / l * dt * 2.5); } }

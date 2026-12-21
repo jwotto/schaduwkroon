@@ -119,7 +119,7 @@ Geen bouwstap: `index.html` laadt de modules uit `js/` rechtstreeks (three.js 0.
 | `js/staat.js` | de spelstand (versie 2) en bewaren in `localStorage` |
 | `js/invoer.js` | toetsenbord en muis, controller, aanraakscherm; de acties en welke knop erbij hoort (zelf in te stellen) |
 | `js/spel.js` | de speler (alle bewegingen), de camera, richten, projectielen, gevaar op de grond, schade |
-| `js/vijanden.js` | hoe vijanden denken en aanvallen, bazen met fases, buit |
+| `js/vijanden.js` | hoe vijanden denken en aanvallen (meedraaien, ontwijken, springen, dekking), bazen met fases, combo's en eigen zetten, buit |
 | `js/botto.js` | Botto in het spel: meelopen, vechten per klasse, praten |
 | `js/dorpelingen.js` | de dorpelingen: wie ze zijn, hoe ze eruitzien en wat ze zeggen |
 | `js/ui.js` | balken, kaartje, tas, vaardighedenboom, instellingen en knoppen kiezen |

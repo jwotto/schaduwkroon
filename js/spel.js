@@ -245,6 +245,7 @@ function mik(spreidH = 0, spreidV = 0) {
 // ------------------------------------------------------------------ schade
 export function schadeVijand(v, basis, o = {}) {
   if (v.dood || v.weg || v.onder) return 0;
+  if (v.schildT > G.tijd) { if (G.tijd > (v.immuunT || 0)) { v.immuunT = G.tijd + 0.5; getal(v.pos, 'immuun', 'mis'); } return 0; }   // een brullende baas is even niet te raken
   const sp = G.speler, st = sp.stats; let d = basis, krit = false;
   if (!o.vast) {
     d *= st.schade * (1 + heeftBuff('schade')) * (1 + heeftBuff('woede')) * rnd(0.93, 1.07);
