@@ -258,6 +258,41 @@ export const KAMERS = {
       } };
   },
   // een toren waar de lava achter je aan omhoog komt
+  // de afdaling: je komt bovenin binnen en springt van tree naar tree omlaag. Beneden liggen stekels of lava
+  afdaling(c) {
+    const n = 4, stap = 2.6, D = n * stap, w = 6 + n * 2, h = 9, lava = !!c.kl.lava;
+    return { w, h, rIn: 4, rOut: 4, uitY: 0, inY: -D, soort: 'platform', muurHoog: 8, hoek: 0, teken: (i) => lava && i >= 3 && i <= w - 4 ? '^' : '.',
+      bouw(k) {
+        k.blok(1.5 * TG, U(4), D, 3 * TG, 3 * TG, c.kl.plat, { h: D, punt: false, rand: true });   // het bordes waar je binnenkomt
+        for (let a = 0; a < n; a++) { const i = 3.6 + a * 2, kant = a % 2 ? 6 : 2, hh = D - (a + 0.6) * stap; k.routeP(i, hh, kant); k.plat(i, kant, hh, 1.6, 1.6, { rand: true, dun: true }); if (c.r() < 0.4) k.raap('stof', U(i), U(kant), hh + 0.1); }
+        if (!lava) for (let i = 3; i <= w - 4; i++) for (const j of [2, 4, 6]) if (c.r() < 0.55) k.stekel(i, j, c.r() * 3);
+        k.bonus(U(w / 2), U(4), D * 0.5);
+        if (c.gevaar >= 2) k.vijand(c.rk(c.W.schut), w - 2, c.rk([2, 6]), { meteen: true });
+      } };
+  },
+  // de rit: twee platforms varen naast elkaar over de afgrond. Onderweg staan er balken in de weg: spring eroverheen of stap over naar het andere platform
+  rit(c) {
+    const w = 14, h = 9, lava = !!c.kl.lava && c.r() < 0.4, y = lava ? 0.9 : 0, snel = 0.42 + 0.03 * Math.min(4, c.gevaar), f = c.r() * 6;
+    return { w, h, rIn: 4, rOut: 4, uitY: 0, soort: 'platform', hoek: 0, teken: (i) => i <= 2 || i >= w - 3 ? '.' : lava ? '^' : ' ',
+      bouw(k) {
+        const mid = U(w / 2 - 0.5), amp = (U(w - 4) - U(3)) / 2 + 1.2, banen = [U(3), U(5)];
+        for (const ww of banen) k.blok(mid, ww, y, 3.6, 3.6, c.kl.beweeg, { h: 0.5, los: true, werk: (b, t) => b.zetLok(-Math.cos(t * snel + f) * amp, 0, 0) });
+        [0.3, 0.5, 0.7].forEach((deel, a) => { const u = U(3) + (U(w - 4) - U(3)) * deel, baan = (a + (f > 3 ? 1 : 0)) % 2; k.blok(u, banen[baan], y + 1.05, 0.9, 4, c.kl.muur, { h: 0.75, punt: false }); k.raap('stof', u, banen[1 - baan], y + 1.6); });
+        k.bonus(mid, U(4), y + 3.2);
+        if (c.gevaar >= 2) k.vijand(c.rk(c.W.schut), w - 2, c.rk([2, 6]), { meteen: true });
+      } };
+  },
+  // de draaiende toren: een wenteltrap van losse treden die om een zuil draait. Stap erop als de onderste langskomt en eraf bij de uitgang
+  draaitoren(c) {
+    const n = 8, stapH = 1.3, w = 9, h = 9, R = 9.5, snel = 0.32 + 0.03 * Math.min(4, c.gevaar);
+    return { w, h, rIn: 4, rOut: 4, uitY: n * stapH, soort: 'platform', muurHoog: n * stapH + 8, hoek: 0,
+      bouw(k) {
+        k.blok(U(4), U(4), n * stapH + 3, 3, 3, c.kl.muur, { h: n * stapH + 3, punt: false });   // de zuil in het midden
+        for (let a = 0; a < n; a++) k.blok(U(4), U(4), (a + 1) * stapH, 3.4, 3.4, a % 2 ? c.kl.beweeg : c.kl.plat, { h: 0.5, los: true, werk: (b, t) => { const hoek = t * snel - a * (Math.PI * 2 / n) + Math.PI; b.zetLok(Math.cos(hoek) * R, 0, Math.sin(hoek) * R); } });
+        k.plat(7.4, 4, n * stapH, 1.3, 1.6, { rand: true });
+        k.raap('stof', U(4), U(1.6), 2.4); k.bonus(U(4), U(6.4), n * stapH * 0.6);
+      } };
+  },
   toren(c) {
     const n = 5, stapH = 2.7, w = 9, h = 9;
     return { w, h, rIn: 4, rOut: 4, uitY: n * stapH, soort: 'platform', muurHoog: n * stapH + 8, hoek: 0,

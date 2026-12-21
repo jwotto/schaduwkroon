@@ -98,3 +98,4 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - In een lang menu blader je met LT en RT. De vaardighedenboom schuif je met de rechterstick of door te slepen.
 - Soms kom je in een kerker een kamer met twee deuren tegen. Achter elke deur zit iets anders (schat, bron of een zegen) en je mag er maar één kiezen.
 - Missie Bewaak Botto: in de laatste kamer kraakt Botto een kluis. Houd de monsters bij hem weg. Ligt hij neer, dan staat de klok stil tot hij opstaat.
+- Nieuwe platformkamers: de afdaling (van tree naar tree omlaag), de rit (twee varende platforms met balken in de weg) en de draaiende toren (stap op de onderste tree als hij langskomt).

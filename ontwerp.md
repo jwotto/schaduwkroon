@@ -130,7 +130,10 @@ Jan speelde een missie waarin een kristal op een muur lag en een monster in een 
 - Splitsing: één op de drie missies heeft in plaats van de schatkamer een kamer met twee deuren (schat, bron of heiligdom). Je kiest er één, de andere gaat op slot.
 - Nieuwe missie Bewaak Botto: Botto kraakt een kluis in de laatste kamer, jij houdt de monsters weg. Ligt hij neer, dan staat de klok stil.
 
-Nog te doen: platformkamers afdaling, rit en draaiende toren; tunnel en klimkamer opfrissen; doelen ontsnappen en sleutel dragen; een opgesloten monster dat meevecht; de procent-vaardigheden vervangen; decor per thema; Botto-scherm en kaart opnieuw indelen.
+- Drie nieuwe platformkamers. Afdaling: je komt bovenin binnen en springt van tree naar tree omlaag, met stekels of lava beneden. Rit: twee platforms varen naast elkaar over de afgrond, met balken waar je overheen springt of omheen stapt. Draaiende toren: een wenteltrap van losse treden die om een zuil draait.
+- Let op bij het afstellen: de test "eerste expeditie" wisselt per ronde (2 van 5, 4 van 5, geslaagd). De testspeler gaat steeds neer in de laatste kamer op gevaar 1. Dat is toeval in het gevecht, maar de marge is klein.
+
+Nog te doen: tunnel en klimkamer opfrissen; doelen ontsnappen en sleutel dragen; een opgesloten monster dat meevecht; de procent-vaardigheden vervangen; decor per thema; Botto-scherm en kaart opnieuw indelen.
 
 ## Wat Jan zei (21 december 2026)
 

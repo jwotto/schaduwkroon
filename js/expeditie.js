@@ -132,7 +132,7 @@ function maakContext(m) {
 }
 // welke kamers, in welke volgorde: vechten en platformstukken wisselen elkaar af maar niet meer strikt om en om, met halverwege een rustplek en ergens een schatkamer
 function kiesRij(c, m) {
-  const platform_ = ['eilanden', 'klim', 'tunnel', 'knipper', 'eilanden', 'tunnel', 'valbrug', 'rolsteen', 'schakel']; if (kan('muur')) platform_.push('schacht', 'schacht'); if (m.gevaar >= 2) platform_.push('knipper'); if (m.gevaar >= 2 && kan('dubbel')) platform_.push('toren', 'toren');   // de toren vraagt om de dubbele sprong
+  const platform_ = ['eilanden', 'klim', 'tunnel', 'knipper', 'eilanden', 'tunnel', 'valbrug', 'rolsteen', 'schakel', 'afdaling', 'rit', 'draaitoren']; if (kan('muur')) platform_.push('schacht', 'schacht'); if (m.gevaar >= 2) platform_.push('knipper'); if (m.gevaar >= 2 && kan('dubbel')) platform_.push('toren', 'toren');   // de toren vraagt om de dubbele sprong
   const rij = ['start'], n = m.kamers, rustOp = m.doel === 'baas' ? n - 1 : Math.round(n * 0.55), schatOp = c.ri(2, n - 2); let vorige = '', reeks = 0;   // voor een baas is er altijd een kampvuur vlak voor de laatste kamer
   for (let i = 1; i < n; i++) {
     if (i === rustOp) { rij.push('rust'); continue; }
