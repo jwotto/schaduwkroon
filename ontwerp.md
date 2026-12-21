@@ -126,7 +126,11 @@ Jan speelde een missie waarin een kristal op een muur lag en een monster in een 
 
 - Vleermuizen slapen aan het plafond en laten los als je dichtbij komt of er een raakt.
 
-Nog te doen uit deze ronde: bomen en hekken zijn nog blokken; de schermen na een expeditie (uitslag, zegen kiezen) zijn nog niet nagelopen met echte gegevens.
+- Bomen, struiken, bloemen en rotsen zijn plat getekend. Hekken, de welkomstboog en de vlaggetjes blijven blokken (het zijn lijnen).
+- Splitsing: één op de drie missies heeft in plaats van de schatkamer een kamer met twee deuren (schat, bron of heiligdom). Je kiest er één, de andere gaat op slot.
+- Nieuwe missie Bewaak Botto: Botto kraakt een kluis in de laatste kamer, jij houdt de monsters weg. Ligt hij neer, dan staat de klok stil.
+
+Nog te doen: platformkamers afdaling, rit en draaiende toren; tunnel en klimkamer opfrissen; doelen ontsnappen en sleutel dragen; een opgesloten monster dat meevecht; de procent-vaardigheden vervangen; decor per thema; Botto-scherm en kaart opnieuw indelen.
 
 ## Wat Jan zei (21 december 2026)
 

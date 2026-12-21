@@ -1,7 +1,7 @@
 // Het dorp op het eiland: een plein met de put en het kampvuur, huizen in een kring eromheen, kramen, en een weitje voor de dieren.
 import { THREE, vorm, doos, cil, kegel, bol } from './render.js';
 import { K, TAU, zaad, stuur } from './basis.js';
-import { hoogte, zet, rondToe, leegtes, SPUL } from './wereld.js';
+import { hoogte, zet, rondToe, leegtes, plantPlat } from './wereld.js';
 import { P } from './plekken.js';
 import { ding, MODEL as M } from './dingen.js';
 import { stadPlaatje } from './stadplaatjes.js';
@@ -69,7 +69,7 @@ export function richtDorpIn() {
   plat('wijzer', D[0] - 11, D[1] + 30, 3); plat('wijzer', D[0] + 33, D[1] + 13, 3);
   // ---- bomen en struiken op vaste plekken tussen de huizen
   for (const [dx, dz, soort, sch] of [[-24, 26, 'boom', 1.1], [27, -24, 'bloesem', 1.1], [-33, -14, 'boom', 1], [24, 36, 'boom', 0.9], [-20, -31, 'bloesem', 1], [35, 4, 'struik', 1.2], [-34, 8, 'struik', 1.1], [9, -36, 'struik', 1], [-6, 35, 'struik', 1.1], [18, -33, 'boom', 1], [-30, 22, 'bloesem', 0.9]]) {
-    const [x, z] = bij(dx, dz), h = zet(SPUL[soort](Math.floor(r() * 3)), x, z, r() * 6, sch); if (soort !== 'struik') rondToe(x, z, 0.5 * sch, h + 3); }
+    const [x, z] = bij(dx, dz), h = hoogte(x, z); plantPlat(null, soort, Math.floor(r() * 3), x, h, z, sch); r(); if (soort !== 'struik') rondToe(x, z, 0.5 * sch, h + 3); }
   // ---- het weitje: een rond hek met een opening naar het plein, een trog en wat hooi
   { const W = bij(21, 25), RW = 7.2, n = 28, palen = [];
     ring(W, RW, n, (x, z, a, i) => { if (i === 19 || i === 20) return palen.push(null); zet(hekPaalGeo, x, z, a); palen.push([x, z]); });   // de opening wijst naar het plein

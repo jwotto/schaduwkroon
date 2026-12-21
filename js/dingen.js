@@ -14,7 +14,7 @@ const HOUT = 0x8a5a3c, DONKER = 0x5e3d2a, STEEN = 0x8d93a6;
 // o: { id, x, z, y?, model (geometrie) of plaatje (soort uit buitplaatjes, met maat), tekst, r, als(), doe(ding), schaal }
 export function ding(o) {
   const d = { r: 3, ...o }; d.y = o.y ?? hoogte(o.x, o.z); d.pos = v3(d.x, d.y, d.z);
-  if (o.plaatje) d.mesh = plaatjeIn(scene, o.plaatje, d.x, d.y, d.z, o.maat || 1.2, o.scherp || 1);   // een plat plaatje dat altijd naar je toe staat
+  if (o.plaatje) d.mesh = plaatjeIn(scene, o.plaatje, d.x, d.y, d.z, o.maat || 1.2, o.scherp || 1, o.kl !== undefined ? '#' + o.kl.toString(16).padStart(6, '0') : undefined);   // een plat plaatje dat altijd naar je toe staat
   else if (o.model) { d.mesh = new THREE.Mesh(o.model, MAT); d.mesh.position.copy(d.pos); if (o.rot) d.mesh.rotation.y = o.rot; if (o.schaal) d.mesh.scale.setScalar(o.schaal); scene.add(d.mesh); }
   if (o.bots) rondToe(d.x, d.z, o.bots, d.y + (o.botsHoog || 1.2));
   G.dingen.push(d); return d;

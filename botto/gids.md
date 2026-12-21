@@ -96,3 +96,5 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Vleermuizen in een kerker hangen vaak te slapen aan het plafond. Loop je eronderdoor of raak je er een, dan worden ze wakker.
 - Je goud staat altijd linksboven in beeld. In de stad zie je daar ook je grondstoffen.
 - In een lang menu blader je met LT en RT. De vaardighedenboom schuif je met de rechterstick of door te slepen.
+- Soms kom je in een kerker een kamer met twee deuren tegen. Achter elke deur zit iets anders (schat, bron of een zegen) en je mag er maar één kiezen.
+- Missie Bewaak Botto: in de laatste kamer kraakt Botto een kluis. Houd de monsters bij hem weg. Ligt hij neer, dan staat de klok stil tot hij opstaat.

@@ -2,6 +2,14 @@
 import { THREE, scene, MAT, MAT_GROND, verf, rand_, samen, vorm, doos, cil, kegel, bol, schaduw, uniforms, ZICHT, grof } from './render.js';
 import { K, TAU, klem, lerp, glad, ruis, ruisF, hash2, zaad, tint } from './basis.js';
 import { WERELD, LAND, WEGEN, VLAKTES, VIJVERS } from './plekken.js';
+import { buitPlaatje } from './buitplaatjes.js';
+// bomen, struiken, bloemen en rotsen zijn platte plaatjes in inktstijl (net als de poppetjes); [kleuren per variant, hoogte in meters]
+const GROEN = { boom: [[0x2fae72, 0x38c789, 0x49cf93], 6.2], bloesem: [[K.BUBBLEGUM, 0xffd0e6, K.ZON], 5.6], struik: [[0x2fae72, 0x279a64, 0x49cf93], 2.4], bloem: [[K.KORAAL, K.ZON, K.CREAM, K.BUBBLEGUM], 1], rots: [[0x8f8a7a, 0x9a9588, 0x857f70], 2.4] };
+const groenMat = {};
+export function plantPlat(groep, soort, v, x, y, z, sch = 1) {
+  const [kls, maat] = GROEN[soort], kl = kls[v % kls.length], m = groenMat[soort + kl] ||= new THREE.SpriteMaterial({ map: buitPlaatje('groen_' + soort, '#' + kl.toString(16).padStart(6, '0'), undefined, null, soort === 'bloem' ? 1 : 4), alphaTest: 0.4 });
+  const sp = new THREE.Sprite(m); sp.center.set(0.5, 0.05); sp.scale.setScalar(maat * sch); sp.position.set(x, y, z); (groep || scene).add(sp); return sp;
+}
 
 export const CEL = 2, N = WERELD * 2 / CEL + 1, STUK = 24, STUKKEN = (N - 1) / STUK;   // stuk = 48 m
 const H = new Float32Array(N * N);        // hoogte per roosterpunt
@@ -213,6 +221,7 @@ function bouwStuk(ci, cj) {
   if (!st) stukken.set(s, st = { x: (ci + 0.5) * STUK * CEL - WERELD, z: (cj + 0.5) * STUK * CEL - WERELD });
   if (st.grond) { scene.remove(st.grond); st.grond.geometry.dispose(); st.grond = null; }
   if (st.spul) { scene.remove(st.spul); st.spul.geometry.dispose(); st.spul = null; }
+  if (st.groen) { scene.remove(st.groen); st.groen = null; }
   st.klaar = true;
   const i0 = ci * STUK, j0 = cj * STUK;
   let hoogste = -99;
@@ -237,6 +246,7 @@ function bouwStuk(ci, cj) {
   }
   const delen = [...(bouwsels.get(s) || []), ...(st.planten ||= plantStuk(ci, cj))];
   if (delen.length) { st.spul = new THREE.Mesh(samen(delen), MAT); st.spul.matrixAutoUpdate = false; scene.add(st.spul); }
+  if (st.planten.plat.length) { st.groen = new THREE.Group(); for (const p of st.planten.plat) plantPlat(st.groen, ...p); scene.add(st.groen); }
 }
 
 // ------------------------------------------------------------------ bomen, rotsen en ander spul
@@ -256,7 +266,7 @@ const BEGROEIING = { stap: 7, kans: 0.5, wat: [['boom', 5], ['bloesem', 1.2], ['
 const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), s4 = new THREE.Vector3(), p4 = new THREE.Vector3(), OP = new THREE.Vector3(0, 1, 0);
 export const leegtes = [];   // [x, z, r]: hier geen bomen (kampen, arena's, spawnplekken)
 function plantStuk(ci, cj) {
-  const uit = [], x0 = ci * STUK * CEL - WERELD, z0 = cj * STUK * CEL - WERELD, L = STUK * CEL;
+  const uit = Object.assign([], { plat: [] }), x0 = ci * STUK * CEL - WERELD, z0 = cj * STUK * CEL - WERELD, L = STUK * CEL;
   { const B = BEGROEIING, stap = B.stap;
     for (let gx = Math.ceil(x0 / stap); gx * stap < x0 + L; gx++) for (let gz = Math.ceil(z0 / stap); gz * stap < z0 + L; gz++) {
       const x = gx * stap + (hash2(gx * 3 + 1, gz) - 0.5) * stap * 0.8, z = gz * stap + (hash2(gx, gz * 5 + 2) - 0.5) * stap * 0.8;
@@ -268,8 +278,7 @@ function plantStuk(ci, cj) {
       let t = hash2(gx * 13, gz * 17) * B.wat.reduce((s, w) => s + w[1], 0), soort = B.wat[0][0];
       for (const [n, w] of B.wat) { if (t < w) { soort = n; break; } t -= w; }
       const v = Math.floor(hash2(gx, gz) * 3), sch = 0.8 + hash2(gx * 2, gz * 3) * 0.6;
-      q4.setFromAxisAngle(OP, hash2(gx * 5, gz * 7) * TAU); s4.setScalar(sch); p4.set(x, h - 0.08, z);
-      uit.push(SPUL[soort](v).clone().applyMatrix4(m4.compose(p4, q4, s4)));
+      uit.plat.push([soort, v, x, h - 0.08, z, sch]);
       if (BOTS[soort] && !st_bots.has(gx * 100003 + gz * 7 + stap)) { st_bots.add(gx * 100003 + gz * 7 + stap); rondToe(x, z, BOTS[soort] * sch, h + (soort === 'rots' ? 1 : 3)); }
     }
   }
@@ -303,7 +312,7 @@ export function werkWereld(cam, speler, dt, tijd, kerkerLucht) {
   if (los.length) bouwLos();   // losse kerkeronderdelen (platforms, balken, stekelplaten, fakkels) in één keer tekenen
   const [ci, cj] = stukVan(cam.x, cam.z), bereik = Math.ceil(ZICHT.ver * zichtFactor / (STUK * CEL)) + 1;
   let gebouwd = 0;
-  for (const st of stukken.values()) { const zicht = Math.hypot(st.x - cam.x, st.z - cam.z) < ZICHT.ver * zichtFactor + STUK * CEL * 0.75; if (st.grond) st.grond.visible = zicht; if (st.spul) st.spul.visible = zicht; }
+  for (const st of stukken.values()) { const zicht = Math.hypot(st.x - cam.x, st.z - cam.z) < ZICHT.ver * zichtFactor + STUK * CEL * 0.75; if (st.grond) st.grond.visible = zicht; if (st.spul) st.spul.visible = zicht; if (st.groen) st.groen.visible = zicht; }
   if (cam.x < KERKER_X) for (let ring = 0; ring <= bereik && gebouwd < (bouwBeurt ? 1 : 99); ring++) for (let a = -ring; a <= ring && gebouwd < (bouwBeurt ? 1 : 99); a++) for (const [di, dj] of ring ? [[a, -ring], [a, ring], [-ring, a], [ring, a]] : [[0, 0]]) {
     const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= STUKKEN || j >= STUKKEN) continue;
     const st = stukken.get(stukSleutel(i, j));

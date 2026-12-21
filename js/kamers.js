@@ -270,6 +270,8 @@ export const KAMERS = {
       } };
   },
   rust(c) { return { w: 7, h: 7, rIn: 3, rOut: 3, uitY: 0, soort: 'rust', hoek: 2, bouw(k) { k.kampvuur(3, 3); k.portaal(2, 1.4); if (c.r() < 0.6) k.stofKrat(4, 5); { const r_ = c.r(); if (r_ < 0.35 && !c.eigen('kaal')) k.altaar(5, 3); else if (r_ < 0.6) k.gokkist(5, 3); else if (r_ < 0.85) k.kraam(5, 3); } for (let a = c.ri(2, 4); a > 0; a--) k.pot(c.ri(2, 4), c.rk([1, 5]), false); } }; },
+  // een splitsing: twee deuren met elk iets anders erachter. Je mag er maar één kiezen
+  splitsing(c) { return { w: 9, h: 7, rIn: 3, rOut: 3, uitY: 0, soort: 'keuze', hoek: 2, bouw(k) { const twee = [['schat', 'bron'], ['schat', 'zegen'], ['bron', 'zegen']][Math.floor(c.r() * 3)]; k.deur(3, 1, twee[0]); k.deur(5, 5, twee[1]); k.zuil(2, 3); k.zuil(6, 3); for (let a = c.ri(1, 3); a > 0; a--) k.pot(c.ri(2, 6), 3, false); } }; },
   schat(c) {
     return { w: 9, h: 9, rIn: 4, rOut: 4, uitY: 0, soort: 'schat', slot: true, hoek: 2,
       bouw(k) {
@@ -288,6 +290,7 @@ export const KAMERS = {
         if (m.doel === 'baas') { k.vijand(W.baas, ci, mid, { eind: true, hpF: 1.0 + 0.08 * Math.min(8, m.gevaar), baasLvl: 3 }); ar.bouw(k, c, w, h, mid); }
         else if (m.doel === 'red') { k.vijand(W.elite, ci - 1, mid, { eind: true, naam: 'Cipier ' + c.rk(['Bonk', 'Grom', 'Snauw', 'Knars', 'Mopper']), hpF: 1.4 * lf }); for (let a = 3 + c.gevaar - licht; a > 0; a--) k.vijand(c.rk([...W.zwak, ...W.schut]), c.ri(4, w - 4), c.ri(3, h - 4), { eind: true }); k.kooi(w - 2.5, mid); }
         else if (m.doel === 'jacht') { k.vijand(m.soort, ci, mid, { eind: true, schaal: 1.7, hpF: 5 * lf, kampioen: true, naam: c.rk(['Opperhoofd', 'Aanvoerder', 'Baasje', 'Voorzitter']) + ' ' + c.rk(['Knak', 'Snotter', 'Wiebel', 'Grijp', 'Plof']) }); for (let a = 2 + c.gevaar - licht; a > 0; a--) k.vijand(m.soort, c.ri(4, w - 4), c.ri(3, h - 4)); }
+        else if (m.doel === 'bewaak') { k.kluis(ci + 2, mid); for (const [i, j] of [[3, 3], [3, h - 4]]) k.zuil(i, j); for (const [i, j] of [[5, 2], [5, h - 3]]) k.pot(i, j, true); }
         else if (m.doel === 'lift') { k.lift(ci, mid); for (const [i, j] of [[3, 3], [3, h - 4], [w - 4, 3], [w - 4, h - 4]]) k.zuil(i, j); for (const [i, j] of [[5, 2], [5, h - 3]]) k.pot(i, j, true); }
         else if (m.doel === 'zegel') for (const [i, j] of [[ci, 3], [ci, h - 4], [ci + 1, mid]]) k.zegel(i, j);
         else { k.vijand(W.elite, ci, mid, { eind: true, naam: 'Kristalwachter', hpF: 1.2 * lf }); for (let a = 1 + c.gevaar - licht; a > 0; a--) k.vijand(c.rk(W.zwak), c.ri(4, w - 4), c.ri(3, h - 4), { eind: true }); }
