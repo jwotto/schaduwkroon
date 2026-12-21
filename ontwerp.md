@@ -1,0 +1,237 @@
+# Bottopia, ontwerp
+
+Dit is het levende ontwerpdocument van Bottopia. Hier staat wat we willen verbeteren, waarom, in welke volgorde, en
+wat Jan heeft besloten. Wat gebouwd is krijgt een vinkje en een datum. De README beschrijft hoe het spel nu werkt, dit
+document beschrijft waar het heen gaat.
+
+Laatst bijgewerkt op 21 december 2026. Stand: plan geschreven, nog niets gebouwd, wacht op akkoord van Jan.
+
+## Wat Jan zei (21 december 2026)
+
+- Het is al echt leuk, maar het kan een stuk leuker.
+- De kerkers mogen meer verschillende thema's hebben.
+- Alles voelt hokkerig.
+- Monsters mogen meer met de omgeving doen.
+- De platformstukken voelen erg hetzelfde.
+
+Eerdere afspraken die blijven gelden. De kerkers zijn de hoofdzaak. Meer is niet altijd leuker. Niets weghalen.
+Bestaande onderdelen hergebruiken en toffer maken. Kerkers groeien mee met wat de speler heeft geleerd. Deuren klemmen
+nooit. Elk nieuw ding krijgt een eigen geluid. Controller op pc en iPad.
+
+## Wat ik zag toen ik de hele game naliep
+
+Ik heb de kerkerbouwer, het monstergedrag en de wereldcode gelezen en van elke soort kamer in vijf werelden een
+schermafbeelding gemaakt.
+
+### Waarom het hokkerig voelt
+
+1. **Elke kamer is een rechthoekige doos.** Vier rechte muren, een dambordvloer, een deur in het midden van de
+   linkerwand en een in de rechterwand. Dat geldt voor alle elf soorten kamers.
+2. **De kerker is één rechte lijn naar het oosten.** Kamer, deur, kamer, deur. Geen bocht, geen splitsing, geen gang,
+   geen keuze.
+3. **Het ritme ligt vast.** Platformkamer en gevechtskamer wisselen strikt om en om, met de rustplek op 55 procent en
+   de schat ergens ertussen. Na drie expedities voel je het patroon.
+4. **Alles staat op een raster van vier meter.** Zuilen, verhogingen en gaten zijn hele tegels. Niets is rond, schuin
+   of scheef.
+5. **Gevechtskamers zijn plat.** Soms een balkon voor twee schutters, verder één vlakke vloer.
+
+### Waarom thema's op elkaar lijken
+
+Er zijn vijftien thema's (drie per wereld), maar een thema is nu alleen een kleurenset en een lijstje monsters. De
+Spinnengrot heeft geen webben, de IJsgrot is niet glad, de Orkenmijn heeft geen rails, de Tombe heeft geen vallen. Op
+de foto's zie je bij elke wereld dezelfde kamer in een andere kleur.
+
+### Waarom monsters los van de kamer staan
+
+- Stekels, zaagbladen en lava raken alleen de speler. Een monster loopt er gewoon doorheen.
+- Rode vaten ontploffen alleen als de speler ze aanraakt of beschiet. Monsters doen er niets mee.
+- Monsters lopen nooit een afgrond in en je kunt ze er ook niet in slaan.
+- Ze springen niet, klimmen niet, zoeken geen dekking en gebruiken geen zuil, balkon of pot.
+- Wat ze wel goed doen (sinds gevaar 2). Vooruit mikken, afsnijden en omsingelen. Dat blijft.
+
+### Waarom platformstukken hetzelfde voelen
+
+- Er zijn zeven soorten, maar eilanden en knipperende platforms zijn bijna dezelfde kamer. Vierkante blokken van drie
+  bij drie boven een gat, in een rechte lijn naar de overkant.
+- Alle platforms zijn vierkant en ongeveer even groot.
+- Er zijn maar vier bewegende dingen. Een schuivend platform, een knipperend platform, een zaagblad en stijgende lava.
+- Je doet in elke kamer hetzelfde. Springen van blok naar blok. Glijden, de muursprong en de grondstamp komen bijna
+  alleen in de tunnel en de schacht voor.
+- Botto doet in platformkamers niets.
+
+### Wat me verder opviel
+
+- **Het scherm staat vol in de kerker.** Botto's tekstballon, zijn chatregels, zijn wens en een banier staan tegelijk
+  in beeld, en dezelfde zin van Botto staat er soms drie keer.
+- **Elke missie eindigt hetzelfde.** Vijf doelen, maar alle vijf komen neer op alles verslaan in de laatste vierkante
+  kamer.
+- **Zegens zijn vooral procenten.** Zeventien stuks, waarvan de helft een getal verhoogt. De leuke (brand, statisch,
+  kaatsbal) hebben niets met de kamer te maken.
+- **Onderweg gebeurt niets onverwachts** behalve de schatgoblin en een kampioen.
+- **Bazen vechten in dezelfde arena** met vier lavahoeken, wie de baas ook is.
+
+## Het plan
+
+Zeven stappen. Na elke stap is het spel gewoon speelbaar via de tegel onder Apps en draaien alle testen. De volgorde
+is gekozen op wat het snelst het meeste verschil maakt.
+
+### Stap 1. De kamer doet mee met het gevecht
+
+Klein om te bouwen, groot om te voelen. Geen nieuwe kamers nodig.
+
+- [ ] **Gevaren raken iedereen.** Stekels, zaagbladen en lava doen ook monsters pijn. Lokken wordt een tactiek.
+- [ ] **Wegslaan.** Een zware klap, grondstamp of tegenstoot duwt monsters echt weg. Tegen een muur geeft extra
+  schade, tegen een ander monster vallen ze allebei om, in een afgrond of in de lava zijn ze weg (bazen en elites
+  klimmen terug met schade).
+- [ ] **Monsters kunnen vallen.** Wie op een knipperend platform staat dat verdwijnt, valt.
+- [ ] **Oppakken en gooien.** Een pot of vat pak je op met de pak-knop en gooi je met de aanvalsknop. Een vat rolt
+  door als het de grond raakt.
+- [ ] **Monsters gebruiken de vaten ook.** Goblins en bandieten rollen een vat jouw kant op of gooien een pot.
+- [ ] **Breekbaar decor.** Zuilen en kratten gaan kapot na genoeg klappen. Een omvallende zuil doet schade aan wie
+  eronder staat.
+
+### Stap 2. Weg met de hokjes
+
+De grootste ombouw. Dit pakt de klacht hokkerig rechtstreeks aan.
+
+- [ ] **Kamervormen.** Ronde en achthoekige zalen, L-vormen, een kruis, twee zalen met een nauwe doorgang, een zaal
+  met een verhoogd middendeel en trappen, een zaal met een kuil. Afgeschuinde hoeken in plaats van haakse.
+- [ ] **De route krijgt bochten.** Kamers sluiten ook naar het noorden en zuiden aan, zodat de kerker kronkelt.
+- [ ] **Gangen, trappen en bruggen tussen kamers.** Niet meer deur aan deur.
+- [ ] **Hoogte in gevechtskamers.** Trappen, hellingen, balkons waar je zelf op kunt, een verdiept middenstuk.
+- [ ] **Open kamers.** Kamers zonder muren waar de rand een afgrond is, met uitzicht op de rest van de kerker.
+- [ ] **Splitsingen.** Af en toe twee deuren met een bordje. Kort en gevaarlijk, of lang met een schat.
+- [ ] **Geheime zijkamers** achter een muur met een barst.
+- [ ] **Vloeren per thema** in plaats van overal een dambord (planken, keien, zand, ijs, tegels met een patroon).
+- [ ] **Vrijer ritme.** Niet meer strikt om en om. Elke kerker krijgt een opbouw met een rustig begin, een piek, een
+  rustplek en een finale.
+
+Hiervoor moet de code op een paar plekken anders. De kamer waar je in staat wordt nu alleen op de x-as bepaald, het
+kaartje tekent rechthoeken en de bots lopen naar het oosten. Dat neem ik in deze stap mee.
+
+### Stap 3. Thema's die je voelt
+
+Elk thema krijgt eigen decor, een eigen vloer en één eigen mechaniek die het vechten en het platformen verandert. De
+mechaniek raakt altijd ook de monsters. Wereld voor wereld, te beginnen bij de Groene Marken.
+
+| Wereld | Thema | Eigen mechaniek |
+|---|---|---|
+| Groene Marken | Mosgroeve | Stuiterpaddenstoelen en hoog gras waar kleine monsters zich in verstoppen |
+| | Rovershol | Struikeldraad, valluiken en een alarmbel. Luidt een goblin de bel, dan komt er versterking |
+| | Oude Kelder | Donker. Je ziet alleen rond fakkels, die jij aansteekt en die imps en vleermuizen doven. Rollende wijnvaten |
+| Schemerwoud | Spinnengrot | Webben vertragen jou en niet de spinnen. Eierzakken komen uit als je ze laat liggen. Vuur brandt webben weg |
+| | Zwammenkelder | Sporenwolken die je laat ploffen op vijanden, stuiterzwammen als platform |
+| | Wortelgangen | Wortels schieten uit de grond en versperren een doorgang, slingerende wortels zijn bewegende bruggen |
+| Donderbergen | Orkenmijn | Mijnkarren op rails rijden door de kamer en raken iedereen. Je kunt erop meerijden. Dynamiet met een lont |
+| | IJsgrot | Gladde vloer, ijspegels die je losschiet boven een monster, ijs dat breekt nadat je erop stond |
+| | Dwergenhal | Stamphamers, tandwielen en lopende banden |
+| Gloeiende Zanden | Tombe | Drukplaten met pijlen uit de muur, een rollende steen, schuivende muren |
+| | Verzonken Tempel | Water dat stijgt en zakt met een hendel. Het peil bepaalt welke route open is |
+| | Glasgrot | Kristallen kaatsen schoten terug (ook de jouwe), een glazen vloer breekt onder een grondstamp |
+| Schaduwlanden | Schaduwburcht | Lichtkringen. Buiten het licht zijn schimmen sterker. Kroonluchters schiet je naar beneden |
+| | Beenderkelder | Bottenstapels waaruit skeletten blijven opstaan tot je de stapel breekt |
+| | Niemandsland | Vuurgeisers op een vast ritme en inslagen met een schaduw vooraf |
+
+Elementen grijpen in elkaar. Vuur steekt webben, gras en vaten aan. IJs maakt water tot een vloer. Bliksem springt
+door water. Je zegens Lucifer, Gifbeker en Statisch krijgen zo een tweede nut.
+
+Voorstel voor nieuwe thema's (pas na de vijftien bestaande, en alleen als Jan het wil). Eén buitenthema per wereld,
+omdat buiten het hokjesgevoel het sterkst breekt. Boomtoppen, Moeras, Bergpas, Oase, Zwevende Ruïnes.
+
+### Stap 4. Platformstukken die van elkaar verschillen
+
+- [ ] **Nieuwe bouwstenen.** Vallende platforms, draaiende balken, slingerhamers, een springplank, wind die je sprong
+  verlengt, glijbanen, een kabelbaan, wipplanken, een kanon dat je wegschiet, schakelaars die een brug uitschuiven.
+- [ ] **Vormen.** Rond, lang en smal, schuin, groot en klein door elkaar. Een route met bochten en hoogte.
+- [ ] **Nieuwe kamers.** Elke kamer vraagt iets anders van je.
+  - Achtervolging. Een rollende steen of een vloedgolf zit achter je aan.
+  - Afdaling. Naar beneden in plaats van omhoog, met de grondstamp door zwakke vloeren.
+  - Rit. Op een mijnkar of vlot, bukken en springen op het goede moment.
+  - Schakelkamer. Botto houdt een schakelaar vast terwijl jij oversteekt, of andersom.
+  - Draaiende toren. De trap draait, de uitgang ook.
+  - Brekende brug. Rennen en glijden, niet stilstaan.
+- [ ] **De bestaande zeven opfrissen.** Eilanden en knipper krijgen elk een eigen vorm en route zodat ze niet meer op
+  elkaar lijken. De tunnel krijgt bochten. De klimkamer krijgt meer dan één route omhoog.
+- [ ] **Per thema eigen platforms.** Boomstammen, ijsschotsen, mijnkarren, zuilen, kettingen.
+- [ ] **Een cijfer voor platformkamers.** S als je niet valt en niet geraakt wordt, net als bij gevechten.
+- [ ] **Gemengde kamers.** Vechten op eilanden, een gevecht terwijl de lava stijgt.
+
+Elke nieuwe kamer en bouwsteen gaat door de klimbot, zodat hij altijd te halen is met wat de speler kan.
+
+### Stap 5. Monsters met een eigen trekje in de kamer
+
+Elk soort monster krijgt één ding dat het met de omgeving doet. Geen nieuwe monsters, wel nieuw gedrag.
+
+| Monster | Trekje |
+|---|---|
+| Goblins, bandieten | Gooien potten, rollen vaten, luiden de bel, trekken een hendel |
+| Schutters en magiërs | Zoeken een balkon of dekking achter een zuil, en verhuizen als je dichtbij komt |
+| Spinnen | Lopen over muren, zakken aan een draad van het plafond, spannen een web tussen twee zuilen |
+| Ratten | Komen uit gaten in de muur en vluchten daar weer in als ze bijna dood zijn |
+| Slijm | Splitst in tweeën, dooft vuur, laat een glad spoor achter |
+| Wolven, everzwijn | Springen over gaten en op verhogingen. Het zwijn rent door en knalt tegen de muur als je opzij stapt |
+| Trol, golem, ork | Breken zuilen, tillen een rotsblok of een kleiner monster op en gooien het |
+| Vleermuizen, harpijen | Hangen aan het plafond tot je onder ze door loopt, pakken je op en laten je vallen |
+| Skeletten, mummie | Staan op uit een bottenstapel of sarcofaag |
+| Imps, schimmen | Doven fakkels, gaan door muren |
+
+Daarbij voor allemaal. Monsters volgen je de platformkamer in als ze kunnen springen, en ontwijken een val die ze
+zien aankomen op hoger gevaar (op gevaar 1 lopen ze er dom in).
+
+### Stap 6. Meer afwisseling in een expeditie
+
+- [ ] **Nieuwe doelen** die anders eindigen dan alles verslaan.
+  - Ontsnap. Na het doel stort de kerker in en ren je terug.
+  - Draag de sleutel. Wie draagt kan niet vechten, Botto of jij.
+  - Bewaak Botto terwijl hij iets repareert.
+  - Breng de bewoner zelf naar buiten.
+- [ ] **Ontmoetingen onderweg.** Een rondreizende koopman, een gokkist, een altaar met een ruil (iets erbij, iets
+  eraf), een opgesloten monster dat een kamer meevecht, een kist die terugbijt.
+- [ ] **Zegens die de kamer gebruiken.** Vaten doen dubbel, gevallen monsters laten extra buit vallen, je laat een
+  vuurspoor achter bij het glijden.
+- [ ] **Kampioenen met een eigenschap** (laat vuur achter, splitst, trekt je naar zich toe) in plaats van alleen
+  groter en taaier.
+
+### Stap 7. Bazen met een eigen arena
+
+Elke baas krijgt de mechaniek van zijn wereld in zijn arena. De goblinbaas tussen de vaten en valluiken, de
+spinnenkoningin in een web met eierzakken, de orkbaas met mijnkarren, de farao met zuilen en drukplaten, de lich
+met lichtkringen die hij dooft.
+
+### Klein onderhoud dat ik meteen mee wil nemen
+
+- [ ] Het scherm in de kerker rustiger. Botto zegt een zin één keer, en ballon, chatregels en banier staan niet
+  tegelijk in beeld.
+
+## Hoe groot is het
+
+| Stap | Omvang | Risico |
+|---|---|---|
+| 1. De kamer doet mee | Klein, één sessie | Laag. Moeilijkheid opnieuw afstellen met de vechtbot |
+| 2. Weg met de hokjes | Groot, twee tot drie sessies | Middel. Raakt de kerkerbouwer, het kaartje, de deuren en de bots |
+| 3. Thema's | Groot, ongeveer één sessie per wereld | Laag per thema, veel werk bij elkaar |
+| 4. Platformstukken | Groot, twee sessies | Middel. Alles moet door de klimbot |
+| 5. Monstertrekjes | Middel, één tot twee sessies | Middel. Moeilijkheid verschuift |
+| 6. Afwisseling | Middel | Laag |
+| 7. Bazen | Middel | Laag |
+
+Waar ik op let bij elke stap. De testreeks en de voortgangstest draaien, de klimbot en vechtbot draaien, de iPad
+blijft soepel (elke kamer blijft één samengevoegd model), en de controlelijst uit de README.
+
+## Open vragen voor Jan
+
+1. Is de volgorde goed, of wil je eerst de hokjes weg (stap 2) en daarna pas stap 1?
+2. Nieuwe thema's erbij (de vijf buitenthema's), of eerst de vijftien bestaande echt verschillend maken?
+3. Mag een monster dat in de afgrond valt meteen dood zijn, of is dat te makkelijk?
+4. Mag Botto een rol krijgen in platformkamers (schakelaar vasthouden, jou gooien)?
+5. Staan er ideeën tussen die je niet wilt?
+
+## Besluiten
+
+| Datum | Besluit |
+|---|---|
+| 21 dec 2026 | Jan vraagt om een plan om de kerkers leuker te maken en om dit document bij te houden |
+
+## Gebouwd
+
+Nog niets uit dit plan.
