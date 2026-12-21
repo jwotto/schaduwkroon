@@ -4,6 +4,7 @@ import { K, HEX, TAU, klem, stuur, op, hoekVerschil, hex } from './basis.js';
 import { hoogte, kerkerGebieden } from './wereld.js';
 import { LAND, WERELD, P, WEGEN } from './plekken.js';
 import { boekRang, BOEK_TRAP, KOP_TRAP, kopRang, talentBereikbaar, heeftVorige, haalVorigeTerug } from './staat.js';
+import { krijgItem } from './staat.js';
 import { G, S, T, stats, bewaar, kanTalent, kiesTalent, wisTalenten, wisAndereKlasse, puntenInTak, trekAan, uitTas, inTas, isBeter, score, TAS_MAX, instel, bewaarInstel, telSpul } from './staat.js';
 import { VIJAND } from './data.js';
 import { ALGEMEEN_TAKKEN, SETS, GEWICHT } from './data.js';
@@ -394,7 +395,11 @@ function chatDicht() { $('chatvorm').classList.add('verborgen'); $('chatin').blu
 let meldT = 0; op('melding', t => { const m = $('melding'); m.textContent = t; m.classList.add('aan'); meldT = G.tijd + 2 + t.length * 0.03; });
 let banT = 0; const banRij = [];
 export function banier(groot, klein, duur = 3.2) { banRij.push([groot, klein || '', duur]); }
-op('level', L => { banier('LEVEL ' + L, L === 10 && S.klasse === 'avonturier' ? 'Je mag een klasse kiezen bij Meester Do!' : 'Je hebt een vaardigheidspunt erbij.'); sfx('levelOp'); const kl = KLASSEN[S.klasse], i = [0, 1, 2, 3].find(x => vLevel(x) === L); if (i !== undefined) banier('NIEUWE KRACHT', VAARDIG[kl.v[i]].naam + ' (' + knopNaam('v' + (i + 1)) + ')'); if (L === vLevel(4)) banier('ULTIEME KRACHT', VAARDIG[kl.ult].naam + ' (' + knopNaam('ult') + ')'); });
+op('level', L => { const kl0 = KLASSEN[S.klasse], volgt = [0, 1, 2, 3, 4].map(x => [vLevel(x), x < 4 ? VAARDIG[kl0.v[x]].naam : VAARDIG[kl0.ult].naam]).filter(x => x[0] > L && x[0] < 9999).sort((a, b) => a[0] - b[0])[0], cadeau = L % 5 === 0 ? 5 : 5 - L % 5;
+  banier('LEVEL ' + L, 'Een vaardigheidspunt erbij. ' + (volgt && volgt[0] - L <= cadeau ? `Nog ${volgt[0] - L} tot ${volgt[1]}.` : L % 5 === 0 ? '' : `Nog ${cadeau} tot een cadeau van Botto.`)); sfx('levelOp');
+  // elke vijf levels een cadeau: goud en een stuk uitrusting dat beter is dan wat je meestal vindt
+  if (L % 5 === 0) { const goud = 40 * L, slot = SLOTS[Math.floor(Math.random() * 8)], it = maakItem(slot, L + 1, Math.min(4, 1 + Math.floor(L / 10)), S.klasse); S.goud += goud; krijgItem(it); banier('CADEAU VAN BOTTO', `${it.naam} en ${goud} goud`, 4); stuur('bottoZegt', 'Level ' + L + '. Ik heb iets voor je gemaakt. Het zat in mijn rugluik.'); sfx('ontgrendel'); }
+  const kl = KLASSEN[S.klasse], i = [0, 1, 2, 3].find(x => vLevel(x) === L); if (i !== undefined) banier('NIEUWE KRACHT', VAARDIG[kl.v[i]].naam + ' (' + knopNaam('v' + (i + 1)) + ')'); if (L === vLevel(4)) banier('ULTIEME KRACHT', VAARDIG[kl.ult].naam + ' (' + knopNaam('ult') + ')'); });
 op('mijlpaal', (titel, tekst) => { banier(titel, tekst, 3.4); sfx('vaardigheid'); });
 { const m = document.createElement('i'); m.id = 'trefmerk'; $('kruis').appendChild(m); op('trefmerk', soort => { m.className = ''; void m.offsetWidth; m.className = 'aan' + (soort === 2 ? ' kop' : soort === 1 ? ' krit' : ''); }); }
 op('kerkerIn', (naam, k) => banier(k.naam.toUpperCase(), 'Kerker', 2.8));

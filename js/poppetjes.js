@@ -29,6 +29,7 @@ export function tekenMens(g, o, p) {
 
   // cape achter het lijf (van voren zie je alleen de randen)
   if (o.cape && !rug) vul(() => { g.moveTo(romp[0] - 40 * breed, romp[1] - 46); g.lineTo(romp[0] - 54 * breed - kijk * 6, romp[1] + 70 + (loopt ? 6 * Math.sin(f * 2) : 0)); g.lineTo(romp[0] + 54 * breed - kijk * 6, romp[1] + 70 - (loopt ? 6 * Math.sin(f * 2) : 0)); g.lineTo(romp[0] + 40 * breed, romp[1] - 46); g.closePath(); }, o.cape);
+  if (o.cape && o.capeRand && !rug) { g.strokeStyle = o.capeRand; g.lineWidth = 7; g.beginPath(); g.moveTo(romp[0] - 50 * breed - kijk * 6, romp[1] + 62); g.lineTo(romp[0] + 50 * breed - kijk * 6, romp[1] + 62); g.stroke(); }
   // wapen op de rug, van voren gezien: steekt boven de schouder uit
   if (!rug && o.koker) { vul(() => g.roundRect(romp[0] + 22, romp[1] - 78, 16, 44, 5), o.koker); for (let i = 0; i < 3; i++) { g.strokeStyle = HEX.INK; g.lineWidth = 3; g.beginPath(); g.moveTo(romp[0] + 26 + i * 4, romp[1] - 78); g.lineTo(romp[0] + 25 + i * 5, romp[1] - 92); g.stroke(); } }
 
@@ -55,6 +56,7 @@ export function tekenMens(g, o, p) {
   // van achteren: cape, koker, schild of zwaard op de rug
   if (rug) {
     if (o.cape) vul(() => { g.moveTo(romp[0] - 38 * breed, romp[1] - 50); g.quadraticCurveTo(romp[0] - 52 * breed, romp[1] + 30, romp[0] - 46 * breed + kijk * 8, romp[1] + 74 + (loopt ? 7 * Math.sin(f * 2) : adem * 2)); g.lineTo(romp[0] + 46 * breed + kijk * 8, romp[1] + 74 - (loopt ? 7 * Math.sin(f * 2) : adem * 2)); g.quadraticCurveTo(romp[0] + 52 * breed, romp[1] + 30, romp[0] + 38 * breed, romp[1] - 50); g.closePath(); }, o.cape);
+    if (o.cape && o.capeRand) { g.strokeStyle = o.capeRand; g.lineWidth = 7; g.beginPath(); g.moveTo(romp[0] - 42 * breed + kijk * 8, romp[1] + 64); g.lineTo(romp[0] + 42 * breed + kijk * 8, romp[1] + 64); g.stroke(); if (o.capeLang) { g.fillStyle = o.capeRand; for (const s of [-1, 0, 1]) { g.beginPath(); g.arc(romp[0] + s * 24 * breed + kijk * 4, romp[1] + 26 + Math.abs(s) * 6, 5, 0, TAU); g.fill(); } } }
     if (o.koker) { g.save(); g.translate(romp[0] + 4, romp[1] - 4); g.rotate(0.5); vul(() => g.roundRect(-10, -52, 20, 78, 6), o.koker); for (let i = 0; i < 3; i++) { g.strokeStyle = HEX.INK; g.lineWidth = 3; g.beginPath(); g.moveTo(-5 + i * 5, -52); g.lineTo(-7 + i * 7, -72); g.stroke(); vul(() => { g.moveTo(-7 + i * 7, -80); g.lineTo(-12 + i * 7, -68); g.lineTo(-2 + i * 7, -68); g.closePath(); }, HEX.KORAAL, 2.5); } g.restore(); }
     if (o.schild && p.blok) { vul(ovaal(romp[0] - 50 * breed, romp[1] - 14, 15, 42), o.schild); vul(ovaal(romp[0] - 50 * breed, romp[1] - 14, 6, 20), o.schild2 || HEX.ZON, 3); }
     else if (o.schild) vul(ovaal(romp[0], romp[1] - 4, 34, 40), o.schild);
@@ -119,7 +121,8 @@ export function tekenMens(g, o, p) {
     vul(ovaal(h[0], h[1], 11, 11), hand);
     if (o.schouder) {
       vul(ovaal(sch[i][0] + s * 3, sch[i][1] - 8, 20, 15, s * 0.3), o.schouder);
-      if (o.schouderStijl === 'stekel') vul(() => { g.moveTo(sch[i][0] + s * 2 - 7, sch[i][1] - 18); g.lineTo(sch[i][0] + s * 12, sch[i][1] - 42); g.lineTo(sch[i][0] + s * 2 + 9, sch[i][1] - 18); g.closePath(); }, o.schouder2 || HEX.CREAM, 3.5);
+      if (o.schouderStijl === 'groot') { vul(ovaal(sch[i][0] + s * 6, sch[i][1] - 12, 25, 18, s * 0.3), o.schouder); for (const [dx, hh] of [[-4, 40], [12, 58]]) vul(() => { g.moveTo(sch[i][0] + s * dx - 8, sch[i][1] - 20); g.lineTo(sch[i][0] + s * (dx + 12), sch[i][1] - hh); g.lineTo(sch[i][0] + s * dx + 10, sch[i][1] - 20); g.closePath(); }, o.schouder2 || HEX.CREAM, 3.5); }
+      else if (o.schouderStijl === 'stekel') vul(() => { g.moveTo(sch[i][0] + s * 2 - 7, sch[i][1] - 18); g.lineTo(sch[i][0] + s * 12, sch[i][1] - 42); g.lineTo(sch[i][0] + s * 2 + 9, sch[i][1] - 18); g.closePath(); }, o.schouder2 || HEX.CREAM, 3.5);
       else if (o.schouderStijl === 'rand') { g.strokeStyle = o.schouder2 || HEX.ZON; g.lineWidth = 3.5; g.beginPath(); g.ellipse(sch[i][0] + s * 3, sch[i][1] - 8, 13, 9, s * 0.3, 0, TAU); g.stroke(); }
     }
   }
@@ -193,6 +196,12 @@ export function tekenMens(g, o, p) {
     vul(() => { g.moveTo(kx - 40, ky - 34); g.quadraticCurveTo(kx - 6, ky - 120, kx + 30 + kijk * 10, ky - 128); g.quadraticCurveTo(kx + 16, ky - 90, kx + 40, ky - 34); g.closePath(); }, hk);
     vul(ovaal(kx, ky - 32, 62, 13), hk); g.strokeStyle = hk2; g.lineWidth = 6; g.beginPath(); g.moveTo(kx - 36, ky - 44); g.lineTo(kx + 36, ky - 44); g.stroke();
   } else if (helm === 'band') { g.strokeStyle = HEX.INK; g.lineWidth = 12 + lw; g.beginPath(); g.arc(kx, ky, 45, Math.PI * 1.12, Math.PI * 1.88); g.stroke(); g.strokeStyle = hk; g.lineWidth = 11; g.stroke(); }
+  if (helm && helm !== 'band') {   // pracht: juweel voorop, pluim bovenop
+    if (o.helmPluim && helm !== 'punthoed' && helm !== 'veer') vul(() => { g.moveTo(kx - 6, ky - 58); g.quadraticCurveTo(kx - 26, ky - 118, kx + 20, ky - 122); g.quadraticCurveTo(kx + 52, ky - 112, kx + 46, ky - 78); g.quadraticCurveTo(kx + 26, ky - 100, kx + 10, ky - 58); g.closePath(); }, o.helmPluim, 4);
+    if (o.helmJuweel && !rug) { const jy = helm === 'punthoed' ? ky - 70 : ky - 46, jx = kx + kijk * 6; vul(() => { g.moveTo(jx, jy - 11); g.lineTo(jx + 9, jy); g.lineTo(jx, jy + 11); g.lineTo(jx - 9, jy); g.closePath(); }, o.helmJuweel, 3); }
+    if (o.helmJuweel && helm === 'punthoed') { g.fillStyle = hk2; for (const [sx, sy] of [[-14, -62], [14, -84], [2, -104]]) { g.beginPath(); g.arc(kx + sx, ky + sy, 4, 0, TAU); g.fill(); } }
+  }
+  if (o.fonkel) { g.fillStyle = HEX.ZON; const ft = (p.adem || 0) * TAU; for (let i = 0; i < 4; i++) { const fx_ = 128 + [-88, 92, -70, 78][i], fy = [120, 90, 250, 220][i], gr = 5 + 4 * Math.sin(ft + i * 1.7); if (gr < 3) continue; g.beginPath(); g.moveTo(fx_, fy - gr * 2); g.lineTo(fx_ + gr * 0.6, fy - gr * 0.6); g.lineTo(fx_ + gr * 2, fy); g.lineTo(fx_ + gr * 0.6, fy + gr * 0.6); g.lineTo(fx_, fy + gr * 2); g.lineTo(fx_ - gr * 0.6, fy + gr * 0.6); g.lineTo(fx_ - gr * 2, fy); g.lineTo(fx_ - gr * 0.6, fy - gr * 0.6); g.closePath(); g.fill(); } }
   if (p.uitroep) { g.font = '700 64px Fredoka, sans-serif'; g.textAlign = 'center'; g.lineWidth = 10; g.strokeStyle = HEX.INK; g.fillStyle = p.uitroep === '?' ? HEX.ZON : HEX.ZON; g.strokeText(p.uitroep, 128, 44); g.fillText(p.uitroep, 128, 44); }
   // ---- eigen trekjes, zodat dorpelingen er echt verschillend uitzien: buik, neus, bril, hoed en wat ze bij zich hebben
   if (o.buik && !rug) { vul(ovaal(romp[0], romp[1] + 14, 44 * breed * o.buik, 34), shirt); }

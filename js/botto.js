@@ -100,7 +100,7 @@ export function werkBotto(dt) {
       if (priester && f < 0.36 && b.cd.schild <= 0 && sp.gevecht > 0) { bottoSchild(); zegSoms(LIJN.schild, 0.5); }
       else if (priester && f < grens && b.cd.genees <= 0) { bottoGenees(); zegSoms(LIJN.genees, 0.25); }
       else if (doel && b.cd.schot <= 0 && doel.pos.distanceTo(b.pos) < 30) {
-        b.cd.schot = (BS.gedrag.houding === 'aanval' ? 1.25 : 1.75) / (1 + 0.08 * deel('armen'));
+        b.cd.schot = (G.tijd < (b.overTot || 0) ? 0.5 : 1) * (BS.gedrag.houding === 'aanval' ? 1.25 : 1.75) / (1 + 0.08 * deel('armen'));
         const dmg = sp.stats.aanval * 0.3 * (1 + 0.15 * T('b_schade')) * bottoSchade(); b.schoten = (b.schoten || 0) + 1; const knal = BS.klasse === 'kanonnier' && b.schoten % 4 === 0;
         doel.ant = deel('antenne');
         projectiel({ pos: v3(b.pos.x, b.pos.y + 1.9, b.pos.z), richting: v3(0, 1, 0), snel: 34, van: 'botto', soort: knal ? 'vuur' : 'licht', r: knal ? 0.5 : 0.3, doel, bereik: 60, spoor: knal ? 0xff9a3c : K.ZON, raak: (p, v) => { schadeVijand(v, dmg, { vast: true, botto: true });
@@ -175,6 +175,7 @@ op('baasBegin', v => { setTimeout(() => zeg(kies(LIJN.baas)), 1800); });
 op('baasEind', (v, dood) => { if (dood) setTimeout(() => opmerking(`Jantje heeft zojuist de baas ${v.def.naam} verslagen.`, LIJN.baasDood), 1200); });
 op('level', L => setTimeout(() => { if (G.tijd - laatsteZin > 4) zeg(kies(LIJN.level)); }, 1500));
 op('buit', o => { if (o.item && o.item.z >= 3) setTimeout(() => zeg(kies(LIJN.episch)), 600); });
+op('gedood', (soort, v) => { const b = G.botto; if (b && T('b_overuren') && !v.def.pop && !v.def.dier) { b.overTot = G.tijd + 4; stoot(v3(b.pos.x, b.pos.y + 2, b.pos.z), 6, K.ZON, 3, 3); } });
 op('gedood', (soort, v) => { if (!v.def.pop && !v.def.dier && !v.def.baas && !G.vijanden.some(w => !w.dood && w !== v && (w.staat === 'jaag' || w.staat === 'aanval'))) zegSoms(LIJN.winst, 0.22); });
 
 // ---- echt praten via de eigen server (een taalmodel). Is die er niet, dan antwoordt Botto met vaste zinnen.

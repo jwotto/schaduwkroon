@@ -45,6 +45,10 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - De speler kiest bij het begin meteen boogschutter, zwaardvechter of magiër en kan later wisselen bij Meester Do.
   Er is geen hoogste level.
 - Vaardigheden: de boom van de klasse, de tak van Botto en drie algemene takken (Lenig, Taai, Handig).
+  Onderaan elke tak staan slotvaardigheden die het spelen veranderen, zoals de kaatspijl (boogschutter), het bloedbad
+  (zwaardvechter), het bliksemspoor (magiër) en overuren (Botto schiet sneller na een verslagen monster).
+- Om de vijf levels geeft Botto een cadeau: goud en een stuk uitrusting.
+- Uitrusting ziet er rijker uit naarmate het level en de zeldzaamheid hoger zijn (cape, juweel, pluim, fonkeling).
 
 ## De stad
 - Jaimy bouwt. Twaalf gebouwen, elk vijf niveaus, betaald met goud en grondstoffen. Andere gebouwen mogen één niveau

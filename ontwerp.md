@@ -356,7 +356,20 @@ Beter maken wat er al is, geen nieuwe systemen ernaast.
 - [ ] Voortgang en upgrades naloop met de voortgangstest. Elke upgrade moet je voelen in de kerker.
 - [ ] Schermen naloop op stijl. Wotto-kleuren, weinig tekst, alles bereikbaar met de controller.
 
-De precieze punten vul ik in als ik deze onderdelen heb doorgelezen.
+Gebouwd (21 dec 2026):
+
+- [x] Stadscherm met drie tegels en balken voor de ambachten. Het missiebord krijgt geen extra tekst (besluit Jan).
+- [x] Vaardighedenboom toont de hele boom, wat nog op slot zit is grijs. Uitlegvak met stand en volgende trap.
+- [x] Controller in menu's. Richting vasthouden loopt door, de keuze blijft staan na kopen of leren.
+- [x] Per klasse drie slotvaardigheden op rij 5 die het spelen veranderen, en één voor Botto.
+- [x] De levelbanier zegt wat het volgende doel is. Om de vijf levels een cadeau van Botto (goud en een stuk uitrusting).
+- [x] Uitrusting wordt uitbundiger. Pracht telt zeldzaamheid plus een trap op level 9 en level 17.
+
+Nog te doen:
+
+- [ ] Gebouwen in de stad zichtbaar anders per niveau.
+- [ ] De saaie procent-vaardigheden nalopen, per klasse meer vaardigheden die iets doen.
+- [ ] Overige schermen (tas, werkplaats, kleedkamer) nalopen op stijl en controller.
 
 ### Klein onderhoud dat ik meteen mee wil nemen
 
@@ -438,3 +451,9 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   Platformkamers geven een cijfer (S zonder vallen of geraakt worden, met goud).
 - **21 dec 2026, scherm.** Wat Botto zegt staat alleen nog in zijn ballon, niet ook in de chatregels (behalve als je
   met hem praat), en hij zegt dezelfde zin niet twee keer achter elkaar.
+- **21 dec 2026, stap 9 (voortgang).** Tien slotvaardigheden. Boogschutter: kaatspijl, afscheidsgroet, jachtkoorts.
+  Zwaardvechter: nagalm, levende muur, bloedbad. Magiër: kettingbrand, ijsscherven, bliksemspoor. Botto: overuren.
+  Na elk level zie je hoeveel levels het nog is tot je volgende kracht of tot een cadeau van Botto (elke vijf levels).
+- **21 dec 2026, uitrusting.** Hoe hoger het level en de zeldzaamheid van een stuk, hoe meer je ervan ziet. Eerst een
+  embleem en een cape, dan stekels op de schouders, een zoom aan de cape en een juweel op de helm, daarna een pluim,
+  dubbele schouderstekels en bij een heel stel van de hoogste trap fonkelt het poppetje.
