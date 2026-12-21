@@ -75,6 +75,30 @@ const VORMEN = {
 };
 
 // ------------------------------------------------------------------ kamers
+// Elke baas vecht in een eigen arena met de mechaniek van zijn wereld.
+// dingen(w, h, mid) geeft de themadingen ([naam, i, j, opties]), bouw zet zuilen, vaten en hulpjes.
+const hoeken = (w, h, d) => [[d, d], [w - 1 - d, d], [d, h - 1 - d], [w - 1 - d, h - 1 - d]];
+const BAASARENA = {
+  // Snagga: een rommelhol vol kruitvaten, struikeldraad en rollende wijnvaten. Geen verhoging om op te schuilen
+  goblinbaas: { dingen: (w, h, mid) => [['wijnvat', mid, 3, { langs: true }], ['wijnvat', mid, h - 4, { langs: true }], ['struikeldraad', 4, mid], ['struikeldraad', mid, mid + 2], ['struikeldraad', mid, mid - 2]],
+    bouw(k, c, w, h, mid) { for (const [i, j] of [...hoeken(w, h, 3), [5, mid - 2], [5, mid + 2], [mid + 1, 2], [mid + 1, h - 3]]) k.pot(i, j, true); for (const [i, j] of [[3, 2], [3, h - 3]]) k.pot(i, j, false); for (const [i, j] of [[mid, mid]]) k.zuil(i, j); } },
+  // Yssa: een web. Kleverige draden over de hele vloer, sporenbollen, en kleine spinnen die uit de hoeken komen
+  spinnenkoningin: { dingen: (w, h, mid) => [['web', mid, mid], ['web', 4, 3], ['web', 4, h - 4], ['web', w - 5, 3], ['web', w - 5, h - 4], ['web', mid - 1, 2], ['web', mid - 1, h - 3], ['sporen', 3, mid], ['sporen', mid + 2, mid - 3], ['sporen', mid + 2, mid + 3]],
+    bouw(k, c, w, h, mid) { for (const [i, j] of [[mid - 2, mid - 2], [mid - 2, mid + 2]]) k.zuil(i, j); for (const [i, j] of hoeken(w, h, 2)) k.vijand('spin', i, j, { hulpje: true }); } },
+  // Gorruk: een smederij. Mijnkarren denderen dwars door de arena en hamers slaan op de vloer, lava in de hoeken
+  orkbaas: { poelen: true, dingen: (w, h, mid) => [['mijnkar', 4, mid, { langs: false }], ['mijnkar', mid, mid, { langs: false }], ['mijnkar', w - 5, mid, { langs: false }], ['hamer', mid - 2, 3], ['hamer', mid - 2, h - 4], ['hamer', mid + 2, mid]],
+    bouw(k, c, w, h, mid) { for (const [i, j] of [[mid - 3, mid], [mid + 3, 3], [mid + 3, h - 4]]) k.pot(i, j, true); k.plat(2, mid, 1.4, 1, 1, { rand: true }); } },
+  // Khepra: een tempelzaal. Een kring van zuilen om achter te schuilen voor zijn vloeken, drukplaten ertussen
+  farao: { dingen: (w, h, mid) => [['drukplaat', mid, mid], ['drukplaat', mid - 3, mid], ['drukplaat', mid + 1, mid - 3], ['drukplaat', mid + 1, mid + 3], ['drukplaat', 3, 3], ['drukplaat', 3, h - 4]],
+    bouw(k, c, w, h, mid) { for (let a = 0; a < 8; a++) { const hk = a / 8 * Math.PI * 2 + Math.PI / 8; k.zuil(Math.round(mid + Math.cos(hk) * 4.2), Math.round(mid + Math.sin(hk) * 4.2)); } for (const [i, j] of [[2, 2], [2, h - 3]]) k.pot(i, j, false); } },
+  // Morvath: een troonzaal in het donker. Schaduwvuur slaat uit de vloer, kristallen geven dekking, een troon achterin
+  lich: { dingen: (w, h, mid) => [['schaduwvuur', mid, mid], ['schaduwvuur', mid - 3, 3], ['schaduwvuur', mid - 3, h - 4], ['schaduwvuur', mid + 2, 4], ['schaduwvuur', mid + 2, h - 5], ['kristal', 4, mid - 2], ['kristal', 4, mid + 2], ['kristal', mid, 2], ['kristal', mid, h - 3]],
+    bouw(k, c, w, h, mid) { k.plat(w - 3, mid, 1.2, 1, 3, { rand: true }); for (const [i, j] of [[mid - 1, mid - 3], [mid - 1, mid + 3]]) k.zuil(i, j); for (const [i, j] of [[w - 3, 2], [w - 3, h - 3]]) k.stekel(i, j, c.r() * 3); } },
+  // Vuurtand: een krater. Lava in de hoeken, geisers op de vloer en een rots in het midden om vanaf te springen
+  draak: { poelen: true, dingen: (w, h, mid) => [['geiser', mid - 2, 3], ['geiser', mid - 2, h - 4], ['geiser', mid + 2, mid - 2], ['geiser', mid + 2, mid + 2], ['geiser', 3, mid]],
+    bouw(k, c, w, h, mid) { for (const [i, j] of hoeken(w, h, 4)) k.zuil(i, j); k.plat(mid, mid, 1.4, 1, 1, { rand: true }); for (const [i, j] of [[5, 3], [5, h - 4]]) k.pot(i, j, true); } },
+};
+
 export const KAMERS = {
   start(c) { return { w: 7, h: 7, rIn: -1, rOut: 3, uitY: 0, soort: 'start', hoek: 2, bouw(k) { k.portaal(2, 3); } }; },
   arena(c) {
@@ -215,13 +239,12 @@ export const KAMERS = {
       } };
   },
   eind(c) {
-    const groot = c.m.doel === 'baas', w = groot ? 13 : 11, h = w, mid = (h - 1) / 2;
-    const poel = (i, j) => groot && (i <= 3 || i >= w - 4) && (j <= 3 || j >= h - 4) && Math.min(i - 1, w - 2 - i) + Math.min(j - 1, h - 2 - j) <= 4;   // lavapoelen in de vier hoeken van een baasarena
-    return { w, h, rIn: mid, rOut: -1, uitY: 0, soort: 'eind', slot: true, muurHoog: 9, hoek: groot ? 4 : 3, teken: (i, j) => poel(i, j) && !!c.kl.lava ? '^' : '.',
+    const groot = c.m.doel === 'baas', w = groot ? 13 : 11, h = w, mid = (h - 1) / 2, ar = groot ? BAASARENA[c.W.baas] || BAASARENA.goblinbaas : null;
+    const poel = (i, j) => groot && ar.poelen && (i <= 3 || i >= w - 4) && (j <= 3 || j >= h - 4) && Math.min(i - 1, w - 2 - i) + Math.min(j - 1, h - 2 - j) <= 4;   // lavapoelen in de vier hoeken van een baasarena
+    return { w, h, rIn: mid, rOut: -1, uitY: 0, soort: 'eind', slot: true, muurHoog: 9, hoek: groot ? 4 : 3, teken: (i, j) => poel(i, j) && !!c.kl.lava ? '^' : '.', eigenDingen: ar ? ar.dingen(w, h, mid) : null,
       bouw(k) {
         const m = c.m, W = c.W, ci = w - 4;
-        if (m.doel === 'baas') { k.vijand(W.baas, ci, mid, { eind: true, hpF: 1.0 + 0.08 * Math.min(8, m.gevaar), baasLvl: 3 }); for (const [i, j] of [[4, 4], [w - 5, 4], [4, h - 5], [w - 5, h - 5]]) k.zuil(i, j); k.plat(mid, mid, 1.4, 1, 1, { rand: true });   // een verhoging in het midden: even op adem komen, of vanaf daar een grondstamp
-          for (const [i, j] of [[mid, 2], [mid, h - 3], [2, mid]]) k.stekel(i, j, c.r() * 3); for (const [i, j] of [[5, 3], [w - 6, h - 4], [5, h - 4]]) k.pot(i, j, true); }
+        if (m.doel === 'baas') { k.vijand(W.baas, ci, mid, { eind: true, hpF: 1.0 + 0.08 * Math.min(8, m.gevaar), baasLvl: 3 }); ar.bouw(k, c, w, h, mid); }
         else if (m.doel === 'red') { k.vijand(W.elite, ci - 1, mid, { eind: true, naam: 'Cipier ' + c.rk(['Bonk', 'Grom', 'Snauw', 'Knars', 'Mopper']), hpF: 1.4 }); for (let a = 3 + c.gevaar; a > 0; a--) k.vijand(c.rk([...W.zwak, ...W.schut]), c.ri(4, w - 4), c.ri(3, h - 4), { eind: true }); k.kooi(w - 2.5, mid); }
         else if (m.doel === 'jacht') { k.vijand(m.soort, ci, mid, { eind: true, schaal: 1.7, hpF: 5, kampioen: true, naam: c.rk(['Opperhoofd', 'Aanvoerder', 'Baasje', 'Voorzitter']) + ' ' + c.rk(['Knak', 'Snotter', 'Wiebel', 'Grijp', 'Plof']) }); for (let a = 2 + c.gevaar; a > 0; a--) k.vijand(m.soort, c.ri(4, w - 4), c.ri(3, h - 4)); }
         else if (m.doel === 'zegel') for (const [i, j] of [[ci, 3], [ci, h - 4], [ci + 1, mid]]) k.zegel(i, j);

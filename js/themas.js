@@ -31,23 +31,29 @@ const SOORT = {
 };
 const zet = (E, geo, m, x, y, z, sx, sy = sx, sz = sx) => { const mesh = new THREE.Mesh(geo, m); mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); mesh.eigenGeo = false; scene.add(mesh); E.meshes.push(mesh); return mesh; };
 
+// zet één themading op een plek in de wereld. o2.langs kiest de richting van een kar
+export function themaDing(E, k, c, naam, x, z, o2 = {}) {
+  const s = SOORT[naam]; if (!s) return null; E.zones ||= [];
+  const o = { naam, s, k, x, z, y: k.y, r: s.r, fase: c.r() * 6, hp: s.hp || 0, t: 0 };
+  if (s.vloer) o.vlek = zet(E, schijf, mat(s.vloer, s.door || 0.8), x, k.y + 0.07, z, s.r, 1, s.r);
+  if (s.kind === 'stuiter') { o.steel = zet(E, schijf, mat(s.ding), x, k.y + 0.4, z, 0.45, 8, 0.45); o.ding = zet(E, hoed, mat(s.vloer), x, k.y + 0.8, z, 1.4, 0.8, 1.4); o.vlek.visible = false; }
+  if (s.kind === 'klap' || s.kind === 'plaat') o.kring = zet(E, schijf, mat(K.KORAAL, 0.75), x, k.y + 0.1, z, 0.01, 1, 0.01);
+  if (s.kind === 'wolk') { o.ding = zet(E, bolG, mat(s.ding), x, k.y + 0.8, z, 0.9); o.gas = zet(E, bolG, mat(s.ding, 0.3), x, k.y + 1, z, 4, 1.6, 4); o.gas.visible = false; }
+  if (s.kind === 'kristal') o.ding = zet(E, kegelG, mat(s.ding), x, k.y + 1.1, z, 0.8, 2.2, 0.8);
+  if (s.kind === 'stapel') o.ding = zet(E, hoed, mat(s.ding), x, k.y, z, 1.3, 0.9, 1.3);
+  if (s.kind === 'kar') { const langs = o2.langs ?? c.r() < 0.5, [ax, az] = langs ? k.voor : [-k.voor[1], k.voor[0]], uit = (x - k.midden[0]) * ax + (z - k.midden[1]) * az; o.ax = ax; o.az = az; o.half = Math.max(4, ((langs ? k.w : k.h) / 2 - 2) * 4); o.mx = x - ax * uit; o.mz = z - az * uit; o.r = 1.5;
+    o.ding = s.rond ? zet(E, bolG, mat(s.ding), x, k.y + 0.9, z, 0.95) : zet(E, doosG, mat(s.ding), x, k.y + 0.75, z, 1.7, 1.1, 1.7); o.snel = 0.7 + c.r() * 0.4; }
+  E.zones.push(o); return o;
+}
 // zet de dingen van het thema in een kamer. c is de context van de bouwer (kleuren, vaste toevalsgetallen)
 export function themaBouw(E, k, c) {
-  const mech = c.kl.mech; E.zones ||= []; if (!mech || !['gevecht', 'gang', 'eind'].includes(k.def.soort)) return;
+  const mech = c.kl.mech; E.zones ||= []; if (k.def.eigenDingen) { for (const [naam, i, j, o2] of k.def.eigenDingen) { const [x, z] = k.p(i, j); themaDing(E, k, c, naam, x, z, o2); } return; }
+  if (!mech || !['gevecht', 'gang', 'eind'].includes(k.def.soort)) return;
   const n = k.def.soort === 'gang' ? (c.r() < 0.6 ? 1 : 0) : 2 + (c.r() < 0.5 ? 1 : 0) + (k.w * k.h > 110 ? 1 : 0), bezet = [];
   for (let a = 0, poging = 0; a < n && poging < 40; poging++) {
     const naam = c.rk(mech.filter(m => m !== 'glad')); if (!naam) break; const s = SOORT[naam], i = c.ri(2, k.w - 3), j = c.ri(1, k.h - 2), [x, z] = k.p(i, j);
     if (!k.vloer(i, j) || Math.abs(grond(x, z, k.y + 1, 1.5).y - k.y) > 0.3 || bezet.some(b => Math.hypot(b[0] - x, b[1] - z) < 7) || Math.hypot(x - k.begin[0], z - k.begin[1]) < 5) continue;
-    bezet.push([x, z]); a++; const o = { naam, s, k, x, z, y: k.y, r: s.r, fase: c.r() * 6, hp: s.hp || 0, t: 0 };
-    if (s.vloer) o.vlek = zet(E, schijf, mat(s.vloer, s.door || 0.8), x, k.y + 0.07, z, s.r, 1, s.r);
-    if (s.kind === 'stuiter') { o.steel = zet(E, schijf, mat(s.ding), x, k.y + 0.4, z, 0.45, 8, 0.45); o.ding = zet(E, hoed, mat(s.vloer), x, k.y + 0.8, z, 1.4, 0.8, 1.4); o.vlek.visible = false; }
-    if (s.kind === 'klap' || s.kind === 'plaat') o.kring = zet(E, schijf, mat(K.KORAAL, 0.75), x, k.y + 0.1, z, 0.01, 1, 0.01);
-    if (s.kind === 'wolk') { o.ding = zet(E, bolG, mat(s.ding), x, k.y + 0.8, z, 0.9); o.gas = zet(E, bolG, mat(s.ding, 0.3), x, k.y + 1, z, 4, 1.6, 4); o.gas.visible = false; }
-    if (s.kind === 'kristal') o.ding = zet(E, kegelG, mat(s.ding), x, k.y + 1.1, z, 0.8, 2.2, 0.8);
-    if (s.kind === 'stapel') o.ding = zet(E, hoed, mat(s.ding), x, k.y, z, 1.3, 0.9, 1.3);
-    if (s.kind === 'kar') { const langs = c.r() < 0.5, [ax, az] = langs ? k.voor : [-k.voor[1], k.voor[0]], uit = (x - k.midden[0]) * ax + (z - k.midden[1]) * az; o.ax = ax; o.az = az; o.half = Math.max(4, ((langs ? k.w : k.h) / 2 - 2) * 4); o.mx = x - ax * uit; o.mz = z - az * uit; o.r = 1.5;
-      o.ding = s.rond ? zet(E, bolG, mat(s.ding), x, k.y + 0.9, z, 0.95) : zet(E, doosG, mat(s.ding), x, k.y + 0.75, z, 1.7, 1.1, 1.7); o.snel = 0.7 + c.r() * 0.4; }
-    E.zones.push(o);
+    bezet.push([x, z]); a++; themaDing(E, k, c, naam, x, z);
   }
 }
 // is het ding net geslagen of beschoten door de speler?
