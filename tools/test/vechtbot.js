@@ -12,15 +12,15 @@ window.vechtBot = async function (o) {
   uit.missie = `w${wereld} g${gevaar} L${m.lvl} ${m.doel}`; uit.leven = sp.stats.maxLeven; uit.aanval = sp.stats.aanval; let drank = 0, rollen = 0;
   for (const k of E.kamers.filter(k => k.soort === 'gevecht' || k.soort === 'eind' || k.soort === 'rust')) {
     if (k.soort === 'rust') { sp.hp = Math.min(sp.stats.maxLeven, sp.hp + sp.stats.maxLeven * 0.6); s.S.run.drank = Math.max(s.S.run.drank, 2); uit.kamers.push('kampvuur'); continue; }   // bij het kampvuur rust hij uit, zoals een speler zou doen
-    for (const h in I.houd) I.houd[h] = false; s.naar(k.cx(2), k.cz(k.def.rIn), k.y + 0.2); s.sim(0.4, dt); const hp0 = sp.hp; let t = 0;
+    for (const h in I.houd) I.houd[h] = false; s.naar(k.begin[0], k.begin[1], k.y + 0.2); s.sim(0.4, dt); const hp0 = sp.hp; let t = 0;
     while (t < 100 && !sp.dood && !(k.schoon && !G.vijanden.some(v => !v.dood && !v.weg))) {
       const lev = G.vijanden.filter(v => !v.dood && !v.weg && !v.def.pop).sort((a, b) => a.pos.distanceTo(sp.pos) - b.pos.distanceTo(sp.pos)), v = lev[0];
-      if (!v) { if (k.soort === 'eind' && m.doel === 'zegel') { const z = E.dingen.find(d => d.x > k.ox && /zegel/.test(String(d.tekst)) && !d.op); if (z) { s.naar(z.x - 1.5, z.z, k.y + 0.2); z.doe(z); } } s.sim(0.2, dt); t += 0.2; continue; }
+      if (!v) { if (k.soort === 'eind' && m.doel === 'zegel') { const z = E.dingen.find(d => k.binnen(d.x, d.z, 0) && /zegel/.test(String(d.tekst)) && !d.op); if (z) { s.naar(z.x - 1.5, z.z, k.y + 0.2); z.doe(z); } } s.sim(0.2, dt); t += 0.2; continue; }
       const dx = v.pos.x - sp.pos.x, dz = v.pos.z - sp.pos.z, d = Math.hypot(dx, dz); G.cam.yaw = Math.atan2(dx, dz); G.cam.pitch = Math.atan2(2.6 - (v.pos.y - sp.pos.y) - v.def.hoog * 0.55, d + 7);
       I.houd.rechts = Math.floor(t / 2.2) % 2 === 0; I.houd.links = !I.houd.rechts;
       if (melee) { I.houd.op = d > 2.4; I.houd.neer = false; I.houd.vuur = d < 4.2; I.houd.vuur2 = d >= 4.2 || klasse === 'krijger' && Math.floor(t * 2) % 3 === 0; }
       else {   // op afstand: tussen 8 en 14 meter blijven, en bij een muur niet achteruit maar opzij naar het midden van de kamer
-        const mx = k.ox + k.w * 2 - sp.pos.x, mz = k.oz + k.h * 2 - sp.pos.z, bijMuur = Math.abs(mx) > k.w * 2 - 7 || Math.abs(mz) > k.h * 2 - 7;
+        const mx = k.midden[0] - sp.pos.x, mz = k.midden[1] - sp.pos.z, bijMuur = Math.abs(mx) > (k.maxX - k.minX) / 2 - 7 || Math.abs(mz) > (k.maxZ - k.minZ) / 2 - 7;
         I.houd.neer = d < 8 && !bijMuur; I.houd.op = d > 15;
         if (bijMuur && d < 10) { const zij = mx * Math.cos(G.cam.yaw) - mz * Math.sin(G.cam.yaw); I.houd.rechts = zij < 0; I.houd.links = !I.houd.rechts; I.houd.op = false; }   // de kant op die naar het midden leidt
         I.houd.vuur = klasse === 'jager' ? (t % 0.9) < 0.75 : true; I.houd.vuur2 = klasse === 'magier' ? d < 14 && Math.floor(t) % 3 === 0 : d < 6; }

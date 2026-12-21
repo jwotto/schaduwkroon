@@ -2,7 +2,7 @@
 // met een eigen doel per missie, zegens onderweg en een einde als je neergaat.
 import { THREE, scene, MAT, vorm, doos, cil, kegel, bol } from './render.js';
 import { K, TAU, klem, rnd, zaad, stuur, op, tint } from './basis.js';
-import { platform, bouw, bouwKerker, bouwLos, losBlok, zetVanger, ruimExpeditie, botst, grond, puntVast } from './wereld.js';
+import { platform, bouw, bouwKerker, bouwLos, losBlok, blok, zetVanger, ruimExpeditie, botst, botstMuur, grond, puntVast } from './wereld.js';
 import { G, S, T, bewaar, krijgStof, krijgXp, inTas, Z, geb, krijgItem } from './staat.js';
 import { maakItem, maakUniek, xpQuest, VIJAND, verrijk, BAASBUIT, KLASSEN, willekeurigRelikwie } from './data.js';
 import { maakVijand, wisVijanden, laatVallen, monsterStem } from './vijanden.js';
@@ -11,10 +11,11 @@ import { stoot, ring, flits, getal, v3, schadeSpeler, zetSpeler, wisGevaren, wis
 import { ding, dingWeg, werkers, MODEL } from './dingen.js';
 import { plaatjeIn } from './buitplaatjes.js';
 import { kerkers } from './oefenkamer.js';
+import { TG, KAMERS, GANGEN, zetNeer, plattegrond, draaiKaart, schuineTegels, draai } from './kamers.js';
 import { sfx } from './geluid.js';
 import { wensTekst } from './maat.js';
 
-const TG = 4, OX = 3000, OZ = 0, OY = 20;
+const OX = 3000, OZ = 0, OY = 20;
 
 // ------------------------------------------------------------------ werelden en hun thema's
 // elk thema: eigen monsters (zwak, schut, sterk, vlieg) en kleuren van vloer, muur en platforms. Per expeditie wordt er één gekozen, zodat dezelfde wereld er steeds anders uitziet
@@ -104,135 +105,6 @@ export function maakMissies() {
   return uit;
 }
 
-// ------------------------------------------------------------------ kamers
-// een kamer geeft: w, h (tegels, met muur), rIn, rOut (rij van de deuren), uitY (hoe hoog de uitgang ligt), teken(i, j) voor de plattegrond en bouw(k) voor alles wat erin staat
-const KAMERS = {
-  start(c) { return { w: 7, h: 7, rIn: -1, rOut: 3, uitY: 0, soort: 'start', bouw(k) { k.portaal(2, 3); } }; },
-  arena(c) {
-    const w = 9 + 2 * c.ri(0, 1), h = 9 + 2 * c.ri(0, 1), mid = (h - 1) / 2, zuil = new Set(), gat = new Set();
-    for (let n = c.ri(1, 4); n > 0; n--) { const i = c.ri(3, w - 4), j = c.ri(2, h - 3); if (j !== mid) zuil.add(i + ',' + j); }
-    if (c.r() < 0.35) for (let n = c.ri(1, 3); n > 0; n--) { const i = c.ri(3, w - 4), j = c.ri(2, h - 3); if (j !== mid && !zuil.has(i + ',' + j)) gat.add(i + ',' + j); }
-    const balkon = c.gevaar >= 2 && c.r() < 0.6;
-    return { w, h, rIn: mid, rOut: mid, uitY: 0, soort: 'gevecht', slot: true, teken: (i, j) => gat.has(i + ',' + j) ? ' ' : '.',
-      bouw(k) {
-        for (const s_ of zuil) { const [i, j] = s_.split(',').map(Number); k.zuil(i, j); }
-        const vrij = []; for (let i = 3; i < w - 1; i++) for (let j = 1; j < h - 1; j++) if (!zuil.has(i + ',' + j) && !gat.has(i + ',' + j)) vrij.push([i, j]);
-        const pak = () => vrij.splice(Math.floor(c.r() * vrij.length), 1)[0] || [w - 3, mid];
-        if (balkon) for (const j of [1.5, h - 2.5]) { k.plat(w - 2.5, j, 2.9, 2, 2, { rand: true }); k.vijand(c.rk(c.W.schut), w - 2.5, j, { y: k.y + 3.5 }); }
-        const n = Math.min(12, 3 + Math.ceil(Math.min(9, c.gevaar) * 0.75) + (k.nr > 3 && c.gevaar > 1 ? 1 : 0) + (c.eigen('druk') ? 2 : 0));   // loopt rustig op: gevaar 1 vier, gevaar 4 zes of zeven, gevaar 8 negen of tien
-        for (let a = 0; a < n; a++) { const [i, j] = pak(), x = c.r(); k.vijand(c.jacht && c.r() < 0.6 ? c.jacht : x < 0.6 ? c.rk(c.W.zwak) : x < 0.85 ? c.rk(c.W.schut) : c.rk(c.W.sterk), i, j); }
-        if (c.gevaar >= 3 && c.r() < 0.4) { const [i, j] = pak(); k.vijand(c.W.elite, i, j, { schaal: 1.1 }); }
-        else if (k.nr > 1 && c.r() < 0.3) { const [i, j] = pak(); k.vijand(c.rk(c.W.zwak), i, j, { schaal: 1.45, hpF: 2.6, kampioen: true, naam: c.rk(['Dikke', 'Boze', 'Stinkende', 'Chagrijnige', 'Schele', 'Ongewassen', 'Luidruchtige']) + ' ' + c.rk(['Henk', 'Truus', 'Kevin', 'Sjaak', 'Bep', 'Ronnie', 'Greet']) }); }   // een kampioen: groot, taai, met een naam en extra buit
-        if (c.r() < 0.5) { const [i, j] = pak(); k.stofKrat(i, j); }
-        for (let a = c.ri(2, 5); a > 0; a--) { const [i, j] = pak(); k.pot(i, j, false); }
-        for (let a = c.ri(0, 2); a > 0; a--) { const [i, j] = pak(); k.pot(i, j, true); }
-      } };
-  },
-  eilanden(c) {
-    const w = 11 + c.ri(0, 3), h = 9, lava = !!c.kl.lava && c.r() < 0.4;
-    return { w, h, rIn: 4, rOut: 4, uitY: 0, soort: 'platform', teken: (i, j) => i <= 2 || i >= w - 3 ? '.' : lava ? '^' : ' ',
-      bouw(k) {
-        let x = k.cx(2) + 2, z = k.cz(4), y = lava ? 0.9 : 0; const eind = k.cx(w - 3) - 2, zMin = k.cz(1.5), zMax = k.cz(h - 2.5), lang = kan('dubbel') && c.gevaar >= 2, ver = kan('sprint') && kan('dubbel');   // wat je hebt geleerd maakt de kamers lastiger: bredere gaten met de dubbele sprong, nog bredere met de luchtsprint
-        for (let n = 0; n < 12; n++) {
-          const licht = !kan('dubbel'), sprintGat = ver && n > 0 && c.r() < 0.3, stap = sprintGat ? c.rr(14, 15.5) : c.rr(lang ? 6.2 : 5.2, lang ? 9 : licht ? 6.1 : 6.8); if (x + stap > eind - 2.5) break;   // zonder dubbele sprong blijven de gaten klein en de treden laag
-          x += stap; z = klem(z + c.rr(licht ? -3 : -4.5, licht ? 3 : 4.5), zMin, zMax); y = klem(y + (sprintGat ? c.rr(-0.6, 0.2) : c.rr(-0.9, licht ? 0.7 : lang ? 2.2 : 1.3)), lava ? 0.9 : -0.5, 4.5);
-          const s = c.rr(2.8, 3.8), soort = c.r();
-          (k.pad ||= [{ x: k.cx(2) + 2, y: 0, z: k.cz(4), s: 4, vast: true }]).push({ x, y, z, s, vast: !(soort < 0.28 && n > 0 && !sprintGat), sprint: sprintGat });
-          if (soort < 0.28 && n > 0 && !sprintGat) { const as = c.r() < 0.5, amp = c.rr(1.8, 3), snel = c.rr(0.8, 1.4), f = c.r() * 6; platform(x, k.y + y, z, s, s, c.kl.beweeg, { h: 0.7, los: true, werk: (b, t) => b.zetPos(b.x0 + (as ? 0 : Math.sin(t * snel + f) * amp), b.y0, b.z0 + (as ? Math.sin(t * snel + f) * amp : 0)) }); }
-          else platform(x, k.y + y, z, sprintGat ? s + 0.8 : s, sprintGat ? s + 0.8 : s, sprintGat ? c.kl.rand : c.kl.plat, { h: 0.7, rand: sprintGat || soort > 0.7 });
-          if (c.r() < 0.22) k.raap('stof', x, z, k.y + y + 0.1);
-        }
-        // een zijpad met iets moois: verder springen dan nodig
-        if (c.r() < 0.7) { const bx = (k.cx(2) + eind) / 2, bz = c.r() < 0.5 ? zMin - 1 : zMax + 1, by = c.rr(2.2, 3.6); platform(bx, k.y + by, bz, 3, 3, c.kl.rand, { h: 0.7, rand: true }); k.bonus(bx, bz, k.y + by + 0.1); }
-        if (c.gevaar >= 3) for (let n = c.ri(1, 2); n > 0; n--) k.vijand(c.rk(c.W.vlieg), w / 2 + c.rr(-2, 2), c.rr(2, 6), { y: k.y + 4 });
-      } };
-  },
-  klim(c) {
-    const n = 3 + (c.gevaar >= 2 ? 1 : 0), stapH = kan('dubbel') ? 3.7 : 2.75, w = 5 + n * 2, h = 9;   // met de dubbele sprong zijn de treden hoger: springen, nog eens springen, vastpakken
-    return { w, h, rIn: 4, rOut: 4, uitY: n * stapH, soort: 'platform', muurHoog: n * stapH + 8, teken: () => '.',
-      bouw(k) {
-        for (let a = 0; a < n; a++) { const kant = a % 2 ? 6 : 2, hh = (a + 1) * stapH; (k.route ||= []).push([k.cx(2.5 + a * 2), k.y + hh, k.cz(kant)]); k.plat(2.5 + a * 2, kant, hh, 2, 3, { rand: true }); if (a === 1 && c.gevaar >= 2) k.vijand(c.rk(c.W.schut), 2.5 + a * 2, kant, { y: k.y + hh + 0.5 }); if (c.r() < 0.3) k.raap('stof', k.cx(2.5 + a * 2), k.cz(kant), k.y + hh + 0.1); }
-        k.plat(w - 2.5, 4, n * stapH, 2, 3, { rand: true });
-        if (c.r() < 0.6) { k.plat(2, 4, n * stapH + 1.4, 1, 1, { rand: true, kleur: c.kl.rand, dun: true }); k.bonus(k.cx(2), k.cz(4), k.y + n * stapH + 1.5); }
-        for (let a = c.ri(0, c.gevaar); a > 0; a--) k.vijand(c.rk(c.W.zwak), c.ri(2, w - 3), c.r() < 0.5 ? 1 : 7);
-      } };
-  },
-  schacht(c) {
-    return { w: 8, h: 7, rIn: 3, rOut: 3, uitY: 9, soort: 'platform', muurHoog: 17, teken: () => '.',
-      bouw(k) {
-        // een korte, hoge schacht vlak voor de uitgang: van muur naar muur omhoog en bovenaan zo de richel op
-        const x = k.cx(4.4), z = k.cz(3);
-        platform(x, k.y + 13, z - 2.3, 6.4, 1.4, c.kl.muur, { h: 13, punt: false }); platform(x, k.y + 13, z + 2.3, 6.4, 1.4, c.kl.muur, { h: 13, punt: false });
-        platform(k.cx(6.1), k.y + 9, z, 3.6, 6.4, c.kl.plat, { h: 9, punt: false, rand: true });   // de richel sluit de schacht aan de achterkant af
-        k.route = [[k.cx(6.1), k.y + 9, z]];
-        if (c.r() < 0.5) k.bonus(x, z - 2.3, k.y + 13.1);
-      } };
-  },
-  tunnel(c) {
-    const w = 12 + c.ri(0, 3), stukken = [];
-    for (let i = 3; i < w - 3; i += 2) stukken.push([i, c.rk(['balk', 'stekel', 'zaag', 'lava', 'balk', 'zaag'])]);
-    const lavaKol = new Set(stukken.filter(s => s[1] === 'lava').map(s => s[0]));
-    return { w, h: 5, rIn: 2, rOut: 2, uitY: 0, soort: 'platform', muurHoog: 6, teken: (i) => lavaKol.has(i) ? '^' : '.',
-      bouw(k) {
-        for (const [i, wat] of stukken) {
-          if (wat === 'balk') platform(k.cx(i), k.y + 4.6, k.cz(2), 2.6, 12, c.kl.rand, { h: 3.45, punt: false, muur: true });
-          else if (wat === 'stekel') for (const j of [1, 2, 3]) k.stekel(i, j, c.r() * 3);
-          else if (wat === 'zaag') k.zaag(i, 2, c.rr(1.4, 2.4), c.r() * 6);
-        }
-        if (c.gevaar >= 2) for (let a = c.ri(1, 2); a > 0; a--) k.vijand(c.rk(c.W.zwak), w - 2, c.ri(1, 3));
-        if (c.r() < 0.5) k.raap('stof', k.cx(w - 2), k.cz(1), k.y + 0.1);
-      } };
-  },
-  // platforms die om de beurt verschijnen en verdwijnen: wachten, kijken, rennen
-  knipper(c) {
-    const w = 11 + c.ri(0, 2), h = 9;
-    return { w, h, rIn: 4, rOut: 4, uitY: 0, soort: 'platform', teken: (i) => i <= 2 || i >= w - 3 ? '.' : ' ',
-      bouw(k) {
-        let x = k.cx(2) + 2, z = k.cz(4), n = 0; const eind = k.cx(w - 3) - 2, tempo = c.rr(0.34, 0.46) * (1 + 0.12 * ['dubbel', 'sprint', 'muur'].filter(kan).length);
-        while (x + 5 < eind - 1.5) { x += c.rr(4.6, 5.6); z = klem(z + c.rr(-3, 3), k.cz(2), k.cz(h - 3)); const groep = n++ % 2, vast = n % 3 === 0;
-          if (vast) { platform(x, k.y, z, 3.2, 3.2, c.kl.plat, { h: 0.7, rand: true }); (k.knip ||= []).push({ x, z, b: null }); if (c.r() < 0.3) k.raap('stof', x, z, k.y + 0.1); }
-          else (k.knip ||= []).push({ x, z, b: platform(x, k.y, z, 3.4, 3.4, c.kl.beweeg, { h: 0.5, los: true, werk: (b, t) => { const f = (t * tempo + groep * 0.5) % 1, aan = f < 0.62; b.aan = aan; b.mesh.visible = aan && (f < 0.5 || Math.floor(t * 14) % 2 === 0); } }) }); }
-        if (c.r() < 0.6) { const bx = (k.cx(2) + eind) / 2, bz = c.r() < 0.5 ? k.cz(1) : k.cz(h - 2); platform(bx, k.y + 2.4, bz, 2.6, 2.6, c.kl.rand, { h: 0.7, rand: true }); k.bonus(bx, bz, k.y + 2.5); }
-      } };
-  },
-  // een toren waar de lava achter je aan omhoog komt
-  toren(c) {
-    const n = 5, stapH = 2.7, w = 9, h = 9;
-    return { w, h, rIn: 4, rOut: 4, uitY: n * stapH, soort: 'platform', muurHoog: n * stapH + 8, teken: () => '.',
-      bouw(k) {
-        const plekken = [[2, 2], [5, 1.5], [6.5, 4.5], [5, 7], [2.5, 6.5]];   // een wenteltrap langs de muren
-        plekken.forEach(([i, j], a) => { (k.route ||= []).push([k.cx(i), k.y + (a + 1) * stapH, k.cz(j)]); k.plat(i, j, (a + 1) * stapH - (a === n - 1 ? 0 : 0), 1.5, 1.5, { rand: true, dun: false }); if (a === 2 && c.r() < 0.5) k.raap('stof', k.cx(i), k.cz(j), k.y + (a + 1) * stapH + 0.1); });
-        platform(k.cx(4.5), k.y + n * stapH, k.cz(4.5), 14, 5, c.kl.plat, { h: 0.8, punt: false, rand: true });   // de brug naar de uitgang, bovenin
-        k.plat(7, 4, n * stapH, 1, 1, { rand: true });
-        k.lava(n * stapH - 1.3);
-      } };
-  },
-  rust(c) { return { w: 7, h: 7, rIn: 3, rOut: 3, uitY: 0, soort: 'rust', bouw(k) { k.kampvuur(3, 3); k.portaal(2, 1); if (c.r() < 0.6) k.stofKrat(4, 5); for (let a = c.ri(2, 4); a > 0; a--) k.pot(c.ri(1, 5), c.rk([1, 5]), false); } }; },
-  schat(c) {
-    return { w: 9, h: 9, rIn: 4, rOut: 4, uitY: 0, soort: 'schat', slot: true, teken: (i, j) => (i === 3 || i === 5) && (j === 3 || j === 5) ? '#' : '.',
-      bouw(k) {
-        k.plat(4, 4, 1.4, 1, 1, { rand: true }); k.kist(4, 4, 1.4, c.gevaar >= 3 ? 3 : 2);
-        for (const [i, j] of [[4, 3], [4, 5], [3, 4], [5, 4]]) k.stekel(i, j, c.r() * 3);
-        for (let a = 1 + Math.min(3, c.gevaar); a > 0; a--) k.vijand(c.rk([...c.W.zwak, ...c.W.schut]), c.ri(5, 7), c.ri(1, 7));
-      } };
-  },
-  eind(c) {
-    const groot = c.m.doel === 'baas', w = groot ? 13 : 11, h = w, mid = (h - 1) / 2;
-    const hoek = (i, j) => groot && (i <= 2 || i >= w - 3) && (j <= 2 || j >= h - 3) && i > 0 && j > 0;   // lavapoelen in de vier hoeken van een baasarena
-    return { w, h, rIn: mid, rOut: -1, uitY: 0, soort: 'eind', slot: true, muurHoog: 9, teken: (i, j) => groot && (i === 3 || i === w - 4) && (j === 3 || j === h - 4) ? '#' : hoek(i, j) && !!c.kl.lava ? '^' : '.',
-      bouw(k) {
-        const m = c.m, W = c.W, cxm = w - 4;
-        if (m.doel === 'baas') { k.vijand(W.baas, cxm, mid, { eind: true, hpF: 1.0 + 0.08 * Math.min(8, m.gevaar), baasLvl: 3 }); for (const j of [2, h - 3]) k.plat(6, j, 2.9, 2, 2, { rand: true }); k.plat(mid, mid, 1.4, 1, 1, { rand: true });   // een verhoging in het midden: even op adem komen, of vanaf daar een grondstamp
-          for (const [i, j] of [[mid, 1], [mid, h - 2], [2, mid]]) k.stekel(i, j, c.r() * 3); for (const [i, j] of [[4, 4], [w - 5, h - 5], [4, h - 5]]) k.pot(i, j, true); }
-        else if (m.doel === 'red') { k.vijand(W.elite, cxm - 1, mid, { eind: true, naam: 'Cipier ' + c.rk(['Bonk', 'Grom', 'Snauw', 'Knars', 'Mopper']), hpF: 1.4 }); for (let a = 3 + c.gevaar; a > 0; a--) k.vijand(c.rk([...W.zwak, ...W.schut]), c.ri(4, w - 3), c.ri(1, h - 2), { eind: true }); k.kooi(w - 2.5, mid); }
-        else if (m.doel === 'jacht') { k.vijand(m.soort, cxm, mid, { eind: true, schaal: 1.7, hpF: 5, kampioen: true, naam: c.rk(['Opperhoofd', 'Aanvoerder', 'Baasje', 'Voorzitter']) + ' ' + c.rk(['Knak', 'Snotter', 'Wiebel', 'Grijp', 'Plof']) }); for (let a = 2 + c.gevaar; a > 0; a--) k.vijand(m.soort, c.ri(4, w - 3), c.ri(1, h - 2)); }
-        else if (m.doel === 'zegel') for (const [i, j] of [[cxm, 2], [cxm, h - 3], [cxm + 1, mid]]) k.zegel(i, j);
-        else { k.vijand(W.elite, cxm, mid, { eind: true, naam: 'Kristalwachter', hpF: 1.2 }); for (let a = 1 + c.gevaar; a > 0; a--) k.vijand(c.rk(W.zwak), c.ri(4, w - 3), c.ri(1, h - 2), { eind: true }); }
-        k.uitgang(w - 2, mid);
-      } };
-  },
-};
-
 // ------------------------------------------------------------------ bouwen
 let E = null;   // de lopende expeditie: { m, kamers, dingen, meshes, gevaren, rapers, ... }
 export const expeditie = () => E;
@@ -249,6 +121,51 @@ function maakContext(m) {
   return { m, r, W, kl: W.themas[m.thema], gevaar: m.gevaar, eigen: e => m.eigen === e || m.eigen2 === e, jacht: m.doel === 'jacht' ? m.soort : null,
     ri: (a, b) => a + Math.floor(r() * (b - a + 1)), rr: (a, b) => a + r() * (b - a), rk: l => l[Math.floor(r() * l.length)] };
 }
+// welke kamers, in welke volgorde: vechten en platformstukken wisselen elkaar af maar niet meer strikt om en om, met halverwege een rustplek en ergens een schatkamer
+function kiesRij(c, m) {
+  const platform_ = ['eilanden', 'klim', 'tunnel', 'knipper', 'eilanden', 'tunnel']; if (kan('muur')) platform_.push('schacht', 'schacht'); if (m.gevaar >= 2) platform_.push('knipper'); if (m.gevaar >= 2 && kan('dubbel')) platform_.push('toren', 'toren');   // de toren vraagt om de dubbele sprong
+  const rij = ['start'], n = m.kamers, rustOp = m.doel === 'baas' ? n - 1 : Math.round(n * 0.55), schatOp = c.ri(2, n - 2); let vorige = '', reeks = 0;   // voor een baas is er altijd een kampvuur vlak voor de laatste kamer
+  for (let i = 1; i < n; i++) {
+    if (i === rustOp) { rij.push('rust'); continue; }
+    if (i === schatOp && i !== n - 1) { rij.push('schat'); continue; }
+    const wasGevecht = vorige === 'arena', gevecht = i === 1 ? c.r() < 0.5 : reeks >= 2 ? !wasGevecht : c.r() < (wasGevecht ? 0.3 : 0.7);   // nooit meer dan twee van hetzelfde achter elkaar
+    let soort; do { soort = gevecht ? 'arena' : c.rk(platform_); } while (soort === vorige && soort !== 'arena');
+    reeks = (soort === 'arena') === wasGevecht && vorige ? reeks + 1 : 1; rij.push(soort); vorige = soort;
+  }
+  rij.push('eind'); return rij;
+}
+// de plattegrond van de hele kerker: elke kamer krijgt haar plek en richting, met gangen, bochten, trappen en bruggen ertussen.
+// De route loopt naar het oosten met uitstapjes naar het noorden en zuiden, en kruist zichzelf nooit (elke plek wordt nagekeken)
+function planKerker(c, rij) {
+  for (let poging = 0; poging < 6; poging++) {
+    const uit = []; let C = [OX, OZ], q = 0, y = OY, opzij = 0, mis = false;
+    const raakt = fr => uit.some(o => fr.minX < o.fr.maxX - 1 && fr.maxX > o.fr.minX + 1 && fr.minZ < o.fr.maxZ - 1 && fr.maxZ > o.fr.minZ + 1);
+    const zet = (soort, def) => { const fr = zetNeer(def, C, q); if (raakt(fr)) mis = true; uit.push({ soort, def, fr, y }); if (fr.uit) { C = fr.uit.C; q = fr.uit.q; } y += (def.uitY || 0) + (def.inY || 0); };
+    const past = (g, def) => { const fr = zetNeer(g, C, q); if (raakt(fr)) return false; const fr2 = zetNeer(def, fr.uit.C, fr.uit.q); return !raakt(fr2) && !(fr2.minX < fr.maxX - 1 && fr2.maxX > fr.minX + 1 && fr2.minZ < fr.maxZ - 1 && fr2.maxZ > fr.minZ + 1); };
+    rij.forEach((soort, nr) => {
+      const def = KAMERS[soort](c);
+      if (nr > 0 && poging < 5) {
+        let gedaan = false; const wilBocht = poging < 4 && (q === 0 ? c.r() < 0.45 && nr < rij.length - 1 : opzij >= 2 || c.r() < 0.6);
+        if (wilBocht) { const kant = q === 0 ? (c.r() < 0.5 ? 'rechts' : 'links') : q === 1 ? 'links' : 'rechts';
+          zoek: for (let tot = 2; tot <= 12; tot++) for (let a = 1; a < tot; a++) { const b = tot - a; if (a > 8 || b > 8) continue; const g = GANGEN.bocht(c, kant, a, b); if (past(g, def)) { zet('bocht', g); gedaan = true; break zoek; } } }
+        if (!gedaan && c.r() < 0.5) { const naam = c.rk(['gang', 'gang', 'zuilengang', 'trapOp', 'trapAf', 'brug']), g = GANGEN[naam](c); if (past(g, def)) zet(naam, g); }
+        opzij = q === 0 ? 0 : opzij + 1;
+      }
+      zet(soort, def);
+    });
+    if (!mis) return uit;
+  }
+  throw new Error('geen plattegrond gevonden');
+}
+// een recht prisma (een veelhoek van [x, z]-punten, van y0 tot y1), voor schuine muren
+function prisma(pt, y0, y1) {
+  const n = pt.length, pos = [], cx = pt.reduce((a, p) => a + p[0], 0) / n, cz = pt.reduce((a, p) => a + p[1], 0) / n, cy = (y0 + y1) / 2;
+  const drie = (a, b, c_) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c_[0] - a[0], vy = c_[1] - a[1], vz = c_[2] - a[2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const naarBuiten = nx * ((a[0] + b[0] + c_[0]) / 3 - cx) + ny * ((a[1] + b[1] + c_[1]) / 3 - cy) + nz * ((a[2] + b[2] + c_[2]) / 3 - cz) > 0; pos.push(...a, ...(naarBuiten ? b : c_), ...(naarBuiten ? c_ : b)); };
+  for (let i = 1; i < n - 1; i++) { drie([pt[0][0], y1, pt[0][1]], [pt[i][0], y1, pt[i][1]], [pt[i + 1][0], y1, pt[i + 1][1]]); drie([pt[0][0], y0, pt[0][1]], [pt[i][0], y0, pt[i][1]], [pt[i + 1][0], y0, pt[i + 1][1]]); }
+  for (let i = 0; i < n; i++) { const a = pt[i], b = pt[(i + 1) % n]; drie([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]]); drie([a[0], y0, a[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.computeVertexNormals(); return g;
+}
 export function startExpeditie(m) {
   if (E) sluitExpeditie();
   const c = maakContext(m), sp = G.speler, meshes = [];
@@ -257,78 +174,79 @@ export function startExpeditie(m) {
   if (c.eigen('droog')) S.run.drank = 1; if (c.eigen('broos')) S.run.broos = true;
   if (S.maaltijd) { stuur('maaltijdOp', S.maaltijd); S.maaltijd = null; }   // wat je gegeten hebt werkt deze hele expeditie
   zetVanger(meshes);
-  // welke kamers, in welke volgorde: vechten en platformstukken wisselen elkaar af, met halverwege een rustplek en ergens een schatkamer
-  const platform_ = ['eilanden', 'klim', 'tunnel', 'knipper', 'eilanden', 'tunnel']; if (kan('muur')) platform_.push('schacht', 'schacht'); if (m.gevaar >= 2) platform_.push('knipper'); if (m.gevaar >= 2 && kan('dubbel')) platform_.push('toren', 'toren');   // de toren vraagt om de dubbele sprong
-  const rij = ['start']; let vorige = '';
-  const n = m.kamers, rustOp = m.doel === 'baas' ? n - 1 : Math.round(n * 0.55), schatOp = c.ri(2, n - 2);   // voor een baas is er altijd een kampvuur vlak voor de laatste kamer
-  for (let i = 1; i < n; i++) {
-    if (i === rustOp) { rij.push('rust'); continue; }
-    if (i === schatOp && i !== n - 1) { rij.push('schat'); continue; }
-    let soort; do { soort = i % 2 ? c.rk(platform_) : 'arena'; } while (soort === vorige && soort !== 'arena');
-    rij.push(soort); vorige = soort;
-  }
-  rij.push('eind');
+  const plan = planKerker(c, kiesRij(c, m));
   // kristallen verdelen over de kamers ertussen
-  const kristalKamers = new Set(); if (m.doel === 'kristal') { const kan_ = rij.map((s, i) => i).filter(i => ['eilanden', 'klim', 'tunnel', 'schacht', 'arena'].includes(rij[i])); while (kristalKamers.size < Math.min(m.n, kan_.length)) kristalKamers.add(c.rk(kan_)); m.n = kristalKamers.size; }
-  let ox = OX, oz = OZ, y = OY, minX = OX, maxX = OX, minZ = OZ, maxZ = OZ;
-  rij.forEach((soort, nr) => {
-    const def = KAMERS[soort](c), { w, h } = def, MH = def.muurHoog || 7;
-    oz -= (def.rIn < 0 ? def.rOut : def.rIn) * TG;
-    const kaart = [];
-    for (let j = 0; j < h; j++) { let s = ''; for (let i = 0; i < w; i++) {
-      const rand = i === 0 || j === 0 || i === w - 1 || j === h - 1;
-      if (i === 0 && j === def.rIn) s += '.';
-      else if (i === w - 1 && j === def.rOut) s += def.uitY > 0 ? ' ' : '.';
-      else s += rand ? '#' : def.teken ? def.teken(i, j) : '.'; }
-      kaart.push(s); }
-    const X0 = ox, Z0 = oz, Y0 = y;   // vast voor deze kamer (ox, oz en y lopen door naar de volgende)
-    const B = bouwKerker({ x: X0, z: Z0, y: Y0, kaart, kleuren: c.kl, lucht: c.kl.lucht, naam: m.naam, muurHoog: MH });
-    const k = { nr, soort: def.soort, type: soort, def, ox: X0, oz: Z0, y: Y0, w, h, vijanden: [], wacht: [], actief: false, schoon: !def.slot, deuren: [],
-      cx: i => X0 + i * TG + TG / 2, cz: j => Z0 + j * TG + TG / 2,
+  const kristalKamers = new Set(); if (m.doel === 'kristal') { const kan_ = plan.map((s, i) => i).filter(i => ['eilanden', 'klim', 'tunnel', 'schacht', 'arena'].includes(plan[i].soort)); while (kristalKamers.size < Math.min(m.n, kan_.length)) kristalKamers.add(c.rk(kan_)); m.n = kristalKamers.size; }
+  let minX = OX, maxX = OX, minZ = OZ, maxZ = OZ;
+  plan.forEach(({ soort, def, fr, y: yIn }, nr) => {
+    const { w, h } = def, Y0 = yIn + (def.inY || 0), MH = (def.muurHoog || 7) - (def.inY || 0), q = fr.q, U = i => i * TG + TG / 2;
+    bouwKerker({ x: fr.minX, z: fr.minZ, y: Y0, kaart: draaiKaart(plattegrond(def), q), kleuren: c.kl, lucht: c.kl.lucht, naam: m.naam, muurHoog: MH });
+    const schuin = new Set(schuineTegels(def).map(([i, j]) => i + ',' + j));
+    const k = { nr, soort: def.soort, type: soort, def, fr, q, y: Y0, w, h, vijanden: [], wacht: [], actief: false, schoon: !def.slot, deuren: [], minX: fr.minX, maxX: fr.maxX, minZ: fr.minZ, maxZ: fr.maxZ,
+      // van de maten van de kamer naar de wereld: m(u, w) in meters, p(i, j) het midden van een tegel
+      m: fr.m, p: (i, j) => fr.m(U(i), U(j)),
+      // sta je (met je hele lijf) in deze kamer? De deurtegels horen er niet bij
+      binnen(x, z, marge = 1.25 * TG) { return x > fr.minX + marge && x < fr.maxX - marge && z > fr.minZ + marge && z < fr.maxZ - marge; },
+      vloer: (i, j) => !schuin.has(Math.round(i) + ',' + Math.round(j)),
       // een blok van tegel tot tegel, bovenkant op hoogte hh
-      plat(i, j, hh, bi = 1, bj = 1, o = {}) { return platform(k.cx(i), Y0 + hh, k.cz(j), bi * TG * (o.dun ? 0.6 : 1), bj * TG * (o.dun ? 0.6 : 1), o.kleur || c.kl.plat, { h: o.dun ? 0.7 : hh, punt: !!o.dun, rand: o.rand }); },
-      vijand(soort_, i, j, o = {}) { k.wacht.push([soort_, k.cx(i), k.cz(j), o]); },
-      portaal(i, j) { voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, plaatje: 'portaal', maat: 4.4, scherp: 3, tekst: () => E.klaar ? 'Terug naar Bottopia' : 'Veilig terug naar Bottopia (je houdt wat je hebt)', r: 2.8, doe: () => stuur('expeditieVraag', E.klaar) }); },
-      uitgang(i, j) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, plaatje: 'portaal', maat: 4.4, scherp: 3, tekst: 'Missie geslaagd: terug naar Bottopia', r: 3, als: () => E.klaar, doe: () => eindeExpeditie('klaar') }); E.uitgang = d; d.mesh.visible = false; },
-      kampvuur(i, j) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, model: MODEL.vuur, tekst: 'Rust uit bij het vuur', r: 3, als: () => !d.op, doe: () => stuur('rustKeuze', d) }); },
-      kist(i, j, hh, z_) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0 + hh + 0.05, model: MODEL.kist, tekst: 'Open de schatkist', r: 2.8, als: () => !d.op && k.schoon, doe: () => { d.op = true; d.mesh.geometry = MODEL.kistOpen; sfx('kist'); stuur('kratOpen'); stoot(v3(d.x, d.y + 1, d.z), 18, [K.ZON, K.CREAM], 4, 6); laatVallen(v3(d.x + 1.6, d.y, d.z), { goud: Math.round(m.lvl * rnd(10, 16)), items: [...(Math.random() < 0.3 + 0.1 * T('a_geluk') + (G.speler.stats.effecten.r_klaver ? 0.2 : 0) ? [willekeurigRelikwie(m.lvl + 1)] : []), verrijk(maakItem(c.rk(['wapen', 'borst', 'hoofd', 'schouders', 'benen', 'ring', 'handen', 'voeten']), m.lvl + 1, Math.min(4, Math.random() < 0.25 + 0.15 * T('a_geluk') ? z_ + 1 : z_), S.klasse), c.W.id, { vloek: m.gevaar >= 3 ? 0.12 : 0 })] }); geefStof(c.W.stof, 3 + m.gevaar, d); } }); },
-      stofKrat(i, j) { const d = voegDing({ x: k.cx(i), z: k.cz(j), y: Y0, model: M_KRAT, tekst: 'Breek de krat open', r: 2.4, als: () => !d.op, doe: () => { d.op = true; d.mesh.visible = false; sfx('kist', { toon: -4 }); stuur('kratOpen'); stoot(v3(d.x, d.y + 0.7, d.z), 14, [0xb8935f, 0x6b4a32], 5, 5); geefStof('steen', 2 + Math.ceil(m.gevaar / 2), d); geefStof('hout', 1 + Math.ceil(m.gevaar / 2), d); if (Math.random() < 0.4) geefStof(c.W.stof, 1 + Math.ceil(m.gevaar / 3), d); if (Math.random() < 0.15) geefStof('onderdeel', 1, d); } }); },
-      // wat je opraapt ligt nooit in een blok of platform: zit er iets op die plek, dan komt het erbovenop te liggen
-      raap(wat, x, z, yy) { for (let n = 0; n < 6 && botst(x, z, yy + 0.2, 0.35, 1.2); n++) yy = Math.max(yy + 0.5, grond(x, z, yy + 4, 4).y + 0.1); E.rapers.push({ wat, x, z, y: yy, mesh: zetRaper(wat, x, yy, z) }); },
-      bonus(x, z, yy) { if (kristalKamers.has(nr) && !k.heeftKristal) { k.heeftKristal = true; k.raap('kristal', x, z, yy); } else k.raap(c.r() < 0.14 && (S.botto?.geheugen || 0) < 12 && !E.geheugen ? (E.geheugen = 'geheugen') : c.r() < 0.25 ? 'onderdeel' : c.r() < 0.5 ? 'goud' : 'stof', x, z, yy); },
-      stekel(i, j, fase) { const x = k.cx(i), z = k.cz(j); bouw(x, z, MODEL.stekelplaat.clone().translate(x, Y0 + 0.02, z)); E.stekels.push({ x, z, y: Y0, fase, mesh: zetMesh(MODEL.stekels, x, Y0 - 1.4, z) }); },
-      lava(tot) { const mesh = new THREE.Mesh(new THREE.BoxGeometry((k.w - 2) * TG, 0.5, (k.h - 2) * TG), new THREE.MeshBasicMaterial({ color: c.kl.lava || 0xff7a3c })); mesh.position.set(X0 + k.w * TG / 2, Y0 - 0.6, Z0 + k.h * TG / 2); mesh.visible = false; scene.add(mesh); E.meshes.push(mesh); E.lava.push({ k, mesh, y: Y0 - 0.6, y0: Y0 - 0.6, top: Y0 + tot }); },
-      pot(i, j, knal) { const x = k.cx(i) + c.rr(-1.2, 1.2), z = k.cz(j) + c.rr(-1.2, 1.2), p = { x, z, y: Y0, knal, lont: 0 };
-        p.ding = voegDing({ x, z, y: Y0, model: knal ? M_KNALVAT : M_POT, tekst: knal ? 'Til het vat op' : 'Til de pot op', r: 1.9, als: () => !p.lont && !p.vlucht && !p.rol && !G.speler.draagt, doe: () => { G.speler.draagt = p; sfx('pak'); } }); p.mesh = p.ding.mesh; E.potten.push(p); },
+      plat(i, j, hh, bi = 1, bj = 1, o = {}) { return k.blok(U(i), U(j), hh, bi * TG * (o.dun ? 0.6 : 1), bj * TG * (o.dun ? 0.6 : 1), o.kleur || c.kl.plat, { h: o.dun ? 0.7 : hh, punt: !!o.dun, rand: o.rand }); },
+      // een platform op (u, w) meter, bovenkant op hh, lu lang (in de looprichting) en lw breed. Beweegt het (los), dan verplaatst zetLok het in de maten van de kamer
+      blok(u, ww, hh, lu, lw, kleur, o = {}) { const [x, z] = fr.m(u, ww), b = platform(x, Y0 + hh, z, q % 2 ? lw : lu, q % 2 ? lu : lw, kleur, o); if (o.los) b.zetLok = (du, dy, dw) => { const [dx, dz] = draai(q, du, dw); b.zetPos(b.x0 + dx, b.y0 + dy, b.z0 + dz); }; return b; },
+      // een trap van één tegel diep: drie treden omhoog in de looprichting (ri = 1) of ertegenin (ri = -1), bj tegels breed
+      trap(i, j, ri, hh, bj = 1) { for (let s_ = 0; s_ < 3; s_++) { const t_ = hh * (s_ + 1) / 4; k.blok(i * TG + (ri > 0 ? s_ + 0.5 : 2 - s_ + 0.5) * TG / 3, U(j), t_, TG / 3, bj * TG, c.kl.rand, { h: t_, punt: false }); } },
+      vijand(soort_, i, j, o = {}) { const [x, z] = k.p(i, j); k.wacht.push([soort_, x, z, o]); },
+      portaal(i, j) { const [x, z] = k.p(i, j); voegDing({ x, z, y: Y0, plaatje: 'portaal', maat: 4.4, scherp: 3, tekst: () => E.klaar ? 'Terug naar Bottopia' : 'Veilig terug naar Bottopia (je houdt wat je hebt)', r: 2.8, doe: () => stuur('expeditieVraag', E.klaar) }); },
+      uitgang(i, j) { const [x, z] = k.p(i, j), d = voegDing({ x, z, y: Y0, plaatje: 'portaal', maat: 4.4, scherp: 3, tekst: 'Missie geslaagd: terug naar Bottopia', r: 3, als: () => E.klaar, doe: () => eindeExpeditie('klaar') }); E.uitgang = d; d.mesh.visible = false; },
+      kampvuur(i, j) { const [x, z] = k.p(i, j), d = voegDing({ x, z, y: Y0, model: MODEL.vuur, tekst: 'Rust uit bij het vuur', r: 3, als: () => !d.op, doe: () => stuur('rustKeuze', d) }); },
+      kist(i, j, hh, z_) { const [x, z] = k.p(i, j), d = voegDing({ x, z, y: Y0 + hh + 0.05, model: MODEL.kist, tekst: 'Open de schatkist', r: 2.8, als: () => !d.op && k.schoon, doe: () => { d.op = true; d.mesh.geometry = MODEL.kistOpen; sfx('kist'); stuur('kratOpen'); stoot(v3(d.x, d.y + 1, d.z), 18, [K.ZON, K.CREAM], 4, 6); const [bx, bz] = k.p(i - 0.4, j); laatVallen(v3(bx, d.y, bz), { goud: Math.round(m.lvl * rnd(10, 16)), items: [...(Math.random() < 0.3 + 0.1 * T('a_geluk') + (G.speler.stats.effecten.r_klaver ? 0.2 : 0) ? [willekeurigRelikwie(m.lvl + 1)] : []), verrijk(maakItem(c.rk(['wapen', 'borst', 'hoofd', 'schouders', 'benen', 'ring', 'handen', 'voeten']), m.lvl + 1, Math.min(4, Math.random() < 0.25 + 0.15 * T('a_geluk') ? z_ + 1 : z_), S.klasse), c.W.id, { vloek: m.gevaar >= 3 ? 0.12 : 0 })] }); geefStof(c.W.stof, 3 + m.gevaar, d); } }); },
+      stofKrat(i, j, hh = 0) { const [x, z] = k.p(i, j), d = voegDing({ x, z, y: Y0 + hh, model: M_KRAT, tekst: 'Breek de krat open', r: 2.4, als: () => !d.op, doe: () => { d.op = true; d.mesh.visible = false; sfx('kist', { toon: -4 }); stuur('kratOpen'); stoot(v3(d.x, d.y + 0.7, d.z), 14, [0xb8935f, 0x6b4a32], 5, 5); geefStof('steen', 2 + Math.ceil(m.gevaar / 2), d); geefStof('hout', 1 + Math.ceil(m.gevaar / 2), d); if (Math.random() < 0.4) geefStof(c.W.stof, 1 + Math.ceil(m.gevaar / 3), d); if (Math.random() < 0.15) geefStof('onderdeel', 1, d); } }); },
+      // wat je opraapt ligt nooit in een blok of platform: zit er iets op die plek, dan komt het erbovenop te liggen. (u, w) in meters, hh boven de vloer
+      raap(wat, u, ww, hh) { const [x, z] = fr.m(u, ww); k.raapW(wat, x, z, Y0 + hh); },
+      raapW(wat, x, z, yy) { for (let n = 0; n < 6 && botst(x, z, yy + 0.2, 0.35, 1.2); n++) yy = Math.max(yy + 0.5, grond(x, z, yy + 4, 4).y + 0.1); E.rapers.push({ wat, x, z, y: yy, mesh: zetRaper(wat, x, yy, z) }); },
+      bonus(u, ww, hh) { if (kristalKamers.has(nr) && !k.heeftKristal) { k.heeftKristal = true; k.raap('kristal', u, ww, hh); } else k.raap(c.r() < 0.14 && (S.botto?.geheugen || 0) < 12 && !E.geheugen ? (E.geheugen = 'geheugen') : c.r() < 0.25 ? 'onderdeel' : c.r() < 0.5 ? 'goud' : 'stof', u, ww, hh); },
+      // een punt op de route voor de klimbot: tegel (i, j) op hoogte hh
+      routeP(i, hh, j) { const [x, z] = k.p(i, j); (k.route ||= []).push([x, Y0 + hh, z]); },
+      stekel(i, j, fase) { const [x, z] = k.p(i, j); bouw(x, z, MODEL.stekelplaat.clone().translate(x, Y0 + 0.02, z)); E.stekels.push({ x, z, y: Y0, fase, mesh: zetMesh(MODEL.stekels, x, Y0 - 1.4, z) }); },
+      lava(tot) { const lu = (w - 2) * TG, lw = (h - 2) * TG, mesh = new THREE.Mesh(new THREE.BoxGeometry(q % 2 ? lw : lu, 0.5, q % 2 ? lu : lw), new THREE.MeshBasicMaterial({ color: c.kl.lava || 0xff7a3c })); mesh.position.set((fr.minX + fr.maxX) / 2, Y0 - 0.6, (fr.minZ + fr.maxZ) / 2); mesh.visible = false; scene.add(mesh); E.meshes.push(mesh); E.lava.push({ k, mesh, y: Y0 - 0.6, y0: Y0 - 0.6, top: Y0 + tot }); },
+      pot(i, j, knal, hh = 0) { if (!k.vloer(i, j)) { i += i < w / 2 ? 1 : -1; } const [x0, z0] = k.p(i, j), x = x0 + c.rr(-1.2, 1.2), z = z0 + c.rr(-1.2, 1.2), p = { x, z, y: Y0 + hh, knal, lont: 0 };
+        p.ding = voegDing({ x, z, y: Y0 + hh, model: knal ? M_KNALVAT : M_POT, tekst: knal ? 'Til het vat op' : 'Til de pot op', r: 1.9, als: () => !p.lont && !p.vlucht && !p.rol && !G.speler.draagt, doe: () => { G.speler.draagt = p; sfx('pak'); } }); p.mesh = p.ding.mesh; E.potten.push(p); },
       // een losse zuil: dekking tegen schutters, en hij gaat kapot. Wie eronder staat als hij valt, heeft pech
-      zuil(i, j) { const x = k.cx(i), z = k.cz(j), b = losBlok(x, Y0, z, 2.7, MH - 0.4, 2.7, c.kl.muur, { muur: true }); b.mesh.geometry.dispose(); b.mesh.geometry = c.zuilGeo ||= vorm([[doos(2.3, MH - 0.4, 2.3), c.kl.muur], [doos(3, 0.6, 3), c.kl.rand], [doos(3, 0.6, 3, 0, MH - 1, 0), c.kl.rand]]); E.zuilen.push({ b, x, z, y: Y0, hp: 3, k }); },
-      zaag(i, j, snel, fase) { E.zagen.push({ x: k.cx(i), z0: k.cz(j), y: Y0 + 1.35, snel, fase, amp: 4.3, mesh: zetMesh(M_ZAAG, k.cx(i), Y0 + 1.35, k.cz(j)) }); },
-      kooi(i, j) { const x = k.cx(i), z = k.cz(j); const d = voegDing({ x, z, y: Y0, model: M_KOOI, tekst: 'Maak de kooi open', r: 3.2, als: () => !d.op && k.schoon, doe: () => { d.op = true; d.mesh.visible = false; sfx('ontgrendel'); stoot(v3(x, Y0 + 1.5, z), 30, [K.ZON, K.CREAM, K.MINT], 6, 8); stuur('bewonerVrij', m); klaarDoel(); } }); },
-      zegel(i, j) { const x = k.cx(i), z = k.cz(j); const d = voegDing({ x, z, y: Y0, model: MODEL.zegel, tekst: 'Breek het zegel', r: 3, als: () => !d.op && !k.vijanden.some(v => !v.dood && !v.weg), doe: () => { d.op = true; d.mesh.visible = false; E.zegels++; sfx('explosie', { vol: 0.5 }); stoot(v3(x, Y0 + 1.5, z), 26, [0x9a6bff, K.CREAM], 6, 8); stuur('schud', 0.3);
-        if (E.zegels >= 3) klaarDoel(); else { for (let a = 2 + m.gevaar; a > 0; a--) { const h_ = Math.random() * TAU; roep(k, Math.random() < 0.7 ? c.rk(c.W.zwak) : c.rk(c.W.schut), x - 6 + Math.cos(h_) * 5, z + Math.sin(h_) * 5); } stuur('missieTel'); } } }); },
+      zuil(i, j) { const [x, z] = k.p(i, j), b = losBlok(x, Y0, z, 2.7, MH - 0.4, 2.7, c.kl.muur, { muur: true }); b.mesh.geometry.dispose(); b.mesh.geometry = (c.zuilGeo ||= {})[MH] ||= vorm([[doos(2.3, MH - 0.4, 2.3), c.kl.muur], [doos(3, 0.6, 3), c.kl.rand], [doos(3, 0.6, 3, 0, MH - 1, 0), c.kl.rand]]); E.zuilen.push({ b, x, z, y: Y0, hp: 3, k }); },
+      // een zaagblad dat dwars op de looprichting heen en weer gaat
+      zaag(i, j, snel, fase) { const [x, z] = k.p(i, j), [dx, dz] = draai(q, 0, 1); E.zagen.push({ x, z, dx, dz, y: Y0 + 1.35, snel, fase, amp: 4.3, mesh: zetMesh(M_ZAAG, x, Y0 + 1.35, z) }); },
+      kooi(i, j) { const [x, z] = k.p(i, j); const d = voegDing({ x, z, y: Y0, model: M_KOOI, tekst: 'Maak de kooi open', r: 3.2, als: () => !d.op && k.schoon, doe: () => { d.op = true; d.mesh.visible = false; sfx('ontgrendel'); stoot(v3(x, Y0 + 1.5, z), 30, [K.ZON, K.CREAM, K.MINT], 6, 8); stuur('bewonerVrij', m); klaarDoel(); } }); },
+      zegel(i, j) { const [x, z] = k.p(i, j); const d = voegDing({ x, z, y: Y0, model: MODEL.zegel, tekst: 'Breek het zegel', r: 3, als: () => !d.op && !k.vijanden.some(v => !v.dood && !v.weg), doe: () => { d.op = true; d.mesh.visible = false; E.zegels++; sfx('explosie', { vol: 0.5 }); stoot(v3(x, Y0 + 1.5, z), 26, [0x9a6bff, K.CREAM], 6, 8); stuur('schud', 0.3);
+        if (E.zegels >= 3) klaarDoel(); else { const [mx, mz] = k.p((w - 1) / 2, (h - 1) / 2); for (let a = 2 + m.gevaar; a > 0; a--) { const h_ = Math.random() * TAU, r_ = 3 + Math.random() * 4; roep(k, Math.random() < 0.7 ? c.rk(c.W.zwak) : c.rk(c.W.schut), mx + Math.cos(h_) * r_, mz + Math.sin(h_) * r_); } stuur('missieTel'); } } }); },
     };
-    // een bonusplek voor het kristal als de kamer er zelf geen heeft
+    k.voor = draai(q, 1, 0); k.yaw = Math.atan2(k.voor[0], k.voor[1]);   // de looprichting van de kamer in de wereld
+    k.midden = k.p((w - 1) / 2, (h - 1) / 2); k.begin = k.p(def.rIn < 0 ? 3 : 2, def.rIn < 0 ? def.rOut : def.rIn);   // het midden van de kamer, en waar je staat als je net binnen bent
+    // afgeschuinde hoeken: een halve muur over de schuine lijn (te zien als één schuin vlak, te voelen als een trapje van smalle blokken)
+    for (const [i, j, si, sj] of schuineTegels(def)) { const pt = (a, b) => fr.m((i + 0.5 + a * 0.5) * TG, (j + 0.5 + b * 0.5) * TG);
+      bouw(...k.p(i, j), vorm([[prisma([pt(si, sj), pt(-si, sj), pt(si, -sj)], Y0 - 0.2, Y0 + MH), (t, mm, n) => n.y > 0.5 ? c.kl.rand : c.kl.muur, 1.5]]));
+      for (let s_ = 0; s_ < 5; s_++) { const lang = (5 - s_) / 5 * TG, [x, z] = fr.m((i + 0.5) * TG + si * (TG / 2 - lang / 2), (j + 0.5) * TG + sj * (TG / 2 - (s_ + 0.5) * TG / 5)); blok(x, z, q % 2 ? TG / 5 : lang, q % 2 ? lang : TG / 5, Y0 - 1, Y0 + MH, { muur: true }); } }
     def.bouw(k);
-    if (kristalKamers.has(nr) && !k.heeftKristal) { k.heeftKristal = true; k.raap('kristal', k.cx(w - 3), k.cz(1), Y0 + 0.1 + (soort === 'klim' ? 0 : 0)); }
-    // deuren: dicht zolang er in een gevechtskamer nog iemand leeft
-    if (def.slot) { if (def.rIn >= 0) k.deuren.push(losBlok(k.cx(0), Y0, k.cz(def.rIn), TG, 6.5, TG, c.kl.rand, { muur: true })); if (def.rOut >= 0) k.deuren.push(losBlok(k.cx(w - 1), Y0 + def.uitY, k.cz(def.rOut), TG, 6.5, TG, c.kl.rand, { muur: true })); for (const b of k.deuren) b.zet(false); }
+    if (kristalKamers.has(nr) && !k.heeftKristal) { k.heeftKristal = true; k.raap('kristal', (w - 3 + 0.5) * TG, 1.5 * TG, 0.1); }
+    // deuren: dicht zolang er in een gevechtskamer nog iemand leeft. Elke deur weet welke kant de kamer in is
+    const deurIn = def.rIn >= 0 ? [0, def.rIn, 1, 0] : null, deurUit = def.uit === 'rechts' ? [def.cOut, h - 1, 0, -1] : def.uit === 'links' ? [def.cOut, 0, 0, 1] : def.rOut >= 0 ? [w - 1, def.rOut, -1, 0] : null;
+    if (def.slot) for (const d of [deurIn, deurUit]) { if (!d) continue; const [x, z] = k.p(d[0], d[1]), b = losBlok(x, Y0 + (d === deurUit ? def.uitY || 0 : 0), z, TG, 6.5, TG, c.kl.rand, { muur: true }); [b.inX, b.inZ] = draai(q, d[2], d[3]); b.zet(false); k.deuren.push(b); }
     // ligt de uitgang hoger, dan staat er een drempel in de deuropening
-    if (def.uitY > 0 && def.rOut >= 0) platform(k.cx(w - 1), Y0 + def.uitY, k.cz(def.rOut), TG, TG, c.kl.vloer[0], { h: def.uitY + 1.2, punt: false });
+    if (def.uitY > 0 && deurUit) { const [x, z] = k.p(deurUit[0], deurUit[1]); platform(x, Y0 + def.uitY, z, TG, TG, c.kl.vloer[0], { h: def.uitY + 1.2, punt: false }); }
+    if (deurUit) { const [x, z] = k.p(deurUit[0] - deurUit[2] * 1.5, deurUit[1] - deurUit[3] * 1.5); k.uitPunt = [x, Y0 + (def.uitY || 0), z]; }   // net voorbij de uitgang (voor de testbots)
     E.kamers.push(k);
-    minX = Math.min(minX, ox); maxX = Math.max(maxX, ox + w * TG); minZ = Math.min(minZ, oz); maxZ = Math.max(maxZ, oz + h * TG);
-    oz += (def.rOut < 0 ? 0 : def.rOut) * TG; ox += w * TG; y += def.uitY;
+    minX = Math.min(minX, fr.minX); maxX = Math.max(maxX, fr.maxX); minZ = Math.min(minZ, fr.minZ); maxZ = Math.max(maxZ, fr.maxZ);
   });
   bouwLos(); zetVanger(null); ontklem();
   const eerste = E.kamers[0];
-  kerkers.expeditie = { naam: m.naam, lucht: c.kl.lucht, kaart: [], gebied: { minX: minX - 20, maxX: maxX + 20, minZ: minZ - 20, maxZ: maxZ + 20 }, y: OY, start: [eerste.cx(1), eerste.cz(3)], deuren: [], poorten: [], zone: m.wereld, lvl: m.lvl, baas: 'geen' };
+  kerkers.expeditie = { naam: m.naam, lucht: c.kl.lucht, kaart: [], gebied: { minX: minX - 20, maxX: maxX + 20, minZ: minZ - 20, maxZ: maxZ + 20 }, y: OY, start: eerste.p(1, 3), deuren: [], poorten: [], zone: m.wereld, lvl: m.lvl, baas: 'geen' };
   // het kaartje: elke kamer als vlak, met een kleur per soort. Waar je al was is licht, wat nog komt donker
-  kerkers.expeditie.tekenKaart = (g, sp_, sch) => { const KL = { start: '#fffefb', gevecht: '#ff5757', platform: '#38c789', rust: '#fff069', schat: '#f9b3d5', eind: '#0061e0' };
-    for (const k of E.kamers) { g.globalAlpha = k.actief ? 1 : 0.35; g.fillStyle = KL[k.soort] || '#fffefb'; const x = (k.ox + TG - sp_.pos.x) * sch, z = (k.oz + TG - sp_.pos.z) * sch, w = (k.w - 2) * TG * sch, h = (k.h - 2) * TG * sch; g.fillRect(x, z, w, h);
-      if (k.nr === E.kamerNu) { g.globalAlpha = 1; g.lineWidth = 3; g.strokeStyle = '#fffefb'; g.strokeRect(x, z, w, h); }
-      g.globalAlpha = k.actief ? 1 : 0.35; g.fillStyle = '#fffefb'; if (k.def.rOut >= 0) g.fillRect((k.ox + (k.w - 1) * TG - sp_.pos.x) * sch, (k.cz(k.def.rOut) - 1.6 - sp_.pos.z) * sch, 2 * TG * sch, 3.2 * sch); }
+  kerkers.expeditie.tekenKaart = (g, sp_, sch) => { const KL = { start: '#fffefb', gevecht: '#ff5757', platform: '#38c789', rust: '#fff069', schat: '#f9b3d5', eind: '#0061e0', gang: '#c9d2e3' };
+    for (const k of E.kamers) { g.globalAlpha = k.actief ? 1 : 0.35; g.fillStyle = KL[k.soort] || '#fffefb'; const gang = k.soort === 'gang', r_ = gang ? TG * 0.5 : TG, x = (k.minX + r_ - sp_.pos.x) * sch, z = (k.minZ + r_ - sp_.pos.z) * sch, w = (k.maxX - k.minX - 2 * r_) * sch, h = (k.maxZ - k.minZ - 2 * r_) * sch;
+      if (k.def.bocht) { const [ax, az] = k.p(0, k.def.rIn), [bx, bz] = k.p(k.def.cOut, k.def.rIn), [cx_, cz_] = k.p(k.def.cOut, k.def.uit === 'rechts' ? k.h - 1 : 0); g.lineWidth = 3.2 * sch; g.strokeStyle = KL.gang; g.beginPath(); g.moveTo((ax - sp_.pos.x) * sch, (az - sp_.pos.z) * sch); g.lineTo((bx - sp_.pos.x) * sch, (bz - sp_.pos.z) * sch); g.lineTo((cx_ - sp_.pos.x) * sch, (cz_ - sp_.pos.z) * sch); g.stroke(); continue; }
+      g.fillRect(x, z, w, h);
+      if (k.nr === E.kamerNu) { g.globalAlpha = 1; g.lineWidth = 3; g.strokeStyle = '#fffefb'; g.strokeRect(x, z, w, h); } }
     g.globalAlpha = 1; };
   G.kerker = 'expeditie'; G.vastDoel = null; G.baas = null; wisGevaren(); wisProjectielen(); wisVijanden();
-  zetSpeler(eerste.cx(3), eerste.cz(3), OY); G.botto.pos.set(eerste.cx(3) - 1.5, OY, eerste.cz(3) + 1.5); G.cam.yaw = Math.PI / 2; G.cam.pitch = 0.3; sp.hp = sp.stats.maxLeven;
+  zetSpeler(...eerste.p(3, 3), OY); G.botto.pos.set(eerste.p(3, 3)[0] - 1.5, OY, eerste.p(3, 3)[1] + 1.5); G.cam.yaw = Math.PI / 2; G.cam.pitch = 0.3; sp.hp = sp.stats.maxLeven;
   if (G.botto.neer) { G.botto.neer = false; G.botto.hp = G.botto.maxHp; }
   herreken(); sp.hp = sp.stats.maxLeven; sfx('portaal'); stuur('kerkerIn', 'expeditie', kerkers.expeditie); stuur('expeditieStart', m); bewaar();
   cameraNu();
@@ -354,16 +272,17 @@ function roep(k, soort, x, z, o = {}) {
 // vangnet bij dichte deuren (bij het dichtvallen en daarna elk beeldje): wie toch in een deur staat schuift de kamer in (nooit naar buiten) tot hij vrij staat. Bij het dichtvallen (nieuw) blijft Botto ook niet achter de deur
 function sluitVrij(k, nieuw) {
   const sp = G.speler, bo = G.botto;
-  const duw = (p, r) => { for (const b of k.deuren) { if (!(p.x > b.minX - r && p.x < b.maxX + r && p.z > b.minZ - r && p.z < b.maxZ + r && p.y < b.maxY && p.y + 1.8 > b.minY)) continue;
-    const ri = (b.minX + b.maxX) / 2 < k.ox + k.w * TG / 2 ? 1 : -1, z = klem(p.z, b.minZ + r, b.maxZ - r); let x = (ri > 0 ? b.maxX : b.minX) + ri * (r + 0.1);
-    for (let i = 0; i < 8 && botst(x, z, p.y, r); i++) x += ri * 0.5;
+  const duw_ = (p, r) => { for (const b of k.deuren) { if (!(p.x > b.minX - r && p.x < b.maxX + r && p.z > b.minZ - r && p.z < b.maxZ + r && p.y < b.maxY && p.y + 1.8 > b.minY)) continue;
+    // langs de deur naar binnen schuiven tot je vrij staat
+    let x = b.inX ? (b.inX > 0 ? b.maxX + r + 0.1 : b.minX - r - 0.1) : klem(p.x, b.minX + r, b.maxX - r), z = b.inZ ? (b.inZ > 0 ? b.maxZ + r + 0.1 : b.minZ - r - 0.1) : klem(p.z, b.minZ + r, b.maxZ - r);
+    for (let i = 0; i < 8 && botst(x, z, p.y, r); i++) { x += b.inX * 0.5; z += b.inZ * 0.5; }
     p.x = x; p.z = z; return true; } return false; };
-  if (duw(sp.pos, 0.45)) { sp.vx = sp.vz = 0; sp.rolT = 0; sp.hang = null; }
+  if (duw_(sp.pos, 0.45)) { sp.vx = sp.vz = 0; sp.rolT = 0; sp.hang = null; }
   if (!bo) return;
-  if (nieuw && S.bottoVolg && !(bo.pos.x > k.ox + TG + 0.4 && bo.pos.x < k.ox + (k.w - 1) * TG - 0.4)) {   // Botto liep achter je aan en staat nog buiten: hij komt naast je staan
-    const ri = sp.pos.x < k.ox + k.w * TG / 2 ? 1 : -1, x = botst(sp.pos.x + ri * 1.5, sp.pos.z, sp.pos.y, 0.4) ? sp.pos.x : sp.pos.x + ri * 1.5;
-    stoot(v3(bo.pos.x, bo.pos.y + 1, bo.pos.z), 10, K.ZON, 3, 4); bo.pos.set(x, sp.pos.y, sp.pos.z); bo.plek = [x, sp.pos.z]; bo.vastT = 0; stoot(v3(x, sp.pos.y + 1, sp.pos.z), 10, K.ZON, 3, 4);
-  } else if (duw(bo.pos, 0.4)) { bo.plek = [bo.pos.x, bo.pos.z]; bo.vastT = 0; }
+  if (nieuw && S.bottoVolg && !k.binnen(bo.pos.x, bo.pos.z, TG + 0.4)) {   // Botto liep achter je aan en staat nog buiten: hij komt naast je staan
+    const [mx, mz] = k.midden, d = Math.hypot(mx - sp.pos.x, mz - sp.pos.z) || 1, tx = sp.pos.x + (mx - sp.pos.x) / d * 1.5, tz = sp.pos.z + (mz - sp.pos.z) / d * 1.5, vrij = !botst(tx, tz, sp.pos.y, 0.4), x = vrij ? tx : sp.pos.x, z = vrij ? tz : sp.pos.z;
+    stoot(v3(bo.pos.x, bo.pos.y + 1, bo.pos.z), 10, K.ZON, 3, 4); bo.pos.set(x, sp.pos.y, z); bo.plek = [x, z]; bo.vastT = 0; stoot(v3(x, sp.pos.y + 1, z), 10, K.ZON, 3, 4);
+  } else if (duw_(bo.pos, 0.4)) { bo.plek = [bo.pos.x, bo.pos.z]; bo.vastT = 0; }
 }
 function meld(x, z, y) { ring(v3(x, y, z), 1.6, 0x9a6bff, 0.9, 0.12); stoot(v3(x, y + 0.3, z), 6, [0x9a6bff, K.CREAM], 2, 3, 0.7); }
 function klaarDoel() {
@@ -463,11 +382,11 @@ werkers.push(dt => {
   const sp = G.speler, t = G.tijd;
   // in welke kamer sta je? Een nieuwe kamer wordt wakker: vijanden verschijnen, de deuren gaan dicht tot ze verslagen zijn
   // de deurtegels horen er niet bij: je bent pas binnen als je met je hele lijf voorbij de deur bent, anders valt die om je heen dicht en zit je klem
-  const nr = E.kamers.findIndex(k => sp.pos.x > k.ox + TG * 1.25 && sp.pos.x < k.ox + (k.w - 1.25) * TG);
+  const nr = E.kamers.findIndex(k => k.binnen(sp.pos.x, sp.pos.z, k.soort === 'gang' ? TG * 0.4 : 1.25 * TG) && sp.pos.y > k.y - 3);
   if (nr >= 0 && nr !== E.kamerNu) { E.kamerNu = nr; const k = E.kamers[nr];
     if (!k.actief) { k.actief = true; k.komt = []; k.t0 = t;
       // de helft komt meteen (na een korte waarschuwing op de grond), de rest als de eerste groep is uitgedund. Bazen en schutters op een verhoging staan er direct
-      const lijst = k.wacht.splice(0), nu = lijst.filter(w => w[3].eind || w[3].y !== undefined || VIJAND[w[0]].baas), rest = lijst.filter(w => !nu.includes(w)), eerst = Math.ceil(rest.length * (rest.length > 3 ? 0.55 : 1));
+      const lijst = k.wacht.splice(0), nu = lijst.filter(w => w[3].eind || w[3].meteen || VIJAND[w[0]].baas), rest = lijst.filter(w => !nu.includes(w)), eerst = Math.ceil(rest.length * (rest.length > 3 ? 0.55 : 1));
       for (const w of nu) roep(k, ...w);
       rest.forEach((w, i) => { const laat = i >= eerst; k.komt.push({ w, t: laat ? -1 : G.tijd + 0.9 + i * 0.12, laat }); if (!laat) meld(w[1], w[2], k.y); });
       if (k.def.slot && (k.vijanden.length || k.komt.length)) { for (const b of k.deuren) b.zet(true); sluitVrij(k, true); sfx('deur', { toon: -4 }); stuur('melding', k.soort === 'eind' ? 'Geen weg terug' : 'De deuren vallen dicht'); }
@@ -486,7 +405,7 @@ werkers.push(dt => {
     if (k.soort === 'eind' && E.m.doel === 'kristal' && E.kristal >= E.m.n) klaarDoel();
     // nog kristallen gemist? Dan liggen de laatste hier, zodat je nooit vastloopt zonder portaal
     else if (k.soort === 'eind' && E.m.doel === 'kristal') { const mist = E.m.n - E.kristal; for (const r of [...E.rapers]) if (r.wat === 'kristal') { scene.remove(r.mesh); E.rapers.splice(E.rapers.indexOf(r), 1); }
-      for (let i = 0; i < mist; i++) k.raap('kristal', sp.pos.x + Math.sin(i * 2.1) * 3, sp.pos.z + Math.cos(i * 2.1) * 3, sp.pos.y + 0.1); stuur('bottoZegt', 'Kijk nou. De kristallen die we misten liggen gewoon hier. Pak ze, dan gaat het portaal open.'); stuur('banier', 'NOG ' + mist + (mist === 1 ? ' KRISTAL' : ' KRISTALLEN'), 'Ze liggen hier in de laatste kamer.', 3.5); }
+      for (let i = 0; i < mist; i++) k.raapW('kristal', sp.pos.x + Math.sin(i * 2.1) * 3, sp.pos.z + Math.cos(i * 2.1) * 3, sp.pos.y + 0.1); stuur('bottoZegt', 'Kijk nou. De kristallen die we misten liggen gewoon hier. Pak ze, dan gaat het portaal open.'); stuur('banier', 'NOG ' + mist + (mist === 1 ? ' KRISTAL' : ' KRISTALLEN'), 'Ze liggen hier in de laatste kamer.', 3.5); }
   }
   for (const k of E.kamers) if (k.actief && !k.schoon && k.deuren.length && k.deuren[0].aan) sluitVrij(k);
   // stekels komen om de paar tellen omhoog
@@ -495,8 +414,8 @@ werkers.push(dt => {
     if (uit) raakMonsters(s, s.x, s.z, 1.9, s.y, 1.5, 0.14, 1, [0xc9d2e3, K.CREAM]);
     if (uit && Math.abs(sp.pos.x - s.x) < 1.8 && Math.abs(sp.pos.z - s.z) < 1.8 && sp.pos.y < s.y + 1.2 && sp.pos.y > s.y - 0.5 && t > (s.raakT || 0)) { s.raakT = t + 1; schadeSpeler(sp.stats.maxLeven * 0.16 * (S.botto?.klasse === 'knutselaar' ? 0.5 : 1), { puur: true }); sfx('val'); } }
   // zaagbladen op borsthoogte: eronderdoor bukken of glijden
-  for (const z of E.zagen) { const zz = z.z0 + Math.sin(t * z.snel + z.fase) * z.amp; z.mesh.position.z = zz; z.mesh.rotation.y = t * 9; raakMonsters(z, z.x, zz, 1.5, z.y - 1.35, 3, 0.16, 0.9, [0xc9d2e3, K.KORAAL], true);
-    if (Math.abs(sp.pos.x - z.x) < 1.5 && Math.abs(sp.pos.z - zz) < 1.5 && !sp.buk && sp.pos.y < z.y + 0.3 && sp.pos.y + 1.8 > z.y && sp.onkwetsbaar <= 0 && t > (z.raakT || 0)) { z.raakT = t + 0.9; schadeSpeler(sp.stats.maxLeven * 0.18, { puur: true }); sfx('val', { toon: 4 }); stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 10, [0xc9d2e3, K.KORAAL], 5, 3); } }
+  for (const z of E.zagen) { const uit_ = Math.sin(t * z.snel + z.fase) * z.amp, zx = z.x + z.dx * uit_, zz = z.z + z.dz * uit_; z.mesh.position.x = zx; z.mesh.position.z = zz; z.mesh.rotation.y = t * 9; raakMonsters(z, zx, zz, 1.5, z.y - 1.35, 3, 0.16, 0.9, [0xc9d2e3, K.KORAAL], true);
+    if (Math.abs(sp.pos.x - zx) < 1.5 && Math.abs(sp.pos.z - zz) < 1.5 && !sp.buk && sp.pos.y < z.y + 0.3 && sp.pos.y + 1.8 > z.y && sp.onkwetsbaar <= 0 && t > (z.raakT || 0)) { z.raakT = t + 0.9; schadeSpeler(sp.stats.maxLeven * 0.18, { puur: true }); sfx('val', { toon: 4 }); stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 10, [0xc9d2e3, K.KORAAL], 5, 3); } }
   // stijgende lava: begint als je de toren in loopt, en zakt terug als je neergaat in de afgrond
   for (const l of E.lava) { if (!l.k.actief) continue; l.mesh.visible = true; const inKamer = E.kamerNu === l.k.nr; if (inKamer && l.y < l.top) l.y = Math.min(l.top, l.y + dt * (0.5 + 0.05 * Math.min(6, E.m.gevaar))); l.mesh.position.y = l.y + Math.sin(t * 2) * 0.08; if (t > (l.monsterT || 0)) { l.monsterT = t + 0.5; for (const v of l.k.vijanden) if (!v.dood && !v.weg && !v.def.vlieg && v.pos.y < l.y + 0.2) { schadeVijand(v, v.maxHp * (v.def.baas ? 0.03 : 0.2), { vast: true, dot: true }); stoot(v3(v.pos.x, l.y + 0.4, v.pos.z), 10, [0xff9a3c, K.ZON], 5, 6); } }
     if (inKamer && sp.pos.y < l.y + 0.2 && sp.onkwetsbaar <= 0.01 && t > (l.raakT || 0)) { l.raakT = t + 0.6; schadeSpeler(sp.stats.maxLeven * 0.13, { puur: true, zeker: true }); sp.vy = 13; sp.opGrond = false; sfx('lavaSis'); stoot(v3(sp.pos.x, l.y + 0.4, sp.pos.z), 14, [0xff9a3c, K.ZON], 5, 6); } }

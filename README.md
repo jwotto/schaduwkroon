@@ -101,7 +101,9 @@ Geen bouwstap: `index.html` laadt de modules uit `js/` rechtstreeks (three.js 0.
 | `js/render.js` | renderer, het ene materiaal met inktrand, stippelen in plaats van doorzichtig |
 | `js/wereld.js` | hoogtekaart, het eiland (`vormEiland`), land in stukken, botsingen, platforms, kamers uit een plattegrond van letters, opruimen van een expeditie |
 | `js/schildpad.js` | de schildpad onder de stad en het groeien van het eiland |
-| `js/expeditie.js` | de kerkerbouwer: werelden, thema's, kamers, missies, doelen, zegens, gevaren, afloop |
+| `js/expeditie.js` | de kerkerbouwer: werelden, thema's, missies, doelen, zegens, gevaren, afloop. Zet de kamers in kwartslagen achter elkaar met bochten en gangen |
+| `js/kamers.js` | alle kamers en tussenstukken (vormen, arena's, platformkamers, gangen, bochten, trappen, brug), elk in eigen maten |
+| `js/route.js` | routekaart voor monsters: de kortste loopweg naar de speler om muren, zuilen, gaten en lava heen |
 | `js/stad.js` | bewoners, bewegingen leren, gesprekken in de stad |
 | `js/stadbouw.js` | gebouwen met niveaus en de ambachten (akkers, mijn, vissen, koken, smeden) |
 | `js/schildpad.js`, vlotten | de boerderij en het vissen liggen op vlotten aan het eind van de wegen (in `schildpad.js`) |

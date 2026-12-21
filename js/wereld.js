@@ -157,7 +157,7 @@ export function botstMuur(x, z, y, r = 0.45, hoog = 1.8, stap = 0.9) {
 }
 // kun je van a naar b kijken zonder dat er een muur tussen zit?
 export function zichtlijn(ax, ay, az, bx, by, bz) {
-  const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 1.5);
+  const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.6);   // fijn genoeg om ook een zuil te merken
   for (let i = 1; i < n; i++) { const u = i / n; if (puntVast(ax + (bx - ax) * u, ay + (by - ay) * u, az + (bz - az) * u)) return false; }
   return true;
 }

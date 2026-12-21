@@ -186,18 +186,31 @@ Jan draait rondjes om de monsters en wordt dan nooit geraakt.
   of verdedigen werkt nog wel, rondjes rennen niet.
 - [x] Monsters mikken op waar je naartoe loopt.
 - [x] Een uitval. Het monster stapt bij de klap naar voren, zodat achteruit lopen niet genoeg is.
-- [ ] Beter de weg vinden. Om een zuil of een gat heen in plaats van ertegenaan blijven lopen (een routekaart per
-  kamer, komt mee met stap 2 omdat de kamers dan andere vormen krijgen).
+- [x] Beter de weg vinden. Een routekaart rond de speler (`js/route.js`) wijst elk monster de kortste weg om zuilen,
+  muren, gaten en lava heen, ook door een deur en een bocht.
+- [x] Aanvallen gaan niet door muren en zuilen. Sta je in dekking, dan mist de klap, de straal of de schokgolf en zie
+  je "dekking". Een monster zonder vrij zicht begint niet aan een aanval maar loopt eerst naar een plek waar het je
+  ziet. Bommen en gravende monsters komen wel over of onder een muur.
+
+### Stap 1c. Echt slimme monsters en een eindbaas die als eindbaas voelt (wens van Jan, 21 dec 2026)
+
+- [ ] **Ontwijken.** Vlugge monsters springen opzij of achteruit als je uithaalt of als er een pijl aankomt. Hoe
+  gevaarlijker de missie, hoe vaker. Zware monsters ontwijken niet.
+- [ ] **Springen.** Wolven, spinnen, goblins en andere lichte monsters springen over een gat of op een platform als
+  lopen niet kan, en bespringen je van een afstand.
+- [ ] **De eindbaas.** Een opkomst, aanvallen die op elkaar volgen (combo's), een rondomslag als je achter hem blijft
+  staan, een sprong naar je toe als je wegrent, een gebrul met schokgolf bij elke nieuwe fase en een wanhoopsaanval
+  in de laatste fase waarbij de zuilen je dekking zijn.
 
 ### Stap 2. Weg met de hokjes
 
 De grootste ombouw. Dit pakt de klacht hokkerig rechtstreeks aan.
 
-- [ ] **Kamervormen.** Ronde en achthoekige zalen, L-vormen, een kruis, twee zalen met een nauwe doorgang, een zaal
+- [x] **Kamervormen.** Ronde en achthoekige zalen, L-vormen, een kruis, twee zalen met een nauwe doorgang, een zaal
   met een verhoogd middendeel en trappen, een zaal met een kuil. Afgeschuinde hoeken in plaats van haakse.
-- [ ] **De route krijgt bochten.** Kamers sluiten ook naar het noorden en zuiden aan, zodat de kerker kronkelt.
-- [ ] **Gangen, trappen en bruggen tussen kamers.** Niet meer deur aan deur.
-- [ ] **Hoogte in gevechtskamers.** Trappen, hellingen, balkons waar je zelf op kunt, een verdiept middenstuk.
+- [x] **De route krijgt bochten.** Kamers sluiten ook naar het noorden en zuiden aan, zodat de kerker kronkelt.
+- [x] **Gangen, trappen en bruggen tussen kamers.** Niet meer deur aan deur.
+- [x] **Hoogte in gevechtskamers.** Trappen, hellingen, balkons waar je zelf op kunt, een verdiept middenstuk.
 - [ ] **Open kamers.** Kamers zonder muren waar de rand een afgrond is, met uitzicht op de rest van de kerker.
 - [ ] **Splitsingen.** Af en toe twee deuren met een bordje. Kort en gevaarlijk, of lang met een schat.
 - [ ] **Geheime zijkamers** achter een muur met een barst.
@@ -369,3 +382,11 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   voor blijft en lopen om een obstakel heen. Gemeten met een bot die dertig tellen rondjes rent om een goblin. Eerst
   nul treffers, nu de helft op gevaar 1, driekwart op gevaar 2 en bijna alles op gevaar 4. De routekaart per kamer
   volgt in stap 2.
+- **21 dec 2026, stap 2 (eerste deel).** Kamers hebben eigen vormen (achthoek, rond, lang, kruis, zandloper, podium,
+  terras, plateau) met afgeschuinde hoeken. De kerker kronkelt met bochten in alle vier de richtingen en tussen de
+  kamers liggen gangen, zuilengangen, trappen omhoog en omlaag en bruggen. Kamers staan in `js/kamers.js`, de bouwer
+  zet ze in kwartslagen neer en controleert dat ze elkaar niet raken (40 kerkers gebouwd, geen overlap). Nog open in
+  stap 2 zijn open kamers, splitsingen, geheime zijkamers, vloeren per thema en een vrijer ritme.
+- **21 dec 2026, stap 1b af.** Routekaart voor monsters en dekking achter muren en zuilen. Gemeten met een speler die
+  achter een zuil staat. Eerst kwam een goblin nooit dichterbij dan 5 meter, nu staat hij er in 2 tellen. Een
+  schutter die je niet ziet loopt naar een plek met vrij zicht.

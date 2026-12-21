@@ -2,6 +2,7 @@
 import { THREE, scene, schaduwGeo, schaduwMat } from './render.js';
 import { buitPlaatje } from './buitplaatjes.js';
 import { K, TAU, klem, lerp, rnd, rndInt, kies, hoekVerschil, naarHoek, stuur, op, zaad, HEX } from './basis.js';
+import { loopVrij, routeStap } from './route.js';
 import { hoogte, grond, botst, botstMuur, steilheid, masker, zichtlijn } from './wereld.js';
 import { G, S, T, krijgXp, inTas, tasVol, boekRang, BOEK_TRAP, instel, isBeter, trekAan, maakPlaats } from './staat.js';
 import { VIJAND, KAMPEN, ROMMEL, vijandLeven, vijandSchade, xpVijand, rolBuit, maakItem, maakUniek, ZELDZAAM, SPUL } from './data.js';
@@ -138,17 +139,24 @@ function zetOp(v, nx, nz) {
   }
   return ok;
 }
+const BLIND = { roep: 1, genees: 1, teleport: 1, graaf: 1, bom: 1 };   // aanvallen die geen vrij zicht nodig hebben
 const doelVan = v => ((v.doelBotto || v.lokT > G.tijd) && G.botto && !G.botto.neer) ? G.botto : G.speler;
 const naarDoel = v => { const d = doelVan(v); return Math.atan2(d.pos.x - v.pos.x, d.pos.z - v.pos.z); };
 const schadeVan = (v, a) => vijandSchade(v.lvl) * v.def.dmg * (a.f || 1) * (v.fase ? 1 + 0.12 * v.fase : 1);
 // raak de speler (en Botto) als die in het gevaar staat
+// zit er een muur of een zuil tussen de aanval en het doel? Dan raakt hij niet. Een bom of een gravend monster telt vanaf de plek van de klap, de rest vanaf het monster
+function dekking(g, v, a, p) {
+  if (!G.kerker) return false; const los = a.t === 'bom' || a.t === 'graaf', y = g.y0 ?? v.pos.y - (v.def.vlieg || 0);
+  return !zichtlijn(los ? g.x : v.pos.x, (los ? y : v.pos.y) + 1.2, los ? g.z : v.pos.z, p.x, p.y + 1.2, p.z);
+}
 function raakIn(g, v, a, f = 1) {
   const sp = G.speler, b = G.botto; let raak = false;
-  if (inGevaar(g, sp.pos.x, sp.pos.z, 0.25) && Math.abs(sp.pos.y - (g.y0 ?? v.pos.y - (v.def.vlieg || 0))) < 3.2) {
+  if (inGevaar(g, sp.pos.x, sp.pos.z, 0.25) && dekking(g, v, a, sp.pos)) { if (G.tijd > (sp.dekT || 0)) { sp.dekT = G.tijd + 0.8; getal(sp.pos, 'dekking', 'mis'); sfx('dekking', { vol: 0.5 }); } }
+  else if (inGevaar(g, sp.pos.x, sp.pos.z, 0.25) && Math.abs(sp.pos.y - (g.y0 ?? v.pos.y - (v.def.vlieg || 0))) < 3.2) {
     raak = schadeSpeler(schadeVan(v, a) * f, { van: v, lvl: v.lvl });
     if (raak) { if (a.gif) { sp.gifT = 4; sp.gifDps = schadeVan(v, a) * 0.12; } if (a.vast) sp.vast = a.vast; }
   }
-  if (b && !b.neer && inGevaar(g, b.pos.x, b.pos.z)) stuur('bottoPijn', schadeVan(v, a) * f * 0.5);
+  if (b && !b.neer && inGevaar(g, b.pos.x, b.pos.z) && !dekking(g, v, a, b.pos)) stuur('bottoPijn', schadeVan(v, a) * f * 0.5);
   return raak;
 }
 // waar is de speler over t tellen? Loopt hij een bocht (rondjes om een monster), dan rekent dit de bocht mee. f = hoe goed het monster dat doorheeft (0 tot 1)
@@ -216,7 +224,7 @@ function vuur(v, a) {   // het moment van de klap (na de aanloop)
       sfx(a.soort === 'veer' || a.soort === 'steen' ? 'pijl' : 'tover', { vol: 0.4, toon: -5 }); break;
     }
     case 'golf': for (let k = 0; k < (a.n || 1); k++) setTimeout(() => { if (v.dood || v.weg) return; sfx('schokgolf', { vol: 0.6 }); stuur('schud', 0.2);
-      golf(v.pos.x, v.pos.z, v.pos.y - (v.def.vlieg || 0), { max: a.max, raak: (w, oud) => { const s = G.speler, d = Math.hypot(s.pos.x - w.x, s.pos.z - w.z); if (d > oud && d <= w.r && s.pos.y - grond(s.pos.x, s.pos.z, s.pos.y + 0.3, 0.5).y < 0.75 && Math.abs(s.pos.y - w.y) < 4) schadeSpeler(schadeVan(v, a), { van: v, lvl: v.lvl, ver: true }); } }); }, k * 700); break;
+      golf(v.pos.x, v.pos.z, v.pos.y - (v.def.vlieg || 0), { max: a.max, raak: (w, oud) => { const s = G.speler, d = Math.hypot(s.pos.x - w.x, s.pos.z - w.z); if (d > oud && d <= w.r && (!G.kerker || zichtlijn(w.x, w.y + 1.2, w.z, s.pos.x, s.pos.y + 1.2, s.pos.z)) && s.pos.y - grond(s.pos.x, s.pos.z, s.pos.y + 0.3, 0.5).y < 0.75 && Math.abs(s.pos.y - w.y) < 4) schadeSpeler(schadeVan(v, a), { van: v, lvl: v.lvl, ver: true }); } }); }, k * 700); break;
     case 'roep': { let n = 0; for (const w of G.vijanden) if (w.baasVan === v && !w.dood) n++;
       for (let i = 0; i < a.n && n + i < 6; i++) { const ang = rnd(TAU), x = v.pos.x + Math.cos(ang) * 4, z = v.pos.z + Math.sin(ang) * 4; const w = maakVijand(a.wat, x, z, Math.max(1, v.lvl - 1), { baasVan: v, hulpje: true, hpF: 0.5, y: v.pos.y + 2, kerkerVan: v.kerkerVan }); w.staat = 'jaag'; stoot(w.pos, 10, 0x9a6bff, 4, 5); } break; }
     case 'teleport': {
@@ -323,14 +331,20 @@ function werkVijand(v, dt) {
     if (def.baas) { const f = v.hp < v.maxHp * 0.3 ? 2 : v.hp < v.maxHp * 0.62 ? 1 : 0; if (f > v.fase) { v.fase = f; stuur('baasFase', v, f); sfx('baasBrul', { toon: f * 3 }); stoot(v.pos, 30, [K.KORAAL, K.ZON], 9, 9); for (const k in v.cd) v.cd[k] = Math.min(v.cd[k], 1.5); } }
     let gekozen = null;
     if (v.t > 0.35) for (const a of def.aanval) { if (v.cd[a.t + (a.naam || '')] > 0 || dd < a.bereik[0] || dd > a.bereik[1] + (a.t === 'mep' && def.snel && !def.baas && !G.domAI ? 0.2 + slimheidVan(v) : 0)) continue; if (a.t === 'roep' && v.hp > v.maxHp * 0.85) continue; if (a.t === 'genees' && !G.vijanden.some(w => !w.dood && w.hp < w.maxHp * 0.7 && w.pos.distanceTo(v.pos) < 18)) continue; if (!gekozen || a.t !== 'mep' && Math.random() < 0.6) gekozen = a; }
+    // in een kerker: zonder vrij zicht geen aanval (die zou toch tegen de muur of de zuil slaan), en zonder vrije looplijn loopt het monster via de routekaart om het obstakel heen
+    const binnen = G.kerker && !G.domAI, ziet = !binnen || zichtlijn(v.pos.x, v.pos.y + 1.2, v.pos.z, doel.pos.x, doel.pos.y + 1.2, doel.pos.z);
+    if (gekozen && !ziet && !BLIND[gekozen.t]) gekozen = null;
+    const rt = binnen && doel === sp && dd > 1.5 + def.r && !loopVrij(v.pos.x, v.pos.z) ? routeStap(v.pos.x, v.pos.z) : null;
     if (gekozen && Math.abs(doel.pos.y - v.pos.y) < 6 + (def.vlieg || 0)) begin(v, gekozen);
     else if (def.snel) {
       const h = Math.atan2(doel.pos.x - v.pos.x, doel.pos.z - v.pos.z);
       if (def.afstand) {
-        if (dd > def.afstand) loopt = stap(v, doel.pos.x, doel.pos.z, snel, dt) || omweg(v, doel.pos.x, doel.pos.z, snel, dt);
+        if (rt && (!ziet || dd > def.afstand)) loopt = stap(v, rt[0], rt[1], snel, dt) || omweg(v, rt[0], rt[1], snel, dt);
+        else if (dd > def.afstand || !ziet) loopt = stap(v, doel.pos.x, doel.pos.z, snel, dt) || omweg(v, doel.pos.x, doel.pos.z, snel, dt);
         else if (dd < def.afstand * 0.5) loopt = stap(v, v.pos.x - Math.sin(h) * 4, v.pos.z - Math.cos(h) * 4, snel * 0.8, dt);
         else { v.zij = v.zij || (Math.random() < 0.5 ? 1 : -1); if (Math.random() < dt * 0.4) v.zij *= -1; loopt = stap(v, v.pos.x + Math.cos(h) * v.zij * 3, v.pos.z - Math.sin(h) * v.zij * 3, snel * 0.45, dt); v.richting = naarHoek(v.richting, h, dt * 9); }
-      } else if (dd > 1.5 + def.r) {
+      } else if (rt) { loopt = stap(v, rt[0], rt[1], snel, dt) || omweg(v, rt[0], rt[1], snel, dt); v.achterT = 0; }
+      else if (dd > 1.5 + def.r) {
         // loop niet naar waar je staat maar naar waar je heen gaat, en elk monster kiest zijn eigen kant: zo snijden ze je af en omsingelen ze je
         if (!G.domAI && dd > 2.6 + def.r) { v.achterT = (v.achterT || 0) + dt; if (v.achterT > 1.6 - slimheidVan(v) * 0.7 && G.tijd > (v.sprintNa || 0)) { v.sprintT = 0.5 + 0.5 * slimheidVan(v); v.sprintNa = G.tijd + 4.2 - slimheidVan(v) * 1.6; v.achterT = 0; monsterStem(v, 0.25, 4); } } else v.achterT = 0;
         v.flank ??= Math.random() * TAU; const slimheid = G.domAI ? 0 : slimheidVan(v), voor = Math.min(0.6, dd / 12) * slimheid, fr = dd > 3.5 ? 1.6 * slimheid : 0;

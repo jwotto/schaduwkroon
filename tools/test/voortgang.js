@@ -10,10 +10,10 @@ window.voortgangTest = async function (aantal = 80, o = {}) {
   b.op('level', L => { if (L === 10 || L === 25 || L % 10 === 0) meld('level ' + L); });
   s.onsterfelijk();
   const speel = (mis, win) => { ex.startExpeditie(mis); const E = ex.expeditie(); const tot = win ? E.kamers.length : Math.max(2, Math.floor(E.kamers.length * (0.3 + Math.random() * 0.5)));
-    for (const k of E.kamers.slice(0, tot)) { s.naar(k.cx(2), k.cz(k.def.rIn < 0 ? 3 : k.def.rIn), k.y + 0.2); s.sim(0.4);
+    for (const k of E.kamers.slice(0, tot)) { s.naar(k.begin[0], k.begin[1], k.y + 0.2); s.sim(0.4);
       for (let t = 0; t < 40; t++) { const lev = G.vijanden.filter(v => !v.dood && !v.weg); if (!lev.length && !(k.komt && k.komt.length)) break; for (const v of lev) sp_.schadeVijand(v, 1e7, { vast: true }); s.sim(0.4); }
-      for (const r of [...E.rapers]) if (r.x > k.ox && r.x < k.ox + k.w * 4) { s.naar(r.x, r.z, r.y + 0.2); s.sim(0.15); }
-      for (const dg of [...E.dingen]) if (dg.x > k.ox && dg.x < k.ox + k.w * 4 && (!dg.als || dg.als())) { const tx = typeof dg.tekst === 'function' ? dg.tekst() : dg.tekst; if (/portaal|Bottopia|vuur|Rust/i.test(tx)) continue; s.naar(dg.x + 1, dg.z, dg.y + 0.2); s.sim(0.1); dg.doe(dg); s.sim(0.4);
+      for (const r of [...E.rapers]) if (k.binnen(r.x, r.z, 0)) { s.naar(r.x, r.z, r.y + 0.2); s.sim(0.15); }
+      for (const dg of [...E.dingen]) if (k.binnen(dg.x, dg.z, 0) && (!dg.als || dg.als())) { const tx = typeof dg.tekst === 'function' ? dg.tekst() : dg.tekst; if (/portaal|Bottopia|vuur|Rust/i.test(tx)) continue; s.naar(dg.x + 1, dg.z, dg.y + 0.2); s.sim(0.1); dg.doe(dg); s.sim(0.4);
         for (let t = 0; t < 30; t++) { const lev = G.vijanden.filter(v => !v.dood && !v.weg); if (!lev.length) break; for (const v of lev) sp_.schadeVijand(v, 1e7, { vast: true }); s.sim(0.3); } }
       s.sim(1.2); leeg(); if (s.S.run && Object.keys(s.S.run.zegens).length < 2 && Math.random() < 0.3) ex.neemZegen(ex.kiesZegens()[0]); }
     const uit = win && E.klaar ? 'klaar' : Math.random() < 0.7 ? 'neer' : 'terug'; ex.eindeExpeditie(uit); leeg(); s.sim(2.5); leeg(); return uit; };

@@ -1,0 +1,229 @@
+// Kamers: de bouwstenen van een kerker. Elke kamer is beschreven in haar eigen maten: i loopt mee met de looprichting (de ingang zit
+// op i = 0), j loopt dwars. De kerkerbouwer (expeditie.js) zet een kamer in elke richting neer, dus een kamer weet zelf niet of ze naar
+// het oosten, noorden of zuiden ligt. Daarom gaat alles via de hulpjes van k (k.plat, k.blok, k.vijand, ...), nooit via wereldmaten.
+//
+// Een kamer geeft: w, h (tegels, met rand), rIn (rij van de ingang, -1 = geen), en de uitgang: rOut (rij in de overkant), of
+// uit: 'links' of 'rechts' met cOut (kolom in een zijwand). uitY = hoe hoog de uitgang ligt, inY = hoe diep de kamer onder haar ingang ligt.
+// teken(i, j) geeft de plattegrond ('.' vloer, '#' muur, ' ' afgrond, '^' lava), hoek = hoe groot de afgeschuinde hoeken zijn,
+// open = geen muren (de rand is een afgrond), bouw(k) zet alles neer.
+import { kan } from './spel.js';
+import { klem } from './basis.js';
+
+export const TG = 4;
+const U = i => i * TG + TG / 2;   // het midden van tegel i, in meters
+
+// ------------------------------------------------------------------ neerzetten en draaien
+// q = aantal kwartslagen: 0 oost, 1 zuid, 2 west, 3 noord
+export const draai = (q, u, w) => q === 0 ? [u, w] : q === 1 ? [-w, u] : q === 2 ? [-u, -w] : [w, -u];
+// zet een kamer met haar ingang op punt C (midden van de deur, op de grens) in richting q. Geeft de plek, de omtrek en waar de volgende kamer begint
+export function zetNeer(def, C, q) {
+  const { w, h } = def, [ax, az] = draai(q, 0, U(def.rIn < 0 ? def.rOut : def.rIn)), O = [C[0] - ax, C[1] - az];
+  const m = (u, ww) => { const [dx, dz] = draai(q, u, ww); return [O[0] + dx, O[1] + dz]; };
+  const a = m(0, 0), b = m(w * TG, h * TG);
+  const uit = def.uit === 'rechts' ? { C: m(U(def.cOut), h * TG), q: (q + 1) % 4 } : def.uit === 'links' ? { C: m(U(def.cOut), 0), q: (q + 3) % 4 } : def.rOut >= 0 ? { C: m(w * TG, U(def.rOut)), q } : null;
+  return { O, q, m, minX: Math.min(a[0], b[0]), maxX: Math.max(a[0], b[0]), minZ: Math.min(a[1], b[1]), maxZ: Math.max(a[1], b[1]), uit };
+}
+// de plattegrond van een kamer (rijen van letters, in haar eigen maten), met deuren en rand
+export function plattegrond(def) {
+  const { w, h } = def, rijen = [];
+  for (let j = 0; j < h; j++) { let s = ''; for (let i = 0; i < w; i++) {
+    const rand = i === 0 || j === 0 || i === w - 1 || j === h - 1;
+    if (i === 0 && j === def.rIn) s += '.';
+    else if (def.uit === 'rechts' ? j === h - 1 && i === def.cOut : def.uit === 'links' ? j === 0 && i === def.cOut : i === w - 1 && j === def.rOut) s += def.uitY > 0 ? ' ' : '.';
+    else if (rand) s += def.open ? ' ' : '#';
+    else { const hk = hoekSoort(def, i, j); s += hk === 'muur' ? '#' : def.teken ? def.teken(i, j) : '.'; } }
+    rijen.push(s); }
+  return rijen;
+}
+// afgeschuinde hoeken: binnen 'hoek' tegels van een hoek is het muur, precies op de schuine lijn staat een halve (schuine) muur
+function hoekSoort(def, i, j) {
+  const s = def.hoek ?? (def.open ? 0 : 1); if (!s) return null;
+  const di = Math.min(i - 1, def.w - 2 - i), dj = Math.min(j - 1, def.h - 2 - j), d = di + dj;
+  return d < s - 1 ? 'muur' : d === s - 1 ? 'schuin' : null;
+}
+// de tegels met een schuine muur: [i, j, si, sj] waarbij (si, sj) wijst naar de hoek van de tegel die dicht is
+export function schuineTegels(def) {
+  const uit = []; for (let j = 1; j < def.h - 1; j++) for (let i = 1; i < def.w - 1; i++) if (hoekSoort(def, i, j) === 'schuin') uit.push([i, j, i - 1 < def.w - 2 - i ? -1 : 1, j - 1 < def.h - 2 - j ? -1 : 1]);
+  return uit;
+}
+// dezelfde plattegrond, gedraaid naar de wereld (rijen lopen over z, letters over x)
+export function draaiKaart(lok, q) {
+  if (q === 0) return lok; const h = lok.length, w = lok[0].length, W = q % 2 ? h : w, H = q % 2 ? w : h, uit = [];
+  for (let J = 0; J < H; J++) { let s = ''; for (let I = 0; I < W; I++) { const [i, j] = q === 1 ? [J, h - 1 - I] : q === 3 ? [w - 1 - J, I] : [w - 1 - I, h - 1 - J]; s += lok[j][i]; } uit.push(s); }
+  return uit;
+}
+
+// ------------------------------------------------------------------ vormen van een gevechtskamer
+// elke vorm geeft: w, h, hoek, een eigen teken(i, j) voor muren en gaten, en soms een verhoging
+const VORMEN = {
+  recht: c => ({ w: 9 + 2 * c.ri(0, 1), h: 9 + 2 * c.ri(0, 1) }),
+  achthoek: c => ({ w: 11, h: 11, hoek: 3 }),
+  rond: c => ({ w: 13, h: 13, hoek: 4 }),
+  lang: c => ({ w: 13 + 2 * c.ri(0, 1), h: 7, hoek: 2 }),
+  // een kruis: vier dichte hoeken
+  kruis: c => ({ w: 13, h: 13, hoek: 0, muur: (i, j) => (i < 4 || i > 8) && (j < 4 || j > 8) }),
+  // twee zalen met een nauwe doorgang ertussen
+  zandloper: c => ({ w: 15, h: 9, hoek: 2, muur: (i, j) => i === 7 && (j < 3 || j > 5) }),
+  // een verhoogd podium in het midden, met trappen
+  podium: c => ({ w: 11, h: 11, hoek: 2, podium: true }),
+  // de achterste helft ligt hoger
+  terras: c => ({ w: 11 + 2 * c.ri(0, 1), h: 9, hoek: 1, terras: true }),
+  // geen muren: een plateau boven de afgrond
+  plateau: c => ({ w: 11, h: 11, open: true, hoek: 0, gat: (i, j) => { const d = Math.min(i - 1, 9 - i) + Math.min(j - 1, 9 - j); return d < 2; } }),
+};
+
+// ------------------------------------------------------------------ kamers
+export const KAMERS = {
+  start(c) { return { w: 7, h: 7, rIn: -1, rOut: 3, uitY: 0, soort: 'start', hoek: 2, bouw(k) { k.portaal(2, 3); } }; },
+  arena(c) {
+    const vormen = ['recht', 'achthoek', 'rond', 'lang', 'kruis', 'zandloper', 'podium', 'terras']; if (c.gevaar >= 2) vormen.push('plateau');
+    const naam = c.rk(vormen), V = VORMEN[naam](c), { w, h } = V, mid = (h - 1) / 2, zuil = new Set(), gat = new Set();
+    const dicht = (i, j) => V.muur?.(i, j) || V.gat?.(i, j) || (V.podium && Math.abs(i - (w - 1) / 2) <= 1.5 && Math.abs(j - mid) <= 1.5) || (V.terras && i >= w - 5);
+    const kanStaan = (i, j) => i > 0 && j > 0 && i < w - 1 && j < h - 1 && !V.muur?.(i, j) && !V.gat?.(i, j) && !zuil.has(i + ',' + j) && !gat.has(i + ',' + j);
+    if (!V.open) for (let n = c.ri(1, 4); n > 0; n--) { const i = c.ri(3, w - 4), j = c.ri(2, h - 3); if (j !== mid && !dicht(i, j)) zuil.add(i + ',' + j); }
+    if (c.r() < 0.35) for (let n = c.ri(1, 3); n > 0; n--) { const i = c.ri(3, w - 4), j = c.ri(2, h - 3); if (j !== mid && !dicht(i, j) && !zuil.has(i + ',' + j)) gat.add(i + ',' + j); }
+    const balkon = c.gevaar >= 2 && c.r() < 0.6 && !V.podium && !V.terras && !V.open && naam !== 'lang' && naam !== 'kruis' && naam !== 'zandloper';
+    return { w, h, rIn: mid, rOut: mid, uitY: V.terras ? 1.5 : 0, soort: 'gevecht', slot: true, vorm: naam, hoek: V.hoek, open: V.open, teken: (i, j) => V.muur?.(i, j) ? '#' : V.gat?.(i, j) || gat.has(i + ',' + j) ? ' ' : '.',
+      bouw(k) {
+        for (const s_ of zuil) { const [i, j] = s_.split(',').map(Number); k.zuil(i, j); }
+        const hoogOp = new Map(), trap = new Set();   // tegels die hoger liggen (podium, terras): wat daar staat komt erbovenop. Op een trap staat niets
+        if (V.podium) { const ci = (w - 1) / 2; k.plat(ci, mid, 1.5, 3, 3, { rand: true }); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) hoogOp.set((ci + a) + ',' + (mid + b), 1.5); k.trap(ci - 2, mid, 1, 1.5, 3); k.trap(ci + 2, mid, -1, 1.5, 3); for (const b of [-1, 0, 1]) { trap.add((ci - 2) + ',' + (mid + b)); trap.add((ci + 2) + ',' + (mid + b)); } }
+        if (V.terras) { for (let i = w - 5; i < w - 1; i++) for (let j = 1; j < h - 1; j++) hoogOp.set(i + ',' + j, 1.5); k.plat(w - 3, mid, 1.5, 4, h - 2, {}); k.trap(w - 6, 2, 1, 1.5, 2); k.trap(w - 6, h - 3, 1, 1.5, 2); for (const j of [1, 2, 3, h - 4, h - 3, h - 2]) trap.add((w - 6) + ',' + j); }
+        const vrij = []; for (let i = 3; i < w - 1; i++) for (let j = 1; j < h - 1; j++) if (kanStaan(i, j) && k.vloer(i, j) && !trap.has(i + ',' + j)) vrij.push([i, j]);
+        const pak = () => vrij.splice(Math.floor(c.r() * vrij.length), 1)[0] || [w - 3, mid];
+        const op = (i, j) => hoogOp.get(i + ',' + j) || 0;
+        if (balkon) for (const j of [1.5, h - 2.5]) { k.plat(w - 2.5, j, 2.9, 2, 2, { rand: true }); k.vijand(c.rk(c.W.schut), w - 2.5, j, { meteen: true, y: k.y + 3.5 }); }
+        const n = Math.min(12, 3 + Math.ceil(Math.min(9, c.gevaar) * 0.75) + (k.nr > 3 && c.gevaar > 1 ? 1 : 0) + (c.eigen('druk') ? 2 : 0));   // loopt rustig op: gevaar 1 vier, gevaar 4 zes of zeven, gevaar 8 negen of tien
+        for (let a = 0; a < n; a++) { const [i, j] = pak(), x = c.r(); k.vijand(c.jacht && c.r() < 0.6 ? c.jacht : x < 0.6 ? c.rk(c.W.zwak) : x < 0.85 ? c.rk(c.W.schut) : c.rk(c.W.sterk), i, j, { y: k.y + op(i, j) + 1 }); }
+        if (c.gevaar >= 3 && c.r() < 0.4) { const [i, j] = pak(); k.vijand(c.W.elite, i, j, { schaal: 1.1, y: k.y + op(i, j) + 1 }); }
+        else if (k.nr > 1 && c.r() < 0.3) { const [i, j] = pak(); k.vijand(c.rk(c.W.zwak), i, j, { y: k.y + op(i, j) + 1, schaal: 1.45, hpF: 2.6, kampioen: true, naam: c.rk(['Dikke', 'Boze', 'Stinkende', 'Chagrijnige', 'Schele', 'Ongewassen', 'Luidruchtige']) + ' ' + c.rk(['Henk', 'Truus', 'Kevin', 'Sjaak', 'Bep', 'Ronnie', 'Greet']) }); }   // een kampioen: groot, taai, met een naam en extra buit
+        if (c.r() < 0.5) { const [i, j] = pak(); k.stofKrat(i, j, op(i, j)); }
+        for (let a = c.ri(2, 5); a > 0; a--) { const [i, j] = pak(); k.pot(i, j, false, op(i, j)); }
+        for (let a = c.ri(0, 2); a > 0; a--) { const [i, j] = pak(); k.pot(i, j, true, op(i, j)); }
+      } };
+  },
+  eilanden(c) {
+    const w = 11 + c.ri(0, 3), h = 9, lava = !!c.kl.lava && c.r() < 0.4;
+    return { w, h, rIn: 4, rOut: 4, uitY: 0, soort: 'platform', hoek: 0, teken: (i, j) => i <= 2 || i >= w - 3 ? '.' : lava ? '^' : ' ',
+      bouw(k) {
+        let u = U(2) + 2, ww = U(4), y = lava ? 0.9 : 0; const eind = U(w - 3) - 2, wMin = U(1.5), wMax = U(h - 2.5), lang = kan('dubbel') && c.gevaar >= 2, ver = kan('sprint') && kan('dubbel');   // wat je hebt geleerd maakt de kamers lastiger: bredere gaten met de dubbele sprong, nog bredere met de luchtsprint
+        k.pad = [{ p: k.m(U(2) + 2, U(4)), y: 0, s: 4, vast: true }];
+        for (let n = 0; n < 12; n++) {
+          const licht = !kan('dubbel'), sprintGat = ver && n > 0 && c.r() < 0.3, stap = sprintGat ? c.rr(14, 15.5) : c.rr(lang ? 6.2 : 5.2, lang ? 9 : licht ? 6.1 : 6.8); if (u + stap > eind - 2.5) break;   // zonder dubbele sprong blijven de gaten klein en de treden laag
+          u += stap; ww = klem(ww + c.rr(licht ? -3 : -4.5, licht ? 3 : 4.5), wMin, wMax); y = klem(y + (sprintGat ? c.rr(-0.6, 0.2) : c.rr(-0.9, licht ? 0.7 : lang ? 2.2 : 1.3)), lava ? 0.9 : -0.5, 4.5);
+          const s = c.rr(2.8, 3.8), soort = c.r(), beweegt = soort < 0.28 && n > 0 && !sprintGat;
+          k.pad.push({ p: k.m(u, ww), y, s, vast: !beweegt, sprint: sprintGat });
+          if (beweegt) { const as = c.r() < 0.5, amp = c.rr(1.8, 3), snel = c.rr(0.8, 1.4), f = c.r() * 6; k.blok(u, ww, y, s, s, c.kl.beweeg, { h: 0.7, los: true, werk: (b, t) => b.zetLok(as ? 0 : Math.sin(t * snel + f) * amp, 0, as ? Math.sin(t * snel + f) * amp : 0) }); }
+          else k.blok(u, ww, y, sprintGat ? s + 0.8 : s, sprintGat ? s + 0.8 : s, sprintGat ? c.kl.rand : c.kl.plat, { h: 0.7, rand: sprintGat || soort > 0.7 });
+          if (c.r() < 0.22) k.raap('stof', u, ww, y + 0.1);
+        }
+        // een zijpad met iets moois: verder springen dan nodig
+        if (c.r() < 0.7) { const bu = (U(2) + 2 + eind) / 2, bw = c.r() < 0.5 ? wMin - 1 : wMax + 1, by = c.rr(2.2, 3.6); k.blok(bu, bw, by, 3, 3, c.kl.rand, { h: 0.7, rand: true }); k.bonus(bu, bw, by + 0.1); }
+        if (c.gevaar >= 3) for (let n = c.ri(1, 2); n > 0; n--) k.vijand(c.rk(c.W.vlieg), w / 2 + c.rr(-2, 2), c.rr(2, 6), { meteen: true, y: k.y + 4 });
+      } };
+  },
+  klim(c) {
+    const n = 3 + (c.gevaar >= 2 ? 1 : 0), stapH = kan('dubbel') ? 3.7 : 2.75, w = 5 + n * 2, h = 9;   // met de dubbele sprong zijn de treden hoger: springen, nog eens springen, vastpakken
+    return { w, h, rIn: 4, rOut: 4, uitY: n * stapH, soort: 'platform', muurHoog: n * stapH + 8, hoek: 0,
+      bouw(k) {
+        for (let a = 0; a < n; a++) { const kant = a % 2 ? 6 : 2, hh = (a + 1) * stapH; k.routeP(2.5 + a * 2, hh, kant); k.plat(2.5 + a * 2, kant, hh, 2, 3, { rand: true }); if (a === 1 && c.gevaar >= 2) k.vijand(c.rk(c.W.schut), 2.5 + a * 2, kant, { meteen: true, y: k.y + hh + 0.5 }); if (c.r() < 0.3) k.raap('stof', U(2.5 + a * 2), U(kant), hh + 0.1); }
+        k.plat(w - 2.5, 4, n * stapH, 2, 3, { rand: true });
+        if (c.r() < 0.6) { k.plat(2, 4, n * stapH + 1.4, 1, 1, { rand: true, kleur: c.kl.rand, dun: true }); k.bonus(U(2), U(4), n * stapH + 1.5); }
+        for (let a = c.ri(0, c.gevaar); a > 0; a--) k.vijand(c.rk(c.W.zwak), c.ri(2, w - 3), c.r() < 0.5 ? 1 : 7);
+      } };
+  },
+  schacht(c) {
+    return { w: 8, h: 7, rIn: 3, rOut: 3, uitY: 9, soort: 'platform', muurHoog: 17, hoek: 0,
+      bouw(k) {
+        // een korte, hoge schacht vlak voor de uitgang: van muur naar muur omhoog en bovenaan zo de richel op
+        const u = U(4.4), ww = U(3);
+        k.blok(u, ww - 2.3, 13, 6.4, 1.4, c.kl.muur, { h: 13, punt: false }); k.blok(u, ww + 2.3, 13, 6.4, 1.4, c.kl.muur, { h: 13, punt: false });
+        k.blok(U(6.1), ww, 9, 3.6, 6.4, c.kl.plat, { h: 9, punt: false, rand: true });   // de richel sluit de schacht aan de achterkant af
+        k.routeP(6.1, 9, 3);
+        if (c.r() < 0.5) k.bonus(u, ww - 2.3, 13.1);
+      } };
+  },
+  tunnel(c) {
+    const w = 12 + c.ri(0, 3), stukken = [];
+    for (let i = 3; i < w - 3; i += 2) stukken.push([i, c.rk(['balk', 'stekel', 'zaag', 'lava', 'balk', 'zaag'])]);
+    const lavaKol = new Set(stukken.filter(s => s[1] === 'lava').map(s => s[0]));
+    return { w, h: 5, rIn: 2, rOut: 2, uitY: 0, soort: 'platform', muurHoog: 6, hoek: 0, teken: (i) => lavaKol.has(i) ? '^' : '.',
+      bouw(k) {
+        for (const [i, wat] of stukken) {
+          if (wat === 'balk') k.blok(U(i), U(2), 4.6, 2.6, 12, c.kl.rand, { h: 3.45, punt: false, muur: true });
+          else if (wat === 'stekel') for (const j of [1, 2, 3]) k.stekel(i, j, c.r() * 3);
+          else if (wat === 'zaag') k.zaag(i, 2, c.rr(1.4, 2.4), c.r() * 6);
+        }
+        if (c.gevaar >= 2) for (let a = c.ri(1, 2); a > 0; a--) k.vijand(c.rk(c.W.zwak), w - 2, c.ri(1, 3));
+        if (c.r() < 0.5) k.raap('stof', U(w - 2), U(1), 0.1);
+      } };
+  },
+  // platforms die om de beurt verschijnen en verdwijnen: wachten, kijken, rennen
+  knipper(c) {
+    const w = 11 + c.ri(0, 2), h = 9;
+    return { w, h, rIn: 4, rOut: 4, uitY: 0, soort: 'platform', hoek: 0, teken: (i) => i <= 2 || i >= w - 3 ? '.' : ' ',
+      bouw(k) {
+        let u = U(2) + 2, ww = U(4), n = 0; const eind = U(w - 3) - 2, tempo = c.rr(0.34, 0.46) * (1 + 0.12 * ['dubbel', 'sprint', 'muur'].filter(kan).length); k.knip = [];
+        while (u + 5 < eind - 1.5) { u += c.rr(4.6, 5.6); ww = klem(ww + c.rr(-3, 3), U(2), U(h - 3)); const groep = n++ % 2, vast = n % 3 === 0, [x, z] = k.m(u, ww);
+          if (vast) { k.blok(u, ww, 0, 3.2, 3.2, c.kl.plat, { h: 0.7, rand: true }); k.knip.push({ x, z, b: null }); if (c.r() < 0.3) k.raap('stof', u, ww, 0.1); }
+          else k.knip.push({ x, z, b: k.blok(u, ww, 0, 3.4, 3.4, c.kl.beweeg, { h: 0.5, los: true, werk: (b, t) => { const f = (t * tempo + groep * 0.5) % 1, aan = f < 0.62; b.aan = aan; b.mesh.visible = aan && (f < 0.5 || Math.floor(t * 14) % 2 === 0); } }) }); }
+        if (c.r() < 0.6) { const bu = (U(2) + 2 + eind) / 2, bw = c.r() < 0.5 ? U(1) : U(h - 2); k.blok(bu, bw, 2.4, 2.6, 2.6, c.kl.rand, { h: 0.7, rand: true }); k.bonus(bu, bw, 2.5); }
+      } };
+  },
+  // een toren waar de lava achter je aan omhoog komt
+  toren(c) {
+    const n = 5, stapH = 2.7, w = 9, h = 9;
+    return { w, h, rIn: 4, rOut: 4, uitY: n * stapH, soort: 'platform', muurHoog: n * stapH + 8, hoek: 0,
+      bouw(k) {
+        const plekken = [[2, 2], [5, 1.5], [6.5, 4.5], [5, 7], [2.5, 6.5]];   // een wenteltrap langs de muren
+        plekken.forEach(([i, j], a) => { k.routeP(i, (a + 1) * stapH, j); k.plat(i, j, (a + 1) * stapH, 1.5, 1.5, { rand: true, dun: false }); if (a === 2 && c.r() < 0.5) k.raap('stof', U(i), U(j), (a + 1) * stapH + 0.1); });
+        k.blok(U(4.5), U(4.5), n * stapH, 14, 5, c.kl.plat, { h: 0.8, punt: false, rand: true });   // de brug naar de uitgang, bovenin
+        k.plat(7, 4, n * stapH, 1, 1, { rand: true });
+        k.lava(n * stapH - 1.3);
+      } };
+  },
+  rust(c) { return { w: 7, h: 7, rIn: 3, rOut: 3, uitY: 0, soort: 'rust', hoek: 2, bouw(k) { k.kampvuur(3, 3); k.portaal(2, 1.4); if (c.r() < 0.6) k.stofKrat(4, 5); for (let a = c.ri(2, 4); a > 0; a--) k.pot(c.ri(2, 4), c.rk([1, 5]), false); } }; },
+  schat(c) {
+    return { w: 9, h: 9, rIn: 4, rOut: 4, uitY: 0, soort: 'schat', slot: true, hoek: 2,
+      bouw(k) {
+        for (const [i, j] of [[3, 3], [3, 5], [5, 3], [5, 5]]) k.zuil(i, j);
+        k.plat(4, 4, 1.4, 1, 1, { rand: true }); k.kist(4, 4, 1.4, c.gevaar >= 3 ? 3 : 2);
+        for (const [i, j] of [[4, 3], [4, 5], [3, 4], [5, 4]]) k.stekel(i, j, c.r() * 3);
+        for (let a = 1 + Math.min(3, c.gevaar); a > 0; a--) k.vijand(c.rk([...c.W.zwak, ...c.W.schut]), c.ri(5, 7), c.ri(2, 6));
+      } };
+  },
+  eind(c) {
+    const groot = c.m.doel === 'baas', w = groot ? 13 : 11, h = w, mid = (h - 1) / 2;
+    const poel = (i, j) => groot && (i <= 3 || i >= w - 4) && (j <= 3 || j >= h - 4) && Math.min(i - 1, w - 2 - i) + Math.min(j - 1, h - 2 - j) <= 4;   // lavapoelen in de vier hoeken van een baasarena
+    return { w, h, rIn: mid, rOut: -1, uitY: 0, soort: 'eind', slot: true, muurHoog: 9, hoek: groot ? 4 : 3, teken: (i, j) => poel(i, j) && !!c.kl.lava ? '^' : '.',
+      bouw(k) {
+        const m = c.m, W = c.W, ci = w - 4;
+        if (m.doel === 'baas') { k.vijand(W.baas, ci, mid, { eind: true, hpF: 1.0 + 0.08 * Math.min(8, m.gevaar), baasLvl: 3 }); for (const [i, j] of [[4, 4], [w - 5, 4], [4, h - 5], [w - 5, h - 5]]) k.zuil(i, j); k.plat(mid, mid, 1.4, 1, 1, { rand: true });   // een verhoging in het midden: even op adem komen, of vanaf daar een grondstamp
+          for (const [i, j] of [[mid, 2], [mid, h - 3], [2, mid]]) k.stekel(i, j, c.r() * 3); for (const [i, j] of [[5, 3], [w - 6, h - 4], [5, h - 4]]) k.pot(i, j, true); }
+        else if (m.doel === 'red') { k.vijand(W.elite, ci - 1, mid, { eind: true, naam: 'Cipier ' + c.rk(['Bonk', 'Grom', 'Snauw', 'Knars', 'Mopper']), hpF: 1.4 }); for (let a = 3 + c.gevaar; a > 0; a--) k.vijand(c.rk([...W.zwak, ...W.schut]), c.ri(4, w - 4), c.ri(3, h - 4), { eind: true }); k.kooi(w - 2.5, mid); }
+        else if (m.doel === 'jacht') { k.vijand(m.soort, ci, mid, { eind: true, schaal: 1.7, hpF: 5, kampioen: true, naam: c.rk(['Opperhoofd', 'Aanvoerder', 'Baasje', 'Voorzitter']) + ' ' + c.rk(['Knak', 'Snotter', 'Wiebel', 'Grijp', 'Plof']) }); for (let a = 2 + c.gevaar; a > 0; a--) k.vijand(m.soort, c.ri(4, w - 4), c.ri(3, h - 4)); }
+        else if (m.doel === 'zegel') for (const [i, j] of [[ci, 3], [ci, h - 4], [ci + 1, mid]]) k.zegel(i, j);
+        else { k.vijand(W.elite, ci, mid, { eind: true, naam: 'Kristalwachter', hpF: 1.2 }); for (let a = 1 + c.gevaar; a > 0; a--) k.vijand(c.rk(W.zwak), c.ri(4, w - 4), c.ri(3, h - 4), { eind: true }); }
+        k.uitgang(w - 2, mid);
+      } };
+  },
+};
+
+// ------------------------------------------------------------------ gangen: de stukken tussen de kamers
+export const GANGEN = {
+  // een rechte gang
+  gang(c) { const w = 4 + c.ri(0, 3); return { w, h: 3, rIn: 1, rOut: 1, uitY: 0, soort: 'gang', hoek: 0, muurHoog: 5, bouw(k) { if (c.r() < 0.5) k.pot(c.ri(1, w - 2), 1, false); } }; },
+  // een brede gang met zuilen aan weerszijden
+  zuilengang(c) { const w = 6 + c.ri(0, 2); return { w, h: 5, rIn: 2, rOut: 2, uitY: 0, soort: 'gang', hoek: 1, muurHoog: 6, bouw(k) { for (let i = 2; i < w - 2; i += 2) { k.zuil(i, 1); k.zuil(i, 3); } } }; },
+  // een bocht: a tegels rechtdoor, dan b tegels opzij
+  bocht(c, kant, a, b) {
+    const w = a + 2, h = b + 2, re = kant === 'rechts', rij = re ? 1 : h - 2;
+    return { w, h, rIn: rij, uit: kant, cOut: a, rOut: -1, uitY: 0, soort: 'gang', hoek: 0, muurHoog: 5, bocht: kant, teken: (i, j) => j === rij && i <= a || i === a ? '.' : '#', bouw(k) { if (a + b > 5 && c.r() < 0.6) k.pot(a, re ? Math.min(h - 2, 2) : Math.max(1, h - 3), false); } };
+  },
+  // een trap omhoog
+  trapOp(c) { const hh = 2.5; return { w: 6, h: 3, rIn: 1, rOut: 1, uitY: hh, soort: 'gang', hoek: 0, muurHoog: 8, bouw(k) { for (let s = 0; s < 5; s++) k.blok(TG + 1.2 * s + 0.6, U(1), 0.5 * (s + 1), 1.2, TG, c.kl.plat, { h: 0.5 * (s + 1), punt: false }); k.blok(15, U(1), hh, 10, TG, c.kl.plat, { h: hh, punt: false }); } }; },
+  // een trap omlaag
+  trapAf(c) { const hh = 2.5; return { w: 6, h: 3, rIn: 1, rOut: 1, uitY: 0, inY: -hh, soort: 'gang', hoek: 0, muurHoog: 8, bouw(k) { k.blok(TG, U(1), hh, 2 * TG, TG, c.kl.plat, { h: hh, punt: false }); for (let s = 0; s < 4; s++) k.blok(2 * TG + 1.2 * s + 0.6, U(1), hh - 0.5 * (s + 1), 1.2, TG, c.kl.plat, { h: hh - 0.5 * (s + 1), punt: false }); } }; },
+  // een smalle brug boven de afgrond, zonder muren
+  brug(c) { const w = 5 + c.ri(0, 2); return { w, h: 5, rIn: 2, rOut: 2, uitY: 0, soort: 'gang', open: true, hoek: 0, teken: (i, j) => j === 2 ? '.' : ' ', bouw(k) { } }; },
+};

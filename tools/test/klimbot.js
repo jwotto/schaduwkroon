@@ -2,8 +2,8 @@
 // Geeft per kamer terug of hij de uitgang haalde en hoe lang dat duurde.
 window.klimBot = function (k, maxSec = 45) {
   const s = __spel, G = s.G, I = s.I, sp = G.speler, dt = 1 / 60;
-  for (const h in I.houd) I.houd[h] = false; s.naar(k.cx(1.2), k.cz(k.def.rIn), k.y + 0.2); s.sim(0.3, dt);
-  const doel = [...(k.route || []), [k.cx(k.w - 1) + 2, k.y + k.def.uitY, k.cz(k.def.rOut)]]; let nr = 0, t = 0, vast = 0, vorigeX = 0, vorigeZ = 0;
+  for (const h in I.houd) I.houd[h] = false; s.naar(...k.p(1.2, k.def.rIn), k.y + 0.2); s.sim(0.3, dt);
+  const doel = [...(k.route || []), k.uitPunt]; let nr = 0, t = 0, vast = 0, vorigeX = 0, vorigeZ = 0;
   while (t < maxSec && nr < doel.length) {
     const [dx_, dy_, dz_] = doel[nr], dx = dx_ - sp.pos.x, dz = dz_ - sp.pos.z, d = Math.hypot(dx, dz);
     if (d < 1.6 && Math.abs(sp.pos.y - dy_) < 0.6 && sp.opGrond) { nr++; continue; }
@@ -22,8 +22,8 @@ window.klimBot = function (k, maxSec = 45) {
 // Knipperplatforms: de bot wacht tot het volgende platform er net staat en springt dan. De platforms draaien hier mee op de speltijd.
 window.knipperBot = async function (k, maxSec = 60) {
   const w = await import('../../js/wereld.js'), s = __spel, G = s.G, I = s.I, sp = G.speler, dt = 1 / 60;
-  for (const h in I.houd) I.houd[h] = false; s.naar(k.cx(2), k.cz(4), k.y + 0.2); s.sim(0.3, dt);
-  const doel = [...k.knip, { x: k.cx(k.w - 3), z: k.cz(4), b: null }]; let nr = 0, t = 0, vallen = 0, vorigY = sp.pos.y;
+  for (const h in I.houd) I.houd[h] = false; s.naar(...k.p(2, 4), k.y + 0.2); s.sim(0.3, dt);
+  const doel = [...k.knip, { x: k.p(k.w - 3, 4)[0], z: k.p(k.w - 3, 4)[1], b: null }]; let nr = 0, t = 0, vallen = 0, vorigY = sp.pos.y;
   const tik = () => { for (const b of w.bewegers) if (b.werk) b.werk(b, G.tijd, dt); s.sim(dt, dt); t += dt; if (sp.pos.y > vorigY + 5 || Math.hypot(sp.pos.x - sp.veilig.x, sp.pos.z - sp.veilig.z) < 0.01 && sp.pos.y - vorigY > 2) vallen++; vorigY = sp.pos.y; };
   while (t < maxSec && nr < doel.length) { const d = doel[nr], dx = d.x - sp.pos.x, dz = d.z - sp.pos.z, af = Math.hypot(dx, dz);
     if (af < 1.3 && sp.opGrond) { nr++; I.houd.op = false; continue; }
