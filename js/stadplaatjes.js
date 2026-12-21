@@ -68,4 +68,7 @@ for (const id of Object.keys(EMBLEEM)) for (let L = 0; L <= 5; L++) T['gebouw_' 
 tekenErbij(T);
 
 // zet een stadsplaatje in de wereld; kleuren mogen getallen of tekst zijn
-export const stadPlaatje = (soort, x, y, z, maat, kl, kl2) => plaatjeIn(scene, soort, x, y, z, maat, 4, kl !== undefined ? hx(kl) : undefined, kl2 !== undefined ? hx(kl2) : undefined);
+const alle = [];
+export const stadPlaatje = (soort, x, y, z, maat, kl, kl2) => { const sp = plaatjeIn(scene, soort, x, y, z, maat, 4, kl !== undefined ? hx(kl) : undefined, kl2 !== undefined ? hx(kl2) : undefined); alle.push(sp); return sp; };
+// een plaatje dat pal voor de camera staat verdwijnt even, zodat je er nooit tegenaan kijkt
+export function werkStadPlaatjes(cam) { for (const sp of alle) if (sp.parent) sp.visible = Math.hypot(sp.position.x - cam.position.x, sp.position.z - cam.position.z) > 1.6 + sp.scale.x * 0.28; }

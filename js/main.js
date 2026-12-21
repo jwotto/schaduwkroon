@@ -11,6 +11,7 @@ import { initPlekken, werkVijanden, wisVijanden, maakVijand, plekkenStand, zetPl
 import { maakBotto, werkBotto, koppelBotto, zoekServer, zeg, wisselStand, wisselVolg, bottoMerk, bottoLijnen } from './botto.js';
 import { ding, werkers, MODEL } from './dingen.js';
 import { richtDorpIn } from './dorp.js';
+import { werkStadPlaatjes } from './stadplaatjes.js';
 import { bouwOefenkamer, inKerker, uitKerker, kerkers } from './oefenkamer.js';
 import { maakNpcs, werkNpcs, praatMet, spelStaat, hint } from './dorpelingen.js';
 import { bouwHud, werkHud, startScherm, klasseScherm, verhaalScherm, openScherm, schermOpen, sluit, typt, maakKaartBeeld, banier, padMenu, chatOpen, pasInstelToe, instelScherm } from './ui.js';
@@ -159,7 +160,7 @@ function lus() {
   if (!G.pauze) tik(dt);
   else werkEffecten(0);
   for (let i = schichten.length - 1; i >= 0; i--) { schichten[i][1] -= dt; if (schichten[i][1] <= 0) { scene.remove(schichten[i][0]); schichten[i][0].geometry.dispose(); schichten.splice(i, 1); } }
-  werkSchildpad(nu / 1000);
+  werkSchildpad(nu / 1000); werkStadPlaatjes(camera);
   werkWereld(camera.position, sp.pos, dt, G.tijd, G.kerker ? kerkers[G.kerker].lucht : null);
   if (!document.querySelector('.kaart.schermvullend')) renderer.render(scene, camera);   // achter een schermvullende pagina (de bomen) hoeft de wereld niet getekend te worden: dat houdt het menu soepel
   werkHud(dt, prompt); wisKijk();

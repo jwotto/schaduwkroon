@@ -154,7 +154,7 @@ export const KAMERS = {
     const n = 3 + (c.gevaar >= 2 ? 1 : 0), stapH = kan('dubbel') ? 3.7 : 2.75, w = 5 + n * 2, h = 9;   // met de dubbele sprong zijn de treden hoger: springen, nog eens springen, vastpakken
     return { w, h, rIn: 4, rOut: 4, uitY: n * stapH, soort: 'platform', muurHoog: n * stapH + 8, hoek: 0,
       bouw(k) {
-        for (let a = 0; a < n; a++) { const kant = a % 2 ? 6 : 2, hh = (a + 1) * stapH; k.routeP(2.5 + a * 2, hh, kant); k.plat(2.5 + a * 2, kant, hh, 2, 3, { rand: true }); if (a === 1 && c.gevaar >= 2) k.vijand(c.rk(c.W.schut), 2.5 + a * 2, kant, { meteen: true, y: k.y + hh + 0.5 }); if (c.r() < 0.3) k.raap('stof', U(2.5 + a * 2), U(kant), hh + 0.1); }
+        for (let a = 0; a < n; a++) { const kant = a % 2 ? 6 : 2, hh = (a + 1) * stapH; k.routeP(2.5 + a * 2, hh, kant); if (a === 1 && n > 2) { const f = c.r() * 6; k.blok(U(2.5 + a * 2), U(kant), hh, 7, 8, c.kl.beweeg, { h: 0.7, los: true, rand: true, werk: (b, t) => b.zetLok(0, 0, Math.sin(t * 0.9 + f) * 2.2) }); }   /* de tweede tree schuift heen en weer */ else k.plat(2.5 + a * 2, kant, hh, 2, 3, { rand: true }); if (a === 1 && c.gevaar >= 2) k.vijand(c.rk(c.W.schut), 2.5 + a * 2, kant, { meteen: true, y: k.y + hh + 0.5 }); if (c.r() < 0.3) k.raap('stof', U(2.5 + a * 2), U(kant), hh + 0.1); }
         k.plat(w - 2.5, 4, n * stapH, 2, 3, { rand: true });
         if (c.r() < 0.6) { k.plat(2, 4, n * stapH + 1.4, 1, 1, { rand: true, kleur: c.kl.rand, dun: true }); k.bonus(U(2), U(4), n * stapH + 1.5); }
         for (let a = c.ri(0, c.gevaar); a > 0; a--) k.vijand(c.rk(c.W.zwak), c.ri(2, w - 3), c.r() < 0.5 ? 1 : 7);
@@ -173,12 +173,14 @@ export const KAMERS = {
   },
   tunnel(c) {
     const w = 12 + c.ri(0, 3), stukken = [];
-    for (let i = 3; i < w - 3; i += 2) stukken.push([i, c.rk(['balk', 'stekel', 'zaag', 'lava', 'balk', 'zaag'])]);
+    for (let i = 3; i < w - 3; i += 2) stukken.push([i, c.rk(['balk', 'stekel', 'zaag', 'lava', 'pers', 'zaag', 'pers'])]);
     const lavaKol = new Set(stukken.filter(s => s[1] === 'lava').map(s => s[0]));
     return { w, h: 5, rIn: 2, rOut: 2, uitY: 0, soort: 'platform', muurHoog: 6, hoek: 0, teken: (i) => lavaKol.has(i) ? '^' : '.',
       bouw(k) {
         for (const [i, wat] of stukken) {
           if (wat === 'balk') k.blok(U(i), U(2), 4.6, 2.6, 12, c.kl.rand, { h: 3.45, punt: false, muur: true });
+          else if (wat === 'pers') { const f = c.r() * 6, snel = c.rr(1.5, 2.2);   // een blok dat uit het plafond komt stampen: wacht tot hij omhoog gaat en ren eronderdoor
+            k.blok(U(i), U(2), 6, 2.6, 12, c.kl.beweeg, { h: 3.2, los: true, werk: (b, t) => { const s = Math.sin(t * snel + f), omlaag = Math.max(0, s) ** 3; b.zetLok(0, -omlaag * 2.75, 0); { const sp = G.speler; if (omlaag > 0.55 && !b.raakT && k.actief && sp.pos.x > b.minX - 0.3 && sp.pos.x < b.maxX + 0.3 && sp.pos.z > b.minZ - 0.3 && sp.pos.z < b.maxZ + 0.3 && Math.abs(sp.pos.y - k.y) < 2) { b.raakT = 1; schadeSpeler(sp.stats.maxLeven * 0.15, { vast: true }); stoot(v3(sp.pos.x, sp.pos.y + 1.6, sp.pos.z), 10, c.kl.beweeg, 4, 4); } else if (omlaag < 0.3) b.raakT = 0; } if (omlaag > 0.95 && !b.plofT) { b.plofT = 1; if (k.actief && !k.schoon) sfx('bonk', { vol: 0.25 }); } else if (omlaag < 0.5) b.plofT = 0; } }); }
           else if (wat === 'stekel') for (const j of [1, 2, 3]) k.stekel(i, j, c.r() * 3);
           else if (wat === 'zaag') k.zaag(i, 2, c.rr(1.4, 2.4), c.r() * 6);
         }
@@ -327,6 +329,8 @@ export const KAMERS = {
         else if (m.doel === 'jacht') { k.vijand(m.soort, ci, mid, { eind: true, schaal: 1.7, hpF: 5 * lf, kampioen: true, naam: c.rk(['Opperhoofd', 'Aanvoerder', 'Baasje', 'Voorzitter']) + ' ' + c.rk(['Knak', 'Snotter', 'Wiebel', 'Grijp', 'Plof']) }); for (let a = 2 + c.gevaar - licht; a > 0; a--) k.vijand(m.soort, c.ri(4, w - 4), c.ri(3, h - 4)); }
         else if (m.doel === 'bewaak') { k.kluis(ci + 2, mid); for (const [i, j] of [[3, 3], [3, h - 4]]) k.zuil(i, j); for (const [i, j] of [[5, 2], [5, h - 3]]) k.pot(i, j, true); }
         else if (m.doel === 'lift') { k.lift(ci, mid); for (const [i, j] of [[3, 3], [3, h - 4], [w - 4, 3], [w - 4, h - 4]]) k.zuil(i, j); for (const [i, j] of [[5, 2], [5, h - 3]]) k.pot(i, j, true); }
+        else if (m.doel === 'ontsnap') { k.idool(w - 3, mid); const treden = [[w - 5, 2, 1.7], [w - 7, 3.5, 3.4], [2.5, mid + 1.5, 5.1], [4.5, h - 3, 6.8]]; treden.forEach(([i, j, hh]) => k.plat(i, j, hh, 1.5, 1.5, { rand: true })); k.lava(6.2, true);
+          for (let a = 2 + c.gevaar - licht; a > 0; a--) k.vijand(c.rk(a % 2 && c.gevaar >= 2 ? W.schut : W.zwak), c.ri(4, w - 5), c.ri(mid, h - 4), { eind: true }); k.uitgang(4.5, h - 3, 6.85); return; }
         else if (m.doel === 'zegel') for (const [i, j] of [[ci, 3], [ci, h - 4], [ci + 1, mid]]) k.zegel(i, j);
         else { k.vijand(W.elite, ci, mid, { eind: true, naam: 'Kristalwachter', hpF: 1.2 * lf }); for (let a = 1 + c.gevaar - licht; a > 0; a--) k.vijand(c.rk(W.zwak), c.ri(4, w - 4), c.ri(3, h - 4), { eind: true }); }
         k.uitgang(w - 2, mid);
