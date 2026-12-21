@@ -129,7 +129,7 @@ function maakContext(m) {
 }
 // welke kamers, in welke volgorde: vechten en platformstukken wisselen elkaar af maar niet meer strikt om en om, met halverwege een rustplek en ergens een schatkamer
 function kiesRij(c, m) {
-  const platform_ = ['eilanden', 'klim', 'tunnel', 'knipper', 'eilanden', 'tunnel']; if (kan('muur')) platform_.push('schacht', 'schacht'); if (m.gevaar >= 2) platform_.push('knipper'); if (m.gevaar >= 2 && kan('dubbel')) platform_.push('toren', 'toren');   // de toren vraagt om de dubbele sprong
+  const platform_ = ['eilanden', 'klim', 'tunnel', 'knipper', 'eilanden', 'tunnel', 'valbrug']; if (kan('muur')) platform_.push('schacht', 'schacht'); if (m.gevaar >= 2) platform_.push('knipper'); if (m.gevaar >= 2 && kan('dubbel')) platform_.push('toren', 'toren');   // de toren vraagt om de dubbele sprong
   const rij = ['start'], n = m.kamers, rustOp = m.doel === 'baas' ? n - 1 : Math.round(n * 0.55), schatOp = c.ri(2, n - 2); let vorige = '', reeks = 0;   // voor een baas is er altijd een kampvuur vlak voor de laatste kamer
   for (let i = 1; i < n; i++) {
     if (i === rustOp) { rij.push('rust'); continue; }
@@ -389,7 +389,11 @@ werkers.push(dt => {
   // in welke kamer sta je? Een nieuwe kamer wordt wakker: vijanden verschijnen, de deuren gaan dicht tot ze verslagen zijn
   // de deurtegels horen er niet bij: je bent pas binnen als je met je hele lijf voorbij de deur bent, anders valt die om je heen dicht en zit je klem
   const nr = E.kamers.findIndex(k => k.binnen(sp.pos.x, sp.pos.z, k.soort === 'gang' ? TG * 0.4 : 1.25 * TG) && sp.pos.y > k.y - 3);
-  if (nr >= 0 && nr !== E.kamerNu) { E.kamerNu = nr; const k = E.kamers[nr];
+  if (nr >= 0 && nr !== E.kamerNu) {
+    // een platformkamer krijgt ook een cijfer: S als je de overkant haalt zonder te vallen of geraakt te worden
+    const vorige = E.kamers[E.kamerNu]; if (vorige && vorige.soort === 'platform' && nr > vorige.nr && !vorige.beoordeeld) { vorige.beoordeeld = true; const cijfer = vorige.pijn ? 'B' : 'S'; S.run.cijfers = (S.run.cijfers || '') + cijfer;
+      if (cijfer === 'S') { const bonus = Math.round(E.m.lvl * 8 * (1 + 0.4 * Z('goud'))); S.goud += bonus; S.run.goud += bonus; stuur('banier', 'OVERKANT: S', 'Niet gevallen en niet geraakt! +' + bonus + ' goud', 2.6); sfx('levelOp', { toon: 5, vol: 0.5 }); } }
+    E.kamerNu = nr; const k = E.kamers[nr];
     if (!k.actief) { k.actief = true; k.komt = []; k.t0 = t;
       // de helft komt meteen (na een korte waarschuwing op de grond), de rest als de eerste groep is uitgedund. Bazen en schutters op een verhoging staan er direct
       const lijst = k.wacht.splice(0), nu = lijst.filter(w => w[3].eind || w[3].meteen || VIJAND[w[0]].baas), rest = lijst.filter(w => !nu.includes(w)), eerst = Math.ceil(rest.length * (rest.length > 3 ? 0.55 : 1));

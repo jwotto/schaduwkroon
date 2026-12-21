@@ -149,7 +149,9 @@ const LIJN = {
 };
 let stilT = 0, laatsteZin = -99;
 const PADTAAL = [[/\(K\)/g, '(Start, dan Krachten)'], [/onder de K\b/g, 'bij Krachten in het menu'], [/\(Tab\)/g, '(Start, dan Tas)'], [/\(M\)/g, '(Start, dan Kaart)'], [/\(Enter\)/g, '(View-knop vasthouden)'], [/\(H\)/g, '(linkerstick indrukken)'], [/met shift/gi, 'met B'], [/\bshift\b/gi, 'B']];
-export function zeg(tekst, lang) { const b = G.botto; if (!b) return; if (I.soort === 'pad' && !lang) for (const [re, nieuw] of PADTAAL) tekst = tekst.replace(re, nieuw); b.praatT = 1.4 + tekst.length * 0.03; laatsteZin = G.tijd; stuur('bottoZegt', tekst, lang); sfx('botto', { vol: 0.5, toon: rnd(-3, 5) }); }
+let vorigeZin = '', vorigeZinT = -99;
+export function zeg(tekst, lang) { const b = G.botto; if (!b) return; if (tekst === vorigeZin && G.tijd - vorigeZinT < 30) return; vorigeZin = tekst; vorigeZinT = G.tijd;   // dezelfde zin niet twee keer achter elkaar
+  if (I.soort === 'pad' && !lang) for (const [re, nieuw] of PADTAAL) tekst = tekst.replace(re, nieuw); b.praatT = 1.4 + tekst.length * 0.03; laatsteZin = G.tijd; stuur('bottoZegt', tekst, lang); sfx('botto', { vol: 0.5, toon: rnd(-3, 5) }); }
 function zegSoms(l, kans) { if (Math.random() < kans && G.tijd - laatsteZin > 7) zeg(kies(l)); }
 let wasGevecht = false;
 function praatjes(dt, gevecht) {

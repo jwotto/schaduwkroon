@@ -379,7 +379,9 @@ export function openScherm(naam) { if (open === naam) return sluit(); if (open =
 const chatlog = $('chatlog');
 function regel(wie, tekst) { const p = el('p', wie === 'jan' ? 'jan' : ''); p.innerHTML = `<b>${wie === 'jan' ? 'Jij' : 'Botto'}</b> `; p.appendChild(document.createTextNode(tekst)); chatlog.appendChild(p); while (chatlog.children.length > 5) chatlog.firstChild.remove(); setTimeout(() => { p.classList.add('oud'); setTimeout(() => p.remove(), 700); }, 9000 + tekst.length * 40); }
 op('chat', regel);
-let belT = 0; op('bottoZegt', (tekst, lang) => { regel('botto', tekst); const b = $('bottoBel'); b.textContent = tekst; b.classList.remove('verborgen'); belT = G.tijd + 2.5 + tekst.length * 0.05; });
+// wat Botto zegt staat in zijn ballon. In de chatregels komt het alleen als je met hem aan het praten bent, anders staat dezelfde zin twee keer in beeld
+let praatT = -99; op('chat', wie => { if (wie === 'jan') praatT = G.tijd; });
+let belT = 0; op('bottoZegt', (tekst, lang) => { if (lang || G.tijd - praatT < 90) regel('botto', tekst); const b = $('bottoBel'); b.textContent = tekst; b.classList.remove('verborgen'); belT = G.tijd + 2.5 + tekst.length * 0.05; });
 export function chatOpen() { if (open) return; const f = $('chatvorm'); f.classList.remove('verborgen'); laatLos(); G.pauze = true; setTimeout(() => $('chatin').focus(), 20); }   // tijdens het typen staat het spel stil
 $('chatvorm').addEventListener('submit', e => { e.preventDefault(); const t = $('chatin').value.trim(); $('chatin').value = ''; chatDicht(); if (t) praat(t); });
 $('chatin').addEventListener('keydown', e => { e.stopPropagation(); if (e.code === 'Escape') chatDicht(); });

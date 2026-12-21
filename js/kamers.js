@@ -7,6 +7,8 @@
 // teken(i, j) geeft de plattegrond ('.' vloer, '#' muur, ' ' afgrond, '^' lava), hoek = hoe groot de afgeschuinde hoeken zijn,
 // open = geen muren (de rand is een afgrond), bouw(k) zet alles neer.
 import { kan } from './spel.js';
+import { G } from './staat.js';
+import { sfx } from './geluid.js';
 import { klem } from './basis.js';
 
 export const TG = 4;
@@ -169,6 +171,25 @@ export const KAMERS = {
           else k.knip.push({ x, z, b: k.blok(u, ww, 0, 3.4, 3.4, c.kl.beweeg, { h: 0.5, los: true, werk: (b, t) => { const f = (t * tempo + groep * 0.5) % 1, aan = f < 0.62; b.aan = aan; b.mesh.visible = aan && (f < 0.5 || Math.floor(t * 14) % 2 === 0); } }) }); }
         if (eind + 2 - u > 5.2) { const tu = (u + eind + 2) / 2, [x, z] = k.m(tu, ww); k.blok(tu, ww, 0, 2.6, 2.6, c.kl.plat, { h: 0.7, rand: true }); k.knip.push({ x, z, b: null }); }   // de laatste sprong naar de overkant is nooit verder dan de rest
         if (c.r() < 0.6) { const bu = (U(2) + 2 + eind) / 2, bw = c.r() < 0.5 ? U(1) : U(h - 2); k.blok(bu, bw, 2.4, 2.6, 2.6, c.kl.rand, { h: 0.7, rand: true }); k.bonus(bu, bw, 2.5); }
+      } };
+  },
+  // een brug die onder je voeten wegvalt: rennen en niet stilstaan. Om de paar tegels ligt een vaste steen om adem te halen
+  valbrug(c) {
+    const w = 12 + c.ri(0, 3), h = 9, lava = !!c.kl.lava && c.r() < 0.5;
+    return { w, h, rIn: 4, rOut: 4, uitY: 0, soort: 'platform', hoek: 0, teken: (i) => i <= 2 || i >= w - 3 ? '.' : lava ? '^' : ' ',
+      bouw(k) {
+        let u = U(2) + 0.2, ww = U(4), n = 0; const eind = U(w - 3) - 2; k.brug = [];
+        while (u + 3.5 < eind + 0.4) { u += 3.5; ww = klem(ww + c.rr(-1.7, 1.7), U(2), U(h - 3)); n++; const [x, z] = k.m(u, ww), vast = n % 5 === 0;
+          if (vast) { k.blok(u, ww, lava ? 0.9 : 0, 3.2, 3.2, c.kl.plat, { h: 0.7, rand: true }); k.brug.push({ x, z, b: null }); if (c.r() < 0.5) k.raap('stof', u, ww, (lava ? 0.9 : 0) + 0.1); continue; }
+          const b = k.blok(u, ww, lava ? 0.9 : 0, 3.2, 3.2, c.kl.beweeg, { h: 0.5, los: true, werk: (b, t) => {
+            if (!b.valT) { if (G.speler.doos === b) { b.valT = t + 0.5; sfx('barst', { vol: 0.4 }); } return; }
+            const d = t - b.valT;
+            if (d < 0) b.zetLok(Math.sin(t * 70) * 0.07, 0, Math.cos(t * 55) * 0.07);          // hij trilt even
+            else if (d < 0.8) { b.zetLok(0, -d * d * 16, 0); if (d > 0.12) b.aan = false; }      // en valt
+            else if (d < 3.6) b.mesh.visible = false;
+            else { b.valT = 0; b.aan = true; b.mesh.visible = true; b.zetLok(0, 0, 0); }           // na een paar tellen ligt hij er weer
+          } }); k.brug.push({ x, z, b }); }
+        if (c.gevaar >= 3) for (let a = c.ri(1, 2); a > 0; a--) k.vijand(c.rk(c.W.vlieg), w / 2 + c.rr(-2, 2), c.rr(2, 6), { meteen: true, y: k.y + 4 });
       } };
   },
   // een toren waar de lava achter je aan omhoog komt

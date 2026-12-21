@@ -215,7 +215,7 @@ De grootste ombouw. Dit pakt de klacht hokkerig rechtstreeks aan.
 - [ ] **Splitsingen.** Af en toe twee deuren met een bordje. Kort en gevaarlijk, of lang met een schat.
 - [ ] **Geheime zijkamers** achter een muur met een barst.
 - [x] **Vloeren per thema** in plaats van overal een dambord (planken, keien, zand, ijs, tegels met een patroon).
-- [ ] **Vrijer ritme.** Niet meer strikt om en om. Elke kerker krijgt een opbouw met een rustig begin, een piek, een
+- [x] **Vrijer ritme.** Niet meer strikt om en om. Elke kerker krijgt een opbouw met een rustig begin, een piek, een
   rustplek en een finale.
 
 Hiervoor moet de code op een paar plekken anders. De kamer waar je in staat wordt nu alleen op de x-as bepaald, het
@@ -293,11 +293,11 @@ elementen die in elkaar grijpen (vuur steekt webben aan) en de mechanieken ook i
   - Rit. Op een mijnkar of vlot, bukken en springen op het goede moment.
   - Schakelkamer. Botto houdt een schakelaar vast terwijl jij oversteekt, of andersom.
   - Draaiende toren. De trap draait, de uitgang ook.
-  - Brekende brug. Rennen en glijden, niet stilstaan.
+  - Brekende brug. Rennen en glijden, niet stilstaan. **Gebouwd** als de vallende brug (`valbrug`).
 - [ ] **De bestaande zeven opfrissen.** Eilanden en knipper krijgen elk een eigen vorm en route zodat ze niet meer op
   elkaar lijken. De tunnel krijgt bochten. De klimkamer krijgt meer dan één route omhoog.
 - [ ] **Per thema eigen platforms.** Boomstammen, ijsschotsen, mijnkarren, zuilen, kettingen.
-- [ ] **Een cijfer voor platformkamers.** S als je niet valt en niet geraakt wordt, net als bij gevechten.
+- [x] **Een cijfer voor platformkamers.** S als je niet valt en niet geraakt wordt, net als bij gevechten.
 - [ ] **Gemengde kamers.** Vechten op eilanden, een gevecht terwijl de lava stijgt.
 
 Elke nieuwe kamer en bouwsteen gaat door de klimbot, zodat hij altijd te halen is met wat de speler kan.
@@ -360,7 +360,7 @@ De precieze punten vul ik in als ik deze onderdelen heb doorgelezen.
 
 ### Klein onderhoud dat ik meteen mee wil nemen
 
-- [ ] Het scherm in de kerker rustiger. Botto zegt een zin één keer, en ballon, chatregels en banier staan niet
+- [x] Het scherm in de kerker rustiger. Botto zegt een zin één keer, en ballon, chatregels en banier staan niet
   tegelijk in beeld.
 
 ## Hoe groot is het
@@ -433,3 +433,8 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   level. De avonturier bestaat alleen nog in oude standen.
 - **21 dec 2026, stap 3 (eerste ronde).** Twintig thema's met elk een eigen mechaniek en vloerpatroon, waarvan vijf
   nieuwe buitenthema's. De laatste sprong in de knipperkamer heeft een vaste tussensteen gekregen als hij te ver was.
+- **21 dec 2026, stap 4 (begin).** Nieuwe platformkamer de vallende brug. Tegels trillen en vallen een halve tel nadat
+  je erop stapt, om de vijf tegels ligt een vaste steen. Een bot zonder geleerde bewegingen haalt hem 5 van de 5 keer.
+  Platformkamers geven een cijfer (S zonder vallen of geraakt worden, met goud).
+- **21 dec 2026, scherm.** Wat Botto zegt staat alleen nog in zijn ballon, niet ook in de chatregels (behalve als je
+  met hem praat), en hij zegt dezelfde zin niet twee keer achter elkaar.
