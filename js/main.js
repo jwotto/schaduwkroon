@@ -49,7 +49,7 @@ async function opstarten() {
   if (verder && heeftSpel() && laad()) { begin(false); setTimeout(() => stuur('melding', 'Bijgewerkt naar de nieuwste versie'), 1500); return lus(); }
   startScherm(heeftSpel(), keuze => {
     if (keuze === 'verder' && laad()) return begin(false);
-    wisSpel(); ontwerpScherm(o => { nieuwSpel(o); verhaalScherm(() => begin(true)); });
+    wisSpel(); ontwerpScherm(o => klasseScherm(false, klasse => { nieuwSpel({ ...o, klasse }); verhaalScherm(() => begin(true)); }));   // je kiest meteen een van de drie klassen
   });
   lus();
 }
@@ -65,6 +65,7 @@ function begin(nieuw) {
   if (S.kaartMelding) { delete S.kaartMelding; setTimeout(() => { banier('PUNTEN TERUG', 'Je vaardigheidspunten zijn terug. Verdeel ze opnieuw op de nieuwe kaart.', 6); zeg('Ik heb nu mijn eigen punten. Kijk maar in mijn scherm. Mag ik ze zelf uitgeven?'); }, 3500); }
   if (nieuw) { setTimeout(() => zeg('Dit komt me bekend voor. Geen idee waarom. Zullen we bij dat bord kijken? Daar hangen missies.'), 2500); tipT = 1; setTimeout(() => banier('BOTTOPIA', 'Jouw stad. Nou ja, wat ervan over is.', 4), 600); }
   else setTimeout(() => zeg(kies(['Daar zijn we weer. Waar waren we gebleven?', 'Ik was even in slaapstand. Verder?'])), 2000);
+  if (!nieuw && S.klasse === 'avonturier') setTimeout(() => { if (G.modus === 'spel' && !schermOpen()) klasseScherm(true); }, 2600);   // een oude spelstand zonder klasse mag nu meteen kiezen
   if (!heeftTouch) vraagVast();
   bewaar();
 }

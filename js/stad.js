@@ -49,7 +49,7 @@ export function richtStadIn() {
   zetPraatHaak(n => {
     const def = n.def, opties = [];
     if (n.id === 'trainer') { opties.push({ t: 'Bewegingen leren', f: () => stuur('movesScherm'), hoofd: true });
-      if (S.klasse === 'avonturier') opties.push({ t: S.level >= 10 ? 'Een klasse kiezen' : 'Klasse kiezen (vanaf level 10)', f: () => S.level >= 10 ? stuur('trainer', 'klasse') : stuur('melding', 'Kom terug als je level 10 bent') });
+      if (S.klasse === 'avonturier') opties.push({ t: 'Een klasse kiezen', f: () => stuur('trainer', 'klasse') });
       else opties.push({ t: 'Andere klasse', f: () => stuur('trainer', 'klasse') });
       opties.push({ t: 'Vaardigheden opnieuw verdelen', f: () => stuur('trainer', 'talenten') }, { t: 'Oefenkamer', f: () => stuur('oefen') }); }
     else if (n.id === 'wachter') opties.push({ t: 'Missiebord', f: () => stuur('missiebord'), hoofd: true });

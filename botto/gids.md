@@ -27,8 +27,8 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
   voor goud en grondstoffen: dubbele sprong (level 2), muursprong (4), luchtsprint (6) en grondstamp (8).
 - Vechten: aanval, tweede aanval, verdedigen. Precies op tijd verdedigen is een tegenstoot. Een vijand vastzetten kan
   ook. Rood op de grond is een waarschuwing.
-- Tot level 10 is de speler avonturier (zwaard, slinger, vier proefkrachten). Vanaf level 10 kiest hij bij Meester Do
-  boogschutter, zwaardvechter of magiër. Er is geen hoogste level.
+- De speler kiest bij het begin meteen boogschutter, zwaardvechter of magiër en kan later wisselen bij Meester Do.
+  Er is geen hoogste level.
 - Vaardigheden: de boom van de klasse, de tak van Botto en drie algemene takken (Lenig, Taai, Handig).
 
 ## De stad

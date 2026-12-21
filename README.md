@@ -33,7 +33,7 @@ daar en speel je op de pc en de iPad met dezelfde voortgang verder. De nieuwste 
   Schaduwlanden).
 - **De stad:** twaalf gebouwen met vijf niveaus (bouwen bij Jaimy), bewoners die je bevrijdt, en een eiland dat groeit.
 - **Ambachten:** boeren, mijnen, vissen, koken en smeden, elk met een eigen niveau.
-- **Klassen:** tot level 10 ben je avonturier, daarna boogschutter, zwaardvechter of magiër. Geen hoogste level.
+- **Klassen:** je kiest bij het begin meteen boogschutter, zwaardvechter of magiër, wisselen kan bij Meester Do. Een oude spelstand zonder klasse krijgt de keuze bij het laden. Geen hoogste level.
 - **Bewegingen** leer je bij Meester Do: dubbele sprong, muursprong, luchtsprint en grondstamp. Wat je leert maakt de
   platformkamers ook lastiger: bredere gaten, hogere treden, gaten die alleen met een sprint te halen zijn.
 - **Uitrusting:** sets per wereld met bonussen en een eigen uiterlijk, lichte en zware stukken, vervloekte stukken,

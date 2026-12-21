@@ -16,11 +16,12 @@ export const G = {
 };
 export let S = null;
 export function nieuwSpel(o = {}) {
-  const klasse = 'avonturier';
+  const klasse = o.klasse || 'avonturier';   // een nieuw spel begint met een gekozen klasse; avonturier bestaat alleen nog in oude spelstanden
   S = {
     v: 2, kaartV2: true, naam: o.naam || 'Jantje Willie', look: o.look || null, moves: {}, voorraad: {}, vrij: { 0: 1 }, missieZaad: 1, stad: { gebouwen: {}, bewoners: {} }, run: null, klasse, level: 1, xp: 0, goud: 15, tas: [], aan: {}, talenten: {}, punten: 0, vlaggen: {}, scherven: 0,
     boek: {}, kop: 0, pos: null, bottoStand: 'gewoon', bottoVolg: true, speeltijd: 0, gedood: 0, kisten: {}, winkel: {},
   };
+  if (o.klasse) S.klassen = [klasse];
   S.aan.wapen = maakItem('wapen', 1, 0, klasse);
   S.aan.borst = maakItem('borst', 1, 0, klasse);
   S.tas.push({ spul: 'drank1', n: 3 });

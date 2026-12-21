@@ -312,9 +312,9 @@ met lichtkringen die hij dooft.
 
 ### Stap 8. Meteen een klasse
 
-- [ ] Bij een nieuw spel kies je na het ontwerpen van je poppetje meteen boogschutter, zwaardvechter of magiër.
-- [ ] Bestaande spelstanden die nog avonturier zijn krijgen de keuze zodra ze het spel openen.
-- [ ] De vaardigheden Lenig, Taai en Handig blijven het algemene begin van de boom.
+- [x] Bij een nieuw spel kies je na het ontwerpen van je poppetje meteen boogschutter, zwaardvechter of magiër.
+- [x] Bestaande spelstanden die nog avonturier zijn krijgen de keuze zodra ze het spel openen.
+- [x] De vaardigheden Lenig, Taai en Handig blijven het algemene begin van de boom.
 
 ### Stap 9. De stad, de voortgang en de schermen
 
@@ -396,3 +396,6 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   zomaar. Een baas brult bij zijn opkomst en bij elke fase (even niet te raken, schokgolf), rijgt klappen aan elkaar,
   slaat rondom als je drie keer snel op hem inhakt, springt naar je toe als je wegrent en gooit in de laatste fase
   een regen van inslagen waar je achter een zuil voor kunt schuilen. De eigen arena per baas komt in stap 7.
+- **21 dec 2026, stap 8.** Een nieuw spel begint met de keuze boogschutter, zwaardvechter of magiër, meteen na het
+  ontwerpen van je poppetje. Een oude spelstand zonder klasse krijgt de keuze bij het laden en bij Meester Do op elk
+  level. De avonturier bestaat alleen nog in oude standen.
