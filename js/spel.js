@@ -542,7 +542,7 @@ function werkSpeler(dt) {
   const hoog = () => sp.buk ? 1.0 : 1.8, bukDruk = nam('buk');
   const vaart = (x, z, duur) => { sp.ax = x; sp.az = z; sp.vaartT = sp.vaartDuur = duur; };
   if (sp.opGrond) {
-    if (bukDruk && !sp.buk && loopt && sp.glijCd <= 0 && !sp.blokt && sp.rolT <= 0 && !bezig) { sp.glijT = 0.5; sp.glijCd = 1.1; sp.glijRicht = [wx / lw, wz / lw]; sfx('glij'); }
+    if (bukDruk && !sp.buk && loopt && sp.glijCd <= 0 && !sp.blokt && sp.rolT <= 0 && !bezig) { sp.glijT = 0.5; sp.glijCd = 1.1; sp.glijRicht = [wx / lw, wz / lw]; sfx('glij'); if (Z('zolen')) for (let i = 0; i < 3; i++) gevaar({ van: 'speler', vorm: 'cirkel', x: sp.pos.x + wx / lw * i * 2.4, z: sp.pos.z + wz / lw * i * 2.4, y: sp.pos.y, r: 2, wind: 0.05 + i * 0.12, blijf: 3, plas: 'vuur', tik: g => alleVijandenBij(g.x, g.z, 2.2, v => schadeVijand(v, sp.stats.aanval * 0.3, { dot: true })) }); }
     const moet = sp.buk && !!botst(sp.pos.x, sp.pos.z, sp.pos.y, 0.4, 1.8);   // onder iets laags kun je niet rechtop
     sp.buk = I.houd.buk && sp.rolT <= 0 && !bezig || sp.glijT > 0 || moet;
   } else if (!sp.hang) {

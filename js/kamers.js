@@ -232,7 +232,7 @@ export const KAMERS = {
           if (!b.start) { b.mesh.visible = pu > -TG; if (pu > U(3) && pu < eind && pw < TG) { b.start = t; sfx('puin', { vol: 0.7 }); sfx('rommel'); } return; }
           const u = begin + (t - b.start) * snel; b.zetLok(u - begin, Math.abs(Math.sin(u * 0.9)) * 0.15, 0); b.mesh.rotation.z = -u / 1.7 * (k.q === 0 ? 1 : 0); b.u = u;
           if (((t * 3) | 0) !== b.tik) { b.tik = (t * 3) | 0; sfx('rommel', { vol: 0.35 }); }
-          if (!b.raakte && Math.abs(pu - u) < 2.1 && pw < 2.3 && sp.pos.y < k.y + 3.2 && !sp.dood) { b.raakte = true; schadeSpeler(sp.stats.maxLeven * 0.25, { vast: true }); sfx('bonk', { toon: -5 }); }
+          if (!b.raakte && Math.abs(pu - u) < 2.1 && pw < 2.3 && sp.pos.y < k.y + 3.2 && !sp.dood) { b.raakte = true; schadeSpeler(sp.stats.maxLeven * (c.gevaar < 2 ? 0.15 : 0.25), { vast: true }); sfx('bonk', { toon: -5 }); }
           if (u >= eind) { b.klaar = true; b.mesh.visible = false; sfx('puin'); stoot(v3(...[k.m(eind, U(2))[0], k.y + 1.6, k.m(eind, U(2))[1]]), 30, [c.kl.muur, c.kl.rand], 8, 8, 1.3); }
         } });
       } };
@@ -249,12 +249,12 @@ export const KAMERS = {
         k.lava(n * stapH - 1.3);
       } };
   },
-  rust(c) { return { w: 7, h: 7, rIn: 3, rOut: 3, uitY: 0, soort: 'rust', hoek: 2, bouw(k) { k.kampvuur(3, 3); k.portaal(2, 1.4); if (c.r() < 0.6) k.stofKrat(4, 5); for (let a = c.ri(2, 4); a > 0; a--) k.pot(c.ri(2, 4), c.rk([1, 5]), false); } }; },
+  rust(c) { return { w: 7, h: 7, rIn: 3, rOut: 3, uitY: 0, soort: 'rust', hoek: 2, bouw(k) { k.kampvuur(3, 3); k.portaal(2, 1.4); if (c.r() < 0.6) k.stofKrat(4, 5); { const r_ = c.r(); if (r_ < 0.35 && !c.eigen('kaal')) k.altaar(5, 3); else if (r_ < 0.7) k.gokkist(5, 3); } for (let a = c.ri(2, 4); a > 0; a--) k.pot(c.ri(2, 4), c.rk([1, 5]), false); } }; },
   schat(c) {
     return { w: 9, h: 9, rIn: 4, rOut: 4, uitY: 0, soort: 'schat', slot: true, hoek: 2,
       bouw(k) {
         for (const [i, j] of [[3, 3], [3, 5], [5, 3], [5, 5]]) k.zuil(i, j);
-        k.plat(4, 4, 1.4, 1, 1, { rand: true }); k.kist(4, 4, 1.4, c.gevaar >= 3 ? 3 : 2);
+        k.plat(4, 4, 1.4, 1, 1, { rand: true }); k.kist(4, 4, 1.4, c.gevaar >= 3 ? 3 : 2, c.r() < 0.2);
         for (const [i, j] of [[4, 3], [4, 5], [3, 4], [5, 4]]) k.stekel(i, j, c.r() * 3);
         for (let a = 1 + Math.min(3, c.gevaar); a > 0; a--) k.vijand(c.rk([...c.W.zwak, ...c.W.schut]), c.ri(5, 7), c.ri(2, 6));
       } };
@@ -264,12 +264,12 @@ export const KAMERS = {
     const poel = (i, j) => groot && ar.poelen && (i <= 3 || i >= w - 4) && (j <= 3 || j >= h - 4) && Math.min(i - 1, w - 2 - i) + Math.min(j - 1, h - 2 - j) <= 4;   // lavapoelen in de vier hoeken van een baasarena
     return { w, h, rIn: mid, rOut: -1, uitY: 0, soort: 'eind', slot: true, muurHoog: 9, hoek: groot ? 4 : 3, teken: (i, j) => poel(i, j) && !!c.kl.lava ? '^' : '.', eigenDingen: ar ? ar.dingen(w, h, mid) : null,
       bouw(k) {
-        const m = c.m, W = c.W, ci = w - 4;
+        const m = c.m, W = c.W, ci = w - 4, licht = c.gevaar < 2 ? 1 : 0, lf = licht ? 0.75 : 1;   // de eerste expedities eindigen iets lichter
         if (m.doel === 'baas') { k.vijand(W.baas, ci, mid, { eind: true, hpF: 1.0 + 0.08 * Math.min(8, m.gevaar), baasLvl: 3 }); ar.bouw(k, c, w, h, mid); }
-        else if (m.doel === 'red') { k.vijand(W.elite, ci - 1, mid, { eind: true, naam: 'Cipier ' + c.rk(['Bonk', 'Grom', 'Snauw', 'Knars', 'Mopper']), hpF: 1.4 }); for (let a = 3 + c.gevaar; a > 0; a--) k.vijand(c.rk([...W.zwak, ...W.schut]), c.ri(4, w - 4), c.ri(3, h - 4), { eind: true }); k.kooi(w - 2.5, mid); }
-        else if (m.doel === 'jacht') { k.vijand(m.soort, ci, mid, { eind: true, schaal: 1.7, hpF: 5, kampioen: true, naam: c.rk(['Opperhoofd', 'Aanvoerder', 'Baasje', 'Voorzitter']) + ' ' + c.rk(['Knak', 'Snotter', 'Wiebel', 'Grijp', 'Plof']) }); for (let a = 2 + c.gevaar; a > 0; a--) k.vijand(m.soort, c.ri(4, w - 4), c.ri(3, h - 4)); }
+        else if (m.doel === 'red') { k.vijand(W.elite, ci - 1, mid, { eind: true, naam: 'Cipier ' + c.rk(['Bonk', 'Grom', 'Snauw', 'Knars', 'Mopper']), hpF: 1.4 * lf }); for (let a = 3 + c.gevaar - licht; a > 0; a--) k.vijand(c.rk([...W.zwak, ...W.schut]), c.ri(4, w - 4), c.ri(3, h - 4), { eind: true }); k.kooi(w - 2.5, mid); }
+        else if (m.doel === 'jacht') { k.vijand(m.soort, ci, mid, { eind: true, schaal: 1.7, hpF: 5 * lf, kampioen: true, naam: c.rk(['Opperhoofd', 'Aanvoerder', 'Baasje', 'Voorzitter']) + ' ' + c.rk(['Knak', 'Snotter', 'Wiebel', 'Grijp', 'Plof']) }); for (let a = 2 + c.gevaar - licht; a > 0; a--) k.vijand(m.soort, c.ri(4, w - 4), c.ri(3, h - 4)); }
         else if (m.doel === 'zegel') for (const [i, j] of [[ci, 3], [ci, h - 4], [ci + 1, mid]]) k.zegel(i, j);
-        else { k.vijand(W.elite, ci, mid, { eind: true, naam: 'Kristalwachter', hpF: 1.2 }); for (let a = 1 + c.gevaar; a > 0; a--) k.vijand(c.rk(W.zwak), c.ri(4, w - 4), c.ri(3, h - 4), { eind: true }); }
+        else { k.vijand(W.elite, ci, mid, { eind: true, naam: 'Kristalwachter', hpF: 1.2 * lf }); for (let a = 1 + c.gevaar - licht; a > 0; a--) k.vijand(c.rk(W.zwak), c.ri(4, w - 4), c.ri(3, h - 4), { eind: true }); }
         k.uitgang(w - 2, mid);
       } };
   },

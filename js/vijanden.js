@@ -118,7 +118,7 @@ function bonk(v) {
 // van een rand of een verdwenen platform gevallen. Gewone monsters zijn weg (hun buit ligt waar ze het laatst veilig stonden), elites, kampioenen, bazen en doelwitten klimmen terug met schade
 function val(v) {
   const p = v.veilig || [v.thuis[0], v.pos.y, v.thuis[1]]; sfx('monsterVal'); getal(v3(v.pos.x, v.pos.y + 2, v.pos.z), 'GEVALLEN', 'krit'); stoot(v3(v.pos.x, v.pos.y, v.pos.z), 14, [K.CREAM, 0x9a6bff], 5, 6);
-  v.duwX = v.duwZ = 0; v.smijt = 0; v.valT = 0;
+  v.duwX = v.duwZ = 0; v.smijt = 0; v.valT = 0; stuur('monsterGevallen', v);
   if (v.def.baas || v.def.elite || v.kampioen || v.eind) { v.pos.set(p[0], p[1] + (v.def.vlieg || 0), p[2]); v.verdoofd = Math.max(v.verdoofd || 0, 1.5); stoot(v3(p[0], p[1] + 1, p[2]), 12, 0x9a6bff, 4, 5); schadeVijand(v, v.maxHp * (v.def.baas ? 0.06 : 0.2), { vast: true, dot: true }); }
   else { v.buitPos = v3(p[0], p[1], p[2]); schadeVijand(v, v.maxHp * 9, { vast: true, dot: true }); }
 }

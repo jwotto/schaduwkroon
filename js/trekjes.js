@@ -20,7 +20,7 @@ const BANG = new Set(['rat', 'goblinboog', 'imp']);             // slaan op de v
 
 export function trekje(v, dt) {
   const sp = G.speler, def = v.def;
-  if (v.kampioen && v.kerkerVan === 'expeditie' && v.eig === undefined) { v.eig = def.baas ? null : kies(Object.keys(EIGENSCHAP)); if (v.eig && v.naam) v.naam = EIGENSCHAP[v.eig].naam + ' ' + v.naam.charAt(0).toLowerCase() + v.naam.slice(1); }
+  if (v.kampioen && v.kerkerVan === 'expeditie' && v.eig === undefined) { v.eig = def.baas || gevaarNu() < 2 ? null : kies(Object.keys(EIGENSCHAP)); if (v.eig && v.naam) v.naam = EIGENSCHAP[v.eig].naam + ' ' + v.naam.charAt(0).toLowerCase() + v.naam.slice(1); }
   if (v.staat === 'rust' && v.vluchtte && v.kerkerVan) { v.staat = 'jaag'; v.t = 0; }   // uitgevlucht: hij komt terug
   if (v.staat !== 'jaag' && v.staat !== 'aanval') return;
   if (BANG.has(v.soort) && !v.vluchtte && !v.kampioen && v.hp < v.maxHp * 0.35 && v.staat === 'jaag') { v.vluchtte = true; v.staat = 'vlucht'; v.t = 2.2; getal(v3(v.pos.x, v.pos.y + (v.zichtH || 1.5) + 0.4, v.pos.z), 'vlucht!', 'mis'); sfx('piep', { vol: 0.5 }); return; }
@@ -38,7 +38,7 @@ export function trekjeDood(v) {
   if (v.hulpje && !v.herrees) return;
   if (v.eig === 'tweeling') { ring(v3(v.pos.x, v.pos.y + 0.2, v.pos.z), 3, EIGENSCHAP.tweeling.kleur, 0.4); for (let i = 0; i < 2; i++) { const w = maakVijand(v.soort, v.pos.x + rnd(-1.5, 1.5), v.pos.z + rnd(-1.5, 1.5), v.lvl, { hulpje: true, y: v.pos.y + 1, kerkerVan: v.kerkerVan, kamer: v.kamer, schaal: 0.85 }); w.staat = 'jaag'; } sfx('plof', { vol: 0.6 }); }
   // ondoden staan één keer weer op, vaker op hoger gevaar. Sla de botten uit elkaar (een klap op de plek) en het blijft liggen
-  if (OPSTAAN.has(v.soort) && !v.herrees && !v.kampioen && v.kerkerVan === 'expeditie' && Math.random() < 0.2 + 0.08 * gevaarNu()) {
+  if (OPSTAAN.has(v.soort) && !v.herrees && !v.kampioen && v.kerkerVan === 'expeditie' && Math.random() < 0.1 * gevaarNu()) {
     const x = v.pos.x, y = v.pos.y, z = v.pos.z, soort = v.soort, lvl = v.lvl, kamer = v.kamer, run = S.run, t0 = G.tijd;
     const wacht = () => { if (S.run !== run || !G.kerker) return; if (G.tijd - t0 < 3) { if (Math.random() < 0.3) stoot(v3(x, y + 0.3, z), 2, [0xdcdce6, K.CREAM], 2, 2, 0.5); setTimeout(wacht, 250); return; }
       const w = maakVijand(soort, x, z, lvl, { hulpje: true, y: y + 0.5, kerkerVan: 'expeditie', kamer, hpF: 0.45 }); w.herrees = true; w.staat = 'jaag'; stoot(v3(x, y + 1, z), 14, [0xdcdce6, K.CREAM], 5, 5); sfx('botten', { vol: 0.6, toon: -3 }); getal(v3(x, y + 2.4, z), 'staat op!', 'mis'); };

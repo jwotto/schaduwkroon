@@ -87,3 +87,4 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Skeletten en mummies kunnen één keer weer opstaan. Ratten vluchten als ze bijna dood zijn.
 - Elke baas vecht in een eigen arena: vaten bij Snagga, webben bij Yssa, mijnkarren bij Gorruk, zuilen bij Khepra, schaduwvuur bij Morvath.
 - Wapens hebben verschillende vormen. Soms valt er een grap, zoals een stokbrood, een bevroren makreel, een bezem of een emmer als helm. Ze werken gewoon.
+- Bij het kampvuur staat soms een altaar (een kwart van je leven voor een zegen) of een gokkist (goud inzetten, drie keer). Sommige schatkisten bijten, maar zitten voller.

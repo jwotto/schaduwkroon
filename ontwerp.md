@@ -334,9 +334,11 @@ zien aankomen op hoger gevaar (op gevaar 1 lopen ze er dom in).
   - Draag de sleutel. Wie draagt kan niet vechten, Botto of jij.
   - Bewaak Botto terwijl hij iets repareert.
   - Breng de bewoner zelf naar buiten.
-- [ ] **Ontmoetingen onderweg.** Een rondreizende koopman, een gokkist, een altaar met een ruil (iets erbij, iets
+- [ ] **Ontmoetingen onderweg.** Gebouwd (21 dec 2026): het altaar (een kwart van je leven voor een zegen), de
+  gokkist (goud inzetten, drie keer per kist) en de kist die terugbijt. Nog open: de koopman en het opgesloten monster.
+  Oorspronkelijke lijst. Een rondreizende koopman, een gokkist, een altaar met een ruil (iets erbij, iets
   eraf), een opgesloten monster dat een kamer meevecht, een kist die terugbijt.
-- [ ] **Zegens die de kamer gebruiken.** Vaten doen dubbel, gevallen monsters laten extra buit vallen, je laat een
+- [x] **Zegens die de kamer gebruiken.** Gebouwd: Kort lontje, Zwaartekracht en Hete zolen. Oorspronkelijk idee. Vaten doen dubbel, gevallen monsters laten extra buit vallen, je laat een
   vuurspoor achter bij het glijden.
 - [x] **Kampioenen met een eigenschap.** Gloeiende (laat vuur achter), Grijpende (trekt je naar zich toe) en
   Dubbele (valt uiteen in twee). Gebouwd 21 dec 2026.
@@ -477,3 +479,7 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   tekening, zoals het Stokbrood van gisteren, de Bevroren makreel, de Banaan met een touwtje, de Ontstopper, de Emmer
   en de Theemuts. Kleding krijgt soms een grappige naam (Kamerjas, Badslippers, Ovenwanten). De lijsten staan in
   `js/data.js` (`WAPENVORM`, `HOEDGRAP`, `KLEDINGGRAP`), de tekeningen in `js/poppetjes.js`.
+- **21 dec 2026, stap 6.** Altaar en gokkist bij het kampvuur, één op de vijf schatkisten bijt terug en zit voller.
+  Drie zegens die de kamer gebruiken. De eindkamer is op gevaar 1 iets lichter gemaakt (een kwart minder leven voor
+  de aanvoerder en één helper minder), omdat de vechtbot er 5 van de 8 keer neerging. Nu haalt hij 5 van de 8.
+  Kampioenen hebben pas vanaf gevaar 2 een eigenschap.
