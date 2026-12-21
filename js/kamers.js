@@ -6,7 +6,7 @@
 // uit: 'links' of 'rechts' met cOut (kolom in een zijwand). uitY = hoe hoog de uitgang ligt, inY = hoe diep de kamer onder haar ingang ligt.
 // teken(i, j) geeft de plattegrond ('.' vloer, '#' muur, ' ' afgrond, '^' lava), hoek = hoe groot de afgeschuinde hoeken zijn,
 // open = geen muren (de rand is een afgrond), bouw(k) zet alles neer.
-import { kan } from './spel.js';
+import { kan, schadeSpeler, stoot, v3 } from './spel.js';
 import { G } from './staat.js';
 import { sfx } from './geluid.js';
 import { klem } from './basis.js';
@@ -70,6 +70,8 @@ const VORMEN = {
   podium: c => ({ w: 11, h: 11, hoek: 2, podium: true }),
   // de achterste helft ligt hoger
   terras: c => ({ w: 11 + 2 * c.ri(0, 1), h: 9, hoek: 1, terras: true }),
+  // vechten op eilanden: een kruis van loopbruggen met vijf eilanden, alles eromheen is afgrond
+  eilandjes: c => ({ w: 13, h: 11, open: true, hoek: 0, gat: (i, j) => !((j >= 4 && j <= 6 && (i <= 3 || (i >= 5 && i <= 7) || i >= 9)) || j === 5 || (i === 6 && j >= 1 && j <= 9) || ((j <= 2 || j >= 8) && i >= 5 && i <= 7 && j >= 1 && j <= 9)) }),
   // geen muren: een plateau boven de afgrond
   plateau: c => ({ w: 11, h: 11, open: true, hoek: 0, gat: (i, j) => { const d = Math.min(i - 1, 9 - i) + Math.min(j - 1, 9 - j); return d < 2; } }),
 };
@@ -102,7 +104,7 @@ const BAASARENA = {
 export const KAMERS = {
   start(c) { return { w: 7, h: 7, rIn: -1, rOut: 3, uitY: 0, soort: 'start', hoek: 2, bouw(k) { k.portaal(2, 3); } }; },
   arena(c) {
-    const vormen = ['recht', 'achthoek', 'rond', 'lang', 'kruis', 'zandloper', 'podium', 'terras']; if (c.gevaar >= 2) vormen.push('plateau');
+    const vormen = ['recht', 'achthoek', 'rond', 'lang', 'kruis', 'zandloper', 'podium', 'terras']; if (c.gevaar >= 2) vormen.push('plateau', 'eilandjes');
     const naam = c.rk(vormen), V = VORMEN[naam](c), { w, h } = V, mid = (h - 1) / 2, zuil = new Set(), gat = new Set();
     const dicht = (i, j) => V.muur?.(i, j) || V.gat?.(i, j) || (V.podium && Math.abs(i - (w - 1) / 2) <= 1.5 && Math.abs(j - mid) <= 1.5) || (V.terras && i >= w - 5);
     const kanStaan = (i, j) => i > 0 && j > 0 && i < w - 1 && j < h - 1 && !V.muur?.(i, j) && !V.gat?.(i, j) && !zuil.has(i + ',' + j) && !gat.has(i + ',' + j);
@@ -214,6 +216,25 @@ export const KAMERS = {
             else { b.valT = 0; b.aan = true; b.mesh.visible = true; b.zetLok(0, 0, 0); }           // na een paar tellen ligt hij er weer
           } }); k.brug.push({ x, z, b }); }
         if (c.gevaar >= 3) for (let a = c.ri(1, 2); a > 0; a--) k.vijand(c.rk(c.W.vlieg), w / 2 + c.rr(-2, 2), c.rr(2, 6), { meteen: true, y: k.y + 4 });
+      } };
+  },
+  // de achtervolging: een smalle gang waar een rotsblok achter je aan rolt. Spring over de drempels, of duik een nis in en laat hem voorbij
+  rolsteen(c) {
+    const w = 14 + c.ri(0, 3), h = 5, nis = new Map(); for (let i = 5; i < w - 4; i += c.ri(3, 4)) nis.set(i, c.r() < 0.5 ? 1 : 3);
+    return { w, h, rIn: 2, rOut: 2, uitY: 0, soort: 'platform', hoek: 0, muurHoog: 6, teken: (i, j) => j === 2 || nis.get(i) === j ? '.' : '#',
+      bouw(k) {
+        const snel = 6.6 + 0.25 * Math.min(6, c.gevaar), eind = U(w - 3), begin = U(1);
+        for (let i = 4; i < w - 4; i += 2) if (!nis.has(i) && c.r() < 0.75) k.blok(U(i), U(2), 0, 1, TG, c.kl.rand, { h: 0.9 });   // drempels om overheen te springen
+        for (const [i, j] of nis) if (c.r() < 0.6) k.raap('stof', U(i), U(j), 0.1);
+        k.steen = k.blok(begin, U(2), 3.4, 3.4, 3.4, c.kl.muur, { h: 3.4, los: true, werk: (b, t) => {
+          b.aan = false; const sp = G.speler, [x0, z0] = k.m(0, U(2)), [vx, vz] = k.voor, pu = (sp.pos.x - x0) * vx + (sp.pos.z - z0) * vz, pw = Math.abs(-(sp.pos.x - x0) * vz + (sp.pos.z - z0) * vx);
+          if (b.klaar) return;
+          if (!b.start) { b.mesh.visible = pu > -TG; if (pu > U(3) && pu < eind && pw < TG) { b.start = t; sfx('puin', { vol: 0.7 }); sfx('rommel'); } return; }
+          const u = begin + (t - b.start) * snel; b.zetLok(u - begin, Math.abs(Math.sin(u * 0.9)) * 0.15, 0); b.mesh.rotation.z = -u / 1.7 * (k.q === 0 ? 1 : 0); b.u = u;
+          if (((t * 3) | 0) !== b.tik) { b.tik = (t * 3) | 0; sfx('rommel', { vol: 0.35 }); }
+          if (!b.raakte && Math.abs(pu - u) < 2.1 && pw < 2.3 && sp.pos.y < k.y + 3.2 && !sp.dood) { b.raakte = true; schadeSpeler(sp.stats.maxLeven * 0.25, { vast: true }); sfx('bonk', { toon: -5 }); }
+          if (u >= eind) { b.klaar = true; b.mesh.visible = false; sfx('puin'); stoot(v3(...[k.m(eind, U(2))[0], k.y + 1.6, k.m(eind, U(2))[1]]), 30, [c.kl.muur, c.kl.rand], 8, 8, 1.3); }
+        } });
       } };
   },
   // een toren waar de lava achter je aan omhoog komt

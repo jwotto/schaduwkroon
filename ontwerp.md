@@ -211,7 +211,7 @@ De grootste ombouw. Dit pakt de klacht hokkerig rechtstreeks aan.
 - [x] **De route krijgt bochten.** Kamers sluiten ook naar het noorden en zuiden aan, zodat de kerker kronkelt.
 - [x] **Gangen, trappen en bruggen tussen kamers.** Niet meer deur aan deur.
 - [x] **Hoogte in gevechtskamers.** Trappen, hellingen, balkons waar je zelf op kunt, een verdiept middenstuk.
-- [ ] **Open kamers.** Kamers zonder muren waar de rand een afgrond is, met uitzicht op de rest van de kerker.
+- [x] **Open kamers.** (plateau en eilandjes, vanaf gevaar 2) Kamers zonder muren waar de rand een afgrond is, met uitzicht op de rest van de kerker.
 - [ ] **Splitsingen.** Af en toe twee deuren met een bordje. Kort en gevaarlijk, of lang met een schat.
 - [ ] **Geheime zijkamers** achter een muur met een barst.
 - [x] **Vloeren per thema** in plaats van overal een dambord (planken, keien, zand, ijs, tegels met een patroon).
@@ -288,7 +288,7 @@ elementen die in elkaar grijpen (vuur steekt webben aan) en de mechanieken ook i
   verlengt, glijbanen, een kabelbaan, wipplanken, een kanon dat je wegschiet, schakelaars die een brug uitschuiven.
 - [ ] **Vormen.** Rond, lang en smal, schuin, groot en klein door elkaar. Een route met bochten en hoogte.
 - [ ] **Nieuwe kamers.** Elke kamer vraagt iets anders van je.
-  - Achtervolging. Een rollende steen of een vloedgolf zit achter je aan.
+  - Achtervolging. Een rollende steen of een vloedgolf zit achter je aan. **Gebouwd** als de rollende steen (`rolsteen`), met nissen om in te duiken.
   - Afdaling. Naar beneden in plaats van omhoog, met de grondstamp door zwakke vloeren.
   - Rit. Op een mijnkar of vlot, bukken en springen op het goede moment.
   - Schakelkamer. Botto houdt een schakelaar vast terwijl jij oversteekt, of andersom.
@@ -298,7 +298,8 @@ elementen die in elkaar grijpen (vuur steekt webben aan) en de mechanieken ook i
   elkaar lijken. De tunnel krijgt bochten. De klimkamer krijgt meer dan één route omhoog.
 - [ ] **Per thema eigen platforms.** Boomstammen, ijsschotsen, mijnkarren, zuilen, kettingen.
 - [x] **Een cijfer voor platformkamers.** S als je niet valt en niet geraakt wordt, net als bij gevechten.
-- [ ] **Gemengde kamers.** Vechten op eilanden, een gevecht terwijl de lava stijgt.
+- [ ] **Gemengde kamers.** Vechten op eilanden is **gebouwd** (kamervorm `eilandjes`, vanaf gevaar 2). Een gevecht
+  terwijl de lava stijgt staat nog open.
 
 Elke nieuwe kamer en bouwsteen gaat door de klimbot, zodat hij altijd te halen is met wat de speler kan.
 
@@ -469,3 +470,5 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
 - **21 dec 2026, stap 7.** Elke baas een eigen arena met de mechaniek van zijn wereld (`BAASARENA` in `js/kamers.js`).
 - **21 dec 2026, stap 5 en 6 (begin).** Nieuw bestand `js/trekjes.js`. Vluchtende ratten, ondoden die opstaan,
   kampioenen met een eigenschap.
+- **21 dec 2026, stap 4.** Nieuwe platformkamer de rollende steen en de gevechtsvorm eilandjes. Een bot zonder
+  geleerde bewegingen blijft de steen 5 van de 5 keer voor.
