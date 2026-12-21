@@ -329,6 +329,8 @@ export const KAMERS = {
         else if (m.doel === 'jacht') { k.vijand(m.soort, ci, mid, { eind: true, schaal: 1.7, hpF: 5 * lf, kampioen: true, naam: c.rk(['Opperhoofd', 'Aanvoerder', 'Baasje', 'Voorzitter']) + ' ' + c.rk(['Knak', 'Snotter', 'Wiebel', 'Grijp', 'Plof']) }); for (let a = 2 + c.gevaar - licht; a > 0; a--) k.vijand(m.soort, c.ri(4, w - 4), c.ri(3, h - 4)); }
         else if (m.doel === 'bewaak') { k.kluis(ci + 2, mid); for (const [i, j] of [[3, 3], [3, h - 4]]) k.zuil(i, j); for (const [i, j] of [[5, 2], [5, h - 3]]) k.pot(i, j, true); }
         else if (m.doel === 'lift') { k.lift(ci, mid); for (const [i, j] of [[3, 3], [3, h - 4], [w - 4, 3], [w - 4, h - 4]]) k.zuil(i, j); for (const [i, j] of [[5, 2], [5, h - 3]]) k.pot(i, j, true); }
+        else if (m.doel === 'sleutel') { k.sleutel(w - 2.5, mid); k.slot(2.5, mid > 3 ? mid - 2.5 : mid + 2.5); for (const [i, j] of [[ci, 3], [ci, h - 4]]) k.zuil(i, j);
+          for (let a = 3 + c.gevaar - licht; a > 0; a--) k.vijand(c.rk(a % 3 === 0 ? W.schut : W.zwak), c.ri(4, w - 4), c.ri(3, h - 4), { eind: true }); }
         else if (m.doel === 'ontsnap') { k.idool(w - 3, mid); const treden = [[w - 5, 2, 1.7], [w - 7, 3.5, 3.4], [2.5, mid + 1.5, 5.1], [4.5, h - 3, 6.8]]; treden.forEach(([i, j, hh]) => k.plat(i, j, hh, 1.5, 1.5, { rand: true })); k.lava(6.2, true);
           for (let a = 2 + c.gevaar - licht; a > 0; a--) k.vijand(c.rk(a % 2 && c.gevaar >= 2 ? W.schut : W.zwak), c.ri(4, w - 5), c.ri(mid, h - 4), { eind: true }); k.uitgang(4.5, h - 3, 6.85); return; }
         else if (m.doel === 'zegel') for (const [i, j] of [[ci, 3], [ci, h - 4], [ci + 1, mid]]) k.zegel(i, j);

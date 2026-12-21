@@ -10,9 +10,9 @@
 //   kar       mijnkar, wijnvat of sneeuwbal: rolt heen en weer door de kamer, spring eroverheen
 //   glad      de vloer van de hele kamer is glad (staat in spel.js, hier alleen aan en uit)
 import { THREE, scene } from './render.js';
-import { K } from './basis.js';
+import { K, zaad } from './basis.js';
 import { G } from './staat.js';
-import { grond } from './wereld.js';
+import { grond, zitVast } from './wereld.js';
 import { stoot, ring, getal, v3, schadeSpeler, projectielen, duw } from './spel.js';
 import { sfx } from './geluid.js';
 import { plaatjeIn } from './buitplaatjes.js';
@@ -50,7 +50,45 @@ export function themaDing(E, k, c, naam, x, z, o2 = {}) {
   E.zones.push(o); return o;
 }
 // zet de dingen van het thema in een kamer. c is de context van de bouwer (kleuren, vaste toevalsgetallen)
+// Decor per thema: platte plaatjes langs de muur. Ze doen niets en je loopt er gewoon langs, maar ze maken elke kerker van zijn eigen thema.
+// [plaatje, maat, hoogte boven de vloer, kleur]
+const DECOR = {
+  Mosgroeve: [['groen_struik', 2.4, 0, 0x3f8a55], ['groen_bloem', 1.4, 0, 0xfff069], ['groen_rots', 2, 0, 0x6d8a78]],
+  Rovershol: [['decor_kratten', 2.6, 0], ['decor_fakkel', 2.2, 1.6], ['ton', 2, 0]],
+  'Oude Kelder': [['decor_fakkel', 2.2, 1.6], ['decor_web', 2.6, 3.2], ['decor_kratten', 2.4, 0], ['ton', 2, 0]],
+  Boomtoppen: [['groen_struik', 2.4, 0, 0x6fd13f], ['groen_bloem', 1.4, 0, 0xf9b3d5], ['groen_boom', 5, 0, 0x4fae5a]],
+  Spinnengrot: [['decor_web', 3, 3], ['decor_web', 2.4, 2.2], ['groen_rots', 2, 0, 0x3a6a7a]],
+  Zwammenkelder: [['stuiterzwam', 1.8, 0, 0x9a6bff, 0xf9b3d5], ['stuiterzwam', 1.2, 0, 0x6fd13f, 0xfffefb], ['decor_web', 2.4, 3]],
+  Wortelgangen: [['decor_wortel', 3.4, 2.2], ['groen_struik', 2, 0, 0x55603a], ['groen_rots', 2, 0, 0x6b5a3a]],
+  Moeras: [['decor_riet', 2.6, 0], ['decor_riet', 2, 0], ['groen_struik', 2.2, 0, 0x5f7a4a]],
+  Orkenmijn: [['decor_kratten', 2.6, 0], ['decor_fakkel', 2.2, 1.6], ['decor_ketting', 2.6, 3], ['groen_rots', 2.2, 0, 0x8a7468]],
+  IJsgrot: [['decor_pegel', 2.6, 3.4, 0xbfe0ff], ['decor_pegel', 2, 3.8, 0xd6ecff], ['groen_rots', 2.2, 0, 0xbfe0ff]],
+  Dwergenhal: [['decor_banier', 3, 3, 0x0061e0], ['decor_fakkel', 2.2, 1.6], ['decor_zuil', 2.8, 0, 0x8d93a6]],
+  Bergpas: [['groen_rots', 2.6, 0, 0xdcdce6], ['decor_pegel', 2, 2.4, 0xfffefb], ['groen_boom', 4.6, 0, 0x3f7a6a]],
+  Tombe: [['decor_urn', 2.2, 0, 0xe8b84a], ['decor_fakkel', 2.2, 1.6], ['decor_zuil', 2.8, 0, 0xe6c27e]],
+  'Verzonken Tempel': [['decor_zuil', 2.8, 0, 0xa8e0d0], ['decor_riet', 2.2, 0], ['decor_urn', 2, 0, 0x6fb0a0]],
+  Glasgrot: [['spits', 2.4, 0, 0xffc4d6], ['spits', 1.6, 0, 0xfff069], ['groen_rots', 2, 0, 0xd98aa0]],
+  Oase: [['decor_cactus', 2.6, 0], ['decor_cactus', 1.8, 0], ['decor_urn', 2, 0, 0xff5757], ['groen_bloem', 1.4, 0, 0xff5757]],
+  Schaduwburcht: [['decor_banier', 3, 3, 0x7a4fc4], ['decor_ketting', 2.6, 3], ['decor_fakkel', 2.2, 1.6]],
+  Beenderkelder: [['decor_schedel', 1.8, 0], ['decor_schedel', 1.3, 0], ['decor_ketting', 2.6, 3], ['decor_web', 2.4, 3]],
+  Niemandsland: [['decor_schedel', 1.6, 0], ['groen_rots', 2.4, 0, 0x6a3a44], ['decor_fakkel', 2.2, 1.6]],
+  'Zwevende Ruïnes': [['decor_zuil', 3, 0, 0xdcdce6], ['spits', 2, 0, 0x9a6bff], ['decor_banier', 2.8, 3, 0x9a6bff]],
+};
+function themaDecor(E, k, c) {
+  const lijst = DECOR[c.kl.naam]; if (!lijst || !k.vloer || k.def.soort === 'platform') return;
+  const r = zaad(k.nr * 977 + (E.m.zaad || 1)), w = k.w, h = k.h, rand = [];   // eigen toeval: het decor verschuift de kerker zelf niet
+  const vrij = (i, j) => { const [x, z] = k.p(i, j); return !zitVast(x, z, k.y, 0.3) && Math.abs(grond(x, z, k.y + 1, 1.5).y - k.y) < 0.3; }, muur = (i, j) => { const [x, z] = k.p(i, j); return zitVast(x, z, k.y, 0.3) && zitVast(x, z, k.y + 3, 0.3); };
+  for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) if (vrij(i, j)) for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (muur(i + di, j + dj)) { rand.push([i, j, di, dj]); break; }   // vloertegels met een hoge muur ernaast
+  const n = Math.min(7, 2 + Math.floor((w + h) / 5)), staat = [];
+  for (let a = 0, poging = 0; a < n && poging < 60 && rand.length; poging++) {
+    const [i, j, di, dj] = rand[Math.floor(r() * rand.length)], d = lijst[Math.floor(r() * lijst.length)];
+    const [x0, z0] = k.p(i, j), [x1, z1] = k.p(i + di, j + dj), zij = (r() - 0.5) * 1.6, x = x0 + (x1 - x0) * 0.36 + (dj ? zij : 0), z = z0 + (z1 - z0) * 0.36 + (di ? zij : 0);
+    if (zitVast(x, z, k.y, 0.25) || Math.abs(grond(x, z, k.y + 1, 1.5).y - k.y) > 0.3 || staat.some(p => Math.hypot(p[0] - x, p[1] - z) < 4) || Math.hypot(x - k.begin[0], z - k.begin[1]) < 4) continue;   // tegen de muur, op de vloer, niet voor de deur
+    staat.push([x, z]); a++; plat(E, d[0], x, k.y + d[2], z, d[1], d[3], d[4]);
+  }
+}
 export function themaBouw(E, k, c) {
+  themaDecor(E, k, c);
   const mech = c.kl.mech; E.zones ||= []; if (k.def.eigenDingen) { for (const [naam, i, j, o2] of k.def.eigenDingen) { const [x, z] = k.p(i, j); themaDing(E, k, c, naam, x, z, o2); } return; }
   if (!mech || !['gevecht', 'gang', 'eind'].includes(k.def.soort)) return;
   const n = k.def.soort === 'gang' ? (c.r() < 0.6 ? 1 : 0) : 2 + (c.r() < 0.5 ? 1 : 0) + (k.w * k.h > 110 ? 1 : 0), bezet = [];

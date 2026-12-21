@@ -415,7 +415,7 @@ function werkHoogte(v, dt) {
   }
   return false;
 }
-function tekenVijand(v, dt, loopt) {
+export function tekenVijand(v, dt, loopt) {
   const cam = G.camPos, def = v.def;
   if (loopt) v.loop = (v.loop + dt * Math.max(1.2, def.snel * 0.33)) % 1;
   const naarCam = Math.atan2(cam.x - v.pos.x, cam.z - v.pos.z), dh = hoekVerschil(v.richting, naarCam), rug = Math.cos(dh) < -0.25;

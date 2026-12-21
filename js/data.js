@@ -82,8 +82,8 @@ const BOTTO_TAK = [
 ];
 export const BOOM = {
   jager: [
-    t('j_geladen', 0, 0, 3, 'Vaste hand', 'Volledig gespannen schoten doen 6% meer schade per rang.'),
-    t('j_krit', 0, 0, 3, 'Arendsoog', '4% meer kans op een kritieke treffer per rang.'),
+    t('j_geladen', 0, 0, 3, 'Vaste hand', 'Een volledig gespannen schot verdooft de vijand. 0,3 seconde per rang.'),
+    t('j_krit', 0, 0, 3, 'Arendsoog', 'Elke zesde treffer is zeker kritiek. Per rang één treffer eerder.'),
     t('j_kop', 0, 1, 2, 'Koppensneller', 'Kopschoten doen 20% extra schade per rang.'),
     t('j_door', 0, 2, 1, 'Doorboren', 'Volledig gespannen pijlen vliegen door vijanden heen en raken ook wie erachter staat.'),
     t('j_zoom', 0, 3, 2, 'Sluipschutter', 'Tijdens richten span je je boog 20% sneller per rang.'),
@@ -105,8 +105,8 @@ export const BOOM = {
     t('j_schaduw', 2, 4, 1, 'Schaduwsprong', 'Na een koprol is je eerstvolgende schot altijd kritiek.'),
     ...BOTTO_TAK],
   krijger: [
-    t('k_schade', 0, 0, 3, 'Scherp staal', '5% meer schade per rang.'),
-    t('k_krit', 0, 0, 3, 'Zwakke plek', '4% meer kans op een kritieke treffer per rang.'),
+    t('k_schade', 0, 0, 3, 'Scherp staal', 'Elke rake klap maakt de volgende sterker, tot vijf keer. Raak je 2 seconden niets, dan ben je het kwijt.'),
+    t('k_krit', 0, 0, 3, 'Zwakke plek', 'Elke zesde klap is zeker kritiek. Per rang één klap eerder.'),
     t('k_combo', 0, 1, 2, 'Zware slag', 'Je derde klap doet 25% extra schade per rang.'),
     t('k_bloed', 0, 2, 1, 'Diepe wonden', 'Je zware slag laat vijanden 4 seconden bloeden.'),
     t('k_bereik', 0, 3, 2, 'Lange armen', 'Je zwaard reikt 12% verder per rang.'),
@@ -119,7 +119,7 @@ export const BOOM = {
     t('k_doorn', 1, 3, 2, 'Doornen', 'Wie jou van dichtbij raakt, krijgt 15% van die schade terug per rang.'),
     t('k_muur', 1, 5, 1, 'Levende muur', 'Een tegenstoot smijt alle vijanden om je heen weg en geeft je een schild.'),
     t('k_laatste', 1, 4, 1, 'Laatste verzet', 'Zakt je leven onder de 30%, dan krijg je 6 seconden lang de helft minder schade. Eén keer per minuut.'),
-    t('k_woede', 2, 0, 3, 'Opgekropte woede', 'Je krijgt 10% meer Woede per rang.'),
+    t('k_woede', 2, 0, 3, 'Opgekropte woede', 'Een klap incasseren maakt je kwaad. Je krijgt er Woede van, meer per rang.'),
     t('k_voet', 2, 0, 3, 'Stormpas', 'Je loopt 3% sneller per rang.'),
     t('k_storm', 2, 1, 1, 'Doorstormen', 'Versla je iemand met Stormloop, dan kun je meteen opnieuw.'),
     t('k_wervel', 2, 2, 2, 'Orkaan', 'Wervelwind is 20% groter en duurt een halve seconde langer per rang.'),
@@ -128,8 +128,8 @@ export const BOOM = {
     t('k_titaan', 2, 4, 1, 'Onstuitbaar', 'Titanenwoede duurt 5 seconden langer.'),
     ...BOTTO_TAK],
   magier: [
-    t('m_vuur', 0, 0, 3, 'Heter vuur', 'Vuurballen doen 6% meer schade per rang.'),
-    t('m_krit', 0, 0, 3, 'Vonkenregen', '4% meer kans op een kritieke treffer per rang.'),
+    t('m_vuur', 0, 0, 3, 'Heter vuur', 'Elke zesde vuurbal is een reuzenvuurbal. Per rang één eerder.'),
+    t('m_krit', 0, 0, 3, 'Vonkenregen', 'Elke zesde treffer is zeker kritiek. Per rang één treffer eerder.'),
     t('m_brand', 0, 1, 2, 'Nabranden', 'Vuurballen laten vijanden 3 seconden branden, voor 15% extra schade per rang.'),
     t('m_groot', 0, 2, 1, 'Grote knal', 'Vuurballen ontploffen twee keer zo groot.'),
     t('m_meteoor', 0, 3, 2, 'Sterrenregen', 'Meteoor slaat met één extra kleinere meteoor in per rang.'),
@@ -142,7 +142,7 @@ export const BOOM = {
     t('m_spoor', 1, 3, 1, 'IJsspoor', 'Flits laat een ijsexplosie achter op de plek waar je vertrok.'),
     t('m_scherf', 1, 5, 1, 'IJsscherven', 'Raak je een bevroren vijand, dan vliegen er scherven naar wie ernaast staat. Die krijgen schade en worden traag.'),
     t('m_schild', 1, 4, 1, 'IJsblok', 'Zakt je leven onder de 30%, dan bevries je alles om je heen. Eén keer per minuut.'),
-    t('m_mana', 2, 0, 3, 'Diepe bron', 'Mana vult 10% sneller per rang.'),
+    t('m_mana', 2, 0, 3, 'Diepe bron', 'Elke vijand die je verslaat geeft Mana terug, meer per rang.'),
     t('m_voet', 2, 0, 3, 'Zweefpas', 'Je loopt 3% sneller per rang.'),
     t('m_ketting', 2, 1, 2, 'Geleiding', 'Kettingbliksem springt één keer vaker per rang.'),
     t('m_flits', 2, 2, 1, 'Dubbele flits', 'Je kunt Flits twee keer achter elkaar gebruiken.'),

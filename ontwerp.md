@@ -135,7 +135,18 @@ Jan speelde een missie waarin een kristal op een muur lag en een monster in een 
 
 - Het Botto-scherm is opnieuw ingedeeld: links zijn portret met level, band en de knop naar zijn onderdelen, rechts de vragen en zijn gedrag.
 
-Nog te doen: tunnel en klimkamer opfrissen; doelen ontsnappen en sleutel dragen; een opgesloten monster dat meevecht; de procent-vaardigheden vervangen; decor per thema; de tekst in bouwen, keuken en smederij inkorten.
+Daarna afgemaakt (21 december 2026, derde ronde). De lijst van de tweede ronde is hiermee leeg.
+
+- **Tunnel en klimkamer opgefrist.** In de tunnel stampt een pers (15% schade per stamp), in de klimkamer schuift de tweede tree heen en weer.
+- **Missie Grijp en ren.** In de laatste kamer staat een gouden beeld. Pak je het, dan stijgt de lava en klim je over vier treden naar het portaal.
+- **Missie De zware sleutel.** Je sjouwt een sleutel naar het slot. Met de sleutel in je handen kun je niet slaan, wel gooien (verdooft wie je raakt). Valt hij in de afgrond, dan ligt hij weer op zijn plek.
+- **Maatje.** In sommige gevechtskamers staat een kooi met een monster. Laat je het vrij, dan vecht het de rest van de expeditie met je mee (mintgroen, `js/maatje.js`). Hooguit één per expeditie.
+- **Vaardigheden die iets doen.** Acht procent-vaardigheden vervangen. Arendsoog, Zwakke plek en Vonkenregen: elke zesde treffer is zeker kritiek, per rang één eerder. Vaste hand: een vol schot verdooft. Scherp staal: klappen bouwen op tot vijf keer. Opgekropte woede: Woede van klappen die je krijgt. Heter vuur: elke zesde vuurbal is een reuzenvuurbal. Diepe bron: Mana terug per verslagen vijand.
+- **Decor per thema.** Elk van de twintig thema's heeft eigen platte plaatjes langs de muren (fakkels, webben, ijspegels, banieren, cactussen, schedels, riet, wortels). Het decor doet niets en heeft eigen toeval, zodat de kerker zelf niet verschuift.
+- **Minder tekst.** De uitleg van alle gebouwen is één korte zin, net als het altaar en de runen in de smederij.
+- **Plaatjes voor de camera.** Een stadsplaatje dat pal voor de camera staat (de lantaarn bij de beginplek) verdwijnt even.
+
+Wat nog kan, maar niet meer op de lijst van Jan staat: de themadingen ook in platformkamers leggen, en de vaardigheden voor lopen en leven (nog steeds procenten) een eigen trekje geven.
 
 ## Wat Jan zei (21 december 2026)
 

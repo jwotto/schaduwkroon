@@ -99,3 +99,8 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Soms kom je in een kerker een kamer met twee deuren tegen. Achter elke deur zit iets anders (schat, bron of een zegen) en je mag er maar één kiezen.
 - Missie Bewaak Botto: in de laatste kamer kraakt Botto een kluis. Houd de monsters bij hem weg. Ligt hij neer, dan staat de klok stil tot hij opstaat.
 - Nieuwe platformkamers: de afdaling (van tree naar tree omlaag), de rit (twee varende platforms met balken in de weg) en de draaiende toren (stap op de onderste tree als hij langskomt).
+- Missie Grijp en ren: pak het gouden beeld in de laatste kamer en klim meteen naar het portaal bovenin, want de lava stijgt.
+- Missie De zware sleutel: til de sleutel op en breng hem naar het slot. Met de sleutel kun je niet slaan, wel gooien. Wie je raakt is even verdoofd.
+- Staat er in een gevechtskamer een kooi met een monster, laat het dan vrij. Het wordt mintgroen en vecht de rest van de expeditie met je mee.
+- In de tunnel stampt soms een pers. Wacht tot hij omhoog gaat en ren eronderdoor.
+- Een paar vaardigheden zijn veranderd. Arendsoog, Zwakke plek en Vonkenregen maken elke zesde treffer zeker kritiek. Heter vuur geeft om de zoveel schoten een reuzenvuurbal. Scherp staal maakt elke rake klap sterker dan de vorige.
