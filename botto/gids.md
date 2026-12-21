@@ -21,6 +21,21 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Kamers: gevechtskamers (deuren dicht tot alles verslagen is), eilanden boven een afgrond, klimkamers met randen,
   tunnels met lage balken en zaagbladen (bukken of glijden), knipperende platforms, een toren waar de lava omhoog
   komt, een schacht voor de muursprong, schatkamers en de eindkamer.
+  Er is ook een brug die onder je voeten wegvalt (blijven rennen). Platformkamers geven een S als je niet valt.
+- Kerkers kronkelen met bochten, gangen, trappen en bruggen, en gevechtskamers hebben verschillende vormen (rond,
+  achthoek, kruis, met een podium of terrassen).
+- Elk thema heeft iets eigens dat ook de monsters raakt: stuiterpaddenstoelen (Mosgroeve), webben die je wegslaat
+  (Spinnengrot), sporenzwammen met gif (Zwammenkelder), wortels die vastgrijpen (Wortelgangen), mijnkarren en
+  geisers (Orkenmijn), glad ijs en ijspegels (IJsgrot), stamphamers (Dwergenhal), drukplaten met pijlen (Tombe,
+  Rovershol), water (Verzonken Tempel), kristallen die uiteenspatten (Glasgrot), bottenstapels waar skeletten uit
+  komen tot je ze breekt (Beenderkelder), vuur op een ritme (Niemandsland, Schaduwburcht). Buiten zijn er de
+  Boomtoppen, het Moeras, de Bergpas, de Oase en de Zwevende Ruïnes.
+- De kamer vecht mee. Stekels, zagen, lava en vaten raken ook monsters. Een zware klap smijt een monster tegen een
+  muur of over een rand. Potten en vaten kun je optillen en gooien. Zuilen breken.
+- Monsters zijn slim. Hun klap draait mee, dus rondjes rennen helpt niet, op het laatste moment wegrollen of
+  verdedigen wel. Vlugge monsters springen weg, wolven en spinnen bespringen je. Achter een muur of een zuil kan een
+  aanval je niet raken. Een baas brult bij elke fase (dan is hij even niet te raken), slaat rondom als je op hem
+  blijft inhakken en gooit aan het eind een regen van inslagen. Schuil dan achter een zuil.
 - Wat de speler leert maakt de kerkers ook lastiger: met de dubbele sprong worden gaten breder en treden hoger, met de luchtsprint komen er gaten die alleen met een sprint te halen zijn (die platforms hebben een lichte rand), en knipperende platforms gaan sneller.
 - Bewegen: springen, bukken (tik tijdens rennen is glijden), ontwijken (opzij is een zijsprong, vooruit een rol),
   lange sprong (bukken en springen tijdens het rennen), randen met een lichte bies vastpakken. Bij Meester Do leer je

@@ -173,6 +173,6 @@ Voor een wijziging klaar is:
 4. Alle gebouwen een niveau laten bouwen, zaaien en oogsten, een ader hakken, vissen, koken, versterken.
 5. De schermen openen: missiebord, bouwen, keuken, smederij, markt, vissen, bewegingen, stad, Botto.
 6. De oefenkamer doorlopen (`kerker('oefen')`: balk, rand, schacht, lange sprong, grondstamp).
-7. De drie klassen en de avonturier laten aanvallen en verdedigen, en de klassen van Botto een gevecht laten doen.
+7. De drie klassen (en een oude spelstand als avonturier) laten aanvallen en verdedigen, en de klassen van Botto een gevecht laten doen.
 8. Het scherm bekijken op laptopformaat. De game moet goed spelen met een controller op de pc en de iPad; de telefoon
    en de aanraakknoppen worden niet nagekeken.
