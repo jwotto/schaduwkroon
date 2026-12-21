@@ -249,7 +249,7 @@ export const KAMERS = {
         k.lava(n * stapH - 1.3);
       } };
   },
-  rust(c) { return { w: 7, h: 7, rIn: 3, rOut: 3, uitY: 0, soort: 'rust', hoek: 2, bouw(k) { k.kampvuur(3, 3); k.portaal(2, 1.4); if (c.r() < 0.6) k.stofKrat(4, 5); { const r_ = c.r(); if (r_ < 0.35 && !c.eigen('kaal')) k.altaar(5, 3); else if (r_ < 0.7) k.gokkist(5, 3); } for (let a = c.ri(2, 4); a > 0; a--) k.pot(c.ri(2, 4), c.rk([1, 5]), false); } }; },
+  rust(c) { return { w: 7, h: 7, rIn: 3, rOut: 3, uitY: 0, soort: 'rust', hoek: 2, bouw(k) { k.kampvuur(3, 3); k.portaal(2, 1.4); if (c.r() < 0.6) k.stofKrat(4, 5); { const r_ = c.r(); if (r_ < 0.35 && !c.eigen('kaal')) k.altaar(5, 3); else if (r_ < 0.6) k.gokkist(5, 3); else if (r_ < 0.85) k.kraam(5, 3); } for (let a = c.ri(2, 4); a > 0; a--) k.pot(c.ri(2, 4), c.rk([1, 5]), false); } }; },
   schat(c) {
     return { w: 9, h: 9, rIn: 4, rOut: 4, uitY: 0, soort: 'schat', slot: true, hoek: 2,
       bouw(k) {

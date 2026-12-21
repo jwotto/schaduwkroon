@@ -335,7 +335,8 @@ zien aankomen op hoger gevaar (op gevaar 1 lopen ze er dom in).
   - Bewaak Botto terwijl hij iets repareert.
   - Breng de bewoner zelf naar buiten.
 - [ ] **Ontmoetingen onderweg.** Gebouwd (21 dec 2026): het altaar (een kwart van je leven voor een zegen), de
-  gokkist (goud inzetten, drie keer per kist) en de kist die terugbijt. Nog open: de koopman en het opgesloten monster.
+  gokkist (goud inzetten, drie keer per kist) en de kist die terugbijt. De rondreizende koopman is ook gebouwd (twee geneesdrankjes per kraam, de tweede duurder). Nog open: het
+  opgesloten monster dat meevecht.
   Oorspronkelijke lijst. Een rondreizende koopman, een gokkist, een altaar met een ruil (iets erbij, iets
   eraf), een opgesloten monster dat een kamer meevecht, een kist die terugbijt.
 - [x] **Zegens die de kamer gebruiken.** Gebouwd: Kort lontje, Zwaartekracht en Hete zolen. Oorspronkelijk idee. Vaten doen dubbel, gevallen monsters laten extra buit vallen, je laat een
@@ -379,7 +380,7 @@ Gebouwd (21 dec 2026):
 
 Nog te doen:
 
-- [ ] Gebouwen in de stad zichtbaar anders per niveau.
+- [x] Gebouwen in de stad zichtbaar anders per niveau. Nagekeken, dat deed `tekenGebouw` al.
 - [ ] De saaie procent-vaardigheden nalopen, per klasse meer vaardigheden die iets doen.
 - [ ] Overige schermen (tas, werkplaats, kleedkamer) nalopen op stijl en controller.
 

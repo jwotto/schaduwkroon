@@ -26,6 +26,7 @@ export const werkers = [];   // functies die elke beeldje lopen (puzzels, races,
 const M = {
   kist: vorm([[doos(1.5, 0.8, 1), HOUT], [cil(0.5, 0.5, 1.5, 8).rotateZ(Math.PI / 2).scale(1, 0.75, 1).translate(0.75, 0.42, 0), DONKER], [doos(0.3, 0.4, 0.12, 0, 0.55, 0.5), K.ZON, 1]]),
   kistOpen: vorm([[doos(1.5, 0.8, 1), HOUT], [doos(1.5, 0.15, 1, 0, 0.9, -0.55).rotateX(-0.2), DONKER], [doos(1.2, 0.2, 0.7, 0, 0.7, 0), K.ZON, 0]]),
+  kraam: vorm([[doos(2, 0.9, 1), 0x8a5a3c], [doos(2.4, 0.15, 1.4, 0, 2.2, 0), 0xff5757], [doos(0.12, 1.4, 0.12, -0.9, 0.9, 0.4), 0x5a4632], [doos(0.12, 1.4, 0.12, 0.9, 0.9, 0.4), 0x5a4632], [doos(0.3, 0.45, 0.3, -0.4, 1.1, 0), 0xff5757], [doos(0.3, 0.45, 0.3, 0.4, 1.1, 0), 0x38c789]]),
   altaar: vorm([[doos(1.7, 0.9, 1.1), STEEN], [doos(2.1, 0.2, 1.4, 0, 0.95, 0), 0x9a6bff], [new THREE.OctahedronGeometry(0.32).translate(0, 1.55, 0), 0xfff069]]),
   gokkist: vorm([[doos(1.5, 0.8, 1), 0x9a6bff], [doos(1.6, 0.2, 1.1, 0, 0.85, 0), 0xfff069], [doos(0.38, 0.38, 0.38, -0.35, 1.2, 0).rotateY(0.4), 0xfffefb], [doos(0.38, 0.38, 0.38, 0.35, 1.2, 0.1).rotateY(-0.3), 0xfffefb]]),
   hendel: vorm([[doos(0.8, 0.3, 0.8), STEEN], [cil(0.08, 0.08, 1.3, 5).rotateZ(-0.5).translate(0.3, 0.2, 0), DONKER], [bol(0.2, 0, 0.62, 1.35, 0), K.KORAAL]]),
