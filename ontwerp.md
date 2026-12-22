@@ -100,10 +100,10 @@ Jan speelde een missie waarin een kristal op een muur lag en een monster in een 
 
 - Niets verschijnt in een muur, zuil, blok of ander ding. Geen monsters, geen kristallen, geen potten, geen buit.
 - Alles wat je moet of kunt pakken ligt op een plek waar je bij kunt. Een kristal ligt nooit boven een afgrond.
-- De bouwer kijkt dit zelf na, niet de kamer. Als een kamer klaar is loopt `zetVrij` (in `js/expeditie.js`) alles
+- De bouwer kijkt dit zelf na, niet de kamer. Als een kamer klaar is loopt `zetVrij` (in `js/expeditie/vrijleggen.js`) alles
   na wat erin ligt en verhuist wat vastzit naar de dichtstbijzijnde vrije plek op dezelfde hoogte. Elk monster dat
   in een kerker verschijnt (ook golven, opgeroepen hulpjes en opstaande skeletten) gaat door `vrijePlek` in
-  `js/wereld.js`.
+  `js/wereld/botsing.js`.
 - Nieuwe dingen die in een kamer komen te liggen moeten door dezelfde controle. Geen eigen plekkeuze zonder.
 - De test bouwt kerkers in alle werelden en telt wat er vastzit. Dat getal moet nul zijn.
 
@@ -322,7 +322,7 @@ Voorstel voor nieuwe thema's (pas na de vijftien bestaande, en alleen als Jan he
 omdat buiten het hokjesgevoel het sterkst breekt. Boomtoppen, Moeras, Bergpas, Oase, Zwevende Ruïnes.
 
 **Eerste ronde gebouwd (21 dec 2026).** Elk thema heeft nu één of twee eigen dingen op de vloer van gevechtskamers en
-gangen (`js/themas.js`) en een eigen vloerpatroon. Alles raakt ook de monsters.
+gangen (`js/inhoud/vloerdingen.js`) en een eigen vloerpatroon. Alles raakt ook de monsters.
 
 | Thema | Wat er nu ligt | Vloer |
 |---|---|---|
@@ -519,7 +519,7 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   volgt in stap 2.
 - **21 dec 2026, stap 2 (eerste deel).** Kamers hebben eigen vormen (achthoek, rond, lang, kruis, zandloper, podium,
   terras, plateau) met afgeschuinde hoeken. De kerker kronkelt met bochten in alle vier de richtingen en tussen de
-  kamers liggen gangen, zuilengangen, trappen omhoog en omlaag en bruggen. Kamers staan in `js/kamers.js`, de bouwer
+  kamers liggen gangen, zuilengangen, trappen omhoog en omlaag en bruggen. Kamers staan in `js/inhoud/kamers/`, de bouwer
   zet ze in kwartslagen neer en controleert dat ze elkaar niet raken (40 kerkers gebouwd, geen overlap). Nog open in
   stap 2 zijn open kamers, splitsingen, geheime zijkamers, vloeren per thema en een vrijer ritme.
 - **21 dec 2026, stap 1b af.** Routekaart voor monsters en dekking achter muren en zuilen. Gemeten met een speler die
@@ -547,7 +547,7 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
 - **21 dec 2026, uitrusting.** Hoe hoger het level en de zeldzaamheid van een stuk, hoe meer je ervan ziet. Eerst een
   embleem en een cape, dan stekels op de schouders, een zoom aan de cape en een juweel op de helm, daarna een pluim,
   dubbele schouderstekels en bij een heel stel van de hoogste trap fonkelt het poppetje.
-- **21 dec 2026, stap 7.** Elke baas een eigen arena met de mechaniek van zijn wereld (`BAASARENA` in `js/kamers.js`).
+- **21 dec 2026, stap 7.** Elke baas een eigen arena met de mechaniek van zijn wereld (`BAASARENA` in `js/inhoud/baasarenas.js`).
 - **21 dec 2026, stap 5 en 6 (begin).** Nieuw bestand `js/trekjes.js`. Vluchtende ratten, ondoden die opstaan,
   kampioenen met een eigenschap.
 - **21 dec 2026, stap 4.** Nieuwe platformkamer de rollende steen en de gevechtsvorm eilandjes. Een bot zonder
@@ -556,7 +556,7 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   recurve, lang. Staf: bol, ster, maan, kristal. Ongeveer één op de veertien stukken is een grap met een eigen naam en
   tekening, zoals het Stokbrood van gisteren, de Bevroren makreel, de Banaan met een touwtje, de Ontstopper, de Emmer
   en de Theemuts. Kleding krijgt soms een grappige naam (Kamerjas, Badslippers, Ovenwanten). De lijsten staan in
-  `js/data.js` (`WAPENVORM`, `HOEDGRAP`, `KLEDINGGRAP`), de tekeningen in `js/poppetjes.js`.
+  `js/inhoud/uitrusting.js` (`HOEDGRAP`, `KLEDINGGRAP`) en `js/inhoud/wapens.js`, de hoeden in `js/inhoud/uiterlijk/hoofddeksels.js`.
 - **21 dec 2026, stap 6.** Altaar en gokkist bij het kampvuur, één op de vijf schatkisten bijt terug en zit voller.
   Drie zegens die de kamer gebruiken. De eindkamer is op gevaar 1 iets lichter gemaakt (een kwart minder leven voor
   de aanvoerder en één helper minder), omdat de vechtbot er 5 van de 8 keer neerging. Nu haalt hij 5 van de 8.

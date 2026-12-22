@@ -2,7 +2,8 @@
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 </head><body><script type="module">
 import { renderer, scene, camera, THREE } from '../js/render.js';
-import { bouwHoogte, hoogte, werkWereld } from '../js/wereld.js';
+import { bouwHoogte, hoogte } from '../js/wereld/land.js';
+import { werkWereld } from '../js/wereld/lucht.js';
 import { P } from '../js/plekken.js';
 document.body.appendChild(renderer.domElement);
 const t0 = performance.now(); bouwHoogte(); window.bouwMs = performance.now() - t0;

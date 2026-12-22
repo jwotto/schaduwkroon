@@ -782,7 +782,7 @@ window.testAlles = async function (alleen) {
     );
   });
   await T('kerkers: niets verschijnt in een muur of zuil, elk kristal is te pakken', async () => {
-    const w = await m('wereld');
+    const w = await samen('wereld/land', 'wereld/botsing');
     let kerkers = 0,
       kristal = 0,
       monsters = 0;

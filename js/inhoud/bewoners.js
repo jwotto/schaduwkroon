@@ -3,7 +3,7 @@
 //   plek          [x, z] in de stad, met bij(dx, dz) vanaf het plein. Of vlot: 'boerderij' (dan staat hij op dat vlot en schuift hij mee)
 //   vrij          wat er in beeld komt als hij bevrijd wordt. Wie dit heeft is eerst vermist; de volgorde van de lijst is de volgorde van bevrijden.
 //                 Zonder vrij woont hij er vanaf het begin.
-//   look          uiterlijk, zie tekenMens in js/poppetjes.js (hoed, ding, haarStijl, bril, buik, lang, breed ...)
+//   look          uiterlijk, zie tekenMens in js/poppetjes/mens.js; kapsels, hoeden en wat iemand vasthoudt staan in uiterlijk/
 //   praat         zinnen, elke keer één op goed geluk
 //   gesprek       knoppen: { t: tekst, stuur: bericht op de bus, met: extra gegeven, als: () => mag deze knop }. De eerste is de grote knop
 //   handel        verkoopt iets: 'uitrusting', 'drank' of 'curiosa' (geeft vanzelf een knop Winkel)

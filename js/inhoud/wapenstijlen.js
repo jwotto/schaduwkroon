@@ -1,4 +1,4 @@
-// Vechten met een wapen: één blok per stijl (welke klasse welke stijl heeft staat bij KLASSEN in data.js).
+// Vechten met een wapen: één blok per stijl (welke klasse welke stijl heeft staat bij KLASSEN in klassen.js).
 //   val(b)  elk beeldje. b = { dt, vuur, vuur2, bezig, snel }: welke knoppen je vasthoudt, of er een kracht loopt, en je loopsnelheid (b.snel *= 0.8 maakt trager).
 //           sp.vuurCd en sp.vuur2Cd tellen vanzelf af; sp.zwaai = 0.001 start de zwaai van het wapen, sp.schietT houdt het poppetje naar voren gericht.
 //   zwaai   hoe snel de zwaai van het wapen gaat

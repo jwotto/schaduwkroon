@@ -1,10 +1,7 @@
 // De soorten aanvallen die een monster kan hebben, met hun gewone waarden. Wat je meegeeft gaat voor.
 //   cd = seconden tussen twee keer, bereik = [van, tot] in meters, wind = waarschuwing vooraf, f = keer de gewone schade, r = straal
-// Wat er bij elk soort gebeurt staat in js/vijanden.js (begin).
+// Wat er bij elk soort gebeurt staat in js/inhoud/aanvallen.js.
 
-// ------------------------------------------------------------------ vijanden
-// hp/dmg = factor, snel = m/s, r = straal, hoog = hoogte (voor kopschoten), aanvallen: zie gevecht.js
-// aanval: { t: soort, cd, bereik: [min, max], ... }
 export const mep = (o = {}) => ({ t: 'mep', cd: 1.9, bereik: [0, 2.6], wind: 0.55, r: 2.3, ...o });
 export const sprong = (o = {}) => ({ t: 'sprong', cd: 6, bereik: [5, 13], wind: 0.7, r: 2.6, f: 1.3, ...o });
 export const storm = (o = {}) => ({ t: 'storm', cd: 7, bereik: [6, 16], wind: 0.85, lang: 15, breed: 2.6, f: 1.5, ...o });
