@@ -2,7 +2,7 @@
 // Geeft per kamer terug of hij de uitgang haalde en hoe lang dat duurde.
 // eerst await klimKlaar: dan weet de bot waar vloer ligt
 let grond_ = null;
-window.klimKlaar = import(new URL('js/wereld.js', document.baseURI).href).then(w => {
+window.klimKlaar = import(new URL('js/wereld/botsing.js', document.baseURI).href).then(w => {
   grond_ = w.grond;
 });
 window.klimBot = function (k, maxSec = 45) {
