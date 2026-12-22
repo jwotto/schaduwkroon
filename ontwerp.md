@@ -609,4 +609,5 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
 - **22 dec 2026, gemeld door Jan tijdens het spelen en opgelost.** De uitleg in de skilltree viel weg met de controller. Het kruisje versprong. Een
   kopschot telde boven het hoofd van de cipier, nu telt bij elk monster precies de getekende kop. De doorkijkcirkel om het poppetje is weg. Voeten staan
   bovenop de vloer. Botto's zinnen staan ook weer altijd linksonder.
-- **Nog open.** De zwaardvechter krijgt vanaf ongeveer level 20 duidelijk minder schade dan de andere twee. En Jan kiest nog of eilanden zonder hek leuk zijn.
+- **22 dec 2026, de zwaardvechter blijft zoals hij is (besluit van Jan).** Hij krijgt vanaf ongeveer level 20 minder schade dan de andere twee, en dat mag.
+- **Nog open.** Jan kiest nog of eilanden zonder hek leuk zijn.

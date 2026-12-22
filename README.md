@@ -364,7 +364,7 @@ missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules 
 - `tools/test/speel.py` start het spel in de testbrowser en voert stappen uit (klikken, JavaScript, schermafbeelding).
 - `tools/test/klimbot.js` beklimt platformkamers echt (`klimBot(kamer)`): klimkamer, toren en schacht moeten altijd te halen zijn met de bewegingen die de speler heeft. `knipperBot(kamer)` steekt een knipperkamer over.
 - `tools/test/clipping.js` zoekt flikkerende vlakken en blokken die door elkaar gaan (`await clipTest(60, { muren: true })`, nul fouten is goed). Zie hierboven.
-- `tools/test/vechtbot.js` is een testbot die hele expedities vecht (`vechtBot({ wereld, gevaar, level, klasse, zeldzaam, vaardig })`), om de moeilijkheid af te stellen. De drie klassen horen ongeveer evenveel klappen, drankjes en tijd nodig te hebben. Richtlijn: een bot die de helft ontwijkt haalt gevaar 1 tot 3 met twee of drie drankjes en gaat op baasmissies meestal neer zonder zegens en talenten.
+- `tools/test/vechtbot.js` is een testbot die hele expedities vecht (`vechtBot({ wereld, gevaar, level, klasse, zeldzaam, vaardig })`), om de moeilijkheid af te stellen. De drie klassen horen ongeveer evenveel klappen, drankjes en tijd nodig te hebben. De zwaardvechter mag vanaf level 20 wat minder schade krijgen, dat is zo gekozen. Richtlijn: een bot die de helft ontwijkt haalt gevaar 1 tot 3 met twee of drie drankjes en gaat op baasmissies meestal neer zonder zegens en talenten.
 
 Voor een wijziging klaar is:
 
