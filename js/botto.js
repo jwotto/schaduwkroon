@@ -1,4 +1,5 @@
 // Botto: je robotmaat. Hij loopt mee, schiet lichtflitsen, geneest, geeft een schild, en je kunt met hem praten.
+import { BOTTO_KLASSEN } from './inhoud/bottoklassen.js';
 import { THREE, scene, camera, maakPlaatje, schaduwGeo, schaduwMat } from './render.js';
 import { K, TAU, lerp, rnd, kies, hoekVerschil, naarHoek, stuur, op } from './basis.js';
 import { grond, botstMuur } from './wereld/botsing.js';
@@ -6,8 +7,7 @@ import { G, S, T, uitTas, instel } from './staat.js';
 import { B, deel, bottoSchade } from './maat.js';
 import { projectiel } from './spel/projectielen.js';
 import { schadeVijand, genees } from './spel/schade.js';
-import { stoot, getal, v3, ring } from './spel/effecten.js';
-import { gevaar } from './spel/gevaar.js';
+import { stoot, getal, v3, ring, flits } from './spel/effecten.js';
 import { tekenBotto } from './poppetjes/botto.js';
 import { sfx } from './geluid.js';
 import { I } from './invoer.js';
@@ -116,12 +116,12 @@ export function bottoMerk(v) {
 op('bottoPijn', n => {
   const b = G.botto;
   if (!b || b.neer) return;
-  b.hp -= n * (B().klasse === 'wachter' ? 0.35 : 0.6);
+  b.hp -= n * (BOTTO_KLASSEN[B().klasse]?.pijn || 0.6);
   b.pijnT = 0.3;
   if (b.hp <= 0) {
     b.hp = 0;
     b.neer = true;
-    b.neerT = B().klasse === 'wachter' ? 6 : 14;
+    b.neerT = BOTTO_KLASSEN[B().klasse]?.neerT || 14;
     zeg(kies(LIJN.neer));
     sfx('spelerDood', { vol: 0.4, toon: 7 });
   }
@@ -133,337 +133,264 @@ export function bottoOpstaan() {
   stoot(v3(b.pos.x, b.pos.y + 1, b.pos.z), 14, K.ZON, 3, 5);
 }
 
-export function werkBotto(dt) {
-  const b = G.botto,
-    sp = G.speler;
-  if (!b) return;
-  for (const k in b.cd) b.cd[k] -= dt;
-  b.pijnT -= dt;
-  b.dans -= dt;
-  b.praatT -= dt;
-  b.wijs -= dt;
-  const BS = B();
-  b.maxHp = Math.round(sp.stats.maxLeven * 0.6 * (1 + 0.25 * deel('pantser')) * (BS.klasse === 'wachter' ? 2.2 : 1));
-  const doel = b.neer ? null : gevechtsDoel(),
-    gevecht = (!!doel && !doel.def.pop) || (sp.gevecht > 0 && !!doel);
-  if (b.neer) {
-    b.neerT -= dt * (sp.stats.effecten.r_hanger ? 2 : 1);
-    if ((b.neerT <= 0 && !gevecht) || b.neerT < -20) {
-      bottoOpstaan();
-      zeg(kies(LIJN.opstaan));
+// ------------------------------------------------------------------ waar gaat hij staan?
+const vrij = (x, z) => {
+  const sp = G.speler;
+  const gy = grond(x, z, sp.pos.y + 2, 3).y;
+  return gy > -40 && Math.abs(gy - sp.pos.y) < 5 && !botstMuur(x, z, gy, 0.4) && (G.kerker || gy > -0.5);
+};
+// staat een plek in je schootsveld (recht voor de camera, tot 14 meter)?
+const inBeeld = (x, z) => {
+  const sp = G.speler;
+  const dx = x - sp.pos.x,
+    dz = z - sp.pos.z,
+    langs = dx * Math.sin(G.cam.yaw) + dz * Math.cos(G.cam.yaw),
+    dwars = Math.abs(dx * Math.cos(G.cam.yaw) - dz * Math.sin(G.cam.yaw));
+  return langs > -0.5 && langs < 14 && dwars < 1.6 + langs * 0.22;
+};
+const kiesPlek = (cx, cz, r0, r1, hoek, spreid) => {
+  const sp = G.speler;
+  let nood = null;
+  for (let i = 0; i < 12; i++) {
+    const a = hoek + rnd(-spreid, spreid),
+      r = rnd(r0, r1),
+      x = cx + Math.sin(a) * r,
+      z = cz + Math.cos(a) * r;
+    if (!vrij(x, z)) continue;
+    if (!inBeeld(x, z)) return [x, z];
+    nood ||= [x, z];
+  }
+  return nood || [sp.pos.x - Math.sin(G.cam.yaw) * 2, sp.pos.z - Math.cos(G.cam.yaw) * 2];
+};
+// Botto kiest zelf een plek in de buurt: hij loopt niet aan je zij, maar blijft wel bij je
+function kiesStek(b, doel, dt) {
+  const sp = G.speler,
+    klasse = BOTTO_KLASSEN[B().klasse] || {};
+  b.plekT = (b.plekT || 0) - dt;
+  b.plek ||= [b.pos.x, b.pos.z];
+  if (sp.loopt && !doel) b.plekT = Math.min(b.plekT, 0.5);
+  // sta je te richten of te vechten en staat hij (of zijn plek) voor je neus, dan gaat hij opzij
+  const mikt = sp.schietT > 0 || sp.span > 0 || sp.richt || !!doel;
+  if (mikt && S.bottoVolg && (inBeeld(b.plek[0], b.plek[1]) || inBeeld(b.pos.x, b.pos.z)) && !(b.opzijT > G.tijd)) {
+    b.opzijT = G.tijd + 0.8;
+    b.kant = b.kant || 1;
+    const zijkant = G.cam.yaw + (b.kant * Math.PI) / 2;
+    b.plek = kiesPlek(sp.pos.x, sp.pos.z, 3.5, 6, zijkant, 0.7);
+    b.plekT = 2.5;
+  }
+  const plekVer = Math.hypot(b.plek[0] - sp.pos.x, b.plek[1] - sp.pos.z);
+  if (b.postPos)
+    b.plek = [b.postPos.x, b.postPos.z]; // hij staat ergens op wacht (een drukplaat in een kerker)
+  else if (!S.bottoVolg && b.blijfPos) b.plek = [b.blijfPos.x, b.blijfPos.z];
+  else if (doel && klasse.plek) {
+    if (b.plekT <= 0) b.plek = klasse.plek(b, doel, kiesPlek);
+  } else if (doel) {
+    // in een gevecht: een eigen plek, schuin naast de vijand, niet er bovenop
+    if (b.plekT <= 0 || plekVer > 16 || (Math.hypot(b.pos.x - doel.pos.x, b.pos.z - doel.pos.z) < 4.5 && b.plekT < 1.2)) {
+      b.plekT = rnd(1.8, 3.2);
+      const h =
+        Math.atan2(sp.pos.x - doel.pos.x, sp.pos.z - doel.pos.z) + (b.kant ||= Math.random() < 0.5 ? 1 : -1) * rnd(0.6, 1.2);
+      b.plek = kiesPlek(doel.pos.x, doel.pos.z, 7, 10, h, 0.25);
+      if (Math.random() < 0.3) b.kant *= -1;
     }
-  } else {
-    if (!gevecht && b.hp < b.maxHp) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.1 * dt);
-    // Botto kiest zelf een plek in de buurt: hij loopt niet aan je zij, maar blijft wel bij je
-    const ver = Math.hypot(b.pos.x - sp.pos.x, b.pos.z - sp.pos.z);
-    const vrij = (x, z) => {
-      const gy = grond(x, z, sp.pos.y + 2, 3).y;
-      return gy > -40 && Math.abs(gy - sp.pos.y) < 5 && !botstMuur(x, z, gy, 0.4) && (G.kerker || gy > -0.5);
-    };
-    // staat een plek in je schootsveld (recht voor de camera, tot 14 meter)?
-    const inBeeld = (x, z) => {
-      const dx = x - sp.pos.x,
-        dz = z - sp.pos.z,
-        langs = dx * Math.sin(G.cam.yaw) + dz * Math.cos(G.cam.yaw),
-        dwars = Math.abs(dx * Math.cos(G.cam.yaw) - dz * Math.sin(G.cam.yaw));
-      return langs > -0.5 && langs < 14 && dwars < 1.6 + langs * 0.22;
-    };
-    const kiesPlek = (cx, cz, r0, r1, hoek, spreid) => {
-      let nood = null;
-      for (let i = 0; i < 12; i++) {
-        const a = hoek + rnd(-spreid, spreid),
-          r = rnd(r0, r1),
-          x = cx + Math.sin(a) * r,
-          z = cz + Math.cos(a) * r;
-        if (!vrij(x, z)) continue;
-        if (!inBeeld(x, z)) return [x, z];
-        nood ||= [x, z];
-      }
-      return nood || [sp.pos.x - Math.sin(G.cam.yaw) * 2, sp.pos.z - Math.cos(G.cam.yaw) * 2];
-    };
-    b.plekT = (b.plekT || 0) - dt;
-    b.plek ||= [b.pos.x, b.pos.z];
-    if (sp.loopt && !doel) b.plekT = Math.min(b.plekT, 0.5);
-    // sta je te richten of te vechten en staat hij (of zijn plek) voor je neus, dan gaat hij opzij
-    const mikt = sp.schietT > 0 || sp.span > 0 || sp.richt || !!doel;
-    if (mikt && S.bottoVolg && (inBeeld(b.plek[0], b.plek[1]) || inBeeld(b.pos.x, b.pos.z)) && !(b.opzijT > G.tijd)) {
-      b.opzijT = G.tijd + 0.8;
-      b.kant = b.kant || 1;
-      const zijkant = G.cam.yaw + (b.kant * Math.PI) / 2;
-      b.plek = kiesPlek(sp.pos.x, sp.pos.z, 3.5, 6, zijkant, 0.7);
-      b.plekT = 2.5;
+  } else if (sp.loopt) {
+    // onderweg: hij loopt mee naar waar je heen gaat, schuin voor of naast je, met wat ruimte
+    if (b.plekT <= 0 || plekVer > 9) {
+      b.plekT = 0.6;
+      b.zij = b.zij && Math.random() < 0.9 ? b.zij : (Math.random() < 0.5 ? -1 : 1) * rnd(0.6, 1.1);
+      const vl = Math.hypot(sp.vx || 0, sp.vz || 0) || 1,
+        ux = (sp.vx || 0) / vl,
+        uz = (sp.vz || 0) / vl,
+        vx = sp.pos.x + ux * 7 - uz * b.zij * 4,
+        vz = sp.pos.z + uz * 7 + ux * b.zij * 4;
+      b.plek = vrij(vx, vz) ? [vx, vz] : [sp.pos.x + ux * 3, sp.pos.z + uz * 3];
     }
-    const plekVer = Math.hypot(b.plek[0] - sp.pos.x, b.plek[1] - sp.pos.z);
-    if (b.postPos)
-      b.plek = [b.postPos.x, b.postPos.z]; // hij staat ergens op wacht (een drukplaat in een kerker)
-    else if (!S.bottoVolg && b.blijfPos) b.plek = [b.blijfPos.x, b.blijfPos.z];
-    else if (doel && B().klasse === 'wachter') {
-      // de wachter gaat vooraan staan: tussen jou en de vijand die het dichtst bij je is
-      if (b.plekT <= 0) {
-        b.plekT = 0.5;
-        let dichtst = doel,
-          dd = 1e9;
-        for (const v of G.vijanden) {
-          if (v.dood || v.weg || v.def.dier || v.def.pop || (v.staat !== 'jaag' && v.staat !== 'aanval')) continue;
-          const a = v.pos.distanceTo(sp.pos);
-          if (a < dd) {
-            dd = a;
-            dichtst = v;
-          }
-        }
-        b.plek = kiesPlek(
-          dichtst.pos.x,
-          dichtst.pos.z,
-          1.8,
-          2.8,
-          Math.atan2(sp.pos.x - dichtst.pos.x, sp.pos.z - dichtst.pos.z),
-          0.35,
-        );
+  } else if (plekVer > 5.5 || b.plekT <= 0) {
+    // je staat stil: hij komt in de buurt staan en scharrelt af en toe wat rond
+    b.plekT = rnd(4, 9);
+    b.plek = kiesPlek(sp.pos.x, sp.pos.z, 2.5, 4.5, rnd(TAU), Math.PI);
+  }
+}
+// in een flits weer bij je
+function verspring(b) {
+  const sp = G.speler;
+  const [x, z] = kiesPlek(sp.pos.x, sp.pos.z, 2, 4, G.cam.yaw + Math.PI, 1.2);
+  stoot(v3(b.pos.x, b.pos.y + 1, b.pos.z), 10, K.ZON, 3, 4);
+  b.pos.set(x, sp.pos.y, z);
+  b.plek = [x, z];
+  b.vastT = 0;
+  stoot(v3(x, sp.pos.y + 1, z), 10, K.ZON, 3, 4);
+}
+function loopNaarStek(b, doel, dt) {
+  const sp = G.speler,
+    ver = Math.hypot(b.pos.x - sp.pos.x, b.pos.z - sp.pos.z),
+    [tx, tz] = b.plek,
+    d = Math.hypot(tx - b.pos.x, tz - b.pos.z);
+  if (S.bottoVolg && !b.postPos && (ver > 30 || Math.abs(b.pos.y - sp.pos.y) > 9)) verspring(b);
+  b.loopt = false;
+  if (d > 0.9 && b.tover <= 0 && b.dans <= 0) {
+    const snel = ver > 12 ? 16 : ver > 6 || doel ? 11.5 : sp.loopt ? 9.5 : 6,
+      s = Math.min(d, snel * dt),
+      ux = (tx - b.pos.x) / d,
+      uz = (tz - b.pos.z) / d,
+      x0 = b.pos.x,
+      z0 = b.pos.z;
+    // recht erop af, lukt dat niet dan schuin erlangs of per as (zo blijft hij niet achter een muur of rand hangen)
+    for (const [ax, az] of [
+      [ux, uz],
+      [ux * 0.5 - uz * 0.87, uz * 0.5 + ux * 0.87],
+      [ux * 0.5 + uz * 0.87, uz * 0.5 - ux * 0.87],
+      [-uz, ux],
+      [uz, -ux],
+    ]) {
+      const nx = x0 + ax * s,
+        nz = z0 + az * s;
+      if (vrij(nx, nz)) {
+        b.pos.x = nx;
+        b.pos.z = nz;
+        break;
       }
-    } else if (doel) {
-      // in een gevecht: een eigen plek, schuin naast de vijand, niet er bovenop
-      if (b.plekT <= 0 || plekVer > 16 || (Math.hypot(b.pos.x - doel.pos.x, b.pos.z - doel.pos.z) < 4.5 && b.plekT < 1.2)) {
-        b.plekT = rnd(1.8, 3.2);
-        const h =
-          Math.atan2(sp.pos.x - doel.pos.x, sp.pos.z - doel.pos.z) + (b.kant ||= Math.random() < 0.5 ? 1 : -1) * rnd(0.6, 1.2);
-        b.plek = kiesPlek(doel.pos.x, doel.pos.z, 7, 10, h, 0.25);
-        if (Math.random() < 0.3) b.kant *= -1;
-      }
-    } else if (sp.loopt) {
-      // onderweg: hij loopt mee naar waar je heen gaat, schuin voor of naast je, met wat ruimte
-      if (b.plekT <= 0 || plekVer > 9) {
-        b.plekT = 0.6;
-        b.zij = b.zij && Math.random() < 0.9 ? b.zij : (Math.random() < 0.5 ? -1 : 1) * rnd(0.6, 1.1);
-        const vl = Math.hypot(sp.vx || 0, sp.vz || 0) || 1,
-          ux = (sp.vx || 0) / vl,
-          uz = (sp.vz || 0) / vl,
-          vx = sp.pos.x + ux * 7 - uz * b.zij * 4,
-          vz = sp.pos.z + uz * 7 + ux * b.zij * 4;
-        b.plek = vrij(vx, vz) ? [vx, vz] : [sp.pos.x + ux * 3, sp.pos.z + uz * 3];
-      }
-    } else if (plekVer > 5.5 || b.plekT <= 0) {
-      // je staat stil: hij komt in de buurt staan en scharrelt af en toe wat rond
-      b.plekT = rnd(4, 9);
-      b.plek = kiesPlek(sp.pos.x, sp.pos.z, 2.5, 4.5, rnd(TAU), Math.PI);
     }
-    const [tx, tz] = b.plek,
-      d = Math.hypot(tx - b.pos.x, tz - b.pos.z);
-    const flits = () => {
-      const [x, z] = kiesPlek(sp.pos.x, sp.pos.z, 2, 4, G.cam.yaw + Math.PI, 1.2);
-      stoot(v3(b.pos.x, b.pos.y + 1, b.pos.z), 10, K.ZON, 3, 4);
-      b.pos.set(x, sp.pos.y, z);
-      b.plek = [x, z];
-      b.vastT = 0;
-      stoot(v3(x, sp.pos.y + 1, z), 10, K.ZON, 3, 4);
-    };
-    if (S.bottoVolg && !b.postPos && (ver > 30 || Math.abs(b.pos.y - sp.pos.y) > 9)) flits();
-    b.loopt = false;
-    if (d > 0.9 && b.tover <= 0 && b.dans <= 0) {
-      const snel = ver > 12 ? 16 : ver > 6 || doel ? 11.5 : sp.loopt ? 9.5 : 6,
-        s = Math.min(d, snel * dt),
-        ux = (tx - b.pos.x) / d,
-        uz = (tz - b.pos.z) / d,
-        x0 = b.pos.x,
-        z0 = b.pos.z;
-      // recht erop af, lukt dat niet dan schuin erlangs of per as (zo blijft hij niet achter een muur of rand hangen)
-      for (const [ax, az] of [
-        [ux, uz],
-        [ux * 0.5 - uz * 0.87, uz * 0.5 + ux * 0.87],
-        [ux * 0.5 + uz * 0.87, uz * 0.5 - ux * 0.87],
-        [-uz, ux],
-        [uz, -ux],
-      ]) {
-        const nx = x0 + ax * s,
-          nz = z0 + az * s;
-        if (vrij(nx, nz)) {
-          b.pos.x = nx;
-          b.pos.z = nz;
-          break;
+    const bewoog = Math.hypot(b.pos.x - x0, b.pos.z - z0);
+    b.vastT = bewoog < s * 0.3 ? (b.vastT || 0) + dt : Math.max(0, (b.vastT || 0) - dt * 2);
+    if (b.vastT > 0.5) {
+      b.plekT = 0;
+      if (b.vastT > 1.4 && S.bottoVolg) {
+        if (ver > 9) verspring(b);
+        else {
+          b.plek = [b.pos.x, b.pos.z];
+          b.vastT = 0;
         }
       }
-      const bewoog = Math.hypot(b.pos.x - x0, b.pos.z - z0);
-      b.vastT = bewoog < s * 0.3 ? (b.vastT || 0) + dt : Math.max(0, (b.vastT || 0) - dt * 2);
-      if (b.vastT > 0.5) {
-        b.plekT = 0;
-        if (b.vastT > 1.4 && S.bottoVolg) {
-          if (ver > 9) flits();
-          else {
-            b.plek = [b.pos.x, b.pos.z];
-            b.vastT = 0;
-          }
-        }
-      } // zit hij vast: nieuwe plek, en anders even flitsen
-      if (bewoog > 0.001) {
-        b.richting = naarHoek(b.richting, Math.atan2(b.pos.x - x0, b.pos.z - z0), dt * 10);
-        b.loopt = true;
-        b.loop = (b.loop + (dt * 2.4 * snel) / 8.5) % 1;
-      }
-    } else if (doel) b.richting = naarHoek(b.richting, Math.atan2(doel.pos.x - b.pos.x, doel.pos.z - b.pos.z), dt * 8);
-    else {
-      b.kijkT = (b.kijkT || 0) - dt;
-      if (b.kijkT <= 0) {
-        b.kijkT = rnd(2, 5);
-        b.kijkNaar = Math.random() < 0.6 ? null : rnd(TAU);
-      }
-      b.richting = naarHoek(b.richting, b.kijkNaar ?? Math.atan2(sp.pos.x - b.pos.x, sp.pos.z - b.pos.z), dt * 3);
+    } // zit hij vast: nieuwe plek, en anders even flitsen
+    if (bewoog > 0.001) {
+      b.richting = naarHoek(b.richting, Math.atan2(b.pos.x - x0, b.pos.z - z0), dt * 10);
+      b.loopt = true;
+      b.loop = (b.loop + (dt * 2.4 * snel) / 8.5) % 1;
     }
-    const g = grond(b.pos.x, b.pos.z, Math.max(b.pos.y, sp.pos.y) + 1.5, 3).y;
-    b.pos.y = g < -40 ? sp.pos.y : lerp(b.pos.y, g, Math.min(1, dt * 12));
-    // toveren (genezen of schild)
-    if (b.tover > 0) {
-      b.tover += dt / 0.8;
-      if (b.tover >= 0.6 && !b.gedaan) {
-        b.gedaan = true;
-        if (b.toverSoort === 'genees') {
-          genees(sp.stats.maxLeven * 0.16 * (1 + 0.1 * T('b_genees')));
-          sfx('genees', { vol: 0.6 });
-          stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 20, [K.ZON, K.CREAM, K.MINT], 2.5, 7);
-          ring(sp.pos, 3.2, K.MINT, 0.5);
-          ring(b.pos, 2.2, K.ZON, 0.4);
-          flits(v3(b.pos.x, b.pos.y + 3.2, b.pos.z), 1.1, K.ZON, 0.25);
-        } else {
-          sp.schild = Math.round(sp.stats.maxLeven * 0.22 * (1 + 0.25 * T('b_schild')));
-          sfx('schild', { vol: 0.6 });
-          stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 20, [K.BLAUW, K.CREAM], 3, 3);
-          ring(sp.pos, 2.6, K.BLAUW, 0.5);
-          flits(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 2.2, 0x7ab4ff, 0.3);
-          getal(sp.pos, 'schild', 'genees');
-        }
-      }
-      if (b.tover >= 1) {
-        b.tover = 0;
-        b.gedaan = false;
-      }
-    } else if (!sp.dood) {
-      const f = sp.hp / sp.stats.maxLeven,
-        grens = S.bottoStand === 'genees' ? 0.8 : S.bottoStand === 'vecht' ? 0.42 : 0.64;
-      const priester = BS.klasse === 'priester',
-        krachtMag =
-          BS.gedrag.kracht === 'altijd' ||
-          (BS.gedrag.kracht === 'baas' &&
-            (G.baas || G.vijanden.filter(v => !v.dood && (v.staat === 'jaag' || v.staat === 'aanval')).length >= 3)); // Botto begint als hulpje: genezen en beschermen kan hij pas als je hem later priester maakt
-      if (priester && f < 0.36 && b.cd.schild <= 0 && sp.gevecht > 0) {
-        bottoSchild();
-        zegSoms(LIJN.schild, 0.5);
-      } else if (priester && f < grens && b.cd.genees <= 0) {
-        bottoGenees();
-        zegSoms(LIJN.genees, 0.25);
-      } else if (doel && b.cd.schot <= 0 && doel.pos.distanceTo(b.pos) < 30) {
-        b.cd.schot =
-          ((G.tijd < (b.overTot || 0) ? 0.5 : 1) * (BS.gedrag.houding === 'aanval' ? 1.25 : 1.75)) / (1 + 0.08 * deel('armen'));
-        const dmg = sp.stats.aanval * 0.3 * (1 + 0.15 * T('b_schade')) * bottoSchade();
-        b.schoten = (b.schoten || 0) + 1;
-        const knal = BS.klasse === 'kanonnier' && b.schoten % 4 === 0;
-        doel.ant = deel('antenne');
-        projectiel({
-          pos: v3(b.pos.x, b.pos.y + 1.9, b.pos.z),
-          richting: v3(0, 1, 0),
-          snel: 34,
-          van: 'botto',
-          soort: knal ? 'vuur' : 'licht',
-          r: knal ? 0.5 : 0.3,
-          doel,
-          bereik: 60,
-          spoor: knal ? 0xff9a3c : K.ZON,
-          raak: (p, v) => {
-            schadeVijand(v, dmg, { vast: true, botto: true });
-            if (knal) {
-              stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), 24, [0xff9a3c, K.ZON], 8, 6, 1.2);
-              ring(v.pos, 4, 0xff9a3c, 0.4);
-              sfx('explosie', { vol: 0.35 });
-              for (const w of G.vijanden)
-                if (w !== v && !w.dood && !w.weg && w.pos.distanceTo(v.pos) < 4)
-                  schadeVijand(w, dmg * 0.8, { vast: true, botto: true });
-            }
-          },
-        });
-        sfx('tover', { vol: 0.25, toon: 9 });
-      }
-      // wachter: roept de vijanden bij jou in de buurt naar zich toe
-      // wachter (de tank): lokt om de paar tellen alle vijanden in de buurt naar zich toe. Ze blijven zes tellen op hem gericht, ook als jij ze raakt
-      if (BS.klasse === 'wachter' && gevecht && !(b.cd.lok > 0)) {
-        b.cd.lok = 6;
-        let n = 0;
-        for (const v of G.vijanden)
-          if (
-            !v.dood &&
-            !v.weg &&
-            !v.def.baas &&
-            !v.def.dier &&
-            !v.def.pop &&
-            (v.staat === 'jaag' || v.staat === 'aanval') &&
-            (v.pos.distanceTo(sp.pos) < 16 || v.pos.distanceTo(b.pos) < 12) &&
-            n < 6
-          ) {
-            v.doelBotto = true;
-            v.lokT = G.tijd + 6;
-            n++;
-            stoot(v3(v.pos.x, v.pos.y + 2.2, v.pos.z), 5, K.BLAUW, 2, 3, 0.6);
-            getal(v.pos, '!', 'botto');
-          }
-        if (n) {
-          ring(b.pos, 7, K.BLAUW, 0.6);
-          ring(b.pos, 4, K.CREAM, 0.4);
-          flits(v3(b.pos.x, b.pos.y + 1.4, b.pos.z), 2.4, 0x7ab4ff, 0.3);
-          sfx('baasBrul', { toon: 12, vol: 0.35 });
-          getal(b.pos, kies(['HIER! BIJ MIJ!', 'KOM MAAR OP!', 'IK BEN VAN BLIK!']), 'botto');
-          zegSoms(['Ik hou ze bezig, sla jij maar.', 'Ze zijn van mij. Jij pakt ze van achteren.'], 0.2);
-        }
-      }
-      // knutselaar: gooit een bom op zijn doelwit
-      if (BS.klasse === 'knutselaar' && doel && krachtMag && !(b.cd.bom > 0) && doel.pos.distanceTo(b.pos) < 26) {
-        b.cd.bom = 11;
-        const bx = doel.pos.x,
-          bz = doel.pos.z,
-          bdmg = sp.stats.aanval * 1.1 * bottoSchade();
-        gevaar({
-          van: 'botto',
-          vorm: 'cirkel',
-          x: bx,
-          z: bz,
-          y: doel.pos.y,
-          r: 3.4,
-          wind: 0.8,
-          raak: g => {
-            stoot(v3(g.x, doel.pos.y + 0.6, g.z), 30, [0xff9a3c, K.ZON, K.CREAM], 9, 8, 1.3);
-            sfx('explosie', { vol: 0.5 });
-            stuur('schud', 0.2);
-            for (const w of G.vijanden)
-              if (!w.dood && !w.weg && Math.hypot(w.pos.x - g.x, w.pos.z - g.z) < 3.6)
-                schadeVijand(w, bdmg, { vast: true, botto: true });
-          },
-        });
-        getal(b.pos, 'bom!', 'botto');
-      }
-      if (doel && T('b_merk') && b.cd.merk <= 0 && !(doel.merk > 0)) {
-        b.cd.merk = 10;
-        doel.merk = 6;
-      }
-      if (gevecht && T('b_schil') && b.cd.flits <= 0) {
-        let w = null;
-        for (const v of G.vijanden)
-          if (
-            !v.dood &&
-            !v.def.baas &&
-            (v.staat === 'jaag' || v.staat === 'aanval') &&
-            v.pos.distanceTo(sp.pos) < 9 &&
-            !(v.verdoofd > 0)
-          ) {
-            w = v;
-            break;
-          }
-        if (w) {
-          b.cd.flits = 12;
-          w.verdoofd = 2;
-          stoot(v3(w.pos.x, w.pos.y + 1.5, w.pos.z), 14, [K.CREAM, K.ZON], 5, 4);
-          sfx('bliksem', { vol: 0.3, toon: 8 });
-          getal(w.pos, 'verblind', 'botto');
-        }
-      }
+  } else if (doel) b.richting = naarHoek(b.richting, Math.atan2(doel.pos.x - b.pos.x, doel.pos.z - b.pos.z), dt * 8);
+  else {
+    b.kijkT = (b.kijkT || 0) - dt;
+    if (b.kijkT <= 0) {
+      b.kijkT = rnd(2, 5);
+      b.kijkNaar = Math.random() < 0.6 ? null : rnd(TAU);
+    }
+    b.richting = naarHoek(b.richting, b.kijkNaar ?? Math.atan2(sp.pos.x - b.pos.x, sp.pos.z - b.pos.z), dt * 3);
+  }
+  const g = grond(b.pos.x, b.pos.z, Math.max(b.pos.y, sp.pos.y) + 1.5, 3).y;
+  b.pos.y = g < -40 ? sp.pos.y : lerp(b.pos.y, g, Math.min(1, dt * 12));
+}
+// ------------------------------------------------------------------ wat doet hij?
+// toveren (genezen of schild)
+function werkTover(b, dt) {
+  const sp = G.speler;
+  b.tover += dt / 0.8;
+  if (b.tover >= 0.6 && !b.gedaan) {
+    b.gedaan = true;
+    if (b.toverSoort === 'genees') {
+      genees(sp.stats.maxLeven * 0.16 * (1 + 0.1 * T('b_genees')));
+      sfx('genees', { vol: 0.6 });
+      stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 20, [K.ZON, K.CREAM, K.MINT], 2.5, 7);
+      ring(sp.pos, 3.2, K.MINT, 0.5);
+      ring(b.pos, 2.2, K.ZON, 0.4);
+      flits(v3(b.pos.x, b.pos.y + 3.2, b.pos.z), 1.1, K.ZON, 0.25);
+    } else {
+      sp.schild = Math.round(sp.stats.maxLeven * 0.22 * (1 + 0.25 * T('b_schild')));
+      sfx('schild', { vol: 0.6 });
+      stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 20, [K.BLAUW, K.CREAM], 3, 3);
+      ring(sp.pos, 2.6, K.BLAUW, 0.5);
+      flits(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 2.2, 0x7ab4ff, 0.3);
+      getal(sp.pos, 'schild', 'genees');
     }
   }
-  if (G.bottoDoel && (G.bottoDoel.dood || G.bottoDoel.weg)) G.bottoDoel = null;
-  // tekenen
+  if (b.tover >= 1) {
+    b.tover = 0;
+    b.gedaan = false;
+  }
+}
+function schiet(b, doel) {
+  const sp = G.speler;
+  b.cd.schot =
+    ((G.tijd < (b.overTot || 0) ? 0.5 : 1) * (B().gedrag.houding === 'aanval' ? 1.25 : 1.75)) / (1 + 0.08 * deel('armen'));
+  const dmg = sp.stats.aanval * 0.3 * (1 + 0.15 * T('b_schade')) * bottoSchade();
+  b.schoten = (b.schoten || 0) + 1;
+  const knal = BOTTO_KLASSEN[B().klasse]?.knalSchot && b.schoten % BOTTO_KLASSEN[B().klasse].knalSchot === 0;
+  doel.ant = deel('antenne');
+  projectiel({
+    pos: v3(b.pos.x, b.pos.y + 1.9, b.pos.z),
+    richting: v3(0, 1, 0),
+    snel: 34,
+    van: 'botto',
+    soort: knal ? 'vuur' : 'licht',
+    r: knal ? 0.5 : 0.3,
+    doel,
+    bereik: 60,
+    spoor: knal ? 0xff9a3c : K.ZON,
+    raak: (p, v) => {
+      schadeVijand(v, dmg, { vast: true, botto: true });
+      if (knal) {
+        stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), 24, [0xff9a3c, K.ZON], 8, 6, 1.2);
+        ring(v.pos, 4, 0xff9a3c, 0.4);
+        sfx('explosie', { vol: 0.35 });
+        for (const w of G.vijanden)
+          if (w !== v && !w.dood && !w.weg && w.pos.distanceTo(v.pos) < 4)
+            schadeVijand(w, dmg * 0.8, { vast: true, botto: true });
+      }
+    },
+  });
+  sfx('tover', { vol: 0.25, toon: 9 });
+}
+// wat een klasse aan Botto kan vragen, met wat hij erbij zegt
+const HULP = {
+  schild: () => {
+    const gelukt = bottoSchild();
+    if (gelukt) zegSoms(LIJN.schild, 0.5);
+    return gelukt;
+  },
+  genees: () => {
+    const gelukt = bottoGenees();
+    if (gelukt) zegSoms(LIJN.genees, 0.25);
+    return gelukt;
+  },
+};
+function werkKrachten(b, doel, gevecht) {
+  const sp = G.speler,
+    BS = B(),
+    klasse = BOTTO_KLASSEN[BS.klasse] || {}; // Botto begint als hulpje: genezen en beschermen kan hij pas als je hem later priester maakt
+  const mag =
+    BS.gedrag.kracht === 'altijd' ||
+    (BS.gedrag.kracht === 'baas' &&
+      (G.baas || G.vijanden.filter(v => !v.dood && (v.staat === 'jaag' || v.staat === 'aanval')).length >= 3));
+  const k = { doel, gevecht, mag, schade: bottoSchade, zeg: zegSoms, ...HULP };
+  if (!klasse.help?.(b, k) && doel && b.cd.schot <= 0 && doel.pos.distanceTo(b.pos) < 30) schiet(b, doel);
+  klasse.kracht?.(b, k);
+  if (doel && T('b_merk') && b.cd.merk <= 0 && !(doel.merk > 0)) {
+    b.cd.merk = 10;
+    doel.merk = 6;
+  }
+  if (gevecht && T('b_schil') && b.cd.flits <= 0) {
+    let w = null;
+    for (const v of G.vijanden)
+      if (
+        !v.dood &&
+        !v.def.baas &&
+        (v.staat === 'jaag' || v.staat === 'aanval') &&
+        v.pos.distanceTo(sp.pos) < 9 &&
+        !(v.verdoofd > 0)
+      ) {
+        w = v;
+        break;
+      }
+    if (w) {
+      b.cd.flits = 12;
+      w.verdoofd = 2;
+      stoot(v3(w.pos.x, w.pos.y + 1.5, w.pos.z), 14, [K.CREAM, K.ZON], 5, 4);
+      sfx('bliksem', { vol: 0.3, toon: 8 });
+      getal(w.pos, 'verblind', 'botto');
+    }
+  }
+}
+function tekenHem(b, dt) {
   const naarCam = Math.atan2(camera.position.x - b.pos.x, camera.position.z - b.pos.z),
     dh = hoekVerschil(b.richting, naarCam);
   if (b.rug === undefined) b.rug = false;
@@ -502,6 +429,34 @@ export function werkBotto(dt) {
   pl.sp.position.copy(b.pos);
   pl.sp.material.color.setHex(b.pijnT > 0.1 ? 0xff9090 : 0xffffff);
   schaduw.position.set(b.pos.x, b.pos.y + 0.06, b.pos.z);
+}
+export function werkBotto(dt) {
+  const b = G.botto,
+    sp = G.speler;
+  if (!b) return;
+  for (const k in b.cd) b.cd[k] -= dt;
+  b.pijnT -= dt;
+  b.dans -= dt;
+  b.praatT -= dt;
+  b.wijs -= dt;
+  b.maxHp = Math.round(sp.stats.maxLeven * 0.6 * (1 + 0.25 * deel('pantser')) * (BOTTO_KLASSEN[B().klasse]?.leven || 1));
+  const doel = b.neer ? null : gevechtsDoel(),
+    gevecht = (!!doel && !doel.def.pop) || (sp.gevecht > 0 && !!doel);
+  if (b.neer) {
+    b.neerT -= dt * (sp.stats.effecten.r_hanger ? 2 : 1);
+    if ((b.neerT <= 0 && !gevecht) || b.neerT < -20) {
+      bottoOpstaan();
+      zeg(kies(LIJN.opstaan));
+    }
+  } else {
+    if (!gevecht && b.hp < b.maxHp) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.1 * dt);
+    kiesStek(b, doel, dt);
+    loopNaarStek(b, doel, dt);
+    if (b.tover > 0) werkTover(b, dt);
+    else if (!sp.dood) werkKrachten(b, doel, gevecht);
+  }
+  if (G.bottoDoel && (G.bottoDoel.dood || G.bottoDoel.weg)) G.bottoDoel = null;
+  tekenHem(b, dt);
   praatjes(dt, gevecht);
 }
 

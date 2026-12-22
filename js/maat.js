@@ -1,16 +1,11 @@
 // Botto groeit mee: eigen level, een klasse, onderdelen, gedrag dat je instelt, jullie band, zijn wensen, zijn geheugen en zijn logboek.
+import { BOTTO_KLASSEN } from './inhoud/bottoklassen.js';
 import { stuur, op, kies } from './basis.js';
 import { G, S, bewaar, geb, Z, krijgStof, kanTalent, kiesTalent } from './staat.js';
 import { xpVijand } from './inhoud/niveaus.js';
 import { BOOM } from './inhoud/talenten.js';
 import { sfx } from './geluid.js';
 
-export const BOTTO_KLASSEN = {
-  wachter: ['Wachter', 'De tank. Gaat vooraan staan, lokt vijanden naar zich toe en kan veel hebben.', 'schild'],
-  kanonnier: ['Kanonnier', 'De schade. Schiet veel harder en elk vierde schot ontploft.', 'vuur'],
-  knutselaar: ['Knutselaar', 'De handige. Gooit bommen, vindt meer grondstoffen en maakt vallen half zo pijnlijk.', 'tandwiel'],
-  priester: ['Priester', 'De genezer. Geneest je en geeft een schild. Schiet zachter.', 'hart'],
-};
 export const DELEN = {
   kern: ['Kern', '12% meer schade per niveau.', ['hout', 'ijzer', 'glas', 'schaduwsteen', 'kristal']],
   armen: ['Armen', 'Schiet 8% sneller per niveau.', ['steen', 'ijzer', 'zijde', 'glas', 'kristal']],
@@ -125,7 +120,7 @@ export const bottoSchade = () => {
     (1 + 0.06 * (b.lvl - 1)) *
     (1 + 0.12 * deel('kern')) *
     (1 + 0.1 * geb('werkplaats')) *
-    (b.klasse === 'kanonnier' ? 1.6 : b.klasse === 'priester' ? 0.7 : 1) *
+    (BOTTO_KLASSEN[b.klasse]?.schade || 1) *
     (1 + 0.6 * Z('botto')) *
     (G.speler?.stats.effecten.r_hanger ? 1.4 : 1) *
     (1 + 0.02 * (b.band.lvl - 1))

@@ -5,6 +5,7 @@
 //   mik(v, a, A, dt)  elk beeldje van de aanloop
 //   vuur(v, a, k)     het moment van de klap, na a.wind tellen. k = { doel, sp, hoogY }
 //   werk(v, a, A, dt) elk beeldje, ook na de klap. A.t is de tijd sinds het begin
+//   mag(v)            mag hij nu? Weg = altijd.   blind: true = kan ook zonder vrij zicht
 // Alleen wat een soort nodig heeft staat erin.
 import { gooiBom } from '../vijanden/bommen.js';
 import { THREE } from '../render.js';
@@ -195,6 +196,7 @@ export const AANVALLEN = {
   },
   // gooit iets dat met een boog neerkomt. r, vlucht
   bom: {
+    blind: true,
     begin(v, a, { sp, mik, waarschuw, plas }) {
       const m = mik(a.wind + a.vlucht),
         x = m.x + rnd(-1, 1),
@@ -326,6 +328,7 @@ export const AANVALLEN = {
   },
   // duikt onder de grond en komt onder je boven. r
   graaf: {
+    blind: true,
     begin(v, a, { sp, waarschuw }) {
       v.onder = true;
       v.sp.visible = false;
@@ -356,6 +359,8 @@ export const AANVALLEN = {
   },
   // roept hulp. wat, n
   roep: {
+    blind: true,
+    mag: v => v.hp <= v.maxHp * 0.85,
     begin(v, a) {
       v.aanval.klaar = a.wind + 0.4;
       sfx('roep', { vol: 0.6 });
@@ -381,6 +386,7 @@ export const AANVALLEN = {
   },
   // verspringt
   teleport: {
+    blind: true,
     begin(v, a) {
       v.aanval.klaar = a.wind + 0.4;
     },
@@ -400,6 +406,8 @@ export const AANVALLEN = {
   },
   // geneest een ander monster. f
   genees: {
+    blind: true,
+    mag: v => G.vijanden.some(w => !w.dood && w.hp < w.maxHp * 0.7 && w.pos.distanceTo(v.pos) < 18),
     begin(v, a) {
       v.aanval.klaar = a.wind + 0.4;
     },

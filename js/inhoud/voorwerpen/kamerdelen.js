@@ -1,4 +1,5 @@
 // Vaste delen van een kamer: vallen, zuilen, gebarsten muren en de plek waar Botto kan staan.
+import { BOTTO_KLASSEN } from '../bottoklassen.js';
 import { losBlok } from '../../wereld/bouwen.js';
 import { THREE, scene, vorm, doos, cil, kegel } from '../../render.js';
 import { K, TAU, stuur, tint } from '../../basis.js';
@@ -47,7 +48,7 @@ export const KAMERDELEN = {
         t > (s.raakT || 0)
       ) {
         s.raakT = t + 1;
-        schadeSpeler(sp.stats.maxLeven * 0.16 * (S.botto?.klasse === 'knutselaar' ? 0.5 : 1), { puur: true });
+        schadeSpeler(sp.stats.maxLeven * 0.16 * (BOTTO_KLASSEN[S.botto?.klasse]?.valF || 1), { puur: true });
         sfx('val');
       }
     },

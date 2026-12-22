@@ -1,5 +1,6 @@
 // Botto: zijn onderdelen, zijn boom en hoe hij zich gedraagt.
 
+import { BOTTO_KLASSEN } from '../../inhoud/bottoklassen.js';
 import { S, bewaar, T, vanBotto, kanTalent, kiesTalent, talentBereikbaar } from '../../staat.js';
 import { stuur, op } from '../../basis.js';
 import { el, toon, kaartEl, sluit } from '../scherm.js';
@@ -7,7 +8,7 @@ import { svg } from '../iconen.js';
 import { banier } from '../meldingen.js';
 import { tekenKop } from '../tas.js';
 import { kanBetalen, betaal } from '../../stad.js';
-import { B, BOTTO_KLASSEN, DELEN, GEDRAG, GEHEUGEN, bottoGrens, bottoXpNodig, deel, deelKost, bottoKiest } from '../../maat.js';
+import { B, DELEN, GEDRAG, GEHEUGEN, bottoGrens, bottoXpNodig, deel, deelKost, bottoKiest } from '../../maat.js';
 import { BOOM } from '../../inhoud/talenten.js';
 import { praat } from '../../botto.js';
 import { sfx } from '../../geluid.js';
@@ -229,7 +230,7 @@ op('bottoScherm', () => {
     kl = b.klasse ? BOTTO_KLASSEN[b.klasse] : null,
     grens = bottoGrens();
   k.innerHTML = `<h1>BOTTO</h1><div class="bottoindeling"><div class="pop"><canvas id="bKop" width="256" height="256"></canvas>
-      <b>${kl ? kl[0] : 'Hulpje'}, level ${b.lvl}${b.lvl >= grens ? ' (max)' : ''}</b>${b.lvl >= grens ? '' : `<div class="maat"><i style="width:${Math.min(100, Math.round((b.xp / bottoXpNodig(b.lvl)) * 100))}%"></i><em>${b.xp} / ${bottoXpNodig(b.lvl)}</em></div>`}<b>Band ${b.band.lvl}</b>
+      <b>${kl ? kl.naam : 'Hulpje'}, level ${b.lvl}${b.lvl >= grens ? ' (max)' : ''}</b>${b.lvl >= grens ? '' : `<div class="maat"><i style="width:${Math.min(100, Math.round((b.xp / bottoXpNodig(b.lvl)) * 100))}%"></i><em>${b.xp} / ${bottoXpNodig(b.lvl)}</em></div>`}<b>Band ${b.band.lvl}</b>
       <button class="knop" id="bBoom" data-eerst>Onderdelen${b.punten > 0 ? ' · ' + b.punten + (b.punten === 1 ? ' punt' : ' punten') : ''}</button></div><div>
     <div class="rij" id="bPraat" style="justify-content:flex-start;gap:0.4rem;flex-wrap:wrap"></div>
     ${b.lvl >= 10 && inStad ? `<h2>${kl ? 'Rol van Botto (wisselen kan altijd)' : 'Kies een rol voor Botto'}</h2><div class="zegens" id="bKlas"></div>` : ''}
@@ -293,7 +294,7 @@ op('bottoScherm', () => {
       const knop = el(
         'button',
         'zegen' + (heb ? ' heb' : kanBetalen(kost) ? ' kan' : ' nietkan'),
-        `${svg(c[2])}<div><b>${c[0]}${heb ? ' ✓' : ''}</b><span>${c[1]}</span>${b.klasse && !heb ? `<span class="mloon" style="border:0;padding:0.2rem 0 0">Ombouwen: ${prijs(kost)}</span>` : ''}</div>`,
+        `${svg(c.icoon)}<div><b>${c.naam}${heb ? ' ✓' : ''}</b><span>${c.tekst}</span>${b.klasse && !heb ? `<span class="mloon" style="border:0;padding:0.2rem 0 0">Ombouwen: ${prijs(kost)}</span>` : ''}</div>`,
       );
       knop.onclick = () => {
         if (heb) return;
@@ -304,7 +305,7 @@ op('bottoScherm', () => {
         b.klasse = id;
         sfx('levelOp');
         bewaar();
-        banier('BOTTO IS NU ' + c[0].toUpperCase(), c[1], 5);
+        banier('BOTTO IS NU ' + c.naam.toUpperCase(), c.tekst, 5);
         sluit();
       };
       bk.appendChild(knop);

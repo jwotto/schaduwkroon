@@ -64,7 +64,6 @@ export function ontwijk(v, dd) {
   stoot(v3(v.pos.x, v.pos.y + 0.3, v.pos.z), 6, K.CREAM, 3, 2);
   return true;
 }
-export const BLIND = { roep: 1, genees: 1, teleport: 1, graaf: 1, bom: 1 }; // aanvallen die geen vrij zicht nodig hebben
 export const doelVan = v => ((v.doelBotto || v.lokT > G.tijd) && G.botto && !G.botto.neer ? G.botto : G.speler);
 export const naarDoel = v => {
   const d = doelVan(v);

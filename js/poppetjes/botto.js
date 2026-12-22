@@ -1,6 +1,7 @@
 // ------------------------------------------------------------------ Botto: een robotje met zijn eigen gezicht en het wapen van zijn klasse
 // Ontwerpmaat 320 x 320, voeten op y = 287.
 // s: { loop (0..1 of -1), adem, rug, kijk (-1..1), tover (0..1), pijn, neer, dans, blij, praat, lucht, lw, hoed, wapen: klasse van Botto of niets }
+import { BOTTO_KLASSEN } from '../inhoud/bottoklassen.js';
 import { HEX, TAU, klem } from '../basis.js';
 export function tekenBotto(g, s) {
   const lw = s.lw ?? 5,
@@ -94,84 +95,9 @@ export function tekenBotto(g, s) {
       [sch[1][0] + 34, sch[1][1] - 30 - 30 * Math.sin(dans)],
     ];
   if (s.wijs) handen[0] = [sch[0][0] - 50, sch[0][1] - 20];
-  const staf = () => {
-    const [hx, hy] = handen[1];
-    for (const [k, w] of [
-      [HEX.INK, 8 + 2 * lw * 0.8],
-      ['#8a5a3c', 8],
-    ]) {
-      g.strokeStyle = k;
-      g.lineWidth = w;
-      g.beginPath();
-      g.moveTo(hx + 3, hy + 64);
-      g.lineTo(hx - 3, hy - 96);
-      g.stroke();
-    }
-    const gx = hx - 4,
-      gy = hy - 108;
-    if (tv > 0) {
-      g.fillStyle = HEX.ZON;
-      g.beginPath();
-      g.arc(gx, gy, 24 + 12 * Math.sin(tv * Math.PI), 0, TAU);
-      g.fill();
-    }
-    vul(
-      () => {
-        for (let i = 0; i < 8; i++) {
-          const a = (i * TAU) / 8,
-            r = i % 2 ? 11 : 19;
-          i ? g.lineTo(gx + Math.cos(a) * r, gy + Math.sin(a) * r) : g.moveTo(gx + Math.cos(a) * r, gy + Math.sin(a) * r);
-        }
-        g.closePath();
-      },
-      tv > 0 ? HEX.CREAM : HEX.ZON,
-      4,
-    );
-  };
-  const schild = () => {
-    const [hx, hy] = handen[1]; // wachter: een rond schild
-    vul(() => g.arc(hx + 8, hy + 2, 40, 0, TAU), HEX.BLAUW);
-    vul(() => g.arc(hx + 8, hy + 2, 26, 0, TAU), HEX.CREAM, 4);
-    vul(() => g.arc(hx + 8, hy + 2, 10, 0, TAU), tv > 0 ? HEX.CREAM : HEX.ZON, 4);
-  };
-  const kanon = () => {
-    const [hx, hy] = handen[1]; // kanonnier: een dikke loop om zijn arm
-    vul(() => g.roundRect(hx - 20, hy - 50, 46, 70, 12), '#5d6b7a');
-    vul(() => g.roundRect(hx - 24, hy - 62, 54, 18, 7), '#8d93a6', 4);
-    vul(() => g.roundRect(hx - 20, hy - 8, 46, 12, 4), HEX.KORAAL, 3);
-    if (tv > 0) {
-      g.fillStyle = HEX.ZON;
-      g.beginPath();
-      g.arc(hx + 3, hy - 70, 12 + 14 * Math.sin(tv * Math.PI), 0, TAU);
-      g.fill();
-    }
-  };
-  const sleutel = () => {
-    const [hx, hy] = handen[1]; // knutselaar: een grote moersleutel
-    for (const [k, w] of [
-      [HEX.INK, 12 + 2 * lw * 0.8],
-      ['#8d93a6', 12],
-    ]) {
-      g.strokeStyle = k;
-      g.lineWidth = w;
-      g.lineCap = 'round';
-      g.beginPath();
-      g.moveTo(hx + 2, hy + 30);
-      g.lineTo(hx - 2, hy - 62);
-      g.stroke();
-    }
-    vul(
-      () => {
-        g.arc(hx - 3, hy - 78, 22, Math.PI * 1.75, Math.PI * 1.25);
-        g.lineTo(hx - 3, hy - 76);
-        g.closePath();
-      },
-      tv > 0 ? HEX.ZON : '#8d93a6',
-    );
-  };
   const wapen = () => {
     if (s.neer) return;
-    ({ priester: staf, wachter: schild, kanonnier: kanon, knutselaar: sleutel })[s.wapen]?.();
+    BOTTO_KLASSEN[s.wapen]?.teken({ g, vul, lw, tv, hx: handen[1][0], hy: handen[1][1] });
   };
   if (rug) wapen();
   lid([sch[0], [(sch[0][0] + handen[0][0]) / 2 - 6, (sch[0][1] + handen[0][1]) / 2 + 4], handen[0]]);
