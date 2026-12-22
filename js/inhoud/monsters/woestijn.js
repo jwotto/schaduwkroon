@@ -1,6 +1,7 @@
 // De Gloeiende Zanden.
 // Elk monster is één blok onderaan: wat hij kan, hoe hij klinkt en welke tekenfunctie erbij hoort. Zie "Zo voeg je iets toe" in de README.
 
+import { TAU } from '../../basis.js';
 import { mep, sprong, schot, cirkel, kegel, roep } from './aanvallen.js';
 import {
   KORAAL,
@@ -17,7 +18,6 @@ import {
   ZAND,
   ZAND_D,
   ROOD_D,
-  TAU,
   g,
   LW,
   dun,

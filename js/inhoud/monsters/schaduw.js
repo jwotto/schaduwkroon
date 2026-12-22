@@ -1,6 +1,7 @@
 // De Schaduwlanden: ondoden en demonen.
 // Elk monster is één blok onderaan: wat hij kan, hoe hij klinkt en welke tekenfunctie erbij hoort. Zie "Zo voeg je iets toe" in de README.
 
+import { TAU } from '../../basis.js';
 import { mep, sprong, storm, schot, bom, cirkel, golf, kegel, roep } from './aanvallen.js';
 import {
   KORAAL,
@@ -26,7 +27,6 @@ import {
   NACHT_D,
   ORANJE,
   ROOD_D,
-  TAU,
   g,
   LW,
   dun,

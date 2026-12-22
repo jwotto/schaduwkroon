@@ -1,6 +1,7 @@
 // Goblins, hun hoofdman en de struikrover.
 // Elk monster is één blok onderaan: wat hij kan, hoe hij klinkt en welke tekenfunctie erbij hoort. Zie "Zo voeg je iets toe" in de README.
 
+import { TAU } from '../../basis.js';
 import { mep, sprong, schot, bom, golf, roep } from './aanvallen.js';
 import {
   KORAAL,
@@ -21,7 +22,6 @@ import {
   HUID,
   NACHT,
   NACHT_D,
-  TAU,
   g,
   LW,
   dun,

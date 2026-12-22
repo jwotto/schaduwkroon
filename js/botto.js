@@ -8,7 +8,7 @@ import { projectiel } from './spel/projectielen.js';
 import { schadeVijand, genees } from './spel/schade.js';
 import { stoot, getal, v3, ring } from './spel/effecten.js';
 import { gevaar } from './spel/gevaar.js';
-import { tekenBotto } from './poppetjes.js';
+import { tekenBotto } from './poppetjes/botto.js';
 import { sfx } from './geluid.js';
 import { I } from './invoer.js';
 

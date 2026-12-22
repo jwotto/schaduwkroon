@@ -4,6 +4,7 @@
 // Stijl: dikke inktomlijning, effen vlakken, geen verlopen, geen doorzichtigheid, hooguit één schaduwkant in een tweede effen kleur.
 // Alles kijkt recht naar voren of driekwart naar rechts, het spel spiegelt zelf.
 
+import { TAU } from '../../basis.js';
 // De Schaduwkroon: alle vijanden en dieren als platte canvas-2D-tekeningen (ES-module, geen afhankelijkheden).
 //
 // Gebruik:   MONSTERS.goblin.teken(g, p)
@@ -59,12 +60,10 @@ export const ZAND = '#f2c46d',
   ROOD_D = '#b02f3d'; // woestijn, vuur, draak
 
 // ------------------------------------------------------------------ gedeelde hulpjes
-export const TAU = Math.PI * 2;
 export let g = null,
   LW = 6,
   LIJN = INK; // context, lijndikte en omlijnkleur van het monster dat nu getekend wordt (gezet in maak())
 
-export const klem = (x, a, b) => Math.max(a, Math.min(b, x));
 const zacht = t => t * t * (3 - 2 * t);
 export const dun = () => Math.max(2, LW * 0.6); // lijntjes voor details (mond, ogen, naden)
 export const fijn = () => Math.max(1.5, LW * 0.38); // nog dunner (tanden, plooien)

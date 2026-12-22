@@ -11,7 +11,7 @@
 //   piept         zijn portret mag onder de rand vandaan piepen (alleen Mees)
 import { P } from '../plekken.js';
 import { S } from '../staat.js';
-import { JAIMY, HUID, HAAR } from '../poppetjes.js';
+import { JAIMY, HUID, HAAR } from './uiterlijk/kleuren.js';
 
 const bij = (dx, dz) => [P.dorp[0] + dx, P.dorp[1] + dz];
 export const BEWONERS = {

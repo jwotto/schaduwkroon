@@ -1,6 +1,7 @@
 // De spinnen van het Schemerwoud.
 // Elk monster is één blok onderaan: wat hij kan, hoe hij klinkt en welke tekenfunctie erbij hoort. Zie "Zo voeg je iets toe" in de README.
 
+import { TAU } from '../../basis.js';
 import { mep, sprong, schot, cirkel, roep } from './aanvallen.js';
 import {
   KORAAL,
@@ -13,7 +14,6 @@ import {
   PAARS,
   PAARS_D,
   NACHT,
-  TAU,
   LW,
   dun,
   fijn,

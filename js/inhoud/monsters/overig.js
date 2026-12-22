@@ -1,6 +1,7 @@
 // Wat nergens bij hoort: de kist die bijt en de oefenpop.
 // Elk monster is één blok onderaan: wat hij kan, hoe hij klinkt en welke tekenfunctie erbij hoort. Zie "Zo voeg je iets toe" in de README.
 
+import { klem } from '../../basis.js';
 import { mep, sprong } from './aanvallen.js';
 import {
   KORAAL,
@@ -16,7 +17,6 @@ import {
   ZAND_D,
   ROOD_D,
   LW,
-  klem,
   dun,
   fijn,
   ovaal,

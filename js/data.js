@@ -23,6 +23,7 @@ export const KLASSEN = {
     stijl: 'krijger',
     bron: 'Adem',
     bronKleur: '#38c789',
+    bronHerstel: 9, // per tel
     levenF: 1.1,
     pantserF: 1.1,
     basis: 'houw',
@@ -41,6 +42,7 @@ export const KLASSEN = {
     koker: true, // pijlen op de rug
     bron: 'Focus',
     bronKleur: HEX.ZON,
+    bronHerstel: 13, // per tel
     levenF: 1,
     pantserF: 1,
     basis: 'schot',
@@ -57,6 +59,7 @@ export const KLASSEN = {
     schild: true,
     bron: 'Woede',
     bronKleur: HEX.KORAAL,
+    bronHerstel: 0, // per tel
     levenF: 1.3,
     pantserF: 1.35,
     basis: 'houw',
@@ -72,6 +75,7 @@ export const KLASSEN = {
     wapen: 'staf',
     bron: 'Mana',
     bronKleur: '#6aa8ff',
+    bronHerstel: 11, // per tel
     levenF: 0.88,
     pantserF: 0.8,
     basis: 'vuurbal',

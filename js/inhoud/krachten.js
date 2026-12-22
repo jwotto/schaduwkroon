@@ -11,7 +11,7 @@ import { tmp, mond, mik, beweegRichting } from '../spel/richten.js';
 import { gevaar } from '../spel/gevaar.js';
 import { projectiel } from '../spel/projectielen.js';
 import { buff } from '../spel/held.js';
-import { schadeVijand, alleVijandenBij, nova } from '../spel/schade.js';
+import { schadeVijand, alleVijandenBij, nova, genees } from '../spel/schade.js';
 
 // ------------------------------------------------------------------ vaardigheden
 export const A = () => G.speler.stats.aanval;
@@ -345,5 +345,91 @@ export const KRACHT = {
   arcanestorm() {
     G.speler.kanaal = { soort: 'arcaan', t: 6 + 3 * T('m_storm'), tik: 0 };
     sfx('tover');
+  },
+};
+
+// Krachten die even duren (sp.kanaal = { soort, t, ... }): wat er elk beeldje gebeurt zolang k.t loopt. b is hetzelfde als bij inhoud/wapenstijlen.js
+export const KANALEN = {
+  salvo(k, b) {
+    const sp = G.speler,
+      { dt } = b;
+    b.snel *= 0.6;
+    k.tik -= dt;
+    sp.schietT = 0.3;
+    if (k.tik <= 0) {
+      k.tik = 0.11;
+      const p = pijl(0.55, { snel: 85, spreidH: rnd(-0.025, 0.025), spreidV: rnd(-0.015, 0.015) });
+      if (T('j_salvo')) {
+        const r0 = p.raak;
+        p.raak = (pp, v) => {
+          r0(pp, v);
+          sp.bron = Math.min(100, sp.bron + 3);
+        };
+      }
+      sfx('pijl', { vol: 0.5, toon: rnd(-2, 4) });
+    }
+  },
+  arcaan(k, b) {
+    const sp = G.speler,
+      { dt } = b;
+    k.tik -= dt;
+    if (k.tik <= 0) {
+      k.tik = 0.5;
+      alleVijandenBij(sp.pos.x, sp.pos.z, 14, v => {
+        stuur('bliksem', tmp.set(sp.pos.x, sp.pos.y + 3.5, sp.pos.z).clone(), v3(v.pos.x, v.pos.y + 1, v.pos.z));
+        schadeVijand(v, A() * 0.55);
+        if (T('m_storm')) genees(sp.stats.maxLeven * 0.01, 'stil');
+      });
+      sfx('bliksem', { vol: 0.4 });
+    }
+  },
+  wervel(k, b) {
+    const sp = G.speler,
+      { dt } = b;
+    k.tik -= dt;
+    sp.zwaai = ((1.5 - k.t) % 0.3) / 0.3;
+    sp.draai = (sp.draai || 0) + dt * 18;
+    if (k.tik <= 0) {
+      k.tik = 0.3;
+      const r = 4.6 * (1 + 0.2 * T('k_wervel'));
+      alleVijandenBij(sp.pos.x, sp.pos.z, r, v => schadeVijand(v, A() * 0.75));
+      stoot(tmp.set(sp.pos.x, sp.pos.y + 1, sp.pos.z), 6, K.CREAM, 7, 1);
+      sfx('zwaard', { toon: 3 });
+    }
+  },
+  stormloop(k, b) {
+    const sp = G.speler,
+      { dt } = b;
+    const stap = (14 / 0.34) * dt,
+      nx = sp.pos.x + sp.rolRicht[0] * stap,
+      nz = sp.pos.z + sp.rolRicht[1] * stap;
+    if (!botst(nx, nz, sp.pos.y) && grond(nx, nz, sp.pos.y + 1, 1.5).y > sp.pos.y - 3) {
+      sp.pos.x = nx;
+      sp.pos.z = nz;
+    }
+    alleVijandenBij(sp.pos.x, sp.pos.z, 2.2, v => {
+      if (k.raak.has(v)) return;
+      k.raak.add(v);
+      const voor = v.hp;
+      schadeVijand(v, A() * 1.5);
+      if (!v.def.baas) v.verdoofd = 1.3;
+      if (v.hp <= 0 && voor > 0 && T('k_storm')) sp.cd.stormloop = 0;
+    });
+    stoot(sp.pos, 1, K.CREAM, 2, 1);
+  },
+  klap(k, b) {
+    const sp = G.speler,
+      { dt } = b;
+    const u = 1 - Math.max(0, k.t) / k.duur;
+    sp.pos.lerpVectors(k.van, k.naar, u);
+    sp.pos.y += Math.sin(u * Math.PI) * 4.5;
+    sp.vy = 0;
+    if (k.t <= 0) {
+      sp.pos.copy(k.naar);
+      explosie(sp.pos, 5, 2.2, [K.CREAM, 0x8d93a6, K.ZON]);
+      alleVijandenBij(sp.pos.x, sp.pos.z, 5, v => {
+        if (!v.def.baas) v.verdoofd = 1.6;
+      });
+    }
   },
 };

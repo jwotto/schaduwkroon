@@ -3,7 +3,7 @@
 import { stuur, op } from '../basis.js';
 import { G, S, bewaar, wisTalenten } from '../staat.js';
 import { I, laatLos, vraagVast, heeftTouch } from '../invoer.js';
-import { tekenMens } from '../poppetjes.js';
+import { tekenMens } from '../poppetjes/mens.js';
 import { sfx } from '../geluid.js';
 import { $, el, open, zetOpen, toon, sluit, kaartEl } from './scherm.js';
 import { boomScherm } from './boom.js';

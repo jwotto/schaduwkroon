@@ -4,7 +4,7 @@ import { G, S, bewaar } from '../../staat.js';
 import { stuur, op } from '../../basis.js';
 import { el, toon, kaartEl, sluit } from '../scherm.js';
 import { tekenPop } from '../tas.js';
-import { HUID, HAAR, JAN } from '../../poppetjes.js';
+import { HUID, HAAR, JAN } from '../../inhoud/uiterlijk/kleuren.js';
 import { SLOT_NAAM } from '../../data.js';
 import { uiterlijk } from '../../spel/held.js';
 import { sfx } from '../../geluid.js';

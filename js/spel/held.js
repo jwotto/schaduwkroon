@@ -6,7 +6,8 @@ import { K, HEX, TAU, klem, hoekVerschil, stuur, op, richt } from '../basis.js';
 import { grond } from '../wereld.js';
 import { G, S, stats } from '../staat.js';
 import { KLASSEN, SETLOOK } from '../data.js';
-import { tekenMens, JAN } from '../poppetjes.js';
+import { tekenMens } from '../poppetjes/mens.js';
+import { JAN } from '../inhoud/uiterlijk/kleuren.js';
 import { v3, stoot, ring, flits, PM, plaatje } from './effecten.js';
 import { tmp2 } from './richten.js';
 
