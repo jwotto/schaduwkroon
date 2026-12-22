@@ -1,9 +1,8 @@
 // De spelstand: wat bewaard wordt (S) en wat er nu in de wereld gebeurt (G).
-import { KLASSEN } from './inhoud/klassen.js';
-import { BOOM } from './inhoud/talenten.js';
+import { KLASSEN, BOOM, TALENTEN } from './inhoud/klassen/index.js';
+import { werkzaam, setsVan, somVan, factorVan, roepAan } from './werking.js';
 import { SLOTS, zetItemNr, maakItem } from './inhoud/uitrusting.js';
 import { xpNodig, MAX_LEVEL } from './inhoud/niveaus.js';
-import { RUNEN } from './inhoud/runen.js';
 import { stuur } from './basis.js';
 
 // meerdere spelstanden: elke stand heeft een eigen naam (slot) en een eigen plek in de browser
@@ -207,9 +206,15 @@ export const boekRang = soort => {
   return n >= 50 ? 3 : n >= 25 ? 2 : n >= 10 ? 1 : 0;
 };
 export const kopRang = () => KOP_TRAP.filter(t => S.kop >= t).length;
-export const T = id => (S && S.talenten[id]) || 0;
-// zegens: tijdelijke krachten die alleen tijdens deze expeditie gelden
-export const Z = id => (S && S.run && S.run.zegens[id]) || 0;
+// hoeveel rangen je van een talent hebt (een talent van een andere klasse kan uitstaan, zie alleenKlasse)
+export const T = id => {
+  const t = TALENTEN[id];
+  return (S && !(t?.alleenKlasse && t.klasse !== S.klasse) && S.talenten[id]) || 0;
+};
+// alles wat nu aan je werkt samen (zie werking.js): opgeteld, als keer hoeveel, of een moment aanroepen
+export const som = naam => (S ? somVan(S, werkzaam(S), naam) : 0);
+export const factor = (naam, plus) => (S ? factorVan(S, werkzaam(S), naam, plus) : 1);
+export const roep = (moment, k) => (S ? roepAan(S, werkzaam(S), moment, k) : k);
 // grondstoffen (hout, steen, ijzer…): geen plek in je tas, gewoon een voorraad
 // op welk level krijg je een kracht (slot 0 tot 3) of je ultieme kracht (slot 4)? Dat verschilt per klasse
 export const vLevel = slot => {
@@ -274,92 +279,28 @@ export function stats() {
   const kl = KLASSEN[S.klasse],
     L = S.level,
     g = { aanval: 0, leven: 0, pantser: 0, krit: 0, haast: 0 },
-    effecten = {};
-  for (const s of SLOTS) {
-    const it = S.aan[s];
-    if (!it) continue;
-    for (const [k, v] of Object.entries(it.st)) g[k] += Math.round(v * (1 + 0.1 * (it.plus || 0)));
-    if (it.effect) effecten[it.effect] = true;
-  }
-  if (S.run)
-    for (const k of ['brand', 'gif', 'roof', 'licht', 'doorn', 'web', 'driesprong']) if (S.run.zegens[k]) effecten[k] = true;
-  // runen in de vakjes van je uitrusting, en meubels in je huis
-  const rn = {};
+    lijst = werkzaam(S),
+    tel = naam => somVan(S, lijst, naam),
+    keer = naam => factorVan(S, lijst, naam),
+    gunst = 1 + 0.01 * (S.gunst || 0);
   for (const s of SLOTS)
-    for (const r of S.aan[s]?.runen || []) {
-      rn[r] = (rn[r] || 0) + 1;
-      if (RUNEN[r][2]) effecten[RUNEN[r][2]] = true;
-    }
-  const mb = S.meubels || {},
-    bazen = [0, 1, 2, 3, 4].filter(i => S.vlaggen['baasweg_' + i]).length;
-  // sets (2, 4 of 6 stukken van dezelfde wereld), gewicht en vloeken
-  const sets = {},
-    gew = { licht: 0, zwaar: 0 },
-    vloek = {};
-  for (const s of SLOTS) {
-    const it = S.aan[s];
-    if (!it) continue;
-    if (it.set) sets[it.set] = (sets[it.set] || 0) + 1;
-    if (it.gewicht) gew[it.gewicht]++;
-    if (it.vloek) vloek[it.vloek] = (vloek[it.vloek] || 0) + 1;
-  }
-  const st_ = (id, n) => ((sets[id] || 0) >= n ? 1 : 0);
-  if (st_('woud', 4)) effecten.gif = true;
-  if (st_('woud', 6)) effecten.driesprong = true;
-  if (st_('berg', 4)) effecten.doorn = true;
-  if (st_('zand', 4)) effecten.licht = true;
-  if (st_('schaduw', 4)) effecten.roof = true;
-  effecten.sets = sets;
-  effecten.vloek = vloek;
-  effecten.rolSnel = st_('marken', 6);
-  effecten.goudF = 0.15 * st_('zand', 2) + 0.1 * (rn.geluk || 0);
-  effecten.wachtF = 0.04 * gew.zwaar;
-  const levenT =
-    1 + 0.05 * T('j_leven') + 0.06 * T('k_leven') + 0.06 * T('m_leven') + 0.05 * T('a_leven') + 0.01 * T('a_meester');
+    for (const [k, v] of Object.entries(S.aan[s]?.st || {})) g[k] += Math.round(v * (1 + 0.1 * (S.aan[s].plus || 0)));
   return {
-    maxLeven: Math.round(
-      ((90 + 22 * L) * kl.levenF + g.leven) *
-        levenT *
-        (1 + 0.2 * Z('leven')) *
-        (1 + 0.08 * st_('marken', 2)) *
-        (effecten.r_reus ? 1.25 : 1) *
-        (S.aan.amulet?.relikwie === 'bloed' ? 0.9 : 1) *
-        (1 + 0.08 * (rn.leven || 0)) *
-        (mb.kachel ? 1.03 : 1) *
-        (1 + 0.01 * (S.gunst || 0)),
-    ),
+    maxLeven: Math.round(((90 + 22 * L) * kl.levenF + g.leven) * keer('leven') * gunst),
     aanval: 10 + 4 * L + g.aanval,
-    pantser: Math.round(g.pantser * kl.pantserF * (1 + 0.08 * T('k_pantser')) * (1 + 0.15 * st_('berg', 2))),
-    krit: 8 * st_('woud', 2) + 10 * Z('krit') + 5 + g.krit + kopRang(),
-    haast: g.haast / 100 + 0.12 * Z('haast') + 0.15 * st_('zand', 6) + 0.06 * (rn.haast || 0),
-    snelheid:
-      (mb.tapijt ? 0.02 : 0) +
-      (effecten.r_krimp ? 0.12 : 0) -
-      (effecten.r_reus ? 0.05 : 0) +
-      0.1 * st_('marken', 4) +
-      0.015 * (gew.licht - gew.zwaar) -
-      0.06 * (vloek.traag || 0) +
-      0.03 * T('a_voet') +
-      0.08 * Z('snel') +
-      1 +
-      0.03 * (T('j_voet') + T('k_voet') + T('m_voet')) +
-      (effecten.snel ? 0.08 : 0),
-    schade:
-      (1 + 0.01 * (S.gunst || 0)) *
-      (1 + 0.06 * (rn.kracht || 0)) *
-      (1 + (mb.plank ? 0.03 * bazen : 0)) *
-      (1 + 0.08 * st_('schaduw', 2) + 0.25 * st_('schaduw', 6) + 0.2 * st_('berg', 6)) *
-      (1 + 0.01 * T('a_meester')) *
-      (1 + 0.15 * Z('schade')) *
-      (1 + 0.04 * geb('oefenveld')),
-    effecten,
+    pantser: Math.round(g.pantser * kl.pantserF * keer('pantser')),
+    krit: 5 + g.krit + kopRang() + tel('krit'),
+    kritSchade: 1.75 + tel('kritSchade'),
+    haast: g.haast / 100 + tel('haast'),
+    snelheid: 1 + tel('snelheid'),
+    schade: keer('schade') * gunst * (1 + 0.04 * geb('oefenveld')),
+    effecten: lijst.effecten, // de namen, zie inhoud/effecten.js
+    sets: setsVan(S),
   };
 }
 export function krijgXp(n) {
   if (S.level >= MAX_LEVEL) return;
-  S.xp += Math.round(
-    n * (S.meubels?.bed ? 1.04 : 1) * (1 + 0.05 * T('a_xp') + 0.06 * geb('huis') + 0.04 * Math.max(0, geb('bibliotheek') - 1)),
-  );
+  S.xp += Math.round(n * factor('xp', { talent: 0.06 * geb('huis') + 0.04 * Math.max(0, geb('bibliotheek') - 1) }));
   while (S.level < MAX_LEVEL && S.xp >= xpNodig(S.level)) {
     S.xp -= xpNodig(S.level);
     S.level++;

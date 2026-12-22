@@ -140,7 +140,7 @@ export const GEVECHT = {
             }
           const n = Math.min(
             12,
-            3 + Math.ceil(Math.min(9, c.gevaar) * 0.75) + (k.nr > 3 && c.gevaar > 3 ? 1 : 0) + (c.eigen('druk') ? 2 : 0),
+            3 + Math.ceil(Math.min(9, c.gevaar) * 0.75) + (k.nr > 3 && c.gevaar > 3 ? 1 : 0) + (c.regel('extraVijanden') || 0),
           ); // loopt rustig op: gevaar 1 vier, gevaar 4 zes of zeven, gevaar 8 negen of tien
           for (let a = 0; a < n; a++) {
             const [i, j] = pak(),

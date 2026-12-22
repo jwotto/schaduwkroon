@@ -1,0 +1,278 @@
+// De magiër. Uitleg van alle velden staat in index.js.
+
+import { K } from '../../basis.js';
+import { sfx } from '../../geluid.js';
+import { JAN } from '../uiterlijk/kleuren.js';
+
+export const MAGIER = {
+  naam: 'Magiër',
+  kort: 'Vuurballen, ijs en bliksem. Breekbaar, maar met de grootste knallen.',
+  wapen: 'staf',
+  bron: 'Mana',
+  bronKleur: '#6aa8ff',
+  bronHerstel: 11, // per tel
+  levenF: 0.88,
+  pantserF: 0.8,
+  basis: 'vuurbal',
+  tweede: 'ijsstraal',
+  speciaal: 'verdedig',
+  v: ['flits', 'vorstnova', 'kettingbliksem', 'meteoor'],
+  ult: 'arcanestorm',
+  takken: ['Vuur', 'Vorst', 'Arcaan'],
+  stijl: 'staf',
+  verhaal: 'een toverstaf die',
+  helm: () => 'punthoed',
+  look: {
+    ...JAN,
+    wapen: 'staf',
+    helm: 'punthoed',
+    helmKleur: '#5b3797',
+    shirt: '#5b3797',
+    shirt2: '#f9b3d5',
+    broek: '#5b3797',
+    cape: '#7a4fc4',
+    wapenGloed: '#f9b3d5',
+  },
+  kleding: {
+    hoofd: 'Punthoed',
+    schouders: 'Mantelkraag',
+    borst: 'Gewaad',
+    handen: 'Handschoenen',
+    benen: 'Rok',
+    voeten: 'Sloffen',
+  },
+  talenten: [
+    {
+      id: 'm_vuur',
+      tak: 0,
+      rij: 0,
+      max: 3,
+      naam: 'Heter vuur',
+      tekst: 'Elke zesde vuurbal is een reuzenvuurbal. Per rang één eerder.',
+      icoon: 'vuur',
+      in: 'wapenstijlen.js',
+    },
+    {
+      id: 'm_krit',
+      tak: 0,
+      rij: 0,
+      max: 3,
+      naam: 'Vonkenregen',
+      tekst: 'Elke zesde treffer is zeker kritiek. Per rang één treffer eerder.',
+      icoon: 'oog',
+      per: { zekerKrit: 1 },
+    },
+    {
+      id: 'm_brand',
+      tak: 0,
+      rij: 1,
+      max: 2,
+      naam: 'Nabranden',
+      tekst: 'Vuurballen laten vijanden 3 seconden branden, voor 15% extra schade per rang.',
+      icoon: 'vuur',
+      in: 'wapenstijlen.js',
+    },
+    {
+      id: 'm_groot',
+      tak: 0,
+      rij: 2,
+      max: 1,
+      naam: 'Grote knal',
+      tekst: 'Vuurballen ontploffen twee keer zo groot.',
+      icoon: 'bom',
+      in: 'wapenstijlen.js',
+    },
+    {
+      id: 'm_meteoor',
+      tak: 0,
+      rij: 3,
+      max: 2,
+      naam: 'Sterrenregen',
+      tekst: 'Meteoor slaat met één extra kleinere meteoor in per rang.',
+      icoon: 'bom',
+      in: 'krachten.js',
+    },
+    {
+      id: 'm_inferno',
+      tak: 0,
+      rij: 5,
+      max: 1,
+      naam: 'Kettingbrand',
+      tekst: 'Een brandende vijand die sneuvelt ontploft en steekt zijn buren aan.',
+      alleenKlasse: true,
+      dood({ v, o, ontplof }) {
+        if (!o.keten && v.brand) ontplof(v, { f: 0.6, kleur: 0xff9a3c, brand: true });
+      },
+    },
+    {
+      id: 'm_fenix',
+      tak: 0,
+      rij: 4,
+      max: 1,
+      naam: 'Fenixvuur',
+      tekst: 'Een kritieke vuurbal maakt je volgende vuurbal gratis en dubbel zo sterk.',
+      icoon: 'vuur',
+      alleenKlasse: true,
+      in: 'wapenstijlen.js',
+    },
+    {
+      id: 'm_leven',
+      tak: 1,
+      rij: 0,
+      max: 3,
+      naam: 'IJspantser',
+      tekst: '6% meer leven per rang.',
+      icoon: 'hart',
+      per: { leven: 0.06 },
+    },
+    {
+      id: 'm_traag',
+      tak: 1,
+      rij: 0,
+      max: 3,
+      naam: 'Bittere kou',
+      tekst: 'IJs vertraagt 10% sterker per rang.',
+      icoon: 'ijs',
+      in: 'wapenstijlen.js',
+    },
+    {
+      id: 'm_breek',
+      tak: 1,
+      rij: 1,
+      max: 2,
+      naam: 'Versplinteren',
+      tekst: 'Bevroren vijanden krijgen 15% meer schade per rang.',
+      icoon: 'ijs',
+      klap(k, n) {
+        if (k.v.bevroren > 0) k.d *= (1.25 + 0.15 * n) / 1.25;
+      },
+    },
+    {
+      id: 'm_nova',
+      tak: 1,
+      rij: 2,
+      max: 1,
+      naam: 'Diepvries',
+      tekst: 'Vorstnova bevriest 2 seconden langer en is groter.',
+      icoon: 'ijs',
+      in: 'krachten.js',
+    },
+    {
+      id: 'm_spoor',
+      tak: 1,
+      rij: 3,
+      max: 1,
+      naam: 'IJsspoor',
+      tekst: 'Flits laat een ijsexplosie achter op de plek waar je vertrok.',
+      icoon: 'ijs',
+      in: 'krachten.js',
+    },
+    {
+      id: 'm_scherf',
+      tak: 1,
+      rij: 5,
+      max: 1,
+      naam: 'IJsscherven',
+      tekst: 'Raak je een bevroren vijand, dan vliegen er scherven naar wie ernaast staat. Die krijgen schade en worden traag.',
+      alleenKlasse: true,
+      raak({ v, d, o, vijanden, schadeVijand, stoot }) {
+        if (o.keten || o.dot || !(v.bevroren > 0)) return;
+        let n = 0;
+        for (const w of vijanden)
+          if (w !== v && !w.dood && !w.weg && n < 4 && w.pos.distanceTo(v.pos) < 6) {
+            n++;
+            schadeVijand(w, d * 0.35, { vast: true, dot: true, keten: true });
+            w.traag = Math.max(w.traag || 0, 2);
+            stoot(w.pos.clone().setY(w.pos.y + 1), 5, [0x9fd8ff, K.CREAM], 4, 3);
+          }
+        if (n) sfx('glas', { vol: 0.3 });
+      },
+    },
+    {
+      id: 'm_schild',
+      tak: 1,
+      rij: 4,
+      max: 1,
+      naam: 'IJsblok',
+      tekst: 'Zakt je leven onder de 30%, dan bevries je alles om je heen. Eén keer per minuut.',
+      icoon: 'schild',
+      pijn({ sp, bijnaDood, nova }) {
+        if (!bijnaDood || sp.cd.ijsblok > 0) return;
+        sp.cd.ijsblok = 60;
+        nova(sp.pos, 7, 0.6, 3);
+      },
+    },
+    {
+      id: 'm_mana',
+      tak: 2,
+      rij: 0,
+      max: 3,
+      naam: 'Diepe bron',
+      tekst: 'Elke vijand die je verslaat geeft Mana terug, meer per rang.',
+      icoon: 'fles',
+      alleenKlasse: true,
+      dood({ sp }, n) {
+        sp.bron = Math.min(100, sp.bron + 5 * n);
+      },
+    },
+    {
+      id: 'm_voet',
+      tak: 2,
+      rij: 0,
+      max: 3,
+      naam: 'Zweefpas',
+      tekst: 'Je loopt 3% sneller per rang.',
+      icoon: 'voeten',
+      per: { snelheid: 0.03 },
+    },
+    {
+      id: 'm_ketting',
+      tak: 2,
+      rij: 1,
+      max: 2,
+      naam: 'Geleiding',
+      tekst: 'Kettingbliksem springt één keer vaker per rang.',
+      icoon: 'bliksem',
+      in: 'krachten.js',
+    },
+    {
+      id: 'm_flits',
+      tak: 2,
+      rij: 2,
+      max: 1,
+      naam: 'Dubbele flits',
+      tekst: 'Je kunt Flits twee keer achter elkaar gebruiken.',
+      icoon: 'flits',
+      in: 'krachten.js',
+    },
+    {
+      id: 'm_echo',
+      tak: 2,
+      rij: 3,
+      max: 2,
+      naam: 'Echo',
+      tekst: '10% kans per rang dat een vuurbal een tweede meekrijgt.',
+      icoon: 'vuur',
+      in: 'wapenstijlen.js',
+    },
+    {
+      id: 'm_spoorflits',
+      tak: 2,
+      rij: 5,
+      max: 1,
+      naam: 'Bliksemspoor',
+      tekst: 'Flits slaat in op alles tussen de plek waar je vertrok en waar je aankomt.',
+      in: 'krachten.js',
+    },
+    {
+      id: 'm_storm',
+      tak: 2,
+      rij: 4,
+      max: 1,
+      naam: 'Oog van de storm',
+      tekst: 'Arcane storm duurt 3 seconden langer en geneest je per schicht.',
+      icoon: 'storm',
+      in: 'krachten.js',
+    },
+  ],
+};

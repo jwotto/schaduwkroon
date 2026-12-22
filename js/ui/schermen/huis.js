@@ -30,12 +30,12 @@ op('huisScherm', () => {
   let eerst = true;
   for (const [id, m] of Object.entries(MEUBELS)) {
     const heb = !!S.meubels[id],
-      mag = geb('huis') >= m[2],
-      kan = !heb && mag && kanBetalen(m[3]);
+      mag = geb('huis') >= m.huis,
+      kan = !heb && mag && kanBetalen(m.prijs);
     const b = el(
       'button',
       'zegen' + (heb ? ' heb' : kan ? ' kan' : ' nietkan'),
-      `${svg('ster')}<div><b>${m[0]}${heb ? ' ✓' : ''}</b><span>${m[1]}</span>${heb ? '' : `<span class="mloon" style="border:0;padding:0.2rem 0 0">${mag ? prijs(m[3]) : 'Vanaf huis niveau ' + m[2]}</span>`}</div>`,
+      `${svg('ster')}<div><b>${m.naam}${heb ? ' ✓' : ''}</b><span>${m.tekst}</span>${heb ? '' : `<span class="mloon" style="border:0;padding:0.2rem 0 0">${mag ? prijs(m.prijs) : 'Vanaf huis niveau ' + m.huis}</span>`}</div>`,
     );
     if (kan && eerst) {
       b.dataset.eerst = 1;
@@ -43,7 +43,7 @@ op('huisScherm', () => {
     }
     b.onclick = () => {
       if (heb || !mag) return sfx('fout', { vol: 0.5 });
-      if (!betaal(m[3])) {
+      if (!betaal(m.prijs)) {
         sfx('fout');
         return stuur('melding', 'Je komt nog iets tekort');
       }
@@ -51,7 +51,7 @@ op('huisScherm', () => {
       sfx('kopen');
       stuur('stats');
       bewaar();
-      banier(m[0].toUpperCase(), 'Staat mooi. ' + m[1], 4);
+      banier(m.naam.toUpperCase(), 'Staat mooi. ' + m.tekst, 4);
       stuur('huisScherm');
     };
     lijst.appendChild(b);

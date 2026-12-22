@@ -21,7 +21,6 @@
 import { scene } from '../render.js';
 import { stuur } from '../basis.js';
 import { G, S, krijgItem } from '../staat.js';
-import { KLASSEN } from './klassen.js';
 import { maakUniek, willekeurigRelikwie } from './uitrusting.js';
 import { E, klaarDoel } from '../expeditie/stand.js';
 import { BEWONERS, volgendeBewoner } from './bewoners.js';
@@ -231,7 +230,7 @@ export const DOELEN = {
       const { baasbuit } = WERELDEN[m.wereld],
         volgende = m.wereld + 1;
       if (baasbuit) {
-        const u = maakUniek(baasbuit, KLASSEN[S.klasse].stijl || S.klasse);
+        const u = maakUniek(baasbuit, S.klasse);
         u.ilvl = m.lvl + 3;
         for (const st in u.st) u.st[st] = Math.round(((u.st[st] * (m.lvl + 3)) / Math.max(1, u.ilvl0 || 5)) * 0.6 + u.st[st]);
         if (krijgItem(u)) uit.baasItem = u;

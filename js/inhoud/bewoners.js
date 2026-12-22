@@ -9,6 +9,7 @@
 //   handel        verkoopt iets: 'uitrusting', 'drank' of 'curiosa' (geeft vanzelf een knop Winkel)
 //   uitleg        { tekst, knop }: zegt altijd dit in plaats van praat
 //   piept         zijn portret mag onder de rand vandaan piepen (alleen Mees)
+import { KLASSEN } from './klassen/index.js';
 import { P } from '../plekken.js';
 import { S } from '../staat.js';
 import { JAIMY, HUID, HAAR } from './uiterlijk/kleuren.js';
@@ -33,8 +34,8 @@ export const BEWONERS = {
     plek: [P.oefenveld[0] - 5, P.oefenveld[1] + 4],
     gesprek: [
       { t: 'Bewegingen leren', stuur: 'movesScherm' },
-      { t: 'Een klasse kiezen', stuur: 'trainer', met: 'klasse', als: () => S.klasse === 'avonturier' },
-      { t: 'Andere klasse', stuur: 'trainer', met: 'klasse', als: () => S.klasse !== 'avonturier' },
+      { t: 'Een klasse kiezen', stuur: 'trainer', met: 'klasse', als: () => KLASSEN[S.klasse].beginner },
+      { t: 'Andere klasse', stuur: 'trainer', met: 'klasse', als: () => !KLASSEN[S.klasse].beginner },
       { t: 'Vaardigheden opnieuw verdelen', stuur: 'trainer', met: 'talenten' },
       { t: 'Oefenkamer', stuur: 'oefen' },
     ],

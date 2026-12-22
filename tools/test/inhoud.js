@@ -19,14 +19,18 @@ window.inhoudTest = async function () {
     { DINGEN } = await m('inhoud/uiterlijk/dingen'),
     { SCHOUDERS } = await m('inhoud/uiterlijk/schouders'),
     { WAPENS } = await m('inhoud/wapens'),
-    { STIJLEN } = await m('inhoud/wapenstijlen'),
-    { KLASSEN } = await m('inhoud/klassen'),
+    { STIJLEN, TWEEDE } = await m('inhoud/wapenstijlen'),
+    { KLASSEN, TALENTEN } = await m('inhoud/klassen/index'),
+    { EFFECTEN } = await m('inhoud/effecten'),
+    { RELIKWIE } = await m('inhoud/relikwieen'),
+    { SETS, GEWICHT, VLOEK } = await m('inhoud/sets'),
+    { EIGEN } = await m('inhoud/eigenaardigheden'),
     { VAARDIG } = await m('inhoud/vaardigheden'),
     { KRACHT } = await m('inhoud/krachten'),
     { MONSTERS, TREKJES } = await m('inhoud/monsters/index'),
     { AANVALLEN } = await m('inhoud/aanvallen'),
     { ROMMEL, SPUL } = await m('inhoud/spullen'),
-    { UNIEK, SETS, SETLOOK, RELIKWIE } = await m('inhoud/uitrusting'),
+    { UNIEK } = await m('inhoud/uitrusting'),
     { WERELDEN, STOF } = await m('inhoud/werelden'),
     { VLOERDINGEN, VLOERGEDRAG } = await m('inhoud/vloerdingen'),
     { BAASARENA } = await m('inhoud/baasarenas'),
@@ -66,13 +70,65 @@ window.inhoudTest = async function () {
       if (!luistert(g.stuur)) mis(wie, `niets luistert naar het bericht '${g.stuur}' van de knop ${g.t}`);
   }
   // ---- klassen, krachten en wapens
+  const SPELER = Object.keys(alles.match(/moment\('\w+'/g).reduce((uit, x) => ({ ...uit, [x.slice(8, -1)]: 1 }), {})),
+    TELT = new Set([...alles.matchAll(/(?:som|factor|tel|keer)\('(\w+)'/g)].map(x => x[1]));
+  // iets wat werkt: een effect, waarden in per die ergens geteld worden, of een moment dat ergens geroepen wordt
+  const werking = (blok, wie, mag = []) => {
+    in_(EFFECTEN, blok.effect, wie, 'effect', 'EFFECTEN in effecten.js');
+    for (const x in blok.per || {}) if (!TELT.has(x)) mis(wie, `per.${x} wordt nergens geteld`);
+    for (const x in blok)
+      if (typeof blok[x] === 'function' && !mag.includes(x) && !SPELER.includes(x))
+        mis(wie, `het moment '${x}' wordt nergens geroepen (${SPELER.join(', ')})`);
+  };
   for (const [id, k] of Object.entries(KLASSEN)) {
     const wie = 'klasse ' + id;
-    velden(k, wie, 'naam', 'kort', 'bron', 'bronKleur', 'bronHerstel', 'levenF', 'pantserF', 'takken');
+    velden(
+      k,
+      wie,
+      'naam',
+      'kort',
+      'bron',
+      'bronKleur',
+      'bronHerstel',
+      'levenF',
+      'pantserF',
+      'takken',
+      'stijl',
+      'verhaal',
+      'helm',
+    );
+    velden(k, wie, 'kleding', 'talenten', 'basis', 'tweede', 'speciaal', 'v', 'ult');
+    if (!k.beginner) velden(k, wie, 'look');
     in_(WAPENS, k.wapen, wie, 'wapen', 'WAPENS in wapens.js');
-    in_(STIJLEN, k.stijl || id, wie, 'stijl', 'STIJLEN in wapenstijlen.js');
-    for (const v of [k.basis, k.tweede, k.speciaal, ...k.v, k.ult]) in_(VAARDIG, v, wie, 'kracht', 'VAARDIG in vaardigheden.js');
-    for (const v of k.v) in_(KRACHT, v, wie, 'kracht', 'KRACHT in krachten.js');
+    in_(STIJLEN, k.stijl, wie, 'stijl', 'STIJLEN in wapenstijlen.js');
+    if (k.stijl === 'zwaard') in_(TWEEDE, k.tweede, wie, 'tweede', 'TWEEDE in wapenstijlen.js');
+    for (const v of [k.basis, k.tweede, k.speciaal, ...(k.v || []), k.ult])
+      in_(VAARDIG, v, wie, 'kracht', 'VAARDIG in vaardigheden.js');
+    for (const v of [...(k.v || []), ...(k.beginner ? [] : [k.ult])]) in_(KRACHT, v, wie, 'kracht', 'KRACHT in krachten.js');
+    if (k.v?.length !== 4) mis(wie, 'v moet vier krachten hebben');
+    for (const s of ['hoofd', 'schouders', 'borst', 'handen', 'benen', 'voeten'])
+      if (!k.kleding?.[s]) mis(wie, `kleding: naam voor ${s} ontbreekt`);
+    for (let pracht = 0; pracht <= 6; pracht++) in_(HELMEN, k.helm?.({ pracht, tier: 0 }), wie, 'helm', 'HELMEN');
+    if (!k.beginner)
+      for (const tak of [0, 1, 2]) {
+        if (!k.takken?.[tak]) mis(wie, `naam van tak ${tak} ontbreekt in takken`);
+        const rijen = (k.talenten || []).filter(t => t.tak === tak).map(t => t.rij);
+        if (!rijen.length) mis(wie, `tak ${tak} heeft geen talenten`);
+        for (let r = 0; r < Math.max(0, ...rijen); r++)
+          if (!rijen.includes(r)) mis(wie, `tak ${tak} mist een talent op rij ${r}: wat erna komt is dan onbereikbaar`);
+      }
+  }
+  const aantal = {};
+  for (const k of Object.values(KLASSEN)) for (const t of k.talenten || []) aantal[t.id] = (aantal[t.id] || 0) + 1;
+  for (const [id, n] of Object.entries(aantal)) if (n > 1) mis('talent ' + id, 'deze id komt twee keer voor');
+  for (const [id, t] of Object.entries(TALENTEN)) {
+    const wie = 'talent ' + id;
+    velden(t, wie, 'tak', 'rij', 'max', 'naam', 'tekst');
+    in_(ICOON, t.icoon, wie, 'icoon', 'ICOON in js/ui/iconen.js');
+    werking(t, wie);
+    const doet = t.per || t.effect || Object.values(t).some(x => typeof x === 'function');
+    if (!doet && !alles.includes(`T('${id}')`))
+      mis(wie, "doet niets: geef het per, een moment, of vraag T('" + id + "') in een kracht");
   }
   for (const [id, v] of Object.entries(VAARDIG)) {
     velden(v, 'kracht ' + id, 'naam', 'icoon', 'tekst');
@@ -103,7 +159,7 @@ window.inhoudTest = async function () {
     in_(STOF, w.stof, wie, 'stof', 'STOF in werelden.js');
     in_(UNIEK, w.baasbuit, wie, 'baasbuit', 'UNIEK in uitrusting.js');
     in_(BAASARENA, w.baas, wie, 'arena van de baas', 'BAASARENA in baasarenas.js');
-    in_(SETS, w.id, wie, 'set', 'SETS in uitrusting.js');
+    in_(SETS, w.id, wie, 'set', 'SETS in sets.js');
     for (const x of [w.baas, w.elite]) in_(MONSTERS, x, wie, 'monster', 'MONSTERS');
     for (const t of [w, ...w.themas]) {
       const wt = t === w ? wie : `thema ${t.naam}`;
@@ -138,18 +194,38 @@ window.inhoudTest = async function () {
       for (const x of t.matchAll(/plaatje: '(\w+)'/g))
         in_(plaatjes, x[1], pad, 'plaatje', 'buitplaatjes.js, of plaatjes bij het voorwerp');
   // ---- uitrusting, stad en Botto
-  for (const [id, l] of Object.entries(SETLOOK)) {
-    in_(SETS, id, 'setuiterlijk ' + id, 'set', 'SETS');
-    in_(HELMEN, l[2], 'set ' + id, 'helm', 'HELMEN in uiterlijk/hoofddeksels.js');
-    in_(SCHOUDERS, l[3], 'set ' + id, 'schouders', 'SCHOUDERS in uiterlijk/schouders.js');
+  for (const [id, e] of Object.entries(EFFECTEN)) werking(e, 'effect ' + id);
+  for (const [id, x] of Object.entries(SETS)) {
+    const wie = 'set ' + id;
+    velden(x, wie, 'naam', 'kl', 'kl2');
+    in_(HELMEN, x.helm, wie, 'helm', 'HELMEN in uiterlijk/hoofddeksels.js');
+    in_(SCHOUDERS, x.schouders, wie, 'schouders', 'SCHOUDERS in uiterlijk/schouders.js');
+    if (x.stappen?.length !== 3) mis(wie, 'heeft drie stappen nodig (2, 4 en 6 stukken)');
+    for (const stap of x.stappen || []) (velden(stap, wie, 'tekst'), werking(stap, wie));
   }
-  for (const id in SETS) in_(SETLOOK, id, 'set ' + id, 'uiterlijk', 'SETLOOK in uitrusting.js');
-  for (const [id, r] of Object.entries(RELIKWIE))
-    if (r.length < 4 || !['mantel', 'amulet'].includes(r[0]))
-      mis('relikwie ' + id, 'is niet [mantel of amulet, naam, kleur, uitleg]');
-  for (const [id, r] of Object.entries(RUNEN)) if (r.length < 2) mis('rune ' + id, 'naam of uitleg ontbreekt');
+  for (const [id, r] of Object.entries(RELIKWIE)) {
+    velden(r, 'mantel of amulet ' + id, 'plek', 'naam', 'kl', 'tekst');
+    if (!['mantel', 'amulet'].includes(r.plek)) mis('mantel of amulet ' + id, `plek '${r.plek}' moet mantel of amulet zijn`);
+    werking(r, 'mantel of amulet ' + id);
+  }
+  for (const [soort, lijst] of Object.entries({
+    rune: RUNEN,
+    zegen: ZEGENS,
+    gewicht: GEWICHT,
+    vloek: VLOEK,
+    meubel: MEUBELS,
+    regel: EIGEN,
+  }))
+    for (const [id, x] of Object.entries(lijst)) {
+      velden(x, soort + ' ' + id, 'tekst', ...(soort === 'vloek' ? [] : ['naam']));
+      werking(x, soort + ' ' + id, ['neem']);
+    }
+  for (const [id, [slot, , , o]] of Object.entries(UNIEK)) {
+    in_(EFFECTEN, o.effect, 'uniek ' + id, 'effect', 'EFFECTEN in effecten.js');
+    if (slot === 'wapen') for (const w in WAPENS) if (!o.naam[w]) mis('uniek ' + id, `naam voor het wapen ${w} ontbreekt`);
+  }
   for (const [id, s] of Object.entries(SPUL)) velden(s, 'spul ' + id, 'naam', 'tekst', 'prijs', 'icoon', 'kl');
-  for (const [id, z] of Object.entries(ZEGENS)) in_(ICOON, z[2], 'zegen ' + id, 'icoon', 'ICOON in js/ui/iconen.js');
+  for (const [id, z] of Object.entries(ZEGENS)) in_(ICOON, z.icoon, 'zegen ' + id, 'icoon', 'ICOON in js/ui/iconen.js');
   for (const [id, g] of Object.entries(GEBOUWEN)) {
     in_(BEWONERS, g[1], 'gebouw ' + id, 'bewoner', 'BEWONERS');
     for (const s of g[5]) in_(STOF, s, 'gebouw ' + id, 'grondstof', 'STOF in werelden.js');
@@ -160,7 +236,7 @@ window.inhoudTest = async function () {
   }
   for (const a in AMBACHT) in_(PERKS, a, 'ambacht ' + a, 'extra', 'PERKS in ambachten.js');
   for (const [id, x] of Object.entries(MEUBELS))
-    for (const s in x[3]) if (s !== 'goud') in_(STOF, s, 'meubel ' + id, 'grondstof', 'STOF in werelden.js');
+    for (const s in x.prijs) if (s !== 'goud') in_(STOF, s, 'meubel ' + id, 'grondstof', 'STOF in werelden.js');
   for (const [id, k] of Object.entries(BOTTO_KLASSEN)) {
     velden(k, 'klasse van Botto ' + id, 'naam', 'tekst', 'icoon', 'teken');
     in_(ICOON, k.icoon, 'klasse van Botto ' + id, 'icoon', 'ICOON in js/ui/iconen.js');

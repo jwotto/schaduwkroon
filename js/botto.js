@@ -4,7 +4,7 @@ import { BOTTO_KLASSEN } from './inhoud/bottoklassen.js';
 import { THREE, scene, camera, maakPlaatje, schaduwGeo, schaduwMat } from './render.js';
 import { K, TAU, lerp, rnd, kies, hoekVerschil, naarHoek, op } from './basis.js';
 import { grond, botstMuur } from './wereld/botsing.js';
-import { G, S, T } from './staat.js';
+import { G, S, T, som } from './staat.js';
 import { B, deel, bottoSchade } from './maat.js';
 import { projectiel } from './spel/projectielen.js';
 import { schadeVijand, genees } from './spel/schade.js';
@@ -290,14 +290,14 @@ function werkTover(b, dt) {
   if (b.tover >= 0.6 && !b.gedaan) {
     b.gedaan = true;
     if (b.toverSoort === 'genees') {
-      genees(sp.stats.maxLeven * 0.16 * (1 + 0.1 * T('b_genees')));
+      genees(sp.stats.maxLeven * 0.16 * (1 + som('bottoGenees')));
       sfx('genees', { vol: 0.6 });
       stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 20, [K.ZON, K.CREAM, K.MINT], 2.5, 7);
       ring(sp.pos, 3.2, K.MINT, 0.5);
       ring(b.pos, 2.2, K.ZON, 0.4);
       flits(v3(b.pos.x, b.pos.y + 3.2, b.pos.z), 1.1, K.ZON, 0.25);
     } else {
-      sp.schild = Math.round(sp.stats.maxLeven * 0.22 * (1 + 0.25 * T('b_schild')));
+      sp.schild = Math.round(sp.stats.maxLeven * 0.22 * (1 + som('bottoSchild')));
       sfx('schild', { vol: 0.6 });
       stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 20, [K.BLAUW, K.CREAM], 3, 3);
       ring(sp.pos, 2.6, K.BLAUW, 0.5);
@@ -314,7 +314,7 @@ function schiet(b, doel) {
   const sp = G.speler;
   b.cd.schot =
     ((G.tijd < (b.overTot || 0) ? 0.5 : 1) * (B().gedrag.houding === 'aanval' ? 1.25 : 1.75)) / (1 + 0.08 * deel('armen'));
-  const dmg = sp.stats.aanval * 0.3 * (1 + 0.15 * T('b_schade')) * bottoSchade();
+  const dmg = sp.stats.aanval * 0.3 * (1 + som('bottoSchot')) * bottoSchade();
   b.schoten = (b.schoten || 0) + 1;
   const knal = BOTTO_KLASSEN[B().klasse]?.knalSchot && b.schoten % BOTTO_KLASSEN[B().klasse].knalSchot === 0;
   doel.ant = deel('antenne');
@@ -445,7 +445,7 @@ export function werkBotto(dt) {
   const doel = b.neer ? null : gevechtsDoel(),
     gevecht = (!!doel && !doel.def.pop) || (sp.gevecht > 0 && !!doel);
   if (b.neer) {
-    b.neerT -= dt * (sp.stats.effecten.r_hanger ? 2 : 1);
+    b.neerT -= dt * (1 + som('bottoOpstaan'));
     if ((b.neerT <= 0 && !gevecht) || b.neerT < -20) {
       bottoOpstaan();
       zeg(kies(LIJN.opstaan));

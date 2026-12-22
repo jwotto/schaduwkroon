@@ -1,6 +1,6 @@
 // Wat je opraapt door eroverheen te lopen. Eén blok per soort: plaatje en maat (mogen weg: dan is het een kratje), en pak() als je het hebt.
 import { rnd, stuur } from '../basis.js';
-import { G, S, Z } from '../staat.js';
+import { G, S, som } from '../staat.js';
 import { genees } from '../spel/schade.js';
 import { getal } from '../spel/effecten.js';
 import { sfx } from '../geluid.js';
@@ -34,8 +34,7 @@ export const RAPERS = {
   },
   goud: {
     pak() {
-      const { r_klaver, r_koning } = G.speler.stats.effecten,
-        g = Math.round(E.m.lvl * rnd(6, 12) * (1 + 0.4 * Z('goud') + (r_klaver ? 0.25 : 0) + (r_koning ? 0.5 : 0)));
+      const g = Math.round(E.m.lvl * rnd(6, 12) * (1 + som('goud')));
       S.goud += g;
       S.run.goud += g;
       sfx('munt');

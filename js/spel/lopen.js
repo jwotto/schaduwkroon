@@ -5,17 +5,16 @@ import { STIJLEN } from '../inhoud/wapenstijlen.js';
 import { K, klem, lerp, naarHoek, stuur, richt } from '../basis.js';
 import { hoogte, kust, steilheid, kerkerGebieden } from '../wereld/land.js';
 import { grond, botst } from '../wereld/botsing.js';
-import { geb, G, S, T, Z, telSpul, uitTas, vLevel } from '../staat.js';
-import { KLASSEN } from '../inhoud/klassen.js';
+import { geb, G, S, telSpul, uitTas, vLevel, som } from '../staat.js';
+import { KLASSEN } from '../inhoud/klassen/index.js';
 import { VAARDIG } from '../inhoud/vaardigheden.js';
 import { SPUL } from '../inhoud/spullen.js';
 import { I, nam } from '../invoer.js';
 import { sfx } from '../geluid.js';
 import { stoot } from './effecten.js';
 import { dichtsteVoor, tmp } from './richten.js';
-import { gevaar } from './gevaar.js';
-import { kan, stijl, heeftBuff, werkPlaatje } from './held.js';
-import { genees, schadeVijand, schadeSpeler, alleVijandenBij } from './schade.js';
+import { kan, heeftBuff, werkPlaatje } from './held.js';
+import { genees, schadeSpeler, moment } from './schade.js';
 import { pijl, KRACHT, KANALEN } from '../inhoud/krachten.js';
 
 const SNEL = 8;
@@ -130,15 +129,15 @@ function ontwijk(b, fx, fz) {
       sp.rolSoort = soort;
       sp.rolT = sp.rolDuur = duur;
       sp.rolAfst = afst;
-      sp.rolCd = cd;
-      sp.onkwetsbaar = Math.max(sp.onkwetsbaar, duur + (st.effecten.r_schim ? 1 : 0));
+      sp.rolCd = moment('ontwijk', { soort, cd }).cd;
+      sp.onkwetsbaar = Math.max(sp.onkwetsbaar, duur + som('onkwetsbaar'));
       sp.rolRicht = dir;
       sp.vast = 0;
       sp.span = 0;
       sp.glijT = 0;
     };
     if (!sp.opGrond && sp.kojoot <= 0) {
-      if (kan('sprint') && (sp.luchtDash || 0) < (st.effecten.r_wind ? 2 : 1)) {
+      if (kan('sprint') && (sp.luchtDash || 0) < 1 + som('luchtsprint')) {
         zet('sprint', 0.2, 6.2, 0.35);
         sp.luchtDash = (sp.luchtDash || 0) + 1;
         sp.vy = Math.max(sp.vy, 2.5);
@@ -146,22 +145,15 @@ function ontwijk(b, fx, fz) {
         stoot(tmp.set(sp.pos.x, sp.pos.y + 1, sp.pos.z), 8, K.CREAM, 3, 1, 0.8);
       }
     } else if (voor > 0.55) {
-      zet('rol', 0.42, 7.6, (1.15 - 0.2 * T('j_rol')) * (1 - 0.1 * T('a_rol')) * (st.effecten.rolSnel ? 0.7 : 1));
+      zet('rol', 0.42, 7.6, 1.15);
       sfx('rol');
     } else {
-      zet('zij', 0.24, 4.4, 0.55 * (1 - 0.1 * T('a_rol')));
+      zet('zij', 0.24, 4.4, 0.55);
       sfx('zijsprong');
       stoot(sp.pos, 4, K.CREAM, 2, 0.5, 0.6);
     }
     if (sp.rolT > 0) {
-      if (T('j_klem')) stuur('klem', sp.pos.clone());
-      if (T('j_schaduw')) sp.kritNu = true;
-      if (S.klasse === 'jager' && T('j_groet') && sp.rolSoort === 'rol')
-        setTimeout(() => {
-          if (sp.dood || G.modus !== 'spel') return;
-          for (const s_ of [-0.2, 0, 0.2]) pijl(0.5, { snel: 70, spreidH: s_ });
-          sfx('pijl', { vol: 0.6, toon: 4 });
-        }, 430);
+      moment('ontweken', { soort: sp.rolSoort, pijl, kan: () => !sp.dood && G.modus === 'spel' });
     }
   }
 }
@@ -170,7 +162,7 @@ function vecht(b) {
   const sp = G.speler,
     { dt, bezig } = b,
     kl = KLASSEN[S.klasse],
-    stijl_ = STIJLEN[stijl()];
+    stijl_ = STIJLEN[kl.stijl];
   if (!bezig || bezig === 'salvo' || bezig === 'arcaan') {
     kl.v.forEach((n, i) => {
       if (nam('v' + (i + 1))) gebruik(n, i);
@@ -189,8 +181,8 @@ function vecht(b) {
     sp.blokT += dt;
     sp.blokt = true;
     sp.schietT = 0.3;
-    b.snel *= S.klasse === 'krijger' ? 0.55 : 0.6;
-    if (S.klasse !== 'krijger') sp.richt = true;
+    b.snel *= kl.blok.loop;
+    if (kl.blok.zoomt) sp.richt = true;
   }
   sp.wasWacht = spec && sp.wachtBreek <= 0;
   Object.assign(b, { vuur, vuur2 });
@@ -221,20 +213,7 @@ function buk(b) {
       sp.glijCd = 1.1;
       sp.glijRicht = [wx / lw, wz / lw];
       sfx('glij');
-      if (Z('zolen'))
-        for (let i = 0; i < 3; i++)
-          gevaar({
-            van: 'speler',
-            vorm: 'cirkel',
-            x: sp.pos.x + (wx / lw) * i * 2.4,
-            z: sp.pos.z + (wz / lw) * i * 2.4,
-            y: sp.pos.y,
-            r: 2,
-            wind: 0.05 + i * 0.12,
-            blijf: 3,
-            plas: 'vuur',
-            tik: g => alleVijandenBij(g.x, g.z, 2.2, v => schadeVijand(v, sp.stats.aanval * 0.3, { dot: true })),
-          });
+      moment('glijden', { richting: sp.glijRicht });
     }
     const moet = sp.buk && !!botst(sp.pos.x, sp.pos.z, sp.pos.y, 0.4, 1.8); // onder iets laags kun je niet rechtop
     sp.buk = (I.houd.buk && sp.rolT <= 0 && !bezig) || sp.glijT > 0 || moet;
@@ -392,8 +371,9 @@ function vangOp({ dt, inWater }) {
     if (sp.kanaal && sp.kanaal.soort === 'klap') sp.kanaal = null;
     sp.stampt = false;
     sp.vaartT = 0;
-    if (!st.effecten.r_veren) schadeSpeler(st.maxLeven * (T('a_val') ? 0.075 : 0.15), { puur: true, zeker: true });
-    stuur('melding', st.effecten.r_veren ? 'Zacht geland' : 'Oeps');
+    const pijn = Math.max(0, 1 + som('valpijn'));
+    if (pijn) schadeSpeler(st.maxLeven * 0.15 * pijn, { puur: true, zeker: true });
+    stuur('melding', pijn ? 'Oeps' : 'Zacht geland');
     sfx('plons');
   }
   sp.veiligT -= dt;
@@ -467,7 +447,8 @@ export function werkSpeler(dt) {
   vangOp(b);
   draaiPoppetje(b);
   // herstel
-  sp.bron = Math.min(100, sp.bron + KLASSEN[S.klasse].bronHerstel * dt);
+  const { bronHerstel, bronRust = 0 } = KLASSEN[S.klasse];
+  sp.bron = klem(sp.bron + (bronHerstel - (sp.gevecht <= 0 ? bronRust : 0)) * dt, 0, 100);
   if (sp.gevecht <= 0 && sp.hp < st.maxLeven && !G.kerker) sp.hp = Math.min(st.maxLeven, sp.hp + st.maxLeven * 0.012 * dt);
   cam.zoom = lerp(cam.zoom, sp.richt ? 1 : sp.span > 0.2 ? 0.35 : 0, Math.min(1, dt * 9));
   werkPlaatje(dt);

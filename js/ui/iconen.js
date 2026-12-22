@@ -3,7 +3,7 @@
 import { WAPENS } from '../inhoud/wapens.js';
 import { HEX } from '../basis.js';
 import { S } from '../staat.js';
-import { KLASSEN } from '../inhoud/klassen.js';
+import { KLASSEN, TALENTEN } from '../inhoud/klassen/index.js';
 import { SPUL } from '../inhoud/spullen.js';
 
 // icoontjes (24 x 24): L is een lijntekening, V een dichte vorm
@@ -78,55 +78,4 @@ export const itemIcoon = it =>
           ? WAPENS[KLASSEN[S.klasse].wapen].icoon
           : it.slot;
 export const itemKleur = it => (it.spul ? SPUL[it.spul].kl : it.rommel ? '#6b6880' : it.kl || HEX.INK);
-const TALENT_ICOON = {
-  geladen: 'boog',
-  zoom: 'oog',
-  executie: 'pijl',
-  snel: 'flits',
-  dubbel: 'waaier',
-  adem: 'hart',
-  schaduw: 'rolI',
-  combo: 'zwaard',
-  bloed: 'drank',
-  bereik: 'zwaard',
-  kaats: 'schild',
-  doorn: 'schild',
-  laatste: 'hart',
-  woede: 'vuur',
-  groot: 'bom',
-  fenix: 'vuur',
-  traag: 'ijs',
-  breek: 'ijs',
-  spoor: 'ijs',
-  mana: 'fles',
-  echo: 'vuur',
-  krit: 'oog',
-  leven: 'hart',
-  voet: 'voeten',
-  schade: 'zwaard',
-  genees: 'hart',
-  schild: 'schild',
-  merk: 'oog',
-  opwek: 'robot',
-  rol: 'rolI',
-  kop: 'oog',
-  door: 'pijl',
-  waaier: 'waaier',
-  wolk: 'regen',
-  brand: 'vuur',
-  salvo: 'storm',
-  vuur: 'vuur',
-  nova: 'ijs',
-  ketting: 'bliksem',
-  storm: 'storm',
-  meteoor: 'bom',
-  flits: 'flits',
-  blok: 'schild',
-  pantser: 'borst',
-  wervel: 'draai',
-  roof: 'hart',
-  titaan: 'kroon',
-  klem: 'rommel',
-  schil: 'bliksem',
-};
-export const talentIcoon = id => TALENT_ICOON[id.split('_')[1]] || 'ster';
+export const talentIcoon = id => TALENTEN[id]?.icoon || 'ster';

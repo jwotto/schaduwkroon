@@ -2,9 +2,9 @@
 
 import { BOTTO_KLASSEN } from './inhoud/bottoklassen.js';
 import { stuur, op, kies } from './basis.js';
-import { G, S, bewaar, geb, Z, krijgStof, kanTalent, kiesTalent } from './staat.js';
+import { S, bewaar, geb, krijgStof, kanTalent, kiesTalent, factor } from './staat.js';
 import { xpVijand } from './inhoud/niveaus.js';
-import { BOOM } from './inhoud/talenten.js';
+import { BOOM } from './inhoud/klassen/index.js';
 import { sfx } from './geluid.js';
 import { DELEN } from './inhoud/bottodelen.js';
 import { WENSEN } from './inhoud/bottowensen.js';
@@ -93,8 +93,7 @@ export const bottoSchade = () => {
     (1 + 0.12 * deel('kern')) *
     (1 + 0.1 * geb('werkplaats')) *
     (BOTTO_KLASSEN[b.klasse]?.schade || 1) *
-    (1 + 0.6 * Z('botto')) *
-    (G.speler?.stats.effecten.r_hanger ? 1.4 : 1) *
+    factor('bottoSchade') *
     (1 + 0.02 * (b.band.lvl - 1))
   );
 };

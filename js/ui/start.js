@@ -2,11 +2,10 @@
 
 import { stuur, op } from '../basis.js';
 import { heeftVorige, haalVorigeTerug, G, S, bewaar, wisAndereKlasse } from '../staat.js';
-import { KLASSEN } from '../inhoud/klassen.js';
+import { KLASSEN } from '../inhoud/klassen/index.js';
 import { maakItem } from '../inhoud/uitrusting.js';
 import { I, vraagVast, heeftTouch } from '../invoer.js';
 import { tekenBotto } from '../poppetjes/botto.js';
-import { JAN } from '../inhoud/uiterlijk/kleuren.js';
 import { sfx } from '../geluid.js';
 import { el, toon, sluit, kaartEl } from './scherm.js';
 import { svg } from './iconen.js';
@@ -14,41 +13,8 @@ import { tekenPop } from './tas.js';
 import { instelScherm } from './instellingen.js';
 
 // ------------------------------------------------------------------ start, klasse kiezen, verhaal, neer, einde, instellingen
-const LOOKS = {
-  jager: {
-    ...JAN,
-    wapen: 'boog',
-    koker: '#8a5a3c',
-    helm: 'kap',
-    helmKleur: '#2f6b4f',
-    cape: '#2f6b4f',
-    shirt: '#3d8a5f',
-    shirt2: '#e8c66a',
-  },
-  krijger: {
-    ...JAN,
-    wapen: 'zwaard',
-    schild: '#0061e0',
-    helm: 'hoorn',
-    helmKleur: '#8d93a6',
-    shirt: '#8d93a6',
-    shirt2: '#c9d2e3',
-    schouder: '#c9d2e3',
-    schouderStijl: 'rand',
-    broek: '#4a4f7a',
-  },
-  magier: {
-    ...JAN,
-    wapen: 'staf',
-    helm: 'punthoed',
-    helmKleur: '#5b3797',
-    shirt: '#5b3797',
-    shirt2: '#f9b3d5',
-    broek: '#5b3797',
-    cape: '#7a4fc4',
-    wapenGloed: '#f9b3d5',
-  },
-};
+// de klassen waaruit je kunt kiezen
+const KEUZE = Object.entries(KLASSEN).filter(([, kl]) => !kl.beginner);
 export function startScherm(heeft, f) {
   const k = el(
     'div',
@@ -57,7 +23,7 @@ export function startScherm(heeft, f) {
   );
   toon('start', k, { vol: true, vast: true });
   G.pauze = true;
-  tekenPop(k.querySelector('#sJan'), LOOKS.jager, { juich: 1, adem: 0.1 });
+  tekenPop(k.querySelector('#sJan'), KEUZE[0][1].look, { juich: 1, adem: 0.1 });
   {
     const g = k.querySelector('#sBotto').getContext('2d');
     tekenBotto(g, { loop: -1, adem: 0.3, blij: true, tover: 0.5, lw: 6 });
@@ -116,18 +82,17 @@ export function startScherm(heeft, f) {
 export function klasseScherm(wissel, f) {
   const k = kaartEl(
     '',
-    `<h1>${wissel ? (S.klasse === 'avonturier' ? 'WAT WORD JE?' : 'EEN ANDERE KLASSE') : 'WIE BEN JIJ?'}</h1><p>${wissel ? 'Je houdt je level, je spullen en alles wat je al geleerd hebt.' : 'Kies hoe je vecht. Je kunt later altijd wisselen bij Meester Do.'}</p><div class="klassen"></div>`,
+    `<h1>${wissel ? (KLASSEN[S.klasse].beginner ? 'WAT WORD JE?' : 'EEN ANDERE KLASSE') : 'WIE BEN JIJ?'}</h1><p>${wissel ? 'Je houdt je level, je spullen en alles wat je al geleerd hebt.' : 'Kies hoe je vecht. Je kunt later altijd wisselen bij Meester Do.'}</p><div class="klassen"></div>`,
   );
   toon('klasse', k, { vast: !wissel });
   const kg = k.querySelector('.klassen');
-  for (const [id, kl] of Object.entries(KLASSEN)) {
-    if (id === 'avonturier') continue;
+  for (const [id, kl] of KEUZE) {
     const b = el(
       'button',
       'klas',
       `<canvas width="256" height="320"></canvas><div><b>${kl.naam}</b><small>${kl.kort}</small></div>`,
     );
-    if (id === 'jager') b.dataset.eerst = 1;
+    if (id === KEUZE[0][0]) b.dataset.eerst = 1;
     b.onclick = () => {
       if (wissel) {
         if (id === S.klasse) return sluit();
@@ -140,7 +105,7 @@ export function klasseScherm(wissel, f) {
         S.klassen ||= [];
         if (!S.klassen.includes(id)) S.klassen.push(id);
         if (S.level < 25) wisAndereKlasse();
-        G.speler.bron = id === 'krijger' ? 0 : 100;
+        G.speler.bron = kl.bronBegin ?? 100;
         stuur('uiterlijk');
         stuur('klasse');
         bewaar();
@@ -149,7 +114,7 @@ export function klasseScherm(wissel, f) {
       } else f(id);
     };
     kg.appendChild(b);
-    tekenPop(b.querySelector('canvas'), LOOKS[id]);
+    tekenPop(b.querySelector('canvas'), kl.look);
   }
 }
 export function verhaalScherm(f) {
@@ -163,7 +128,7 @@ export function verhaalScherm(f) {
       'schild',
     ],
     [
-      `Botto zelf raakte zijn geheugen kwijt. En dan val jij, ${S.naam}, op een dag zomaar uit de lucht. Midden in zijn stad. Met ${{ jager: 'een boog die', magier: 'een toverstaf die' }[S.klasse] || 'een zwaard dat'} je nog nooit hebt vastgehad.`,
+      `Botto zelf raakte zijn geheugen kwijt. En dan val jij, ${S.naam}, op een dag zomaar uit de lucht. Midden in zijn stad. Met ${KLASSEN[S.klasse].verhaal} je nog nooit hebt vastgehad.`,
       'zwaard',
     ],
     [

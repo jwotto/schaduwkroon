@@ -2,7 +2,7 @@
 
 import { MONSTERS } from '../inhoud/monsters/index.js';
 import { K, stuur, op } from '../basis.js';
-import { G, S, Z } from '../staat.js';
+import { G, S, som } from '../staat.js';
 import { stoot, getal, v3 } from '../spel/effecten.js';
 import { werkers } from '../dingen.js';
 import { TG } from './tegels.js';
@@ -76,7 +76,7 @@ function beoordeelOverkant(vorige, nr) {
     const cijfer = vorige.pijn ? 'B' : 'S';
     S.run.cijfers = (S.run.cijfers || '') + cijfer;
     if (cijfer === 'S') {
-      const bonus = Math.round(E.m.lvl * 8 * (1 + 0.4 * Z('goud')));
+      const bonus = Math.round(E.m.lvl * 8 * (1 + som('vondstgoud')));
       S.goud += bonus;
       S.run.goud += bonus;
       stuur('banier', 'OVERKANT: S', 'Niet gevallen en niet geraakt! +' + bonus + ' goud', 2.6);
@@ -147,7 +147,7 @@ function maakSchoon(k) {
   if (k.soort === 'gevecht' && k.t0) {
     const duur = t - k.t0,
       cijfer = !k.pijn ? 'S' : duur < 22 + 3 * k.vijanden.length ? 'A' : 'B',
-      bonus = Math.round(E.m.lvl * { S: 12, A: 5, B: 2 }[cijfer] * (1 + 0.4 * Z('goud')));
+      bonus = Math.round(E.m.lvl * { S: 12, A: 5, B: 2 }[cijfer] * (1 + som('vondstgoud')));
     S.goud += bonus;
     S.run.goud += bonus;
     S.run.cijfers = (S.run.cijfers || '') + cijfer;
@@ -168,7 +168,11 @@ function maakSchoon(k) {
     sfx('deur');
     stuur('melding', 'De weg is vrij');
   }
-  if (k.soort === 'gevecht' && !E.c.eigen('kaal') && E.kamers.filter(x => x.soort === 'gevecht' && x.schoon).length % 2 === 0)
+  if (
+    k.soort === 'gevecht' &&
+    !E.c.regel('geenZegens') &&
+    E.kamers.filter(x => x.soort === 'gevecht' && x.schoon).length % 2 === 0
+  )
     setTimeout(() => {
       if (E && !G.speler.dood) stuur('zegenKeuze');
     }, 900);

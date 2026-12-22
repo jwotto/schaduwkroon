@@ -187,7 +187,7 @@ export function richtBouwIn() {
     const t = kies(Object.keys(RUNEN));
     S.runen ||= {};
     S.runen[t] = (S.runen[t] || 0) + 1;
-    getal(v3(pos.x, pos.y + 2.2, pos.z), RUNEN[t][0] + '!', 'krit');
+    getal(v3(pos.x, pos.y + 2.2, pos.z), RUNEN[t].naam + '!', 'krit');
     sfx('rune');
     stoot(v3(pos.x, pos.y + 1, pos.z), 16, [K.BUBBLEGUM, K.ZON, K.CREAM], 5, 7);
   });

@@ -7,7 +7,7 @@ import { hoogte } from './wereld/land.js';
 import { rondToe } from './wereld/botsing.js';
 import { P } from './plekken.js';
 import { G, S } from './staat.js';
-import { KLASSEN } from './inhoud/klassen.js';
+import { KLASSEN } from './inhoud/klassen/index.js';
 import { tekenMens } from './poppetjes/mens.js';
 import { kerkers } from './oefenkamer.js';
 import { v3 } from './spel/effecten.js';

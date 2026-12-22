@@ -11,9 +11,10 @@ window.testAlles = async function (alleen) {
   );
   const d = await samen(
       'inhoud/uitrusting',
-      'inhoud/klassen',
+      'inhoud/klassen/index',
       'inhoud/vaardigheden',
-      'inhoud/talenten',
+      'inhoud/relikwieen',
+      'inhoud/sets',
       'inhoud/niveaus',
       'inhoud/spullen',
       'inhoud/runen',
@@ -775,7 +776,7 @@ window.testAlles = async function (alleen) {
     return alles(
       ['schade ' + s0.toFixed(2) + ' naar ' + st.schade.toFixed(2), st.schade > s0 * 1.1],
       ['leven omhoog', st.maxLeven > l0 * 1.15],
-      ['derde sprong', !!st.effecten.driesprong],
+      ['derde sprong', !!st.effecten.has('driesprong')],
       [namen + ' zegens', namen >= 15],
       ['missie met eigenaardigheid op gevaar 5', !!mis],
       ['droogte geeft 1 drankje', dr === 1 || !droog],
@@ -1161,7 +1162,7 @@ window.testAlles = async function (alleen) {
       S().aan[slot] = d.verrijk(d.maakItem(slot, 20, 2, 'krijger'), 'berg', { setKans: 1 });
     b.stuur('stats');
     const e = sp().stats.effecten;
-    const zes = e.sets.berg === 6 && e.doorn && sp().stats.schade > 1.19;
+    const zes = sp().stats.sets.berg === 6 && e.has('doorn') && sp().stats.schade > 1.19;
     const gew = Object.values(S().aan).some(x => x.gewicht);
     let vl = null;
     for (let i = 0; i < 40 && !vl; i++) {
@@ -1186,7 +1187,7 @@ window.testAlles = async function (alleen) {
       const r = d.maakRelikwie(id, 12);
       S().aan = { wapen: S().aan.wapen || d.maakItem('wapen', 12, 1, 'krijger'), [r.slot]: r };
       b.stuur('stats');
-      if (!sp().stats.effecten[r.effect]) mis.push(id);
+      if (!d.RELIKWIE[id].per && !d.RELIKWIE[id].tegenstoot && !sp().stats.effecten.has(r.effect)) mis.push(id);
     }
     S().moves = { dubbel: 1 };
     S().aan.mantel = d.maakRelikwie('zweef', 12);
@@ -1235,7 +1236,7 @@ window.testAlles = async function (alleen) {
     const s0 = sp().stats.schade;
     it.runen = ['kracht', 'vuur'];
     b.stuur('stats');
-    const rune = sp().stats.schade > s0 * 1.05 && sp().stats.effecten.brand;
+    const rune = sp().stats.schade > s0 * 1.05 && sp().stats.effecten.has('brand');
     const it2 = d.verrijk(d.maakItem('borst', 20, 2, 'krijger'), 'woud', { setKans: 1 });
     S().tas.push(it2);
     st_.trekAan(it2);

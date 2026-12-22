@@ -4,7 +4,7 @@ import { THREE, camera } from '../render.js';
 import { HEX, TAU, klem, op, hoekVerschil } from '../basis.js';
 import { WERELD } from '../plekken.js';
 import { G, S, telSpul } from '../staat.js';
-import { KLASSEN } from '../inhoud/klassen.js';
+import { KLASSEN } from '../inhoud/klassen/index.js';
 import { VAARDIG } from '../inhoud/vaardigheden.js';
 import { xpNodig, MAX_LEVEL } from '../inhoud/niveaus.js';
 import { I, tik, padKnoppen, knopNaam } from '../invoer.js';

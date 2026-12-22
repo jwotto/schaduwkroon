@@ -110,7 +110,7 @@ op('visScherm', () => {
   k.querySelector('#visWeg').onclick = () => sluit();
 });
 // ------------------------------------------------------------------ koken
-const ZEGENNAAM = z => ZEGENS[z][0];
+const ZEGENNAAM = z => ZEGENS[z].naam;
 op('keukenScherm', () => {
   const k = kaartEl(
     '',
@@ -160,7 +160,7 @@ op('smeedScherm', () => {
     `<h1>SMEDERIJ</h1><p>Smeden niveau ${ambLvl('smeden')}. Versterken kan tot +${geb('smederij')}.${geb('smederij') ? '' : ' Laat Jaimy eerst de smederij bouwen.'}</p><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p><p class="voorraad"><b>Runen</b> ${
       Object.entries(S.runen || {})
         .filter(e => e[1] > 0)
-        .map(([t, n]) => `${n} ${RUNEN[t][0].toLowerCase()}`)
+        .map(([t, n]) => `${n} ${RUNEN[t].naam.toLowerCase()}`)
         .join(', ') || 'nog geen. Bazen en kampioenen laten ze vallen.'
     }</p><div class="zegens"></div>`,
   );
@@ -231,14 +231,14 @@ op('smeedScherm', () => {
           Array.from(
             { length: nv },
             (_, i) =>
-              `<span class="rune${it.runen[i] ? ' vol' : ''}" title="${it.runen[i] ? RUNEN[it.runen[i]][1] : 'leeg'}">${it.runen[i] ? RUNEN[it.runen[i]][0].replace('rune', '') : '·'}</span>`,
+              `<span class="rune${it.runen[i] ? ' vol' : ''}" title="${it.runen[i] ? RUNEN[it.runen[i]].tekst : 'leeg'}">${it.runen[i] ? RUNEN[it.runen[i]].naam.replace('rune', '') : '·'}</span>`,
           ).join(''),
       );
       if (it.runen.length < nv)
         for (const [t, n] of Object.entries(S.runen || {}))
           if (n > 0) {
-            const rb = el('button', 'knop twee mini', `${RUNEN[t][0]} (${n})`);
-            rb.title = RUNEN[t][1];
+            const rb = el('button', 'knop twee mini', `${RUNEN[t].naam} (${n})`);
+            rb.title = RUNEN[t].tekst;
             rb.onclick = () => {
               it.runen.push(t);
               S.runen[t]--;

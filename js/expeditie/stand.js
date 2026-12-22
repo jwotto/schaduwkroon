@@ -4,7 +4,7 @@ import { BOTTO_KLASSEN } from '../inhoud/bottoklassen.js';
 import { THREE, scene, MAT } from '../render.js';
 import { K, klem, stuur } from '../basis.js';
 import { botst } from '../wereld/botsing.js';
-import { G, S, T, krijgStof, Z } from '../staat.js';
+import { G, S, krijgStof, som } from '../staat.js';
 import { maakVijand } from '../vijanden/maken.js';
 import { monsterStem } from '../vijanden/stem.js';
 import { stoot, ring, getal, v3 } from '../spel/effecten.js';
@@ -32,18 +32,7 @@ export function voegDing(o) {
   return d;
 }
 export function geefStof(naam, n, bij) {
-  n = Math.max(
-    1,
-    Math.round(
-      n *
-        (1 +
-          0.4 * Z('stof') +
-          0.08 * T('a_stof') +
-          (BOTTO_KLASSEN[S.botto?.klasse]?.stof || 0) +
-          (G.speler?.stats.effecten.r_koning ? 0.5 : 0) +
-          (S.meubels?.plant ? 0.05 : 0)),
-    ),
-  );
+  n = Math.max(1, Math.round(n * (1 + som('stof') + (BOTTO_KLASSEN[S.botto?.klasse]?.stof || 0))));
   krijgStof(naam, n);
   const p = bij ? v3(bij.x, (bij.y ?? G.speler.pos.y) + 1.6, bij.z) : G.speler.pos;
   getal(p, `+${n} ${STOF[naam][0].toLowerCase()}`, 'genees');
@@ -56,7 +45,7 @@ export function roep(k, soort, x, z, o = {}) {
     kamer: k.nr,
     vloerY: k.y,
     ...o,
-    hpF: (o.hpF || 1) * (E.c.eigen('taai') ? 1.4 : 1),
+    hpF: (o.hpF || 1) * (E.c.regel('vijandLeven') || 1),
   });
   v.staat = 'jaag';
   v.t = 0;

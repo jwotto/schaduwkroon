@@ -4,7 +4,7 @@ import { DOELEN } from '../inhoud/doelen.js';
 import { scene } from '../render.js';
 import { klem, stuur } from '../basis.js';
 import { ruimExpeditie } from '../wereld/botsing.js';
-import { G, S, T, bewaar, krijgStof, krijgXp, geb, krijgItem } from '../staat.js';
+import { G, S, bewaar, krijgStof, krijgXp, geb, krijgItem, som } from '../staat.js';
 import { maakItem, verrijk } from '../inhoud/uitrusting.js';
 import { xpQuest } from '../inhoud/niveaus.js';
 import { wisVijanden } from '../vijanden/maken.js';
@@ -49,7 +49,7 @@ export function eindeExpeditie(soort) {
   if (soort === 'klaar') {
     S.vrij ||= { 0: 1 };
     {
-      const g = Math.round(m.goud * (1 + 0.05 * geb('stadhuis') + 0.1 * T('a_goud') + (G.speler.stats.effecten.goudF || 0)));
+      const g = Math.round(m.goud * (1 + 0.05 * geb('stadhuis') + som('missiegoud')));
       S.goud += g;
       uit.goud += g;
     }

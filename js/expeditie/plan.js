@@ -1,5 +1,6 @@
 // De plattegrond: welke kamers een kerker krijgt en waar ze komen te liggen.
 
+import { EIGEN } from '../inhoud/eigenaardigheden.js';
 import { DOELEN } from '../inhoud/doelen.js';
 import { zaad } from '../basis.js';
 import { KAMERS, GANGEN } from '../inhoud/kamers/index.js';
@@ -27,7 +28,8 @@ export function maakContext(m) {
     W,
     kl: W.themas[m.thema],
     gevaar: m.gevaar,
-    eigen: e => m.eigen === e || m.eigen2 === e,
+    // een regel van de eigenaardigheden van deze missie, zoals 'extraVijanden' (of niets)
+    regel: r => EIGEN[m.eigen]?.[r] ?? EIGEN[m.eigen2]?.[r],
     jacht: m.soort || null, // op dit monster wordt gejaagd: het komt vaker voor,
     ri: (a, b) => a + Math.floor(r() * (b - a + 1)),
     rr: (a, b) => a + r() * (b - a),

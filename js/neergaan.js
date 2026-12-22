@@ -1,5 +1,6 @@
 // Neergaan en weer opstaan.
 
+import { KLASSEN } from './inhoud/klassen/index.js';
 import { P } from './plekken.js';
 import { zetSpeler } from './spel/held.js';
 import { inKerker } from './oefenkamer.js';
@@ -57,7 +58,7 @@ function opstaan() {
   const sp = G.speler;
   sp.dood = false;
   sp.hp = sp.stats.maxLeven;
-  sp.bron = S.klasse === 'krijger' ? 0 : 100;
+  sp.bron = KLASSEN[S.klasse].bronBegin ?? 100;
   sp.vast = sp.gifT = 0;
   sp.onkwetsbaar = 2;
   sp.gevecht = 0;

@@ -1,7 +1,6 @@
 // Springen, vallen en aan een rand hangen.
 
-import { gevaar } from './gevaar.js';
-import { schadeSpeler, alleVijandenBij, schadeVijand, duw } from './schade.js';
+import { schadeSpeler, alleVijandenBij, schadeVijand, duw, moment } from './schade.js';
 import { I } from '../invoer.js';
 import { tmp } from './richten.js';
 import { botst, plafond, grond } from '../wereld/botsing.js';
@@ -9,7 +8,7 @@ import { kan } from './held.js';
 import { K, stuur } from '../basis.js';
 import { stoot, ring } from './effecten.js';
 import { sfx } from '../geluid.js';
-import { G, T, S, Z } from '../staat.js';
+import { G, S, som, factor } from '../staat.js';
 const ZW = 30,
   SPRONG = 11.5;
 // losse vaart, bijvoorbeeld van een muursprong: (x, z) meter per tel, over duur tellen uitgedoofd
@@ -64,7 +63,7 @@ export function hangAanRand({ dt, loopt, wx, wz, lw, bukDruk }) {
 export function springEnVal({ dt, loopt, wx, wz, lw, inWater }) {
   const sp = G.speler,
     st = sp.stats;
-  const maxSprong = (kan('dubbel') ? 2 : 1) + (st.effecten.driesprong ? 1 : 0);
+  const maxSprong = (kan('dubbel') ? 2 : 1) + som('sprongen');
   if (sp.buffer > 0 && sp.vast <= 0) {
     const sprong = (vy, n, geluid, toon = 0) => {
       sp.vy = vy;
@@ -78,7 +77,7 @@ export function springEnVal({ dt, loopt, wx, wz, lw, inWater }) {
       if ((sp.buk || sp.glijT > 0) && loopt && !botst(sp.pos.x, sp.pos.z, sp.pos.y, 0.4, 1.8)) {
         const d = sp.glijT > 0 ? sp.glijRicht : [wx / lw, wz / lw];
         sprong(SPRONG * 0.8, 9, 'sprong', -3);
-        vaart(d[0] * (9.5 + 1.5 * T('a_glij')), d[1] * (9.5 + 1.5 * T('a_glij')), 0.8);
+        vaart(d[0] * (9.5 + som('glijden')), d[1] * (9.5 + som('glijden')), 0.8);
         sp.lang = true;
         sp.rolRicht = d;
         sp.glijT = 0;
@@ -94,8 +93,7 @@ export function springEnVal({ dt, loopt, wx, wz, lw, inWater }) {
         G.botto.wijs = 0.6;
         stoot(G.botto.pos, 8, K.ZON, 3, 4, 0.8);
       } // Botto gooit je omhoog
-      else if (!botst(sp.pos.x, sp.pos.z, sp.pos.y, 0.4, 1.8) || !sp.buk)
-        sprong(SPRONG * (1 + 0.04 * T('a_sprong')), 1, 'sprong');
+      else if (!botst(sp.pos.x, sp.pos.z, sp.pos.y, 0.4, 1.8) || !sp.buk) sprong(SPRONG * (1 + som('sprong')), 1, 'sprong');
     } else if (
       sp.muurT > 0 &&
       kan('muur') &&
@@ -113,14 +111,14 @@ export function springEnVal({ dt, loopt, wx, wz, lw, inWater }) {
       sp.richting = Math.atan2(sp.muurN[0], sp.muurN[1]);
       stoot(tmp.set(sp.pos.x - sp.muurN[0] * 0.4, sp.pos.y + 0.6, sp.pos.z - sp.muurN[1] * 0.4), 7, K.CREAM, 3, 1, 0.8);
     } else if (sp.sprongen < maxSprong && !sp.stampt) {
-      sprong(SPRONG * 0.92 * (st.effecten.r_veren ? 1.25 : 1), sp.sprongen + 1, 'dubbelsprong');
+      sprong(SPRONG * 0.92 * (1 + som('dubbelsprong')), sp.sprongen + 1, 'dubbelsprong');
       sp.saltoT = 0.38;
       stuur('salto');
       stoot(sp.pos, 6, K.CREAM, 3, 0.5, 0.7);
     }
   }
   sp.vy -= ZW * dt;
-  if (st.effecten.r_zweef && I.houd.spring && sp.vy < -3 && !sp.stampt) {
+  if (I.houd.spring && sp.vy < -3 && !sp.stampt && som('zweven')) {
     sp.vy = -3;
     if (Math.random() < 0.25) stoot(tmp.set(sp.pos.x, sp.pos.y + 0.2, sp.pos.z), 1, K.CREAM, 1, 0.4, 0.5);
   } // zweefmantel
@@ -183,20 +181,8 @@ export function springEnVal({ dt, loopt, wx, wz, lw, inWater }) {
 function stampKlap() {
   const sp = G.speler;
   sfx('stampKlap');
-  const gr = (Z('stamp') ? 1.5 : 1) * (sp.stats.effecten.r_komeet ? 1.5 : 1);
-  if (sp.stats.effecten.r_komeet)
-    gevaar({
-      van: 'speler',
-      vorm: 'cirkel',
-      x: sp.pos.x,
-      z: sp.pos.z,
-      y: sp.pos.y,
-      r: 3.6,
-      wind: 0.05,
-      blijf: 4,
-      plas: 'vuur',
-      tik: g => alleVijandenBij(g.x, g.z, 3.6, v => schadeVijand(v, sp.stats.aanval * 0.3, { dot: true })),
-    });
+  const gr = factor('stamp');
+  moment('stamp', {});
   stoot(sp.pos, 22, [K.CREAM, K.ZON], 8, 3, 1.1);
   ring(sp.pos, 4.2 * gr, K.CREAM, 0.35);
   ring(sp.pos, 2.6, K.ZON, 0.25);

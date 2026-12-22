@@ -33,7 +33,7 @@ export const RUSTIG = {
           if (c.r() < 0.6) k.stofKrat(4, 5);
           {
             const r_ = c.r();
-            if (r_ < 0.35 && !c.eigen('kaal')) k.altaar(5, 3);
+            if (r_ < 0.35 && !c.regel('geenZegens')) k.altaar(5, 3);
             else if (r_ < 0.6) k.gokkist(5, 3);
             else if (r_ < 0.85) k.kraam(5, 3);
           }

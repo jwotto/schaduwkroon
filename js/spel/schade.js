@@ -2,7 +2,8 @@
 
 import { gevaar } from './gevaar.js';
 import { K, rnd, stuur } from '../basis.js';
-import { G, S, T, Z, boekRang, KOP_TRAP } from '../staat.js';
+import { G, S, som, roep, boekRang, KOP_TRAP } from '../staat.js';
+import { KLASSEN } from '../inhoud/klassen/index.js';
 import { sfx } from '../geluid.js';
 import { stoot, getal, ring, flits, v3 } from './effecten.js';
 import { herreken, voorSpeler, buff, heeftBuff } from './held.js';
@@ -15,6 +16,52 @@ export function genees(n, bron) {
   if (sp.hp - voor >= 1 && bron !== 'stil') getal(sp.pos, '+' + Math.round(sp.hp - voor), 'genees');
 }
 
+// ------------------------------------------------------------------ momenten
+// een moment uit de inhoud (talenten, zegens, uitrusting: zie inhoud/klassen/index.js), met alles wat zo'n blok nodig kan hebben
+const GEREEDSCHAP = {
+  genees,
+  schadeVijand: (...a) => schadeVijand(...a),
+  alleVijandenBij: (...a) => alleVijandenBij(...a),
+  duw: (...a) => duw(...a),
+  nova: (...a) => nova(...a),
+  ontplof,
+  vuurplas,
+  buff,
+  getal,
+  stoot,
+  ring,
+};
+export const moment = (naam, k) =>
+  roep(naam, { ...GEREEDSCHAP, sp: G.speler, st: G.speler.stats, vijanden: G.vijanden, tijd: G.tijd, ...k });
+// een verslagen monster ontploft (één keer: de klap zelf zet geen nieuwe keten in gang)
+function ontplof(v, { f, kleur, brand }) {
+  const { x, y, z } = v.pos,
+    { aanval } = G.speler.stats;
+  ring(v3(x, y + 0.2, z), 5, kleur, 0.4);
+  stoot(v3(x, y + 1, z), 22, [kleur, K.ZON], 7, 7);
+  sfx('explosie', { vol: 0.35, toon: 4 });
+  for (const w of [...G.vijanden])
+    if (w !== v && !w.dood && !w.weg && Math.hypot(w.pos.x - x, w.pos.z - z) < 5) {
+      schadeVijand(w, aanval * f, { vast: true, keten: true });
+      if (brand && !w.dood) w.brand = { t: 3, dps: aanval * 0.2 };
+    }
+}
+// een brandende plek op de grond
+function vuurplas(x, z, { r, wind, blijf, raakt = r }) {
+  const sp = G.speler;
+  gevaar({
+    van: 'speler',
+    vorm: 'cirkel',
+    x,
+    z,
+    y: sp.pos.y,
+    r,
+    wind,
+    blijf,
+    plas: 'vuur',
+    tik: g => alleVijandenBij(g.x, g.z, raakt, v => schadeVijand(v, sp.stats.aanval * 0.3, { dot: true })),
+  });
+}
 // ------------------------------------------------------------------ schade
 const tmp2 = v3();
 export function schadeVijand(v, basis, o = {}) {
@@ -35,7 +82,7 @@ export function schadeVijand(v, basis, o = {}) {
     krit = o.krit ?? (Math.random() * 100 < st.krit || sp.kritNu);
     if (sp.kritNu && !o.dot) sp.kritNu = false;
     {
-      const rk = T('j_krit') + T('k_krit') + T('m_krit'); // elke zoveelste treffer is zeker raak op de zwakke plek
+      const rk = som('zekerKrit'); // elke zoveelste treffer is zeker raak op de zwakke plek
       if (rk && !o.dot && o.krit === undefined) {
         sp.trefN = (sp.trefN || 0) + 1;
         if (sp.trefN >= 7 - rk) {
@@ -44,28 +91,14 @@ export function schadeVijand(v, basis, o = {}) {
         }
       }
     }
-    if (S.klasse === 'krijger' && T('k_schade') && !o.dot) {
-      const n = sp.staal && sp.staal.t > G.tijd ? sp.staal.n : 0;
-      d *= 1 + 0.02 * T('k_schade') * n;
-      if (n === 4) getal(sp.pos, 'scherp!', 'krit');
-      sp.staal = { n: Math.min(5, n + 1), t: G.tijd + 2 };
-    }
-    if (o.geladen && T('j_geladen') && !v.def.baas) v.verdoofd = Math.max(v.verdoofd || 0, 0.3 * T('j_geladen'));
-    if (o.kop) {
-      krit = true;
-      d *= 1 + 0.2 * T('j_kop');
-    }
-    if (krit) d *= st.effecten.krit ? 1.95 : 1.75;
-    if (v.bevroren > 0) d *= 1.25 + 0.15 * T('m_breek');
+    if (o.kop) krit = true;
+    d = moment('klap', { v, o, d }).d;
+    if (krit) d *= st.kritSchade;
+    if (v.bevroren > 0) d *= 1.25;
     if (v.merk > 0) d *= 1.2;
     if (v.ant) d *= 1 + 0.03 * v.ant;
     d *= 1 + 0.02 * ((S.botto?.band?.lvl || 1) - 1);
     d *= 1 + 0.03 * boekRang(v.soort);
-    if (
-      (o.geladen && T('j_executie') && v.hp < v.maxHp * 0.25) ||
-      (S.klasse === 'krijger' && T('k_executie') && v.hp < v.maxHp * 0.25)
-    )
-      d *= v.def.baas ? 1.4 : 2;
   }
   d = Math.max(1, Math.round(d));
   v.hp -= d;
@@ -101,60 +134,15 @@ export function schadeVijand(v, basis, o = {}) {
         stuur('mijlpaal', 'SCHERPSCHUTTER', `${S.kop} kopschoten. Voor altijd 1% meer kans op een kritieke treffer.`);
       }
     }
-    const e = st.effecten;
-    if (e.brand) v.brand = { t: 4, dps: (d * 0.3) / 4 };
-    if (e.gif) v.gif = { t: 4, dps: (d * 0.2) / 4 };
-    if (e.roof) genees(d * 0.04, 'stil');
-    if (heeftBuff('woede') || (T('k_roof') && S.klasse === 'krijger'))
-      genees(d * (0.02 * T('k_roof') + (heeftBuff('woede') ? 0.08 : 0)), 'stil');
-    if (e.licht && ++sp.treffers % 5 === 0) {
-      stoot(v.pos, 14, [K.ZON, K.CREAM], 6, 5);
-      for (const w of G.vijanden)
-        if (w !== v && !w.dood && w.pos.distanceTo(v.pos) < 6) schadeVijand(w, d * 0.5, { vast: true, dot: true });
-    }
-    if (S.klasse === 'krijger') sp.bron = Math.min(100, sp.bron + 7);
+    if (heeftBuff('woede')) genees(d * 0.08, 'stil');
+    sp.bron = Math.min(100, sp.bron + (KLASSEN[S.klasse].bronRaak || 0));
   }
   stoot(tmp2.set(v.pos.x, v.pos.y + v.def.hoog * 0.6, v.pos.z), krit ? 7 : 3, krit ? [K.ZON, K.CREAM] : K.CREAM, 3, 3, 0.7);
-  if (!o.keten && !o.dot && v.bevroren > 0 && S.klasse === 'magier' && T('m_scherf')) {
-    let n = 0;
-    for (const w of G.vijanden)
-      if (w !== v && !w.dood && !w.weg && n < 4 && w.pos.distanceTo(v.pos) < 6) {
-        n++;
-        schadeVijand(w, d * 0.35, { vast: true, dot: true, keten: true });
-        w.traag = Math.max(w.traag || 0, 2);
-        stoot(tmp2.set(w.pos.x, w.pos.y + 1, w.pos.z), 5, [0x9fd8ff, K.CREAM], 4, 3);
-      }
-    if (n) sfx('glas', { vol: 0.3 });
-  }
+  moment('raak', { v, o, d });
   if (v.hp <= 0) {
     v.hp = 0;
     stuur('vijandDood', v, o);
-    if (S.klasse === 'magier' && T('m_mana')) sp.bron = Math.min(100, sp.bron + 5 * T('m_mana'));
-    if (T('j_adem')) genees(st.maxLeven * 0.03 * T('j_adem'), 'stil');
-    if (S.klasse === 'jager' && T('j_koorts')) {
-      sp.koortsT = 4;
-    }
-    // slotvaardigheden: de gevallen vijand ontploft (één keer, de klap zelf zet geen nieuwe keten in gang)
-    const knal =
-      !o.keten &&
-      (S.klasse === 'krijger' && T('k_bloedbad')
-        ? [0.7, K.KORAAL, null]
-        : S.klasse === 'magier' && T('m_inferno') && v.brand
-          ? [0.6, 0xff9a3c, 1]
-          : null);
-    if (knal) {
-      const px = v.pos.x,
-        py = v.pos.y,
-        pz = v.pos.z;
-      ring(tmp2.set(px, py + 0.2, pz), 5, knal[1], 0.4);
-      stoot(tmp2.set(px, py + 1, pz), 22, [knal[1], K.ZON], 7, 7);
-      sfx('explosie', { vol: 0.35, toon: 4 });
-      for (const w of [...G.vijanden])
-        if (w !== v && !w.dood && !w.weg && Math.hypot(w.pos.x - px, w.pos.z - pz) < 5) {
-          schadeVijand(w, st.aanval * knal[0], { vast: true, keten: true });
-          if (knal[2] && !w.dood) w.brand = { t: 3, dps: st.aanval * 0.2 };
-        }
-    }
+    moment('dood', { v, o });
   } else stuur('vijandGeraakt', v);
   return d;
 }
@@ -167,13 +155,11 @@ export function schadeSpeler(n, o = {}) {
   }
   const st = sp.stats;
   let d = n * rnd(0.92, 1.08);
-  if (S.klasse === 'krijger' && T('k_woede')) sp.bron = Math.min(100, sp.bron + 6 * T('k_woede')); // opgekropte woede: elke klap die je krijgt maakt je kwader
-  if (S.run && S.run.broos) d *= 1.25;
-  if (st.effecten.vloek?.broos) d *= 1 + 0.15 * st.effecten.vloek.broos;
+  d = moment('geslagen', { o, d }).d;
   if (!o.puur) d *= 1 - st.pantser / (st.pantser + 40 + 14 * (o.lvl || S.level));
   d *= 1 - heeftBuff('taai') - (heeftBuff('laatste') ? 0.5 : 0);
   if (sp.blokt && !o.puur && (!o.van || voorSpeler(o.van.pos.x, o.van.pos.z))) {
-    const kr = S.klasse === 'krijger';
+    const { blok } = KLASSEN[S.klasse];
     if (sp.blokT < 0.24) {
       // precies op tijd: tegenstoot
       sfx('blok');
@@ -184,20 +170,9 @@ export function schadeSpeler(n, o = {}) {
       stuur('schud', 0.12);
       sp.wacht = Math.min(100, sp.wacht + 20);
       sp.onkwetsbaar = Math.max(sp.onkwetsbaar, 0.3);
-      if (kr && T('k_muur')) {
-        alleVijandenBij(sp.pos.x, sp.pos.z, 6.5, w => {
-          if (!w.def.baas) duw(w, sp.pos, 3);
-        });
-        sp.schild = Math.max(sp.schild || 0, Math.round(st.maxLeven * 0.2));
-        ring(sp.pos, 6.5, K.BLAUW, 0.45);
-        getal(sp.pos, 'schild', 'genees');
-      }
+      const { f } = moment('tegenstoot', { o, f: blok.terug });
       if (o.van && !o.van.dood) {
-        if (!o.ver) schadeVijand(o.van, sp.stats.aanval * (kr ? 1.8 : 1.3) * (1 + 0.25 * T('a_tegen')));
-        if (Z('tegen') || sp.stats.effecten.r_spiegel)
-          alleVijandenBij(sp.pos.x, sp.pos.z, 6, w => {
-            if (!w.def.baas) w.verdoofd = Math.max(w.verdoofd || 0, 1.4);
-          });
+        if (!o.ver) schadeVijand(o.van, st.aanval * f);
         if (!o.van.def.baas) {
           o.van.verdoofd = Math.max(o.van.verdoofd || 0, 1.6);
           if (!o.ver) duw(o.van, sp.pos, 3);
@@ -205,8 +180,9 @@ export function schadeSpeler(n, o = {}) {
       }
       return false;
     }
-    d *= kr ? 0.15 - 0.03 * T('k_blok') : 0.42;
-    sp.wacht -= (kr ? 20 : 34) * (1 - 0.15 * T('k_blok')) * (1 - 0.15 * T('a_wacht')) * (1 - (st.effecten.wachtF || 0));
+    const { laat, kost } = moment('blok', { o, laat: blok.laat, kost: blok.kost });
+    d *= laat;
+    sp.wacht -= kost;
     sp.wachtT = 1.2;
     sfx('blok');
     getal(sp.pos, 'geblokt', 'mis');
@@ -236,21 +212,8 @@ export function schadeSpeler(n, o = {}) {
   getal(tmp2.set(sp.pos.x, sp.pos.y + 2.3, sp.pos.z), '-' + d, 'pijn');
   sfx('pijn', { vol: 0.7 });
   stuur('spelerPijn', d);
-  if (S.klasse === 'krijger') sp.bron = Math.min(100, sp.bron + 5);
-  if (o.van && T('k_doorn') && !o.ver) schadeVijand(o.van, d * 0.15 * T('k_doorn'), { vast: true, dot: true });
-  if (o.van && st.effecten.web && !o.ver) o.van.traag = 3;
-  if (o.van && st.effecten.doorn && !o.ver) schadeVijand(o.van, d * 0.25, { vast: true, dot: true });
-  if (sp.hp < st.maxLeven * 0.3 && sp.hp > 0) {
-    if (T('k_laatste') && !(sp.cd.laatste > 0)) {
-      sp.cd.laatste = 60;
-      buff('laatste', 6);
-      getal(sp.pos, 'Laatste verzet!', 'krit');
-    }
-    if (T('m_schild') && !(sp.cd.ijsblok > 0)) {
-      sp.cd.ijsblok = 60;
-      nova(sp.pos, 7, 0.6, 3);
-    }
-  }
+  sp.bron = Math.min(100, sp.bron + (KLASSEN[S.klasse].bronPijn || 0));
+  moment('pijn', { o, d, bijnaDood: sp.hp < st.maxLeven * 0.3 && sp.hp > 0 });
   if (sp.hp <= 0 && S.run && S.run.tweede) {
     S.run.tweede = false;
     sp.hp = Math.round(st.maxLeven * 0.3);

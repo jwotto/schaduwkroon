@@ -4,9 +4,9 @@ import { WAPENS } from '../inhoud/wapens.js';
 import { THREE, scene, camera, schaduwGeo, schaduwMat } from '../render.js';
 import { K, HEX, TAU, klem, hoekVerschil, stuur, op, richt } from '../basis.js';
 import { grond } from '../wereld/botsing.js';
-import { G, S, stats } from '../staat.js';
-import { KLASSEN } from '../inhoud/klassen.js';
-import { SETLOOK } from '../inhoud/uitrusting.js';
+import { G, S, stats, som } from '../staat.js';
+import { KLASSEN } from '../inhoud/klassen/index.js';
+import { SETS } from '../inhoud/sets.js';
 import { tekenMens } from '../poppetjes/mens.js';
 import { JAN } from '../inhoud/uiterlijk/kleuren.js';
 import { v3, stoot, ring, flits, PM, plaatje } from './effecten.js';
@@ -28,7 +28,7 @@ export function maakSpeler() {
     rolRicht: [0, 1],
     onkwetsbaar: 0,
     hp: st.maxLeven,
-    bron: S.klasse === 'krijger' ? 0 : 100,
+    bron: KLASSEN[S.klasse].bronBegin ?? 100,
     span: 0,
     vuurCd: 0,
     cd: {},
@@ -116,8 +116,6 @@ op('level', () => {
   stuur('schud', 0.2);
 });
 export const kan = n => G.kerker === 'oefen' || !S.moves || !!S.moves[n];
-// de vechtstijl: een avonturier vecht als een zwaardvechter
-export const stijl = () => KLASSEN[S.klasse].stijl || S.klasse;
 export const voorSpeler = (x, z) => {
   const sp = G.speler,
     [fx, fz] = richt(sp.richting);
@@ -155,7 +153,7 @@ export function uiterlijk() {
   {
     const tel = {};
     for (const it of Object.values(a)) if (it && it.set) tel[it.set] = (tel[it.set] || 0) + 1;
-    for (const [s_, n] of Object.entries(tel)) if (n >= 6) o.setGloed = SETLOOK[s_][1];
+    for (const [s_, n] of Object.entries(tel)) if (n >= 6) o.setGloed = SETS[s_].kl2;
   }
   if (S.verf) {
     o.shirt = S.verf;
@@ -173,13 +171,7 @@ export function uiterlijk() {
       (pr(a.schouders) >= 5 ? 'groot' : pr(a.schouders) >= 3 ? 'stekel' : pr(a.schouders) >= 1 ? 'rand' : null);
   }
   if (a.hoofd) {
-    o.helm =
-      a.hoofd.stijl ||
-      {
-        jager: pr(a.hoofd) >= 2 ? 'veer' : 'kap',
-        krijger: pr(a.hoofd) >= 4 ? 'vleugel' : pr(a.hoofd) >= 3 ? 'hoorn' : a.hoofd.tier ? 'helm' : 'leer',
-        magier: 'punthoed',
-      }[stijl()];
+    o.helm = a.hoofd.stijl || kl.helm({ pracht: pr(a.hoofd), tier: a.hoofd.tier || 0 });
     o.helmKleur = a.hoofd.kl;
     o.helmKleur2 = a.hoofd.kl2;
     if (pr(a.hoofd) >= 4) o.helmJuweel = a.hoofd.kl2;
@@ -299,7 +291,7 @@ export function werkPlaatje(dt) {
     zak,
     reik,
     span: sp.span,
-    boogKlaar: sp.schietT > 0 && S.klasse === 'jager',
+    boogKlaar: sp.schietT > 0,
     zwaai: sp.zwaai,
     pijn: sp.pijnT > 0 || sp.dood,
     blok: sp.blokt,
@@ -307,7 +299,7 @@ export function werkPlaatje(dt) {
   });
   plaatje.tex.needsUpdate = true;
   {
-    const f = sp.stats.effecten.r_reus ? 1.22 : sp.stats.effecten.r_krimp ? 0.74 : 1;
+    const f = 1 + som('maat');
     if (plaatje.f !== f) {
       plaatje.f = f;
       plaatje.b0 ??= plaatje.sp.scale.x;

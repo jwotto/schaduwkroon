@@ -151,7 +151,7 @@ button:focus-visible, .ding:focus-visible { outline:4px solid var(--blauw); outl
 .laadtekst { color:var(--cream); font-weight:700; margin:0; text-shadow:2px 2px 0 var(--ink); }
 .helden { display:flex; align-items:flex-end; justify-content:center; gap:0; }
 .helden canvas { width:min(26vmin, 12rem); height:min(32.5vmin, 15rem); filter:drop-shadow(0.3rem 0.4rem 0 rgba(26,26,46,.4)); }
-.klassen { display:grid; grid-template-columns:repeat(3, 1fr); gap:0.7rem; }
+.klassen { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap:0.7rem; }
 .klas { display:flex; flex-direction:column; align-items:center; gap:0.2rem; background:var(--cream); border:3px solid var(--ink); border-radius:1rem; box-shadow:3px 3px 0 var(--ink); padding:0.5rem; cursor:pointer; text-align:center; }
 .klas canvas { width:min(100%, 8rem); aspect-ratio:4/5; } .klas b { font-size:1.1rem; display:block; } .klas small { font-weight:500; line-height:1.25; font-size:0.82rem; }
 .klas.gekozen { background:var(--zon); }

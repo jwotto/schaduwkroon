@@ -9,7 +9,7 @@ import { G, S, krijgXp, inTas, boekRang, instel, isBeter, trekAan, maakPlaats } 
 import { ROMMEL, SPUL } from '../inhoud/spullen.js';
 import { xpVijand } from '../inhoud/niveaus.js';
 import { rolBuit, maakItem, maakUniek, ZELDZAAM } from '../inhoud/uitrusting.js';
-import { KLASSEN } from '../inhoud/klassen.js';
+import { KLASSEN } from '../inhoud/klassen/index.js';
 import { stoot, getal, v3, ring, flits } from '../spel/effecten.js';
 import { sfx } from '../geluid.js';
 import { trekjeDood } from '../trekjes.js';

@@ -3,7 +3,7 @@
 import { stuur } from '../basis.js';
 import { bouwLos } from '../wereld/stukken.js';
 import { zetVanger } from '../wereld/botsing.js';
-import { G, S, T, bewaar, geb } from '../staat.js';
+import { G, S, bewaar, geb, som } from '../staat.js';
 import { wisVijanden } from '../vijanden/maken.js';
 import { zetSpeler, herreken } from '../spel/held.js';
 import { wisGevaren } from '../spel/gevaar.js';
@@ -48,19 +48,10 @@ export function startExpeditie(m) {
     zegens: {},
     buit: {},
     goud: 0,
-    drank: Math.max(
-      1,
-      3 +
-        T('a_fles') +
-        Math.floor(geb('kruidentuin') / 2) +
-        (S.meubels?.kroonluchter ? 1 : 0) -
-        (sp.stats.effecten.vloek?.dorst || 0),
-    ),
+    drank: c.regel('flessen') ?? Math.max(1, 3 + som('flessen') + Math.floor(geb('kruidentuin') / 2)),
     begon: S.speeltijd,
-    tweede: !!T('a_tweede'),
+    tweede: som('opstaan') > 0,
   };
-  if (c.eigen('droog')) S.run.drank = 1;
-  if (c.eigen('broos')) S.run.broos = true;
   if (S.maaltijd) {
     stuur('maaltijdOp', S.maaltijd);
     S.maaltijd = null;
@@ -115,5 +106,5 @@ export function startExpeditie(m) {
   stuur('expeditieStart', m);
   bewaar();
   cameraNu();
-  if (T('a_zegen')) setTimeout(() => stuur('zegenKeuze'), 1200);
+  if (som('zegen')) setTimeout(() => stuur('zegenKeuze'), 1200);
 }

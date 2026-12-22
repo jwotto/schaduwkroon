@@ -11,7 +11,7 @@ import { kanBetalen, betaal } from '../../stad.js';
 import { B, bottoGrens, bottoXpNodig, deel, deelKost, bottoKiest } from '../../maat.js';
 import { DELEN, GEDRAG } from '../../inhoud/bottodelen.js';
 import { GEHEUGEN } from '../../inhoud/bottozinnen.js';
-import { BOOM } from '../../inhoud/talenten.js';
+import { BOOM } from '../../inhoud/klassen/index.js';
 import { praat } from '../../botto/praten.js';
 import { sfx } from '../../geluid.js';
 import { voorraadRij, prijs } from './onderdelen.js';

@@ -12,7 +12,7 @@ window.voortgangTest = async function (aantal = 80, o = {}) {
     mt = await samen('maat', 'inhoud/bottodelen', 'inhoud/bottozinnen', 'inhoud/bottoklassen'),
     st_ = await m('staat'),
     b = await m('basis'),
-    d = await samen('inhoud/talenten', 'inhoud/meubels');
+    d = await samen('inhoud/klassen/index', 'inhoud/meubels');
   const s = __spel,
     G = s.G,
     kans = o.winkans ?? 0.72,
@@ -139,9 +139,9 @@ window.voortgangTest = async function (aantal = 80, o = {}) {
           break;
         }
       for (const [id, mb] of Object.entries(d.MEUBELS))
-        if (!(S.meubels ||= {})[id] && st_.geb('huis') >= mb[2] && sd.betaal(mb[3])) {
+        if (!(S.meubels ||= {})[id] && st_.geb('huis') >= mb.huis && sd.betaal(mb.prijs)) {
           S.meubels[id] = true;
-          meld('meubel ' + mb[0].toLowerCase());
+          meld('meubel ' + mb.naam.toLowerCase());
           iets = true;
         }
       if (st_.geb('stadhuis') >= 2 && sd.betaal(sb.offerKost())) {

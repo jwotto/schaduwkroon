@@ -3,7 +3,7 @@
 import { heeftTrekje } from '../inhoud/monsters/index.js';
 import { K, rnd, stuur, op } from '../basis.js';
 import { botst, grond } from '../wereld/botsing.js';
-import { G, Z } from '../staat.js';
+import { G, som, factor } from '../staat.js';
 import { laatVallen } from '../vijanden/buit.js';
 import { monsterStem } from '../vijanden/stem.js';
 import { schadeVijand, duw, schadeSpeler } from '../spel/schade.js';
@@ -41,7 +41,7 @@ export function breekPot(p, i) {
   sfx('pot');
   const x = Math.random();
   if (x < 0.65)
-    laatVallen(v3(p.x, p.y + 0.4, p.z), { goud: Math.max(1, Math.round(E.m.lvl * rnd(1.5, 4) * (1 + 0.4 * Z('goud')))) });
+    laatVallen(v3(p.x, p.y + 0.4, p.z), { goud: Math.max(1, Math.round(E.m.lvl * rnd(1.5, 4) * (1 + som('vondstgoud')))) });
   else if (x < 0.75) legRaper('hart', p.x, p.y + 0.1, p.z);
   else if (x < 0.85) legRaper(Math.random() < 0.5 ? 'hout' : 'steen', p.x, p.y + 0.1, p.z);
 }
@@ -240,7 +240,7 @@ function ontplof(p) {
   let n = 0;
   for (const v of G.vijanden)
     if (!v.dood && !v.weg && Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 4.6) {
-      schadeVijand(v, (Z('kruit') ? 2 : 1) * Math.max(sp.stats.aanval * 4, v.maxHp * (v.def.baas ? 0.06 : 0.4)), {
+      schadeVijand(v, factor('kruit') * Math.max(sp.stats.aanval * 4, v.maxHp * (v.def.baas ? 0.06 : 0.4)), {
         vast: true,
       });
       if (!v.def.baas) {

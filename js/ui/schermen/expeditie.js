@@ -59,7 +59,7 @@ op('missiebord', () => {
       `<div class="mmerk"><b>${srt === 'verhaal' ? '★ ' : ''}${merk}</b><span>${uitleg}</span></div><div class="mkop" style="${m.dag ? kop(0x1a1a2e) : kop(W.kleur)}"><b>${m.naam}</b><span>${W.naam} · level ${m.lvl}${m.dag ? (S.dagKlaar === m.dag ? ' · vandaag al gehaald' : ' · vandaag dubbel goud') : ''}</span></div>
       <div class="mdoel">${schedels(m.gevaar)}<b>${d.naam}</b><span>${d.tekst(m)}</span>${[m.eigen, m.eigen2]
         .filter(Boolean)
-        .map(e => `<span class="eigen"><b>${EIGEN[e][0]}.</b> ${EIGEN[e][1]}</span>`)
+        .map(e => `<span class="eigen"><b>${EIGEN[e].naam}.</b> ${EIGEN[e].tekst}</span>`)
         .join('')}</div>
       <div class="mloon"><span class="goud">${m.goud}</span><span class="stof" style="--kl:${STOF[W.stof][1]}">${m.stof} ${STOF[W.stof][0].toLowerCase()}</span><span>${m.kamers + 1} kamers</span>${m.doel === 'baas' ? '<span class="baasmerk">schildplaat van Dobber</span>' : ''}</div>`,
     );
@@ -84,9 +84,9 @@ op('zegenKeuze', () => {
   toon('zegen', k, { vast: true });
   const lijst = k.querySelector('.zegens');
   opties.forEach((z, i) => {
-    const [naam, tekst, ic] = ZEGENS[z],
+    const { naam, tekst, icoon } = ZEGENS[z],
       heb = S.run.zegens[z] || 0,
-      b = el('button', 'zegen', `${svg(ic)}<div><b>${naam}${heb ? ' ' + (heb + 1) : ''}</b><span>${tekst}</span></div>`);
+      b = el('button', 'zegen', `${svg(icoon)}<div><b>${naam}${heb ? ' ' + (heb + 1) : ''}</b><span>${tekst}</span></div>`);
     if (!i) b.dataset.eerst = 1;
     b.onclick = () => {
       neemZegen(z);

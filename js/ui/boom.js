@@ -1,9 +1,10 @@
 // De vaardighedenboom.
 
+import { ALGEMEEN_TAKKEN } from '../inhoud/klassen/algemeen.js';
 import { HEX } from '../basis.js';
 import { talentBereikbaar, S, T, bewaar, kanTalent, kiesTalent } from '../staat.js';
-import { ALGEMEEN_TAKKEN, BOOM } from '../inhoud/talenten.js';
-import { KLASSEN } from '../inhoud/klassen.js';
+import { BOOM } from '../inhoud/klassen/index.js';
+import { KLASSEN } from '../inhoud/klassen/index.js';
 import { I } from '../invoer.js';
 import { uiterlijk } from '../spel/held.js';
 import { sfx } from '../geluid.js';
@@ -33,7 +34,7 @@ export function boomScherm(gekozen) {
     // Je ziet alleen wat je kunt bereiken: de rest verschijnt pas als je het stuk ervoor leert.
     const algemeen = takken.map((n, t) => (ALGEMEEN_TAKKEN.includes(n) ? t : -1)).filter(t => t >= 0),
       vanKlasse = takken.map((n, t) => (n && n !== 'Botto' && !ALGEMEEN_TAKKEN.includes(n) ? t : -1)).filter(t => t >= 0),
-      heeftKlasse = S.klasse !== 'avonturier';
+      heeftKlasse = !kl.beginner;
     const KOLOM = Math.max(230, Math.floor((kaart.clientWidth - 28) / 3)),
       BREED = 3 * KOLOM,
       STAP = 118,

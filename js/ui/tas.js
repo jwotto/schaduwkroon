@@ -3,7 +3,8 @@
 import { MONSTERS } from '../inhoud/monsters/index.js';
 import { stuur } from '../basis.js';
 import { boekRang, BOEK_TRAP, KOP_TRAP, kopRang, G, S, stats, trekAan, uitTas, isBeter, score, TAS_MAX } from '../staat.js';
-import { SETS, GEWICHT, SLOTS, SLOT_NAAM, ZELDZAAM } from '../inhoud/uitrusting.js';
+import { SETS, GEWICHT } from '../inhoud/sets.js';
+import { SLOTS, SLOT_NAAM, ZELDZAAM } from '../inhoud/uitrusting.js';
 import { SPUL } from '../inhoud/spullen.js';
 import { tekenMens } from '../poppetjes/mens.js';
 import { tekenBotto } from '../poppetjes/botto.js';
@@ -85,10 +86,10 @@ export function itemInfo(it, o = {}) {
           : `<p class="verg">Ongeveer even goed als je ${aan.naam}</p>`;
   const heb = it.set ? SLOTS.filter(s => S.aan[s] && S.aan[s].set === it.set).length : 0;
   const setTekst = it.set
-    ? `<div class="setinfo"><b>Set: ${SETS[it.set][0]} (${heb} van 6 aan)</b>${SETS[it.set][1].map((t, i) => `<span class="${heb >= (i + 1) * 2 ? 'aan' : ''}">${(i + 1) * 2} stukken: ${t}</span>`).join('')}</div>`
+    ? `<div class="setinfo"><b>Set: ${SETS[it.set].naam} (${heb} van 6 aan)</b>${SETS[it.set].stappen.map(({ tekst: t }, i) => `<span class="${heb >= (i + 1) * 2 ? 'aan' : ''}">${(i + 1) * 2} stukken: ${t}</span>`).join('')}</div>`
     : '';
   return (
-    `<b class="z${it.z}">${it.naam}${it.plus ? ' +' + it.plus : ''}</b> <small>${ZELDZAAM[it.z].naam} · ${SLOT_NAAM[it.slot]} · niveau ${it.ilvl}${it.gewicht ? ' · ' + GEWICHT[it.gewicht][0].toLowerCase() + ' (' + GEWICHT[it.gewicht][1] + ')' : ''}</small>${verschil}<div class="st">${st}</div>${setTekst}${it.tekst ? `<i>${it.tekst}</i>` : ''}` +
+    `<b class="z${it.z}">${it.naam}${it.plus ? ' +' + it.plus : ''}</b> <small>${ZELDZAAM[it.z].naam} · ${SLOT_NAAM[it.slot]} · niveau ${it.ilvl}${it.gewicht ? ' · ' + GEWICHT[it.gewicht].naam.toLowerCase() + ' (' + GEWICHT[it.gewicht].tekst + ')' : ''}</small>${verschil}<div class="st">${st}</div>${setTekst}${it.tekst ? `<i>${it.tekst}</i>` : ''}` +
     (o.prijs ? `<span class="goud">${o.prijs}</span>` : '')
   );
 }

@@ -1,5 +1,5 @@
 // Alle wapens. Een nieuwe vorm is één blok bij `vormen`, een heel nieuw soort wapen is één blok in WAPENS.
-// Wie het draagt: een klasse (KLASSEN in klassen.js, veld wapen) of een bewoner (look.wapen in bewoners.js).
+// Wie het draagt: een klasse (klassen/, veld wapen) of een bewoner (look.wapen in bewoners.js).
 //   icoon    plaatje in de tas (ICOON in js/ui/iconen.js)
 //   staal    true: de kleur is staal, false: de kleur van het materiaal
 //   namen    vijf namen, van het eerste tot het laatste gebied

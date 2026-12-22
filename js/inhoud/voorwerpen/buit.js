@@ -1,6 +1,6 @@
 // Dingen waar buit in zit: kisten, kratten en potten.
 import { K, TAU, rnd, stuur } from '../../basis.js';
-import { G, S, T } from '../../staat.js';
+import { G, S, som } from '../../staat.js';
 import { maakItem, verrijk, willekeurigRelikwie } from '../uitrusting.js';
 import { laatVallen } from '../../vijanden/buit.js';
 import { getal, stoot, v3 } from '../../spel/effecten.js';
@@ -74,14 +74,12 @@ export const BUIT = {
             laatVallen(v3(bx, d.y, bz), {
               goud: Math.round(k.c.m.lvl * rnd(10, 16) * (bijt ? 2.5 : 1)),
               items: [
-                ...(Math.random() < 0.3 + 0.1 * T('a_geluk') + (G.speler.stats.effecten.r_klaver ? 0.2 : 0)
-                  ? [willekeurigRelikwie(k.c.m.lvl + 1)]
-                  : []),
+                ...(Math.random() < 0.3 + som('kistgeluk') ? [willekeurigRelikwie(k.c.m.lvl + 1)] : []),
                 verrijk(
                   maakItem(
                     k.c.rk(['wapen', 'borst', 'hoofd', 'schouders', 'benen', 'ring', 'handen', 'voeten']),
                     k.c.m.lvl + 1,
-                    Math.min(4, Math.random() < 0.25 + 0.15 * T('a_geluk') ? z_ + 1 : z_),
+                    Math.min(4, Math.random() < 0.25 + som('kistbeter') ? z_ + 1 : z_),
                     S.klasse,
                   ),
                   k.c.W.id,

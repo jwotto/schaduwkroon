@@ -1,4 +1,5 @@
 // De Schaduwkroon: opstarten, de spellus, dingen gebruiken, neergaan en weer opstaan, bewaren.
+import { KLASSEN } from './inhoud/klassen/index.js';
 import { volgVersie } from './versie.js';
 import { maakHaakje } from './haakje.js';
 import { werkStralen } from './spel/stralen.js';
@@ -163,7 +164,7 @@ function begin(nieuw) {
     startUitleg();
     setTimeout(() => banier('BOTTOPIA', 'Jouw stad. Nou ja, wat ervan over is.', 4), 600);
   } else setTimeout(() => zeg(kies(['Daar zijn we weer. Waar waren we gebleven?', 'Ik was even in slaapstand. Verder?'])), 2000);
-  if (!nieuw && S.klasse === 'avonturier')
+  if (!nieuw && KLASSEN[S.klasse].beginner)
     setTimeout(() => {
       if (G.modus === 'spel' && !schermOpen()) klasseScherm(true);
     }, 2600); // een oude spelstand zonder klasse mag nu meteen kiezen

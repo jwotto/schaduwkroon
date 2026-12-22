@@ -3,11 +3,10 @@
 import { THREE, scene, MAT, vorm, doos, kegel } from '../render.js';
 import { K } from '../basis.js';
 import { puntVast } from '../wereld/botsing.js';
-import { G, T } from '../staat.js';
-import { sfx } from '../geluid.js';
+import { G, som } from '../staat.js';
 import { v3, stoot } from './effecten.js';
 import { voorSpeler } from './held.js';
-import { schadeVijand } from './schade.js';
+import { moment } from './schade.js';
 
 // ------------------------------------------------------------------ projectielen
 const pijlGeo = vorm([
@@ -81,16 +80,9 @@ export function werkProjectielen(dt) {
           !sp.dood &&
           Math.hypot(p.pos.x - sp.pos.x, p.pos.z - sp.pos.z) < p.r + 0.5 &&
           p.pos.y > sp.pos.y - 0.2 &&
-          p.pos.y < sp.pos.y + (sp.buk ? 1.15 : 2.2) * (sp.stats.effecten.r_krimp ? 0.72 : 1)
+          p.pos.y < sp.pos.y + (sp.buk ? 1.15 : 2.2) * (1 + som('raakhoogte'))
         ) {
-          if (sp.blokt && T('k_kaats') && voorSpeler(p.pos.x, p.pos.z)) {
-            p.van = 'speler';
-            p.v.multiplyScalar(-1.3);
-            p.schade = (p.schade || 10) * 2;
-            p.raak = (pp, v) => schadeVijand(v, pp.schade, { vast: true });
-            sfx('blok');
-            continue;
-          }
+          if (sp.blokt && voorSpeler(p.pos.x, p.pos.z) && moment('kogel', { p }).ja) continue;
           if (p.raak) p.raak(p, sp);
           weg = true;
         }
