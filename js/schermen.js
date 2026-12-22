@@ -1,4 +1,5 @@
 // Schermen van de nieuwe game: het missiebord, zegens kiezen, rusten, en de afloop van een expeditie.
+import { groeiGevaar, maakMissies, startExpeditie, eindeExpeditie, kiesZegens, neemZegen, rustUit } from './expeditie/index.js';
 import { MONSTERS } from './inhoud/monsters/index.js';
 import { G, S, bewaar, stof } from './staat.js';
 import { stuur, op } from './basis.js';
@@ -40,19 +41,10 @@ import { T, vanBotto, kanTalent, kiesTalent, talentBereikbaar } from './staat.js
 import { BOOM } from './data.js';
 import { BEWONERS, VERMIST, volgendeBewoner } from './inhoud/bewoners.js';
 import { praat } from './botto.js';
-import { EIGEN, groeiGevaar } from './expeditie.js';
-import {
-  WERELDEN,
-  STOF,
-  ZEGENS,
-  DOELEN,
-  maakMissies,
-  startExpeditie,
-  eindeExpeditie,
-  kiesZegens,
-  neemZegen,
-  rustUit,
-} from './expeditie.js';
+import { EIGEN } from './inhoud/eigenaardigheden.js';
+import { WERELDEN, STOF } from './inhoud/werelden.js';
+import { ZEGENS } from './inhoud/zegens.js';
+import { DOELEN } from './inhoud/doelen.js';
 import { ZELDZAAM } from './data.js';
 import { sfx } from './geluid.js';
 import { vraagVast, heeftTouch } from './invoer.js';
@@ -92,21 +84,16 @@ op('missiebord', () => {
   toon('missiebord', k);
   const lijst = k.querySelector('.missies');
   // wat levert deze missie op voor het verhaal? Een bewoner of een schildplaat is belangrijk, de rest is een gewone missie.
-  const volgende = BEWONERS[volgendeBewoner()];
-  const soort = m =>
-    m.doel === 'red' && volgende
-      ? ['verhaal', 'BELANGRIJK', `Je bevrijdt ${volgende.naam}. ${volgende.vrij}`]
-      : m.doel === 'baas'
-        ? [
-            'verhaal',
-            'BELANGRIJK',
-            `Versla de baas en breng een schildplaat van Dobber terug. Het eiland groeit en er gaat een nieuwe wereld open.`,
-          ]
-        : m.dag
-          ? ['extra', 'KERKER VAN DE DAG', 'Elke dag een andere. Voor het record en dubbel goud.']
-          : m.gevaar >= (S.vrij[m.wereld] || 1) && m.gevaar < 9
-            ? ['stap', 'VOORUITGANG', `Haal je deze, dan kom je dichter bij gevaar ${m.gevaar + 1} in deze wereld.`]
-            : ['gewoon', 'GEWONE MISSIE', 'Voor goud, grondstoffen en ervaring.'];
+  const soort = m => {
+    const verhaal = DOELEN[m.doel].verhaal?.();
+    return verhaal
+      ? ['verhaal', 'BELANGRIJK', verhaal]
+      : m.dag
+        ? ['extra', 'KERKER VAN DE DAG', 'Elke dag een andere. Voor het record en dubbel goud.']
+        : m.gevaar >= (S.vrij[m.wereld] || 1) && m.gevaar < 9
+          ? ['stap', 'VOORUITGANG', `Haal je deze, dan kom je dichter bij gevaar ${m.gevaar + 1} in deze wereld.`]
+          : ['gewoon', 'GEWONE MISSIE', 'Voor goud, grondstoffen en ervaring.'];
+  };
   ms.forEach((m, i) => {
     const W = WERELDEN[m.wereld],
       d = DOELEN[m.doel],

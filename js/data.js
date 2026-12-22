@@ -790,8 +790,6 @@ export function verrijk(it, wereldId, o = {}) {
   }
   return it;
 }
-// het stuk dat de baas van een wereld laat vallen
-export const BAASBUIT = ['snaggaboog', 'zijdemantel', 'gorrukhelm', 'faraomasker', null];
 
 // hoe een set eruitziet: [kleur, tweede kleur, soort helm, soort schouders]
 export const SETLOOK = {

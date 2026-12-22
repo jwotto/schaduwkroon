@@ -3,7 +3,8 @@
 // geen grondstof die het bouwen blokkeert, geen goud dat zich opstapelt.
 window.voortgangTest = async function (aantal = 80, o = {}) {
   const m = n => import('../../js/' + n + '.js');
-  const ex = await m('expeditie'),
+  const { WERELDEN } = await m('inhoud/werelden');
+  const ex = await m('expeditie/index'),
     sb = await m('stadbouw'),
     sd = await m('stad'),
     sp_ = await m('spel'),
@@ -195,7 +196,7 @@ window.voortgangTest = async function (aantal = 80, o = {}) {
     if (JSON.stringify(s.S.vrij) !== vrijVoor) {
       const voor = JSON.parse(vrijVoor);
       for (const [w, g] of Object.entries(s.S.vrij))
-        if (voor[w] === undefined) meld('WERELD ' + ex.WERELDEN[w].naam);
+        if (voor[w] === undefined) meld('WERELD ' + WERELDEN[w].naam);
         else if (g !== voor[w]) meld('gevaar ' + g + ' in wereld ' + w);
       vrijVoor = JSON.stringify(s.S.vrij);
     }

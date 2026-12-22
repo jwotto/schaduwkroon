@@ -5,7 +5,7 @@
 //   schuift    een bewegend blok gaat door een ander blok, een muur of de vloer heen
 //   steekt     twee stilstaande platforms steken door elkaar heen
 window.clipTest = async function (aantal = 60, opties = {}) {
-  const ex = await import('../../js/expeditie.js'),
+  const ex = await import('../../js/expeditie/index.js'),
     w = await import('../../js/wereld.js'),
     dg = await import('../../js/dingen.js'),
     s = __spel,
@@ -124,7 +124,7 @@ window.clipTest = async function (aantal = 60, opties = {}) {
     }
 
   const moves = { ...S.moves },
-    W = ex.WERELDEN || [0, 1, 2, 3, 4],
+    W = (await import('../../js/inhoud/werelden.js')).WERELDEN,
     DOEL = ['kristal', 'jacht', 'zegel', 'red', 'lift', 'bewaak', 'ontsnap', 'sleutel', 'baas'];
   for (let n = 0; n < aantal; n++) {
     const wereld = n % 5,

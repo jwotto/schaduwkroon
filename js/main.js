@@ -1,4 +1,5 @@
 // De Schaduwkroon: opstarten, de spellus, dingen gebruiken, neergaan en weer opstaan, bewaren.
+import { eindeExpeditie, doelTekst, expeditie } from './expeditie/index.js';
 import { THREE, renderer, scene, camera, stuurKwaliteit, fps, uniforms } from './render.js';
 import { K, rnd, stuur, op, kies } from './basis.js';
 import { bouwHoogte, hoogte, werkWereld, maakVijvers } from './wereld.js';
@@ -32,7 +33,6 @@ import {
   instelScherm,
 } from './ui.js';
 import { startGeluid, sfx } from './geluid.js';
-import { eindeExpeditie, doelTekst, expeditie } from './expeditie.js';
 import { ontwerpScherm } from './schermen.js';
 import { stadVoor, richtStadIn } from './stad.js';
 import { richtBouwIn } from './stadbouw.js';

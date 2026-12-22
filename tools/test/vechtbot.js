@@ -1,7 +1,7 @@
 // Een testbot die een hele expeditie vecht (alle gevechtskamers en de eindkamer, platformstukken slaat hij over) en meet hoe zwaar het is.
 // vaardig: 0 = ontwijkt nooit, 2 = ontwijkt de helft, 1 = ontwijkt alles wat hij ziet aankomen
 window.vechtBot = async function (o) {
-  const ex = await import('../../js/expeditie.js'),
+  const ex = await import('../../js/expeditie/index.js'),
     s = __spel,
     G = s.G,
     I = s.I,

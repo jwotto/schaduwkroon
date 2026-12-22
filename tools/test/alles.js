@@ -3,9 +3,10 @@
 // Elke test zet zelf klaar wat hij nodig heeft. Een test die een fout gooit telt als mislukt, de rest loopt door.
 window.testAlles = async function (alleen) {
   const m = n => import('../../js/' + n + '.js');
+  const { ZEGENS } = await m('inhoud/zegens');
   const [ex, sb, sd, sp_, mt, st_, b, d, inv, sch, w, gel, wolk, vij] = await Promise.all(
     [
-      'expeditie',
+      'expeditie/index',
       'stadbouw',
       'stad',
       'spel',
@@ -750,7 +751,7 @@ window.testAlles = async function (alleen) {
     ex.neemZegen('leven');
     ex.neemZegen('driesprong');
     const st = sp().stats;
-    const namen = Object.keys(ex.ZEGENS).length;
+    const namen = Object.keys(ZEGENS).length;
     ex.sluitExpeditie();
     S().run = null;
     const mis = missie({ eigen: true });

@@ -6,7 +6,8 @@
 } }
 </script><script type="module">
 // proefvel: alle buitplaatjes, gewoon en met de gloed van elke zeldzaamheid
-import { buitPlaatje, BUIT_SOORTEN } from '../js/buitplaatjes.js';
+import { buitPlaatje, buitSoorten } from '../js/buitplaatjes.js';
+import '../js/inhoud/voorwerpen/index.js';
 const STOF = [['#8a5a3c', '#e8c66a'], ['#2f6b4f', '#e8c66a'], ['#8d93a6', '#c9d2e3'], ['#e8b84a', '#ff5757'], ['#5b3797', '#f9b3d5']], GLOED = [null, '#38c789', '#0061e0', '#9a6bff', '#ff9a3c'];
-BUIT_SOORTEN.forEach((s, i) => { const [kl, kl2] = s === 'drank' ? ['#ff5757', '#ff5757'] : s === 'fles' ? ['#38c789', '#38c789'] : STOF[i % 5]; document.body.appendChild(buitPlaatje(s, kl, kl2, GLOED[i % 5]).image); });
+buitSoorten().forEach((s, i) => { const [kl, kl2] = s === 'drank' ? ['#ff5757', '#ff5757'] : s === 'fles' ? ['#38c789', '#38c789'] : STOF[i % 5]; document.body.appendChild(buitPlaatje(s, kl, kl2, GLOED[i % 5]).image); });
 </script></body></html>
