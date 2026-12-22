@@ -1,11 +1,24 @@
 // Vijanden: plaatjes (uit monsters.js, vooraf getekend per stand), waar ze opduiken, hoe ze denken en aanvallen, en wat ze laten vallen.
+import { WAPENS } from './inhoud/wapens.js';
 import { THREE, scene, schaduwGeo, schaduwMat } from './render.js';
 import { buitPlaatje } from './buitplaatjes.js';
 import { K, TAU, klem, lerp, rnd, kies, hoekVerschil, naarHoek, stuur, op, zaad, HEX } from './basis.js';
 import { loopVrij, routeStap } from './route.js';
 import { hoogte, grond, botst, botstMuur, steilheid, zichtlijn, vrijePlek } from './wereld.js';
 import { G, S, krijgXp, inTas, boekRang, instel, isBeter, trekAan, maakPlaats } from './staat.js';
-import { KAMPEN, ROMMEL, vijandLeven, vijandSchade, xpVijand, rolBuit, maakItem, maakUniek, ZELDZAAM, SPUL } from './data.js';
+import {
+  KAMPEN,
+  ROMMEL,
+  vijandLeven,
+  vijandSchade,
+  xpVijand,
+  rolBuit,
+  maakItem,
+  maakUniek,
+  ZELDZAAM,
+  SPUL,
+  KLASSEN,
+} from './data.js';
 import { MONSTERS, heeftTrekje } from './inhoud/monsters/index.js';
 import {
   projectielen,
@@ -1448,7 +1461,7 @@ const buitSoort = it =>
     : it.rommel
       ? 'rommel'
       : it.slot === 'wapen'
-        ? { jager: 'boog', magier: 'staf' }[S.klasse] || 'zwaard'
+        ? WAPENS[KLASSEN[S.klasse].wapen].icoon
         : it.slot;
 function buitStuk(pos, inhoud, tex, kleur, maat) {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, alphaTest: 0.4 }));

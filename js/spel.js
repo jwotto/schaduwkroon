@@ -1,4 +1,5 @@
 // Het spel zelf: de speler (lopen, springen, rollen, richten, vaardigheden), de camera, projectielen, gevaar op de grond en schade.
+import { WAPENS } from './inhoud/wapens.js';
 import { THREE, scene, camera, MAT, vorm, doos, kegel, maakPlaatje, schaduwGeo, schaduwMat, ditherMat } from './render.js';
 import { K, HEX, TAU, klem, lerp, rnd, hoekVerschil, naarHoek, stuur, op, kies } from './basis.js';
 import { hoogte, grond, botst, plafond, puntVast, kust, steilheid, kerkerGebieden } from './wereld.js';
@@ -554,18 +555,18 @@ export function uiterlijk() {
     if (pr(a.hoofd) >= 5) o.helmPluim = a.hoofd.kl2;
   }
   if (a.wapen) {
-    o.wapenKleur = stijl() === 'krijger' ? (a.wapen.tier >= 2 ? '#c9d2e3' : '#aab2c4') : a.wapen.kl;
+    o.wapenKleur = WAPENS[kl.wapen].staal ? (a.wapen.tier >= 2 ? '#c9d2e3' : '#aab2c4') : a.wapen.kl;
     o.wapenKleur2 = a.wapen.kl2;
     o.wapenGloed = a.wapen.gloed || (pr(a.wapen) >= 4 ? a.wapen.kl2 : null);
-    if (stijl() === 'krijger' && a.wapen.gloed) o.wapenKleur = a.wapen.kl;
+    if (WAPENS[kl.wapen].staal && a.wapen.gloed) o.wapenKleur = a.wapen.kl;
   }
   {
     const st = ['hoofd', 'schouders', 'borst', 'handen', 'benen', 'voeten', 'wapen'].map(s_ => pr(a[s_]));
     if (st.reduce((x, y) => x + y, 0) / st.length >= 5) o.fonkel = true;
   }
   if (a.wapen?.vorm) o.wapenVorm = a.wapen.vorm;
-  if (S.klasse === 'jager') o.koker = a.wapen?.kl || '#8a5a3c';
-  if (S.klasse === 'krijger') {
+  if (kl.koker) o.koker = a.wapen?.kl || '#8a5a3c';
+  if (kl.schild) {
     o.schild = a.borst?.kl || K.BLAUW;
     o.schild = typeof o.schild === 'number' ? HEX.BLAUW : o.schild;
     o.schild2 = a.borst?.kl2;

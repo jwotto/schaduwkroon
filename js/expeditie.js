@@ -1,5 +1,6 @@
 // Expedities: een kerker die elke keer anders wordt opgebouwd uit losse kamers (vechten, platformstukken, rust, schat, eind),
 // met een eigen doel per missie, zegens onderweg en een einde als je neergaat.
+import { volgendeBewoner } from './inhoud/bewoners.js';
 import { MONSTERS, heeftTrekje } from './inhoud/monsters/index.js';
 import { THREE, scene, MAT, vorm, doos, cil, kegel } from './render.js';
 import { K, TAU, klem, rnd, kies, zaad, stuur, op, tint } from './basis.js';
@@ -575,7 +576,7 @@ export function maakMissies() {
     const wereld = i === 0 ? open[open.length - 1] : rk(open),
       top = S.vrij[wereld],
       W = WERELDEN[wereld];
-    const bevrijd = i === 1 && Object.keys(S.stad?.bewoners || {}).length < 21; // zolang er bewoners vermist zijn hangt er altijd een bevrijdingsmissie
+    const bevrijd = i === 1 && !!volgendeBewoner(); // zolang er bewoners vermist zijn hangt er altijd een bevrijdingsmissie
     const gevaar = i === 0 || bevrijd ? top : Math.max(1, top - ri(i === 1 ? 0 : 1, i === 1 ? 1 : 3)); // belangrijke missies zijn altijd op het hoogste gevaar, dus ze tellen mee voor het volgende
     // de baas van een wereld komt vrij zodra je daar gevaar 3 aankunt; wie hem verslaat opent de volgende wereld
     let doel = rk(['kristal', 'jacht', 'zegel', 'red', 'kristal', 'jacht', 'lift']);

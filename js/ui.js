@@ -1,4 +1,5 @@
 // Alles op het scherm: balken, kruisje, kaartje, tas, vaardighedenboom, quests, winkels, praten.
+import { WAPENS } from './inhoud/wapens.js';
 import { MONSTERS } from './inhoud/monsters/index.js';
 import { THREE, camera } from './render.js';
 import { HEX, TAU, klem, stuur, op, hoekVerschil } from './basis.js';
@@ -130,7 +131,7 @@ const itemIcoon = it =>
       : it.rommel
         ? 'rommel'
         : it.slot === 'wapen'
-          ? { jager: 'boog', krijger: 'zwaard', magier: 'staf' }[S.klasse]
+          ? WAPENS[KLASSEN[S.klasse].wapen].icoon
           : it.slot;
 const itemKleur = it => (it.spul ? SPUL[it.spul].kl : it.rommel ? '#6b6880' : it.kl || HEX.INK);
 const TALENT_ICOON = {

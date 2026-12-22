@@ -4,7 +4,7 @@ import { K, TAU, lerp, rnd, kies, hoekVerschil, naarHoek, stuur, op } from './ba
 import { grond, botstMuur } from './wereld.js';
 import { G, S, T, uitTas, instel } from './staat.js';
 import { B, deel, bottoSchade } from './maat.js';
-import { projectiel, schadeVijand, genees, stoot, getal, v3, ring, flits, gevaar } from './spel.js';
+import { projectiel, schadeVijand, genees, stoot, getal, v3, ring, gevaar } from './spel.js';
 import { tekenBotto } from './poppetjes.js';
 import { sfx } from './geluid.js';
 import { I } from './invoer.js';

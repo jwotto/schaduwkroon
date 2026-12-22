@@ -21,7 +21,8 @@ window.testAlles = async function (alleen) {
       'vijanden',
     ].map(m),
   );
-  const mon = await m('inhoud/monsters/index');
+  const mon = await m('inhoud/monsters/index'),
+    bw = await m('inhoud/bewoners');
   const s = __spel,
     G = s.G,
     I = s.I,
@@ -935,7 +936,7 @@ window.testAlles = async function (alleen) {
     S().stad.gebouwen = {};
     S().stad.bewoners = {};
     const zonder = sb.magBouwen('smederij');
-    for (const x of sd.BEWONERS) S().stad.bewoners[x[0]] = true;
+    for (const id of bw.VERMIST) S().stad.bewoners[id] = true;
     const s0 = sp().stats.schade;
     const grens0 = sb.bouwGrens('huis');
     for (let r = 0; r < 6; r++)
@@ -1483,7 +1484,7 @@ window.testAlles = async function (alleen) {
     const g = cv.getContext('2d', { willReadFrequently: true }),
       fout = [];
     let n = 0;
-    for (const [id, def] of Object.entries(dp.NPCS))
+    for (const [id, def] of Object.entries(bw.BEWONERS))
       for (const rug of [false, true]) {
         g.setTransform(1, 0, 0, 1, MX, MT);
         g.clearRect(-MX, -MT, W, H);
@@ -1609,10 +1610,10 @@ window.testAlles = async function (alleen) {
     ];
   });
   await T('praten: het gezicht staat bij iedereen in het midden van het portret, alleen Mees piept over de rand', async () => {
-    const { NPCS } = await m('dorpelingen'),
+    const { BEWONERS } = bw,
       mis = [];
     let n = 0;
-    for (const def of Object.values(NPCS)) {
+    for (const def of Object.values(BEWONERS)) {
       b.stuur('dialoog', { n: { def, look: def.look }, tekst: 'x', opties: [{ t: 'x', f() {} }] });
       const c = document.querySelector('#dialoog canvas'),
         px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
@@ -1628,7 +1629,7 @@ window.testAlles = async function (alleen) {
   });
   await T('schermen: alle schermen openen zonder fout', async () => {
     rijk();
-    for (const x of sd.BEWONERS) S().stad.bewoners[x[0]] = true;
+    for (const id of bw.VERMIST) S().stad.bewoners[id] = true;
     S().stad.gebouwen = Object.fromEntries(Object.keys(sb.GEBOUWEN).map(k => [k, 3]));
     S().meubels = { kast: true };
     const r = [];

@@ -8,7 +8,7 @@ import { kiesSlot, heeftSpel, slot as huidigSlot, lokaleSlots } from './staat.js
 import { heeftServer } from './botto.js';
 import { KLASSEN } from './data.js';
 import { HUID, HAAR, JAN } from './poppetjes.js';
-import { MOVES, kanBetalen, betaal, BEWONERS, aantalBewoners } from './stad.js';
+import { MOVES, kanBetalen, betaal, aantalBewoners } from './stad.js';
 import { gunst, offerKost, offer } from './stadbouw.js';
 import {
   GEBOUWEN,
@@ -38,7 +38,7 @@ import { uiterlijk } from './spel.js';
 import { B, BOTTO_KLASSEN, DELEN, GEDRAG, GEHEUGEN, bottoGrens, bottoXpNodig, deel, deelKost, bottoKiest } from './maat.js';
 import { T, vanBotto, kanTalent, kiesTalent, talentBereikbaar } from './staat.js';
 import { BOOM } from './data.js';
-import { NPCS } from './dorpelingen.js';
+import { BEWONERS, VERMIST, volgendeBewoner } from './inhoud/bewoners.js';
 import { praat } from './botto.js';
 import { EIGEN, groeiGevaar } from './expeditie.js';
 import {
@@ -92,10 +92,10 @@ op('missiebord', () => {
   toon('missiebord', k);
   const lijst = k.querySelector('.missies');
   // wat levert deze missie op voor het verhaal? Een bewoner of een schildplaat is belangrijk, de rest is een gewone missie.
-  const volgende = BEWONERS.find(x => !S.stad.bewoners[x[0]]);
+  const volgende = BEWONERS[volgendeBewoner()];
   const soort = m =>
     m.doel === 'red' && volgende
-      ? ['verhaal', 'BELANGRIJK', `Je bevrijdt ${NPCS[volgende[0]].naam}. ${volgende[2]}`]
+      ? ['verhaal', 'BELANGRIJK', `Je bevrijdt ${volgende.naam}. ${volgende.vrij}`]
       : m.doel === 'baas'
         ? [
             'verhaal',
@@ -408,15 +408,15 @@ op('movesScherm', () => {
 });
 // ------------------------------------------------------------------ hoe staat de stad ervoor
 op('stadScherm', () => {
-  const thuis = BEWONERS.filter(b => S.stad.bewoners[b[0]]),
-    weg = BEWONERS.length - thuis.length,
-    volgende = BEWONERS.find(b => !S.stad.bewoners[b[0]]);
+  const thuis = VERMIST.filter(id => S.stad.bewoners[id]),
+    weg = VERMIST.length - thuis.length,
+    volgende = BEWONERS[volgendeBewoner()];
   const k = kaartEl(
     'smal',
     `<h1>BOTTOPIA</h1>
     <div class="tegels"><div><b>${aantalBewoners()}</b><span>bewoners</span><small>nog ${weg} vermist</small></div><div><b>${S.klaar || 0}</b><span>expedities gehaald</span><small>van ${S.expedities || 0}</small></div><div><b>${S.scherven} / 5</b><span>schildplaten</span><small>van Dobber</small></div></div>
     <p class="voorraad vast"><b>Voorraad</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>
-    <p>${thuis.length ? '<b>Teruggebracht:</b> ' + thuis.map(b => NPCS[b[0]].naam).join(', ') + '.' : 'Je hebt nog niemand teruggebracht. Kies op het missiebord een missie met "Bevrijd een bewoner".'}</p>
+    <p>${thuis.length ? '<b>Teruggebracht:</b> ' + thuis.map(id => BEWONERS[id].naam).join(', ') + '.' : 'Je hebt nog niemand teruggebracht. Kies op het missiebord een missie met "Bevrijd een bewoner".'}</p>
     <h2>Ambachten</h2><div class="ambachten">${Object.entries(AMBACHT)
       .map(([a, naam]) => {
         const o = S.ambacht?.[a] || { lvl: 1, xp: 0 },
@@ -425,7 +425,7 @@ op('stadScherm', () => {
         return `<b>${naam} ${o.lvl}</b><div class="maat"><i style="width:${deel_}%"></i><em>${o.xp} / ${20 * o.lvl}</em></div><span>${vp ? `${vp[1].split(':')[0]} op niveau ${vp[0]}` : 'Alles vrijgespeeld'}</span>`;
       })
       .join('')}</div>
-    ${volgende ? `<p><b>Wie er hierna terugkomt:</b> ${NPCS[volgende[0]].naam}. ${volgende[2]}</p>` : '<p>Iedereen is thuis. Berta huilt een beetje.</p>'}<div class="rij"><button class="knop" data-eerst>Mooi</button></div>`,
+    ${volgende ? `<p><b>Wie er hierna terugkomt:</b> ${volgende.naam}. ${volgende.vrij}</p>` : '<p>Iedereen is thuis. Berta huilt een beetje.</p>'}<div class="rij"><button class="knop" data-eerst>Mooi</button></div>`,
   );
   toon('stad', k);
   k.querySelector('.knop').onclick = () => sluit();
@@ -479,7 +479,7 @@ op('bouwScherm', () => {
       'button',
       'missie' + (kanNu ? ' kan' : ' nietkan'),
       `<div class="mkop" style="${kop(g[3])}"><b>${g[0]}</b><span>${'●'.repeat(L)}${'○'.repeat(MAX_GEBOUW - L)} niveau ${L}</span></div><div class="mdoel"><span>${g[4]}</span></div>
-      <div class="mloon">${!mag ? 'Eerst ' + NPCS[g[1]].naam + ' terughalen' : vol ? 'Helemaal af' : grens ? 'Eerst het stadhuis hoger' : prijs(kost)}</div>`,
+      <div class="mloon">${!mag ? 'Eerst ' + BEWONERS[g[1]].naam + ' terughalen' : vol ? 'Helemaal af' : grens ? 'Eerst het stadhuis hoger' : prijs(kost)}</div>`,
     );
     if (laatstGekocht ? laatstGekocht === id : kanNu && eerst) {
       b.dataset.eerst = 1;

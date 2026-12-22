@@ -1,5 +1,6 @@
 // Spelgegevens: klassen, vaardigheden, de vaardighedenboom, voorwerpen, vijanden en waar ze rondlopen.
 
+import { WAPENS, wapenVormen } from './inhoud/wapens.js';
 import { HEX, rndInt, kies, klem } from './basis.js';
 import { P } from './plekken.js';
 
@@ -18,6 +19,7 @@ export const KLASSEN = {
     naam: 'Avonturier',
     kort: 'Nog van alles een beetje. Op level 10 kies je bij Meester Do wat je echt wordt.',
     wapen: 'zwaard',
+    wapenVormen: false, // een beginner krijgt een gewoon zwaard
     stijl: 'krijger',
     bron: 'Adem',
     bronKleur: '#38c789',
@@ -36,6 +38,7 @@ export const KLASSEN = {
     naam: 'Boogschutter',
     kort: 'Span je boog, richt zelf en schiet van ver. Kopschoten doen extra pijn.',
     wapen: 'boog',
+    koker: true, // pijlen op de rug
     bron: 'Focus',
     bronKleur: HEX.ZON,
     levenF: 1,
@@ -51,6 +54,7 @@ export const KLASSEN = {
     naam: 'Zwaardvechter',
     kort: 'Midden in het gevecht. Hakken, blokken met je schild en door vijanden heen stormen.',
     wapen: 'zwaard',
+    schild: true,
     bron: 'Woede',
     bronKleur: HEX.KORAAL,
     levenF: 1.3,
@@ -372,7 +376,6 @@ const STOF = [
 ];
 const NAAM = {
   jager: {
-    wapen: ['Jachtboog', 'Langboog', 'Hoornboog', 'Zonneboog', 'Schaduwboog'],
     hoofd: 'Kap',
     schouders: 'Schouderlappen',
     borst: 'Wambuis',
@@ -382,7 +385,6 @@ const NAAM = {
     ring: 'Ring',
   },
   krijger: {
-    wapen: ['Kortzwaard', 'Slagzwaard', 'Strijdzwaard', 'Zonnekling', 'Schaduwkling'],
     hoofd: 'Helm',
     schouders: 'Schouderplaten',
     borst: 'Kuras',
@@ -392,7 +394,6 @@ const NAAM = {
     ring: 'Ring',
   },
   magier: {
-    wapen: ['Wandelstaf', 'Eikenstaf', 'Runenstaf', 'Zonnestaf', 'Schaduwstaf'],
     hoofd: 'Punthoed',
     schouders: 'Mantelkraag',
     borst: 'Gewaad',
@@ -402,35 +403,7 @@ const NAAM = {
     ring: 'Ring',
   },
 };
-// Vormen van wapens en hoofddeksels. Gewone vormen wisselen vrij, een grap valt af en toe (met een eigen naam en tekening)
-export const WAPENVORM = {
-  krijger: {
-    gewoon: ['recht', 'breed', 'krom', 'zaag'],
-    grap: [
-      ['stokbrood', 'Stokbrood van gisteren'],
-      ['makreel', 'Bevroren makreel'],
-      ['koekenpan', 'Koekenpan van oma'],
-      ['pollepel', 'Pollepel'],
-    ],
-  },
-  jager: {
-    gewoon: ['gewoon', 'recurve', 'lang'],
-    grap: [
-      ['kleerhanger', 'Kleerhanger met elastiek'],
-      ['banaan', 'Banaan met een touwtje'],
-      ['harp', 'Valse harp'],
-    ],
-  },
-  magier: {
-    gewoon: ['bol', 'ster', 'maan', 'kristal'],
-    grap: [
-      ['bezem', 'Bezem'],
-      ['ontstopper', 'Ontstopper'],
-      ['lolly', 'Reuzenlolly'],
-      ['vork', 'Hooivork'],
-    ],
-  },
-};
+// Grappen bij hoofddeksels en kleding (die van wapens staan in js/inhoud/wapens.js)
 const HOEDGRAP = [
   ['emmer', 'Emmer'],
   ['pan', 'Steelpan'],
@@ -495,7 +468,7 @@ export function maakItem(slot, ilvl, zeldzaam, klasse, o = {}) {
   const it = { id: itemNr++, slot, ilvl, z: zeldzaam, tier, st: {}, kl: stof[1], kl2: stof[2] };
   if (slot === 'wapen') {
     it.st.aanval = Math.round(3 * ilvl * r + 3);
-    it.naam = NAAM[klasse].wapen[tier];
+    it.naam = WAPENS[KLASSEN[klasse].wapen].namen[tier];
   } else {
     if (slot !== 'ring') it.st.pantser = Math.round(0.9 * w * ilvl * r + 1);
     it.st.leven = Math.round(3.8 * w * ilvl * r + 2);
@@ -506,15 +479,16 @@ export function maakItem(slot, ilvl, zeldzaam, klasse, o = {}) {
   }
   // de vorm: wapens wisselen van vorm, en soms valt er iets wat eigenlijk geen wapen of harnas is
   if (!o.naam && !o.stijl && slot !== 'ring') {
-    const gr = Math.random() < 0.07,
-      wv = WAPENVORM[klasse];
-    if (slot === 'wapen' && wv) {
-      if (gr) {
-        const [vorm, naam] = kies(wv.grap);
+    const gr = Math.random() < 0.07;
+    if (slot === 'wapen') {
+      if (KLASSEN[klasse].wapenVormen !== false) {
+        const [vorm, naam] = kies(wapenVormen(KLASSEN[klasse].wapen, gr));
         it.vorm = vorm;
-        it.naam = naam;
-        it.grap = kies(GRAPTEKST);
-      } else it.vorm = kies(wv.gewoon);
+        if (naam) {
+          it.naam = naam;
+          it.grap = kies(GRAPTEKST);
+        }
+      }
     } else if (slot === 'hoofd' && gr) {
       const [stijl, naam] = kies(HOEDGRAP);
       it.stijl = stijl;
