@@ -20,20 +20,10 @@ import {
   KLASSEN,
 } from './data.js';
 import { MONSTERS, heeftTrekje } from './inhoud/monsters/index.js';
-import {
-  projectielen,
-  gevaar,
-  golf,
-  inGevaar,
-  projectiel,
-  schadeSpeler,
-  schadeVijand,
-  stoot,
-  getal,
-  v3,
-  ring,
-  flits,
-} from './spel.js';
+import { projectielen, projectiel } from './spel/projectielen.js';
+import { gevaar, golf, inGevaar } from './spel/gevaar.js';
+import { schadeSpeler, schadeVijand } from './spel/schade.js';
+import { stoot, getal, v3, ring, flits } from './spel/effecten.js';
 import { sfx } from './geluid.js';
 import { trekje, trekjeDood } from './trekjes.js';
 

@@ -5,7 +5,7 @@ import { K, klem, stuur } from '../basis.js';
 import { botst } from '../wereld.js';
 import { G, S, T, krijgStof, Z } from '../staat.js';
 import { maakVijand, monsterStem } from '../vijanden.js';
-import { stoot, ring, getal, v3 } from '../spel.js';
+import { stoot, ring, getal, v3 } from '../spel/effecten.js';
 import { ding } from '../dingen.js';
 import { TG } from './tegels.js';
 import { sfx } from '../geluid.js';

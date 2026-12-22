@@ -13,7 +13,9 @@ import { THREE, scene } from './render.js';
 import { K, zaad } from './basis.js';
 import { G } from './staat.js';
 import { grond, zitVast } from './wereld.js';
-import { stoot, ring, getal, v3, schadeSpeler, projectielen, duw } from './spel.js';
+import { stoot, ring, getal, v3 } from './spel/effecten.js';
+import { schadeSpeler, duw } from './spel/schade.js';
+import { projectielen } from './spel/projectielen.js';
 import { sfx } from './geluid.js';
 import { plaatjeIn } from './buitplaatjes.js';
 // de dingen zelf zijn platte plaatjes in inktstijl; de vlek op de vloer blijft een schijf

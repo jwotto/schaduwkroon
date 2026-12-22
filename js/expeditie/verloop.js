@@ -3,7 +3,7 @@
 import { MONSTERS } from '../inhoud/monsters/index.js';
 import { K, stuur, op } from '../basis.js';
 import { G, S, Z } from '../staat.js';
-import { stoot, getal, v3 } from '../spel.js';
+import { stoot, getal, v3 } from '../spel/effecten.js';
 import { werkers } from '../dingen.js';
 import { TG } from './tegels.js';
 import { sfx } from '../geluid.js';

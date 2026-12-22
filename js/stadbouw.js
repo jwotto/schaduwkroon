@@ -7,7 +7,7 @@ import { G, S, bewaar, stof, krijgStof, geb, krijgItem } from './staat.js';
 import { vlotPlek } from './schildpad.js';
 import { ding } from './dingen.js';
 import { stadPlaatje } from './stadplaatjes.js';
-import { stoot, v3, getal } from './spel.js';
+import { stoot, v3, getal } from './spel/effecten.js';
 import { sfx } from './geluid.js';
 import { willekeurigRelikwie, RUNEN } from './data.js';
 import { inTas } from './staat.js';

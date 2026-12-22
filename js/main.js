@@ -6,8 +6,24 @@ import { bouwHoogte, hoogte, werkWereld, maakVijvers } from './wereld.js';
 import { P } from './plekken.js';
 import { zetVoorBewaar } from './staat.js';
 import { G, S, nieuwSpel, laad, bewaar, heeftSpel, wisSpel, T, inTas } from './staat.js';
-import { initInvoer, leesInvoer, wisKijk, nam, I, vraagVast, laatLos, heeftTouch, tril, knopNaam } from './invoer.js';
-import { maakSpeler, zetSpeler, werkSpel, werkEffecten, stoot, wisGevaren, wisProjectielen, herreken } from './spel.js';
+import {
+  initInvoer,
+  leesInvoer,
+  wisKijk,
+  wisSpelknoppen,
+  nam,
+  I,
+  vraagVast,
+  laatLos,
+  heeftTouch,
+  tril,
+  knopNaam,
+} from './invoer.js';
+import { maakSpeler, zetSpeler, herreken } from './spel/held.js';
+import { werkSpel, werkEffecten } from './spel/beeldje.js';
+import { stoot } from './spel/effecten.js';
+import { wisGevaren } from './spel/gevaar.js';
+import { wisProjectielen } from './spel/projectielen.js';
 import { initPlekken, werkVijanden, wisVijanden, maakVijand, plekkenStand, zetPlekkenStand } from './vijanden.js';
 import { maakBotto, werkBotto, koppelBotto, zoekServer, zeg, wisselStand, wisselVolg, bottoMerk, bottoLijnen } from './botto.js';
 import { werkers } from './dingen.js';
@@ -502,23 +518,7 @@ function lus() {
   }
   if (schermOpen()) {
     padMenu(dt);
-    for (const k of [
-      'buk',
-      'vast',
-      'spring',
-      'rol',
-      'gebruik',
-      'v1',
-      'v2',
-      'v3',
-      'v4',
-      'ult',
-      'drank',
-      'markeer',
-      'bottoStand',
-      'bottoVolg',
-    ])
-      I.druk[k] = false;
+    wisSpelknoppen();
   }
   if (!G.pauze) tik(dt);
   else werkEffecten(0);
@@ -681,7 +681,7 @@ window.__spel = {
     inTas(maakUniek(u, S.klasse));
   },
 };
-import { gevaren, golven, inGevaar } from './spel.js';
+import { gevaren, golven, inGevaar } from './spel/gevaar.js';
 window.__gevaren = () => gevaren;
 window.__golven = () => golven;
 window.__inGevaar = inGevaar;

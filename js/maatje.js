@@ -7,7 +7,8 @@ import { G } from './staat.js';
 import { vijandLeven } from './data.js';
 import { maakVijand, tekenVijand } from './vijanden.js';
 import { botstMuur, grond, vrijePlek } from './wereld.js';
-import { schadeVijand, getal, v3 } from './spel.js';
+import { schadeVijand } from './spel/schade.js';
+import { getal, v3 } from './spel/effecten.js';
 import { werkers } from './dingen.js';
 import { sfx } from './geluid.js';
 

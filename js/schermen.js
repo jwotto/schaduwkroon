@@ -35,7 +35,7 @@ import {
 } from './stadbouw.js';
 import { geb } from './staat.js';
 import { SLOTS, SLOT_NAAM, RUNEN, runeVakken, MEUBELS } from './data.js';
-import { uiterlijk } from './spel.js';
+import { uiterlijk } from './spel/held.js';
 import { B, BOTTO_KLASSEN, DELEN, GEDRAG, GEHEUGEN, bottoGrens, bottoXpNodig, deel, deelKost, bottoKiest } from './maat.js';
 import { T, vanBotto, kanTalent, kiesTalent, talentBereikbaar } from './staat.js';
 import { BOOM } from './data.js';

@@ -6,7 +6,7 @@ import { hoogte, rondToe } from './wereld.js';
 import { G, S } from './staat.js';
 import { maakItem } from './data.js';
 import { laatVallen } from './vijanden.js';
-import { stoot, v3 } from './spel.js';
+import { stoot, v3 } from './spel/effecten.js';
 import { sfx } from './geluid.js';
 
 const HOUT = 0x8a5a3c,

@@ -3,7 +3,9 @@
 import { K, rnd, kies } from './basis.js';
 import { botst, zichtlijn } from './wereld.js';
 import { G, S } from './staat.js';
-import { gevaar, inGevaar, schadeSpeler, stoot, getal, v3, ring } from './spel.js';
+import { gevaar, inGevaar } from './spel/gevaar.js';
+import { schadeSpeler } from './spel/schade.js';
+import { stoot, getal, v3, ring } from './spel/effecten.js';
 import { maakVijand } from './vijanden.js';
 import { vijandSchade } from './data.js';
 import { heeftTrekje } from './inhoud/monsters/index.js';

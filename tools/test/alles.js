@@ -1628,6 +1628,74 @@ window.testAlles = async function (alleen) {
     }
     return [mis.length === 0, mis.join(', ') || n + ' portretten'];
   });
+  await T('controller: RT en LT bladeren in elk menu met bladen, en geven nooit een aanval', async () => {
+    rijk();
+    const inv = await m('invoer'),
+      echt = Object.getOwnPropertyDescriptor(navigator, 'getGamepads'),
+      knop = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })),
+      mis = [];
+    Object.defineProperty(navigator, 'getGamepads', {
+      configurable: true,
+      value: () => [{ connected: true, buttons: knop, axes: [0, 0, 0, 0] }],
+    });
+    // wachten in beeldjes: op een trage computer duurt een beeldje langer dan een druk op de knop
+    const wacht = async ms => {
+        await new Promise(r => setTimeout(r, ms));
+        for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(r));
+      },
+      zet = (i, aan) => (knop[i] = { pressed: aan, value: +aan }),
+      druk = async i => {
+        zet(i, true);
+        await wacht(120);
+        zet(i, false);
+        await wacht(180);
+      },
+      blad = () => document.querySelector('#schermen .bladnav b')?.textContent,
+      vecht = () => ['vuur', 'vuur2', 'speciaal'].filter(k => inv.I.houd[k] || inv.I.druk[k]);
+    let bladen = 0;
+    try {
+      for (const sc of [
+        'bouwScherm',
+        'smeedScherm',
+        'marktScherm',
+        'keukenScherm',
+        'huisScherm',
+        'kleedScherm',
+        'missiebord',
+        'bottoScherm',
+      ]) {
+        b.stuur(sc);
+        await wacht(500);
+        for (let i = 0; i < 12; i++) await wacht(0);
+        const voor = blad();
+        await druk(7);
+        if (voor) {
+          bladen++;
+          if (blad() === voor) mis.push(sc + ': RT bladert niet');
+          await druk(6);
+          if (blad() !== voor) mis.push(sc + ': LT gaat niet terug');
+        }
+        if (vecht().length) mis.push(sc + ': telt als ' + vecht());
+        zet(7, true);
+        await wacht(80);
+        leeg();
+        await wacht(80);
+        if (vecht().length) mis.push(sc + ': RT nog vast bij het sluiten valt aan');
+        zet(7, false);
+        await wacht(80);
+      }
+    } finally {
+      if (echt) Object.defineProperty(navigator, 'getGamepads', echt);
+      else delete navigator.getGamepads;
+      await wacht(60);
+      inv.I.soort = 'toetsen';
+      leeg();
+    }
+    return alles(
+      [bladen + " menu's met bladen", bladen > 0],
+      ['goed' + (mis.length ? ', behalve ' + mis.join(', ') : ''), !mis.length],
+    );
+  });
   await T('schermen: alle schermen openen zonder fout', async () => {
     rijk();
     for (const id of bw.VERMIST) S().stad.bewoners[id] = true;

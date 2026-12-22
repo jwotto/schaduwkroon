@@ -34,7 +34,8 @@ function zoekLijst(kaart) {
   }
   return best;
 }
-function werk() {
+// naar = { sleutel, p }: ga naar dit blad (je bladert zelf). Zonder naar blijft het blad staan waar je gekozen knop op zit
+function werk(naar) {
   if (!nu || !nu.kaart.isConnected) return;
   const { kaart, naam } = nu;
   nu.gepland = false;
@@ -81,7 +82,12 @@ function werk() {
         return;
       }
       const fi = l.findIndex(e => e === focus || e.contains(focus));
-      let p = fi >= 0 ? begin.findLastIndex(b => b <= fi) : Math.min(stand.get(sleutel) || 0, begin.length - 1);
+      let p =
+        naar?.sleutel === sleutel
+          ? naar.p
+          : fi >= 0
+            ? begin.findLastIndex(b => b <= fi)
+            : Math.min(stand.get(sleutel) || 0, begin.length - 1);
       p = Math.max(0, p);
       stand.set(sleutel, p);
       vul(begin[p]);
@@ -89,10 +95,10 @@ function werk() {
       nav.querySelectorAll('button').forEach(
         b =>
           (b.onclick = () => {
-            stand.set(sleutel, (p + +b.dataset.d + begin.length) % begin.length);
+            const naar_ = { sleutel, p: (p + +b.dataset.d + begin.length) % begin.length };
             sfx('klik', { vol: 0.4 });
             const terug = b.dataset.d;
-            werk();
+            werk(naar_);
             kaart.querySelectorAll('.bladnav')[0] &&
               [...kaart.querySelectorAll('.bladnav button')]
                 .find(x => x.dataset.d === terug && x.closest('.bladnav').previousElementSibling === lijst)
@@ -130,7 +136,7 @@ function werk() {
 const plan = () => {
   if (nu && !nu.gepland) {
     nu.gepland = true;
-    requestAnimationFrame(werk);
+    requestAnimationFrame(() => werk());
   }
 };
 // een scherm aanmelden: vanaf nu past het altijd, ook als de inhoud verandert of het venster van maat wisselt

@@ -1,5 +1,6 @@
 // Platformkamers waar iets groots beweegt of gebeurt.
-import { schadeSpeler, stoot, v3 } from '../../spel.js';
+import { schadeSpeler } from '../../spel/schade.js';
+import { stoot, v3 } from '../../spel/effecten.js';
 import { G } from '../../staat.js';
 import { sfx } from '../../geluid.js';
 import { klem, kies, stuur } from '../../basis.js';

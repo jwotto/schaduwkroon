@@ -4,7 +4,9 @@ import { hoogte, platform, bouw, bouwKerker } from './wereld.js';
 import { P } from './plekken.js';
 import { G, S } from './staat.js';
 import { plek, herstelKerker } from './vijanden.js';
-import { zetSpeler, wisGevaren, wisProjectielen } from './spel.js';
+import { zetSpeler } from './spel/held.js';
+import { wisGevaren } from './spel/gevaar.js';
+import { wisProjectielen } from './spel/projectielen.js';
 import { sfx } from './geluid.js';
 import { ding, werkers, kist, MODEL as M } from './dingen.js';
 

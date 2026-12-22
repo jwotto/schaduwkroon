@@ -2,7 +2,7 @@
 import { scene } from '../render.js';
 import { K } from '../basis.js';
 import { G } from '../staat.js';
-import { stoot, v3 } from '../spel.js';
+import { stoot, v3 } from '../spel/effecten.js';
 import { plaatjeIn } from '../buitplaatjes.js';
 import { RAPERS } from '../inhoud/rapers.js';
 import { E } from './stand.js';

@@ -9,7 +9,7 @@ import { G, S } from './staat.js';
 import { KLASSEN } from './data.js';
 import { tekenMens } from './poppetjes.js';
 import { kerkers } from './oefenkamer.js';
-import { v3 } from './spel.js';
+import { v3 } from './spel/effecten.js';
 import { sfx } from './geluid.js';
 import { I, ACTIES, knopNaam } from './invoer.js';
 

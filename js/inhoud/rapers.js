@@ -1,7 +1,8 @@
 // Wat je opraapt door eroverheen te lopen. Eén blok per soort: plaatje en maat (mogen weg: dan is het een kratje), en pak() als je het hebt.
 import { rnd, stuur } from '../basis.js';
 import { G, S, Z } from '../staat.js';
-import { genees, getal } from '../spel.js';
+import { genees } from '../spel/schade.js';
+import { getal } from '../spel/effecten.js';
 import { sfx } from '../geluid.js';
 import { E, geefStof, klaarDoel } from '../expeditie/stand.js';
 

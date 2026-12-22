@@ -49,7 +49,9 @@ import {
   vangt,
 } from './invoer.js';
 import { tekenMens, tekenBotto, JAN } from './poppetjes.js';
-import { uiterlijk, vaardigheidKlaar, buff, genees } from './spel.js';
+import { uiterlijk, buff } from './spel/held.js';
+import { vaardigheidKlaar } from './spel/lopen.js';
+import { genees } from './spel/schade.js';
 import { kerkers } from './oefenkamer.js';
 import { praat, heeftServer, geefBanaan, wisselStand, zoekServer } from './botto.js';
 import { sfx, zetVolume } from './geluid.js';
@@ -338,7 +340,7 @@ function padFocus(s, naam) {
     naam === 'instel'
       ? s.querySelector('.tab:not(.aan)')
       : s.querySelector('#tasgrid .ding:not(.leeg), .tn.kan, .tn, .qkaart, #koop .ding, [data-eerst]') ||
-        s.querySelector('.knop:not(.sluit)') ||
+        [...s.querySelectorAll('.knop:not(.sluit)')].find(b => !b.closest('.bladnav')) ||
         s.querySelector('.tab.aan');
   if (f) f.focus();
 }
