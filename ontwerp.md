@@ -84,7 +84,7 @@ zijn, en met wat je meeneemt de stad op de rug van schildpad Dobber weer opbouwt
 | Monsters | Veertig, elk met eigen tekening en stem. Ze mikken vooruit, snijden af en omsingelen vanaf gevaar 2. Bazen met fases |
 | Bewegingen | Dubbele sprong, muursprong, luchtsprint, grondstamp, lange sprong, glijden, randen vastpakken |
 | Vechten | Avonturier tot level 10, daarna boogschutter, zwaardvechter of magiër. Krachten, verdedigen met tegenstoot, tweede klasse vanaf level 25. Geen hoogste level |
-| Botto | Eigen level, vier klassen met eigen wapen, onderdelen, gedrag, wens per expeditie, geheugenkaarten, logboek, praten via de eigen server |
+| Botto | Eigen level, skilltree met drie takken (tank, healer, schade), gedrag, wens per expeditie, geheugenkaarten, logboek, praten via de eigen server |
 | De stad | Twaalf gebouwen met vijf niveaus, eenentwintig bewoners om te bevrijden, een eiland dat groeit per schildplaat, vlotten voor boerderij en vissen |
 | Ambachten | Boeren, mijnen, vissen, koken en smeden, elk met een niveau en mijlpalen |
 | Uitrusting | Sets per wereld met eigen uiterlijk, vervloekte stukken, mantels en amuletten, runen, versterken en verven, kleedkamer |
@@ -580,3 +580,8 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   talenten en wat die doen. Ook sets, mantels, amuletten, runen, zegens, meubels en vloeken doen hun werk in hun eigen blok
   (`js/werking.js` telt het op). Hersteld: de Gouden geluksring en het Wijze hoofddeksel deden niets en werken nu; Loden
   schoenen kies je nog maar één keer, een tweede keer deed niets.
+- **22 dec 2026, nieuwe skilltree (idee van Jan).** Geen gewone skills en geen losse procentjes meer. Elke klasse heeft drie
+  speelstijlen met elk vijf skills in twee stappen, en de onderste is de klapper (level 15, 22, 30). Krachten al op level 1, 4, 7
+  en 10. Botto heeft een eigen boom met tank, healer en schade: een punt per level, niets kopen, geen klasse kiezen, zijn rol
+  volgt vanzelf uit waar de punten zitten. Onderdelen bestaan niet meer, schroefjes geven Botto ervaring. Bewegen leer je bij
+  Meester Do (drie erbij). Leven groeit mee met je level. Oude spelstanden krijgen alle punten terug.

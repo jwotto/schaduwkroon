@@ -12,11 +12,12 @@ window.vechtBot = async function (o) {
   s.S.klasse = klasse;
   s.level(level);
   s.uitrusten(zeldzaam);
-  // skills: true deelt zoveel punten uit als je op dit level hebt (tak voor tak), of een lijst bomen die helemaal vol zijn
+  // skills: true deelt zoveel punten uit als je op dit level hebt (tak voor tak), een lijst bomen die helemaal vol zijn, of { skill: 1 of 2 }
   const st = await import('../../js/staat.js');
   s.S.talenten = {};
   s.S.sterren = {};
   if (Array.isArray(o.skills)) for (const boom of o.skills) for (const t of st.boomVan(boom)) s.S.talenten[t.id] = 2;
+  else if (o.skills && typeof o.skills === 'object') Object.assign(s.S.talenten, o.skills);
   else if (o.skills) {
     s.S.botto = { ...s.S.botto, lvl: level, punten: level };
     s.S.punten = level;

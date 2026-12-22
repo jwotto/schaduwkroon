@@ -22,7 +22,7 @@ op('bottoBoom', () => {
     kop: () => `<strong>Level ${b.lvl}</strong><div class="maat"><i style="width:${Math.min(100, (100 * b.xp) / bottoXpNodig(b.lvl))}%"></i></div>
       <span>${bottoRol() ? 'Nu vooral ' + bottoRol().naam.toLowerCase() : 'Kies wat hij wordt. Mengen mag'}</span>`,
     knoppen: () =>
-      `<div class="tknop"><button class="knop twee mini" id="bZelf">Kiest zelf: ${b.zelfKiezen ? 'aan' : 'uit'}</button><button class="knop twee mini" id="bLeeg">Opnieuw</button></div>`,
+      `<div class="tknop"><button class="knop twee mini" id="bZelf">${b.zelfKiezen ? 'Botto kiest' : 'Jij kiest'}</button><button class="knop twee mini" id="bLeeg">Opnieuw</button></div>`,
     aan(vak, teken) {
       vak.querySelector('#bZelf').onclick = () => {
         b.zelfKiezen = !b.zelfKiezen;
@@ -44,7 +44,7 @@ op('bottoScherm', () => {
   const b = B(),
     k = kaartEl('breed'),
     rol = bottoRol();
-  k.innerHTML = `<h1>BOTTO</h1><div class="bottoindeling"><div class="pop"><canvas id="bKop" width="256" height="256"></canvas>
+  k.innerHTML = `<h1>BOTTO</h1><div class="bottoindeling"><div class="pop"><canvas id="bKop" width="512" height="640"></canvas>
       <b>${rol ? 'Botto de ' + rol.naam.toLowerCase() : 'Hulpje'}, level ${b.lvl}</b><div class="maat"><i style="width:${Math.min(100, Math.round((b.xp / bottoXpNodig(b.lvl)) * 100))}%"></i><em>${b.xp} / ${bottoXpNodig(b.lvl)}</em></div><b>Band ${b.band.lvl}</b>
       <button class="knop" id="bBoom" data-eerst>Skilltree${b.punten > 0 ? ' · ' + b.punten + (b.punten === 1 ? ' punt' : ' punten') : ''}</button></div><div>
     <div class="rij" id="bPraat" style="justify-content:flex-start;gap:0.4rem;flex-wrap:wrap"></div>

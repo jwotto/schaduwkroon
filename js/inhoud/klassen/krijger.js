@@ -103,7 +103,7 @@ export const KRIJGER = {
         const { sp, o, tijd, getal } = k;
         if (o.dot) return;
         const reeks = sp.staal && sp.staal.t > tijd ? sp.staal.n : 0;
-        k.d *= 1 + 0.06 * reeks;
+        k.d *= 1 + 0.04 * reeks;
         if (reeks === 4) getal(sp.pos, 'scherp!', 'krit');
         if (n > 1 && reeks >= 4) sp.gloeit = tijd + 2.5; // het zwaard gloeit en reikt verder (wapenstijlen.js)
         sp.staal = { n: Math.min(5, reeks + 1), t: tijd + 2.5 };
@@ -119,12 +119,12 @@ export const KRIJGER = {
       meester: 'Vliegt er een tegen een muur, dan blijft hij versuft liggen.',
       raak({ v, o, sp, tijd, duw }) {
         if (!o.zwaar || v.def.baas) return;
-        duw(v, sp.pos, 4.5);
-        v.verdoofd = Math.max(v.verdoofd || 0, 0.7);
+        duw(v, sp.pos, 3);
+        v.verdoofd = Math.max(v.verdoofd || 0, v.def.elite || v.kampioen ? 0 : 0.3);
         v.slagT = tijd + 1.2;
       },
       bonk({ v, tijd }, n) {
-        if (n > 1 && v.slagT > tijd && !v.def.baas) v.verdoofd = 2.6;
+        if (n > 1 && v.slagT > tijd && !v.def.baas) v.verdoofd = 1.9;
       },
     },
     {
@@ -149,13 +149,13 @@ export const KRIJGER = {
       naam: 'Genadeslag',
       icoon: 'kroon',
       tekst: 'Dubbele schade op een vijand die bijna neer is.',
-      meester: 'Sneuvelt hij, dan is je zware slag meteen klaar.',
+      meester: 'Sneuvelt hij, dan kun je meteen doorslaan en is je zware slag dichterbij.',
       klap(k) {
         if (bijna(k.v) && !k.o.dot) k.d *= k.v.def.baas ? 1.4 : 2;
       },
       dood({ o, sp }, n) {
         if (n < 2 || o.dot || o.botto) return;
-        sp.combo = 2;
+        sp.combo = Math.max(sp.combo, 1);
         sp.vuurCd = Math.min(sp.vuurCd, 0.12);
       },
     },
@@ -263,7 +263,7 @@ export const KRIJGER = {
         sp.bron = Math.min(100, sp.bron + 10);
       },
       raak({ o, sp, buff }, n) {
-        if (n > 1 && !o.dot && sp.bron >= 99) buff('haast', 1.5, 0.3);
+        if (n > 1 && !o.dot && sp.bron >= 99) buff('haast', 1.5, 0.2);
       },
     },
     {
@@ -286,8 +286,8 @@ export const KRIJGER = {
       meester: 'Ben je al helemaal fit, dan wordt het een schild.',
       raak({ d, o, sp, st, genees }, n) {
         if (o.dot || o.botto) return;
-        const over = sp.hp + d * 0.03 - st.maxLeven;
-        genees(d * 0.03, 'stil');
+        const over = sp.hp + d * 0.015 - st.maxLeven;
+        genees(d * 0.015, 'stil');
         if (n > 1 && over > 0) sp.schild = Math.min(st.maxLeven * 0.25, (sp.schild || 0) + over);
       },
     },
@@ -314,7 +314,7 @@ export const KRIJGER = {
       meester: 'Elke ontploffing kan een nieuwe starten.',
       dood({ v, o, ontplof }, n) {
         const keten = (o.keten || 0) + 1;
-        if (keten <= (n > 1 ? 3 : 1)) ontplof(v, { f: 0.7, kleur: K.KORAAL, keten });
+        if (keten <= (n > 1 ? 2 : 1)) ontplof(v, { f: 0.45, kleur: K.KORAAL, keten });
       },
     },
   ],

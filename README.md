@@ -34,16 +34,23 @@ daar en speel je op de pc en de iPad met dezelfde voortgang verder. De nieuwste 
 - **De stad:** twaalf gebouwen met vijf niveaus (bouwen bij Jaimy), bewoners die je bevrijdt, en een eiland dat groeit.
 - **Ambachten:** boeren, mijnen, vissen, koken en smeden, elk met een eigen niveau.
 - **Klassen:** je kiest bij het begin meteen boogschutter, zwaardvechter of magiër, wisselen kan bij Meester Do. Een oude spelstand zonder klasse krijgt de keuze bij het laden. Geen hoogste level.
-- **Bewegingen** leer je bij Meester Do: dubbele sprong, muursprong, luchtsprint en grondstamp. Wat je leert maakt de
+- **Bewegingen** leer je bij Meester Do: dubbele sprong, muursprong, luchtsprint, grondstamp, gladde zolen,
+  veerkracht en kattenrug. Wat je leert maakt de
   platformkamers ook lastiger: bredere gaten, hogere treden, gaten die alleen met een sprint te halen zijn.
 - **Uitrusting:** sets per wereld met bonussen en een eigen uiterlijk, lichte en zware stukken, vervloekte stukken,
   mantels en amuletten die een regel veranderen, runen voor in de vakjes, versterken en verven in de smederij, en een
   kleedkamer in je huis.
 - **Je huis:** meubels met een kleine bonus, trofeeën van bazen en de kleedkamer.
 - **Kerker van de dag:** elke dag dezelfde voor iedereen, één keer dubbel goud, met je snelste tijd als record.
-- **Tweede klasse:** vanaf level 25 houd je bij het wisselen de vaardigheden van elke klasse die je hebt geleerd.
-- **Botto** heeft een eigen level, vier klassen (wachter, kanonnier, knutselaar, priester), onderdelen, gedrag dat je
-  instelt, een wens per expeditie, geheugenkaarten met zijn verhaal en een logboek.
+- **Skilltree:** elke klasse heeft drie speelstijlen met elk vijf skills. Een skill leer je in twee stappen, eerst geleerd en
+  dan meester, en elke stap doet iets wat je ziet. De onderste is de klapper, die gaan open op level 15, 22 en 30. Met drie skills
+  in een tak krijg je een titel en draagt je poppetje de kleuren (wat je zelf kiest in de kleedkamer of met verf gaat voor).
+  Krachten krijg je op level 1, 4, 7 en 10, de ultieme op 12. Leven groeit vanzelf mee, na level 30 word je elk level iets
+  sterker en kies je elke vijf levels een ster.
+- **Tweede klasse:** vanaf level 25 houd je bij het wisselen de skills van elke klasse die je hebt geleerd.
+- **Botto** heeft een eigen level en een eigen skilltree met drie takken (tank, healer, schade). Hij krijgt een punt per level, je
+  koopt niets. Hij kiest geen klasse, waar de meeste punten zitten dat wordt hij, en mengen mag. Verder gedrag dat je instelt, een
+  band, een wens per expeditie, geheugenkaarten en een logboek.
 
 ## Besturing
 
@@ -102,7 +109,7 @@ zijn, hij vraagt het aan de lijst. Bovenaan elk bestand in `js/inhoud/` staat we
 |---|---|
 | `bewoners.js` | iedereen in de stad: plek, uiterlijk, zinnen, knoppen in het gesprek, winkel |
 | `uiterlijk/` | kapsels, helmen en hoeden, wat iemand vasthoudt, schouderstukken, huid- en haarkleuren |
-| `klassen/` | elke klasse in een eigen bestand, met zijn talenten en wat die doen; `algemeen.js` heeft de talenten van iedereen en van Botto |
+| `klassen/` | elke klasse in een eigen bestand, met zijn drie takken, zijn vijftien skills en wat die doen |
 | `krachten.js`, `vaardigheden.js` | wat een kracht doet, en zijn naam, icoon, kosten en uitleg |
 | `wapens.js`, `wapenstijlen.js` | wapens met hun vormen en tekening, en hoe je met een wapen vecht |
 | `uitrusting.js`, `sets.js`, `relikwieen.js`, `runen.js` | gewone en unieke uitrusting; sets, gewicht en vloeken; mantels en amuletten; runen |
@@ -115,7 +122,8 @@ zijn, hij vraagt het aan de lijst. Bovenaan elk bestand in `js/inhoud/` staat we
 | `voorwerpen/`, `rapers.js`, `vloerdingen.js` | wat er in een kamer staat, wat je opraapt, en wat op de vloer ligt (webben, geisers, karren) |
 | `doelen.js`, `zegens.js`, `eigenaardigheden.js` | missiedoelen, zegens, extra regels op hoger gevaar |
 | `gebouwen.js`, `ambachten.js`, `bewegingen.js` | gebouwen, ambachten met recepten, bewegingen van Meester Do |
-| `bottoklassen.js`, `bottodelen.js`, `bottowensen.js`, `bottozinnen.js` | Botto: klassen, onderdelen en gedrag, wensen, zinnen per kamer, geheugen en logboek |
+| `sterren.js` | de sterren die je na level 30 kiest |
+| `bottotakken.js`, `bottogedrag.js`, `bottowensen.js`, `bottozinnen.js` | Botto: zijn skilltree, gedrag, wensen, zinnen per kamer, geheugen en logboek |
 | `geluiden/`, `niveaus.js` | alle geluidjes, en hoe alles meegroeit met je level |
 
 | Motor (`js/`) | Wat |
@@ -153,7 +161,8 @@ Schrijf één blok, draai de test, klaar. `await inhoudTest()` (in `tools/test/i
 | Soort wapen | `WAPENS` in `wapens.js` | vecht het anders, dan ook een blok in `wapenstijlen.js`; een klasse kiest ze met `wapen` en `stijl` |
 | Kracht | `KRACHT` in `krachten.js` en de uitleg in `vaardigheden.js` | een klasse krijgt hem via `v` in zijn bestand; duurt hij even, dan ook een blok in `KANALEN` |
 | Klasse | een bestand in `klassen/` | en één regel in `klassen/index.js`; zie hieronder |
-| Talent | `talenten` in het bestand van de klasse | met `per` of een moment, daar hoeft in de vechtcode niets voor te veranderen |
+| Skill | `talenten` in het bestand van de klasse | met een moment, daar hoeft in de vechtcode niets voor te veranderen; geen losse procentjes, elke stap doet iets wat je ziet |
+| Ster of beweging | `sterren.js`, `bewegingen.js` | zelfde velden als een skill |
 | Set, gewicht, vloek | `sets.js` | een set hoort bij een wereld en heeft drie stappen |
 | Mantel, amulet, rune, zegen, meubel | `relikwieen.js`, `runen.js`, `zegens.js`, `meubels.js` | met `effect`, `per` of een moment |
 | Uniek voorwerp | `UNIEK` in `uitrusting.js` | een wapen heeft een naam per soort wapen |
@@ -163,7 +172,7 @@ Schrijf één blok, draai de test, klaar. `await inhoudTest()` (in `tools/test/i
 | Missiedoel | `DOELEN` in `doelen.js` | met `kans` komt het vanzelf op het missiebord |
 | Kamer of gang | een bestand in `kamers/` | met `kans` wordt hij vanzelf gekozen |
 | Thema of wereld | `WERELDEN` in `werelden.js` | een nieuwe wereld heeft ook een baasarena en een set nodig, de test zegt het |
-| Klasse van Botto | `BOTTO_KLASSEN` in `bottoklassen.js` | |
+| Skill of tak van Botto | `bottotakken.js` | met zijn eigen momenten, die staan bovenaan dat bestand |
 | Geluidje | een bestand in `geluiden/` | afspelen met `sfx('naam')` |
 | Scherm | een bestand in `ui/schermen/` | en één regel in `ui/index.js` |
 
@@ -195,18 +204,21 @@ reuzenslijm: {
 
 1. Kopieer `inhoud/klassen/jager.js` en geef hem een eigen naam. Alles van de klasse staat in dat ene bestand: tekst en uiterlijk voor
    het keuzescherm, wapen en stijl, vier krachten en een ultieme kracht, zijn bron (Focus, Woede, Mana of iets nieuws), hoe hij
-   verdedigt, welke helmen hij draagt, hoe zijn kleren heten en zijn drie takken met talenten.
+   verdedigt, welke helmen hij draagt, hoe zijn kleren heten en zijn drie takken met elk vijf skills.
 2. Zet hem in `KLASSEN` in `inhoud/klassen/index.js`. Daar staat ook wat elk veld betekent. Hij staat dan vanzelf in het keuzescherm.
 3. Een talent doet zijn werk in zijn eigen blok:
 
 ```js
-{ id: 'z_refrein', tak: 0, rij: 0, max: 3, naam: 'Refrein', tekst: 'Meer leven, en wie je verslaat geneest je.', icoon: 'hart',
-  per: { leven: 0.1 },                                    // telt vanzelf op, per rang
-  dood({ st, genees }, n) { genees(st.maxLeven * 0.02 * n); } }, // een moment: er is een monster verslagen
+{ id: 'z_refrein', tak: 0, rij: 0, naam: 'Refrein', icoon: 'hart',
+  tekst: 'Wie je verslaat geneest je.', meester: 'En hij ontploft.', // de twee stappen: n is 1 of 2
+  dood({ v, st, genees, ontplof }, n) {
+    genees(st.maxLeven * 0.05);
+    if (n > 1) ontplof(v, { f: 0.5, kleur: 0xff9a3c });
+  } },
 ```
 
-   De momenten (`klap`, `raak`, `dood`, `geslagen`, `pijn`, `blok`, `tegenstoot`, `kogel`, `ontwijk`, `ontweken`, `glijden`, `stamp`,
-   `gevallen`) werken precies zo bij zegens, runen, sets, mantels, vloeken en effecten.
+   De momenten staan met uitleg in `klassen/index.js` en werken precies zo bij sterren, bewegingen, zegens, runen, sets, mantels,
+   vloeken en effecten.
 4. Wil je een moment of een waarde in `per` die nog niet bestaat, dan roep je hem één keer aan op de goede plek in de motor:
    `moment('naam', k)` (uit `spel/schade.js`) of `som('naam')` (uit `staat.js`). Daarna kan alles in de inhoud hem gebruiken.
 5. Draai `inhoudTest()`. Hij controleert de klasse helemaal, ook of elk talent echt iets doet en of elke rij te bereiken is.
@@ -294,7 +306,7 @@ Voor een wijziging klaar is:
 4. Alle gebouwen een niveau laten bouwen, zaaien en oogsten, een ader hakken, vissen, koken, versterken.
 5. De schermen openen: missiebord, bouwen, keuken, smederij, markt, vissen, bewegingen, stad, Botto.
 6. De oefenkamer doorlopen (`kerker('oefen')`: balk, rand, schacht, lange sprong, grondstamp).
-7. De drie klassen (en een oude spelstand als avonturier) laten aanvallen en verdedigen, en de klassen van Botto een gevecht laten doen.
+7. De drie klassen (en een oude spelstand als avonturier) laten aanvallen en verdedigen, en de drie takken van Botto een gevecht laten doen.
 8. Het scherm bekijken op laptopformaat. De game moet goed spelen met een controller op de pc en de iPad; de telefoon
    en de aanraakknoppen worden niet nagekeken.
 9. Bij elke nieuwe kamer, elk nieuw platform of model: `clipTest` draaien en een foto van dichtbij bekijken.

@@ -30,17 +30,17 @@ export function takkenBoom(k, o) {
     veld.querySelectorAll('.tn').forEach(x => x.classList.toggle('gekozen', x.dataset.tid === t.id));
     const r = T(t.id),
       dicht = waaromNiet(t),
-      doen = r ? 'Word meester' : 'Leer deze skill';
+      doen = r ? 'word meester' : 'leer deze skill';
     info.innerHTML = `<h2>${t.naam}</h2><small>${takken[t.tak].naam}${t.rij === KLAPPER ? ', de klapper' : ''}</small>
       <div class="tstap${r > 0 ? ' heb' : ''}"><b>1</b><span>${t.tekst}</span></div><div class="tstap${r > 1 ? ' heb' : ''}"><b>2</b><span>${t.meester}</span></div>
-      <em class="vstand ${r >= t.max ? 'vol' : dicht ? 'slot' : 'kan'}">${dicht || (I.soort === 'pad' ? '<kbd>A</kbd> ' : 'Klik om te leren. ') + doen}</em>`;
+      <em class="vstand ${r >= t.max ? 'vol' : dicht ? 'slot' : 'kan'}">${dicht || (I.soort === 'pad' ? '<kbd>A</kbd> en ' : 'Klik en ') + doen}</em>`;
   }
   function teken(focus) {
     const B = veld.clientWidth,
       H = veld.clientHeight,
       kop = Math.max(108, Math.min(200, H * 0.25)),
-      stap = (H - kop - 74) / KLAPPER,
-      maat = Math.max(38, Math.min(66, stap * 0.56));
+      stap = (H - kop - 112) / KLAPPER,
+      maat = Math.max(36, Math.min(66, stap * 0.54));
     veld.style.setProperty('--n', maat + 'px');
     let lijnen = '';
     veld.innerHTML = '';
@@ -55,7 +55,7 @@ export function takkenBoom(k, o) {
       veld.appendChild(kopje);
       o.plaatje(kopje.querySelector('canvas'), tak);
       for (const t of alle.filter(x => x.tak === ti)) {
-        const y = kop + 14 + t.rij * stap + maat / 2,
+        const y = kop + 16 + t.rij * stap + maat / 2,
           x = (B * PLEK[ti]) / 100,
           r = T(t.id),
           dicht = waaromNiet(t);
@@ -85,7 +85,7 @@ export function takkenBoom(k, o) {
           setTimeout(bewaar, 250);
         };
         const naam = el('span', 'tnaam' + (t.rij === KLAPPER ? ' groot' : ''), t.naam);
-        naam.style.cssText = `left:${x}px;top:${y + maat * (t.rij === KLAPPER ? 0.78 : 0.62)}px`;
+        naam.style.cssText = `left:${x}px;top:${y + maat * (t.rij === KLAPPER ? 0.65 : 0.5) + 6}px`;
         veld.append(b, naam);
         if (net === t.id) vonken(x, y);
       }

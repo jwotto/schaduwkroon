@@ -3,7 +3,7 @@
 //
 // Een talent heeft dezelfde velden als dat van een klasse (klassen/index.js), en deze momenten voor Botto zelf, met (b, k, n). b is Botto, n is 1 of 2:
 //   help(b, k, n)      gaat voor schieten: geef true als hij je helpt
-//   kracht(b, k, n)    elk beeldje. k = { sp, st, vijanden, tijd, doel, gevecht, mag (mag hij van jou zijn krachten gebruiken?), schade(), genees(), schild(), zeg(zinnen, kans) }
+//   werk(b, k, n)      elk beeldje. k = { sp, st, vijanden, tijd, doel, gevecht, mag (mag hij van jou zijn krachten gebruiken?), schade(), genees(), schild(), zeg(zinnen, kans) }
 //   schot(b, k, n)     hij gaat schieten: k.aantal, k.knal en k.brand. b.schoten telt mee
 //   geraakt(b, k, n)   hij kreeg een klap van k.v (of van niemand)
 //   genas(b, k, n)     hij heeft jou net genezen
@@ -39,9 +39,9 @@ export const BOTTO_TAKKEN = [
           const v = vijanden.filter(vecht).reduce((m, x) => (x.pos.distanceTo(sp.pos) < m.pos.distanceTo(sp.pos) ? x : m), doel);
           return kiesPlek(v.pos.x, v.pos.z, 1.8, 2.8, Math.atan2(sp.pos.x - v.pos.x, sp.pos.z - v.pos.z), 0.35);
         },
-        kracht(b, { sp, vijanden, tijd, gevecht, zeg, roepBotto }, n) {
+        werk(b, { sp, vijanden, tijd, gevecht, zeg, roepBotto }, n) {
           if (!gevecht || b.cd.lok > 0) return;
-          b.cd.lok = 6;
+          b.cd.lok = 12;
           const wie = vijanden
             .filter(v => vecht(v) && !v.def.baas && (n > 1 || !(v.def.elite || v.kampioen)))
             .filter(v => v.pos.distanceTo(sp.pos) < 16 || v.pos.distanceTo(b.pos) < 12)
@@ -80,7 +80,7 @@ export const BOTTO_TAKKEN = [
         icoon: 'banaan',
         tekst: 'Botto gooit een schil voor een vijand. Die gaat onderuit.',
         meester: 'Hij glijdt door en neemt zijn vrienden mee.',
-        kracht(b, { sp, vijanden, gevecht, duw }, n) {
+        werk(b, { sp, vijanden, gevecht, duw }, n) {
           if (!gevecht || b.cd.schil > 0) return;
           const v = vijanden.find(x => vecht(x) && !x.def.baas && x.pos.distanceTo(sp.pos) < 9 && !(x.verdoofd > 0));
           if (!v) return;
@@ -120,7 +120,7 @@ export const BOTTO_TAKKEN = [
         tekst: 'Als Botto lokt, krijgen jullie allebei een schild.',
         meester: 'Om hem heen staat dan een koepel die alle schoten tegenhoudt.',
         gelokt(b, { sp, st }, n) {
-          sp.schild = Math.max(sp.schild || 0, Math.round(st.maxLeven * 0.15));
+          sp.schild = Math.max(sp.schild || 0, Math.round(st.maxLeven * 0.12));
           b.schild = Math.round(b.maxHp * 0.3);
           if (n > 1) b.koepelT = 4; // projectielen.js houdt schoten tegen zolang dit loopt
           ring(b.pos, 5.5, K.CREAM, 0.6);
@@ -223,9 +223,9 @@ export const BOTTO_TAKKEN = [
         icoon: 'vuur',
         tekst: 'Dicht bij Botto genees je langzaam, ook in een gevecht.',
         meester: 'Het reikt twee keer zo ver en geneest Botto ook.',
-        kracht(b, { sp, st, dt }, n) {
+        werk(b, { sp, st, dt }, n) {
           if (b.pos.distanceTo(sp.pos) > (n > 1 ? 14 : 7)) return;
-          sp.hp = Math.min(st.maxLeven, sp.hp + st.maxLeven * 0.008 * dt);
+          sp.hp = Math.min(st.maxLeven, sp.hp + st.maxLeven * 0.003 * dt);
           if (n > 1) b.hp = Math.min(b.maxHp, b.hp + b.maxHp * 0.02 * dt);
           if (sp.hp < st.maxLeven && Math.random() < dt * 2)
             stoot(v3(sp.pos.x, sp.pos.y + 1.6, sp.pos.z), 1, K.KORAAL, 0.6, 1.5, 0.7);
@@ -294,7 +294,7 @@ export const BOTTO_TAKKEN = [
         icoon: 'oog',
         tekst: 'Botto wijst een vijand aan. Jij doet daar een vijfde meer schade op.',
         meester: 'Sneuvelt hij, dan springt het teken naar de volgende.',
-        kracht(b, { doel }) {
+        werk(b, { doel }) {
           if (!doel || b.cd.merk > 0 || doel.merk > 0) return;
           b.cd.merk = 10;
           doel.merk = 6;
@@ -316,7 +316,7 @@ export const BOTTO_TAKKEN = [
         icoon: 'banaan',
         tekst: 'Botto gooit af en toe een bom op zijn doelwit.',
         meester: 'Hij gooit er drie.',
-        kracht(b, { doel, mag, st, vijanden, schade, schadeVijand }, n) {
+        werk(b, { doel, mag, st, vijanden, schade, schadeVijand }, n) {
           if (!doel || !mag || b.cd.bom > 0 || doel.pos.distanceTo(b.pos) >= 26) return;
           b.cd.bom = 11;
           const dmg = st.aanval * 1.1 * schade(),

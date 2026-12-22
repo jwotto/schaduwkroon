@@ -39,14 +39,15 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Wat de speler leert maakt de kerkers ook lastiger: met de dubbele sprong worden gaten breder en treden hoger, met de luchtsprint komen er gaten die alleen met een sprint te halen zijn (die platforms hebben een lichte rand), en knipperende platforms gaan sneller.
 - Bewegen: springen, bukken (tik tijdens rennen is glijden), ontwijken (opzij is een zijsprong, vooruit een rol),
   lange sprong (bukken en springen tijdens het rennen), randen met een lichte bies vastpakken. Bij Meester Do leer je
-  voor goud en grondstoffen: dubbele sprong (level 2), muursprong (4), luchtsprint (6) en grondstamp (8).
+  voor goud en grondstoffen: dubbele sprong (level 2), muursprong (4), luchtsprint (6), grondstamp (8), gladde zolen (11), veerkracht (14) en kattenrug (17).
 - Vechten: aanval, tweede aanval, verdedigen. Precies op tijd verdedigen is een tegenstoot. Een vijand vastzetten kan
   ook. Rood op de grond is een waarschuwing.
 - De speler kiest bij het begin meteen boogschutter, zwaardvechter of magiër en kan later wisselen bij Meester Do.
   Er is geen hoogste level.
-- Vaardigheden: de boom van de klasse, de tak van Botto en drie algemene takken (Lenig, Taai, Handig).
-  Onderaan elke tak staan slotvaardigheden die het spelen veranderen, zoals de kaatspijl (boogschutter), het bloedbad
-  (zwaardvechter), het bliksemspoor (magiër) en overuren (Botto schiet sneller na een verslagen monster).
+- Skilltree: elke klasse heeft drie takken met elk vijf skills, elk level geeft een punt. Een skill leer je in twee stappen, de
+  tweede is meester. De onderste is de klapper: open op level 15, 22 en 30. Boogschutter: Scherpschutter, Stormschutter, Woudloper.
+  Zwaardvechter: Wapenmeester, Schildwacht, Berserker. Magiër: Vuur, Vorst, Arcaan. Na level 30 kies je elke vijf levels een ster.
+- Krachten krijg je op level 1, 4, 7 en 10, de ultieme op 12.
 - Om de vijf levels geeft Botto een cadeau: goud en een stuk uitrusting.
 - Uitrusting ziet er rijker uit naarmate het level en de zeldzaamheid hoger zijn (cape, juweel, pluim, fonkeling).
 
@@ -61,14 +62,15 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Keuken (Wilma): koken van gewassen en vis. Eén maaltijd gaat mee en werkt de hele volgende expeditie.
 - Smederij (Barend): uitrusting versterken met plusjes.
 - Markt (Mo): grondstoffen verkopen en kopen.
-- Werkplaats: Botto verbeteren met onderdelen. Vanaf zijn level 10 kiest hij een klasse: wachter (lokt vijanden),
-  kanonnier (schiet hard), knutselaar (bommen en meer grondstoffen) of priester (geneest).
+- Werkplaats: Botto schiet harder, 10% per niveau.
+- Jij hebt een eigen skilltree met drie takken: tank (monsters lokken, veel hebben), healer (genezen, schild, de speler weer
+  overeind zetten) en schade (dubbel schieten, ontploffen, bommen). Je krijgt een punt per level, de speler of jijzelf verdeelt ze.
 - Jouw huis (bouwen bij Jaimy): meubels met een kleine bonus, trofeeën van bazen, en met een kleedkast de kleedkamer.
 - Runen vallen van kampioenen, grote vijanden en bazen. In de smederij zet je ze in de vakjes van zeldzame stukken.
 - Mantels en amuletten veranderen een regel (zweven, twee luchtsprints, groter of kleiner zijn). Ze zitten in schatkisten en bij bazen.
 - Op het missiebord hangt ook de Kerker van de Dag: één keer per dag dubbel goud, met je snelste tijd als record.
 - Vanaf level 25 kan de speler een tweede klasse leren bij Meester Do en vrij wisselen.
-- In het pauzemenu heeft Botto een eigen tabblad: gedrag instellen, onderdelen, geheugen en logboek.
+- In het pauzemenu heeft Botto een eigen tabblad: skilltree, gedrag instellen, geheugen en logboek.
 
 ## Jouw geheugenkaarten (verklap alleen wat de speler al heeft gevonden)
 1. Je herinnert je een hamer en een stad die nog nergens stond.

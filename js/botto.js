@@ -94,7 +94,7 @@ export function bottoGenees(nu) {
     sp = G.speler;
   if (b.neer || sp.dood) return false;
   if (b.cd.genees > 0 && !nu) return false;
-  b.cd.genees = S.bottoStand === 'genees' ? 5 : 7;
+  b.cd.genees = S.bottoStand === 'genees' ? 7 : 10;
   b.tover = 0.001;
   b.toverSoort = 'genees';
   return true;
@@ -301,7 +301,7 @@ function werkTover(b, dt) {
   if (b.tover >= 0.6 && !b.gedaan) {
     b.gedaan = true;
     if (b.toverSoort === 'genees') {
-      genees(sp.stats.maxLeven * (T('b_pleister') > 1 ? 0.28 : 0.17));
+      genees(sp.stats.maxLeven * (T('b_pleister') > 1 ? 0.2 : 0.12));
       sfx('genees', { vol: 0.6 });
       stoot(v3(sp.pos.x, sp.pos.y + 1.2, sp.pos.z), 20, [K.ZON, K.CREAM, K.MINT], 2.5, 7);
       ring(sp.pos, 3.2, K.MINT, 0.5);
@@ -383,7 +383,7 @@ function werkKrachten(b, doel, gevecht, dt) {
       (kracht === 'baas' &&
         (G.baas || G.vijanden.filter(v => !v.dood && (v.staat === 'jaag' || v.staat === 'aanval')).length >= 3));
   if (!roepBotto('help') && doel && b.cd.schot <= 0 && doel.pos.distanceTo(b.pos) < 30) schiet(b, doel);
-  roepBotto('kracht', { doel, gevecht, mag, dt });
+  roepBotto('werk', { doel, gevecht, mag, dt });
 }
 function tekenHem(b, dt) {
   const naarCam = Math.atan2(camera.position.x - b.pos.x, camera.position.z - b.pos.z),
