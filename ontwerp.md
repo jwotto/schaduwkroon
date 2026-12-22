@@ -571,3 +571,8 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
 - **21 dec 2026, begin van het verhaal (wens van Jan).** Het gewone startscherm blijft zoals het was (blauw met
   stippen). Bij het verhaal aan het begin zag je nog het landschap van de oude game. Daar zwemt nu de schildpad met
   het eiland, de camera draait er langzaam omheen en de verhaalkaart staat onderin zodat je het eiland ziet.
+- **22 dec 2026, de code modulair (wens van Jan).** Alle inhoud staat als losse blokken in `js/inhoud/`, de motor is in
+  kleine bestanden gesplitst en `inhoudTest()` zegt wat er aan een blok mist. Hoe je iets toevoegt en de werkwijze staan
+  in de README. Hersteld onderweg: monsters vergeten niet meer dat jij ze raakte, Botto springt niet meer weg als hij
+  geneest, de boog blijft in de hand als je je armen omhoog doet. Het missiebord en de kerkers kiezen doelen en kamers
+  nu met `kans` in hun eigen blok.
