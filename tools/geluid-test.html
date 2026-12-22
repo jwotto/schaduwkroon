@@ -44,7 +44,7 @@
 <div class="rooster" id="stenen"></div>
 
 <script type="module">
-import { startGeluid, sfx, zetVolume, SFX_NAMEN, zetMuziek, zetGevecht, muziekBeat, MUZIEK_NAMEN } from '../js/geluid.js';
+import { startGeluid, sfx, zetVolume, SFX_NAMEN, sfxDuur } from '../js/geluid.js';
 
 const GROEPEN = {
   'Boog en pijl': ['boogSpan', 'pijl', 'pijlGeladen', 'pijlRaak', 'kopschot'],
@@ -90,7 +90,7 @@ $('alles').onclick = async () => {
     if (mijn !== rij) return;
     const b = knoppen[naam]; if (!b) continue;
     b.classList.add('aan'); b.scrollIntoView({ block: 'nearest' }); sfx(naam);
-    await new Promise(r => setTimeout(r, window.__geluidTest.duur(naam) * 1000 + 450));
+    await new Promise(r => setTimeout(r, sfxDuur(naam) * 1000 + 450));
     b.classList.remove('aan');
   }
   $('alles').classList.remove('aan');
@@ -112,7 +112,7 @@ function meet() {
 }
 meet();
 // de lege muziekfuncties bestaan nog, voor de test
-window.api = { startGeluid, sfx, zetVolume, zetMuziek, zetGevecht, muziekBeat, MUZIEK_NAMEN, SFX_NAMEN };
+window.api = { startGeluid, sfx, zetVolume, SFX_NAMEN };
 window.klaar = true;
 </script>
 </body>
