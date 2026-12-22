@@ -4,16 +4,39 @@
 import { WAPENS } from '../wapens.js';
 import { HELMEN } from '../uiterlijk/hoofddeksels.js';
 import { SCHOUDERS } from '../uiterlijk/schouders.js';
-import { BORST, HANDEN, BENEN, VOETEN } from './kleding.js';
+import { BORST, HANDEN, BENEN, VOETEN, SCHILDEN } from './kleding.js';
 
 export const VORMEN = { hoofd: HELMEN, schouders: SCHOUDERS, borst: BORST, handen: HANDEN, benen: BENEN, voeten: VOETEN };
-const lijst = (blokken, grap) =>
-  Object.entries(blokken)
-    .filter(([, v]) => (grap ? v.grap : !v.grap))
+// Hoe gek een vorm is: 0 het simpele stuk (geen naam), 1 rustig, 2 bijzonder, 3 een grap (grap: true).
+// Een vorm met een naam is vanzelf bijzonder. Hoort hij bij de rustige stukken, zet hem dan ook hier.
+export const RUSTIG = {
+  zwaard: ['slager', 'bijl', 'hamer', 'katana', 'rapier', 'drietand', 'hellebaard', 'knots', 'piek'],
+  boog: ['hoekig', 'golf', 'krul', 'kabel', 'dubbel', 'blad'],
+  staf: ['ring', 'doorn', 'boom', 'drietand', 'zon'],
+  hoofd: ['ridder', 'piraat', 'vos', 'lauwer'],
+  schouders: ['vacht'],
+  borst: ['kuras', 'schubben', 'gewatteerd', 'kruisband', 'platen', 'malien', 'gladiator', 'jager', 'veters'],
+  handen: ['want', 'klauw'],
+  benen: ['platen', 'gestreept', 'pof'],
+  voeten: ['hoog', 'spijker', 'krul'],
+  schild: ['toren', 'punt', 'ster'],
+};
+// Hoe zeldzamer, hoe gekker. Per zeldzaamheid (gewoon, bijzonder, zeldzaam, episch, legendarisch) de kans op gekte 0, 1, 2 en 3,
+// en de kans op een eigen kleurstelling. Gewone spullen zijn dus altijd simpel, in de kleur van hun materiaal
+export const GEKTE = [
+  { kans: [1, 0, 0, 0], kleur: 0 },
+  { kans: [0.4, 0.6, 0, 0], kleur: 0.35 },
+  { kans: [0, 0.4, 0.55, 0.05], kleur: 0.6 },
+  { kans: [0, 0, 0.55, 0.45], kleur: 0.85 },
+  { kans: [0, 0, 0.3, 0.7], kleur: 1 },
+];
+const gekte = (soort, id, v) => (!v.naam ? 0 : v.grap ? 3 : RUSTIG[soort].includes(id) ? 1 : 2);
+const blokkenVan = soort => WAPENS[soort]?.vormen || (soort === 'schild' ? SCHILDEN : VORMEN[soort]) || {};
+// waar buit uit kiest: [id, naam, grap]. soort is een soort wapen, een plek of 'schild'. Kleding zonder vorm is het simpele stuk van je klasse
+export const vormenVoor = (soort, g) =>
+  Object.entries(blokkenVan(soort))
+    .filter(([id, v]) => gekte(soort, id, v) === g && (g || WAPENS[soort] || soort === 'schild'))
     .map(([id, v]) => [id, v.naam, !!v.grap]);
-// waar buit uit kiest: [id, naam, grap]. Gewone kleding zonder eigen vorm heeft er geen
-export const vormenVoor = (slot, wapen, grap) =>
-  slot === 'wapen' ? lijst(WAPENS[wapen].vormen, grap) : VORMEN[slot] ? lijst(VORMEN[slot], grap).filter(v => v[1]) : [];
 
 // kleuren waar gevonden stukken in kunnen vallen: [hoofdkleur, tweede kleur]
 export const KLEURSTELLINGEN = [

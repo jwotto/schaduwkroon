@@ -1,8 +1,7 @@
 // Uitrusting: gewone stukken, unieke stukken, sets, gewicht, vloeken, mantels en amuletten.
 
 import { WAPENS } from './wapens.js';
-import { vormenVoor, KLEURSTELLINGEN } from './vormen/index.js';
-import { SCHILDEN } from './vormen/kleding.js';
+import { vormenVoor, GEKTE, KLEURSTELLINGEN } from './vormen/index.js';
 import { rndInt, kies, klem } from '../basis.js';
 import { KLASSEN } from './klassen/index.js';
 import { SETS, GEWICHT, VLOEK } from './sets.js';
@@ -85,22 +84,27 @@ let itemNr = 1;
 export const zetItemNr = n => {
   itemNr = Math.max(itemNr, n);
 };
-// kiest een vorm en een kleurstelling (vormen/index.js). Een beginner krijgt een gewoon zwaard
-const GRAPKANS = 0.16,
-  VORMKANS = 0.62,
-  KLEURKANS = 0.6;
+// kiest een vorm en een kleurstelling (vormen/index.js): hoe zeldzamer het stuk, hoe gekker
+function kiesVorm(soort, { kans }) {
+  let x = Math.random(),
+    g = 0;
+  while (g < 3 && (x -= kans[g]) >= 0) g++;
+  const lijst = vormenVoor(soort, g);
+  return lijst.length ? kies(lijst) : null;
+}
 function geefVorm(it, slot, klasse) {
-  if (slot === 'wapen' && KLASSEN[klasse].wapenVormen === false) return;
-  const grap = Math.random() < GRAPKANS,
-    lijst = vormenVoor(slot, KLASSEN[klasse].wapen, grap);
-  if (lijst.length && (slot === 'wapen' || grap || Math.random() < VORMKANS)) {
-    const [vorm, naam] = kies(lijst);
+  const { wapen, wapenVormen, schild } = KLASSEN[klasse],
+    gek = GEKTE[it.z];
+  if (slot === 'wapen' && wapenVormen === false) return; // een beginner krijgt een gewoon zwaard
+  const keus = kiesVorm(slot === 'wapen' ? wapen : slot, gek);
+  if (keus) {
+    const [vorm, naam, grap] = keus;
     it[slot === 'hoofd' || slot === 'schouders' ? 'stijl' : 'vorm'] = vorm;
     if (naam) it.naam = naam;
     if (grap) it.grap = kies(GRAPTEKST);
   }
-  if (slot === 'borst' && KLASSEN[klasse].schild) it.schild = kies(Object.keys(SCHILDEN)); // het schild hoort bij je harnas
-  if (Math.random() < KLEURKANS) {
+  if (slot === 'borst' && schild) it.schild = kiesVorm('schild', gek)?.[0]; // het schild hoort bij je harnas
+  if (Math.random() < gek.kleur) {
     [it.kl, it.kl2] = kies(KLEURSTELLINGEN);
     it.tint = true; // een eigen kleur gaat voor de kleur van je speelstijl
   }
@@ -123,7 +127,6 @@ export function maakItem(slot, ilvl, zeldzaam, klasse, o = {}) {
       ' ' +
       (slot === 'ring' ? 'ring' : KLASSEN[klasse].kleding[slot].toLowerCase());
   }
-  // de vorm en de kleur: bijna elk stuk ziet er anders uit, en soms valt er iets wat eigenlijk geen wapen of harnas is
   if (!o.naam && !o.stijl && slot !== 'ring') geefVorm(it, slot, klasse);
   // bijzonder of beter: een bonus
   if (zeldzaam >= 1 || slot === 'ring') {
@@ -153,11 +156,12 @@ export function maakItem(slot, ilvl, zeldzaam, klasse, o = {}) {
   if (o.effect) it.effect = o.effect;
   if (o.tekst) it.tekst = o.tekst;
   if (o.stijl) it.stijl = o.stijl;
+  if (o.vorm) it.vorm = o.vorm;
   if (o.gloed) it.gloed = o.gloed;
   if (it.grap && !it.tekst) it.tekst = it.grap;
   return it;
 }
-// unieke voorwerpen (bazen en quests): [slot, ilvl, zeldzaamheid, opties]. Een wapen heeft een naam per soort wapen (WAPENS)
+// unieke voorwerpen (bazen en quests): [slot, ilvl, zeldzaamheid, opties]. Een wapen heeft een naam en een vorm per soort wapen (WAPENS)
 export const UNIEK = {
   snaggaboog: [
     'wapen',
@@ -165,6 +169,7 @@ export const UNIEK = {
     2,
     {
       naam: { boog: "Snagga's Scheve Boog", zwaard: "Snagga's Hakmes", staf: "Snagga's Stinkstok" },
+      vorm: { boog: 'stekels', zwaard: 'slager', staf: 'doorn' },
       bonus: 'krit',
       kl: '#6b8f3a',
       kl2: '#e8c66a',
@@ -175,7 +180,14 @@ export const UNIEK = {
     'voeten',
     4,
     2,
-    { naam: 'Springveerlaarzen', bonus: 'haast', kl: '#38c789', effect: 'driesprong', tekst: 'Je kunt drie keer springen.' },
+    {
+      naam: 'Springveerlaarzen',
+      vorm: 'vleugels',
+      bonus: 'haast',
+      kl: '#38c789',
+      effect: 'driesprong',
+      tekst: 'Je kunt drie keer springen.',
+    },
   ],
   zijdemantel: [
     'borst',
@@ -183,6 +195,7 @@ export const UNIEK = {
     3,
     {
       naam: 'Mantel van Spinnenzijde',
+      vorm: 'spinnenweb',
       bonus: 'leven',
       kl: '#f3f1ea',
       kl2: '#b98bff',
@@ -196,6 +209,7 @@ export const UNIEK = {
     3,
     {
       naam: { boog: 'Gifklier-boog', zwaard: 'Gifklier-kling', staf: 'Gifklier-staf' },
+      vorm: { boog: 'slang', zwaard: 'klauw', staf: 'slang' },
       bonus: 'aanval',
       kl: '#6fd13f',
       gloed: '#6fd13f',
@@ -210,6 +224,7 @@ export const UNIEK = {
     4,
     {
       naam: { boog: 'Vuurtands Adem', zwaard: 'Vuurtands Tand', staf: 'Vuurtands Oog' },
+      vorm: { boog: 'draak', zwaard: 'vlam', staf: 'oog' },
       bonus: 'krit',
       kl: '#ff5757',
       kl2: '#fff069',
@@ -231,13 +246,19 @@ export const UNIEK = {
     4,
     { naam: 'Ring van de Eeuwige Zon', bonus: 'aanval', effect: 'roof', tekst: '4% van je schade geneest jou.' },
   ],
-  schaduwmantel: ['borst', 19, 4, { naam: 'Mantel van de Laatste Nacht', bonus: 'leven', kl: '#2a1f3d', kl2: '#b98bff' }],
+  schaduwmantel: [
+    'borst',
+    19,
+    4,
+    { naam: 'Mantel van de Laatste Nacht', vorm: 'maan', bonus: 'leven', kl: '#2a1f3d', kl2: '#b98bff' },
+  ],
   kroonboog: [
     'wapen',
     20,
     4,
     {
       naam: { boog: 'Dageraad', zwaard: 'Dageraad', staf: 'Dageraad' },
+      vorm: { boog: 'zon', zwaard: 'zonnekling', staf: 'zon' },
       bonus: 'krit',
       kl: '#fff069',
       kl2: '#fffefb',
@@ -247,14 +268,21 @@ export const UNIEK = {
     },
   ],
   ruiterring: ['ring', 10, 2, { naam: 'Ring van de Bergpas', bonus: 'haast' }],
-  arenagordel: ['handen', 15, 3, { naam: 'Vuisten van de Kampioen', bonus: 'aanval', kl: '#ff5757', kl2: '#fff069' }],
+  arenagordel: [
+    'handen',
+    15,
+    3,
+    { naam: 'Vuisten van de Kampioen', vorm: 'boks', bonus: 'aanval', kl: '#ff5757', kl2: '#fff069' },
+  ],
   imkerhoed: ['hoofd', 3, 1, { naam: 'Strohoed van boer Barend', bonus: 'leven', kl: '#e8c66a', kl2: '#ff5757', stijl: 'veer' }],
 };
 export function maakUniek(sleutel, klasse) {
-  const [slot, ilvl, z, o] = UNIEK[sleutel];
+  const [slot, ilvl, z, o] = UNIEK[sleutel],
+    perWapen = v => (typeof v === 'object' ? v[KLASSEN[klasse].wapen] : v);
   return maakItem(slot, ilvl, z, klasse, {
     ...o,
-    naam: typeof o.naam === 'object' ? o.naam[KLASSEN[klasse].wapen] : o.naam,
+    naam: perWapen(o.naam),
+    vorm: perWapen(o.vorm),
     uniek: sleutel,
   });
 }

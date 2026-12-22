@@ -1,6 +1,7 @@
 // Alles wat spat, flitst en knalt: deeltjes, ringen, bollen en getallen boven hoofden.
 
 import { THREE, scene, maakPlaatje, ditherMat } from '../render.js';
+import { ZOOL } from '../poppetjes/mens.js';
 import { K, TAU, rnd, stuur, op, kies } from '../basis.js';
 
 export const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -127,12 +128,12 @@ export const plaatje = maakPlaatje(
   320 + 2 * PM,
   (2.32 * (256 + 2 * PM)) / 256,
   (2.9 * (320 + 2 * PM)) / 320,
-  300 + PM,
+  ZOOL + PM,
 );
 
 // ------------------------------------------------------------------ een schaduw van jezelf, die even blijft staan
 op('schaduwbeeld', (pos, duur) => {
-  const p = maakPlaatje(plaatje.g.canvas.width, plaatje.g.canvas.height, plaatje.sp.scale.x, plaatje.sp.scale.y, 300 + PM),
+  const p = maakPlaatje(plaatje.g.canvas.width, plaatje.g.canvas.height, plaatje.sp.scale.x, plaatje.sp.scale.y, ZOOL + PM),
     { g } = p;
   g.drawImage(plaatje.g.canvas, 0, 0);
   g.globalCompositeOperation = 'source-in';

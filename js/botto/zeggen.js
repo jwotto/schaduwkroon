@@ -29,7 +29,7 @@ export function zeg(tekst, lang) {
   if (I.soort === 'pad' && !lang) for (const [re, nieuw] of PADTAAL) tekst = tekst.replace(re, nieuw);
   b.praatT = 1.4 + tekst.length * 0.03;
   laatsteZin = G.tijd;
-  stuur('bottoZegt', tekst, lang);
+  stuur('bottoZegt', tekst);
   sfx('botto', { vol: 0.5, toon: rnd(-3, 5) });
 }
 export function zegSoms(l, kans) {

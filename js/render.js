@@ -30,9 +30,7 @@ export const uniforms = {
   uVer: { value: new THREE.Vector2(ZICHT.dichtbij, ZICHT.ver) },
   uZone: { value: new THREE.Vector3(0, 0, 1) },
   uGrijs: { value: 0 },
-  uSp: { value: new THREE.Vector3(0, 0, 1e6) },
-  uSpR: { value: 150 },
-}; // uSp: waar de speler op het scherm staat (x, y in pixels, diepte)   // uGrijs: hoe grauw de stad nog is (alleen rond het eiland, niet in de kerkers)
+}; // uGrijs: hoe grauw de stad nog is (alleen rond het eiland, niet in de kerkers)
 
 function metVerte(sh) {
   // in de verte oplossen in een pixelpatroon (nooit half doorzichtig)
@@ -68,15 +66,11 @@ export const MAT = new THREE.MeshBasicMaterial({
 });
 MAT.onBeforeCompile = sh => {
   metVerte(sh);
-  // wat tussen de camera en de speler staat, wordt rond de speler gestippeld (je ziet hem altijd)
-  sh.uniforms.uSp = uniforms.uSp;
-  sh.uniforms.uSpR = uniforms.uSpR;
-  sh.fragmentShader =
-    'uniform vec3 uSp;\nuniform float uSpR;\n' +
-    sh.fragmentShader.replace(
-      'void main() {',
-      'void main() {\n  if (vVer < uSp.z - 0.9 && distance(gl_FragCoord.xy, uSp.xy) < uSpR && dither() < 0.72) discard;\n  if (vVer < 5.0 && dither() > (vVer - 2.4) / 2.6) discard;',
-    ); // en wat vlak voor de camera hangt (een boomkruin, een muur) lost op
+  // alleen wat tegen de camera aan zit (een boomkruin) lost op. Vloeren en muren blijven dicht: door een vloer heen kijken wil je nooit
+  sh.fragmentShader = sh.fragmentShader.replace(
+    'void main() {',
+    'void main() {\n  if (vVer < 1.6 && dither() > (vVer - 0.6)) discard;',
+  );
   sh.uniforms.uDik = uniforms.uDik;
   sh.uniforms.uRes = uniforms.uRes;
   sh.vertexShader =
@@ -290,6 +284,19 @@ export function prisma(pt, y0, y1) {
 }
 
 // plaatje op een canvas dat in de wereld naar de camera kijkt
+// Een plat plaatje staat rechtop naar de camera gedraaid, dus de onderkant zou een stukje in de vloer steken. Daarom telt het voor de diepte
+// een halve meter dichterbij: voeten staan zo altijd bovenop de vloer
+export function opVloer(mat) {
+  mat.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace(
+      'gl_Position = projectionMatrix * mvPosition;',
+      `gl_Position = projectionMatrix * mvPosition;
+  { vec4 v = projectionMatrix * (mvPosition + vec4(0.0, 0.0, min(0.5, -mvPosition.z * 0.3), 0.0)); gl_Position.z = v.z / v.w * gl_Position.w; }`,
+    );
+  };
+  mat.customProgramCacheKey = () => 'opvloer';
+  return mat;
+}
 export function maakPlaatje(w, h, breed, hoog, voetY) {
   const cv = document.createElement('canvas');
   cv.width = w;
@@ -298,7 +305,7 @@ export function maakPlaatje(w, h, breed, hoog, voetY) {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.generateMipmaps = false;
   tex.minFilter = THREE.LinearFilter;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, alphaTest: 0.4, side: THREE.DoubleSide }));
+  const sp = new THREE.Sprite(opVloer(new THREE.SpriteMaterial({ map: tex, alphaTest: 0.4, side: THREE.DoubleSide })));
   sp.center.set(0.5, 1 - voetY / h);
   sp.scale.set(breed, hoog, 1);
   return { cv, g: cv.getContext('2d'), tex, sp };

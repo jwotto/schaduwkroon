@@ -173,9 +173,10 @@ Schrijf één blok, draai de test, klaar. `await inhoudTest()` (in `tools/test/i
 | Monster | het bestand van zijn gebied in `monsters/` | daarna zet je zijn naam bij een wereld of thema in `werelden.js` (`zwak`, `schut`, `sterk` of `vlieg`) |
 | Reactie op je speelstijl | `REACTIES` in `reacties.js` | een monster kiest hem met `reactie`; zorg dat elke klasse er een uitweg voor heeft |
 | Soort aanval | `AANVALLEN` in `aanvallen.js` | en de gewone waarden in `monsters/aanvallen.js` |
-| Vorm van een wapen | `vormen/zwaarden`, `bogen` of `staven` (en `-meer`) | `naam` en `teken`; met `grap: true` valt hij minder vaak |
+| Vorm van een wapen | `vormen/zwaarden`, `bogen` of `staven` (en `-meer`) | `naam` en `teken`; met `grap: true` valt hij vooral als episch of legendarisch |
 | Motief | `MOTIEVEN` in `vormen/motieven.js` | geeft in één keer een helm, schouders, handschoenen, een broek, schoenen en een schild |
 | Harnas of trui | `vormen/borst-meer.js` | altijd in `k1` en `k2`, dan kan hij in elke kleur |
+| Hoe gek per zeldzaamheid | `RUSTIG` en `GEKTE` in `vormen/index.js` | gewoon is altijd simpel, episch en legendarisch zijn gek. Een rustige vorm zet je ook in `RUSTIG` |
 | Kleurstelling | `KLEURSTELLINGEN` in `vormen/index.js` | twee kleuren |
 | Keuze op een kruispunt | `KEUZES` in `keuzes.js` | de maat ligt vast, 11 bij 9 tegels |
 | Iets in de lucht | `LUCHTEN` in `luchten.js` | minstens 45 meter ver, dan hangt het nooit op je eiland |
@@ -323,7 +324,7 @@ missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules 
 
 - **Knoppen in een menu**: zolang een menu open is wist `wisSpelknoppen()` (invoer.js) elke spelknop, zodat LT en RT daar alleen
   bladeren en nooit een aanval worden. Een nieuwe actie hoeft daar niet bij: alles telt als spelknop, behalve de lijst `BLIJFT`.
-- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 67 tests): bewegen, vechten, klassen,
+- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 70 tests): bewegen, vechten, klassen,
   knoppen, expedities en alle doelen, kerkers, de stad, ambachten, Botto, uitrusting, huis, opslaan, geluid en
   alle schermen. Elke test zegt wat er mis is. Draai hem na elke wijziging; alles moet slagen.
 - **`tools/test/inhoud.js` zegt wat je vergeten bent** (`await inhoudTest()`) en of bestanden in een kring van elkaar afhangen

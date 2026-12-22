@@ -103,6 +103,7 @@ window.testAlles = async function (alleen) {
   };
   const ruimKamer = () => {
     for (let t = 0; t < 60; t++) {
+      sp().hp = sp().stats.maxLeven; // deze testspeler loopt dwars door stekels heen
       const E = ex.expeditie(),
         lev = G.vijanden.filter(v => !v.dood && !v.weg),
         k = E.kamers[E.kamerNu];
@@ -115,10 +116,12 @@ window.testAlles = async function (alleen) {
     const E = ex.expeditie();
     for (const k of E.kamers) {
       s.naar(k.begin[0], k.begin[1], k.y + 0.2);
+      sp().hp = sp().stats.maxLeven;
       s.sim(0.4);
       ruimKamer();
       for (const r of [...E.rapers])
         if (k.binnen(r.x, r.z, 0)) {
+          sp().hp = sp().stats.maxLeven;
           s.naar(r.x, r.z, r.y + 0.2);
           s.sim(0.15);
         }
@@ -533,6 +536,49 @@ window.testAlles = async function (alleen) {
     S().punten = 0;
     return alles(...r);
   });
+  await T('skilltree: ook met de controller is elke uitleg helemaal te lezen', async () => {
+    const inv = await m('invoer'),
+      mis = [];
+    let n = 0;
+    leer({});
+    const kijk = async naam => {
+      inv.I.soort = 'pad';
+      document.body.classList.add('pad'); // dan staat de hulpregel erbij, en die neemt ruimte in
+      await wacht(150);
+      for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(r));
+      const info = document.querySelector('#schermen .tinfo'),
+        kaart = info.closest('.kaart');
+      if (document.querySelector('#schermen .bladnav')) mis.push(naam + ': de uitleg is in bladen geknipt');
+      if (kaart.scrollHeight > kaart.clientHeight + 1) mis.push(naam + ': past niet op het scherm');
+      for (const k of document.querySelectorAll('#schermen .tveld .tn')) {
+        const voor = JSON.stringify([S().talenten, S().punten]);
+        k.focus();
+        n++;
+        const onder = info.getBoundingClientRect().bottom + 1;
+        if (
+          info.children.length !== 5 ||
+          ![...info.children].every(
+            c => c.offsetHeight && c.scrollHeight <= c.clientHeight + 1 && c.getBoundingClientRect().bottom <= onder,
+          )
+        )
+          mis.push(k.dataset.tid + ': uitleg valt weg');
+        if (JSON.stringify([S().talenten, S().punten]) !== voor) mis.push(k.dataset.tid + ': erop staan leert hem al');
+      }
+      leeg();
+    };
+    for (const kl of ['jager', 'krijger', 'magier']) {
+      S().klasse = kl;
+      S().punten = 5;
+      (await m('ui/boom')).boomScherm();
+      await kijk(kl);
+    }
+    b.stuur('bottoBoom');
+    await kijk('Botto');
+    inv.I.soort = 'toetsen';
+    document.body.classList.remove('pad');
+    S().punten = 0;
+    return [!mis.length && n === 60, mis.slice(0, 6).join(', ') || n + ' skills gelezen'];
+  });
   await T('skilltree: na level 30 word je elk level sterker en kies je sterren', async () => {
     S().klasse = 'magier';
     S().sterren = {};
@@ -903,15 +949,17 @@ window.testAlles = async function (alleen) {
     const g = cv.getContext('2d'),
       klasse = S().klasse,
       aan = { ...S().aan };
-    let grap = 0,
-      n = 0;
+    const per = [0, 1, 2, 3, 4].map(() => ({ n: 0, grap: 0, bont: 0, naam: 0 })); // per zeldzaamheid
     for (const kl of ['jager', 'krijger', 'magier']) {
       S().klasse = kl;
       for (let i = 0; i < 700; i++)
         for (const slot of ['wapen', 'hoofd', 'schouders', 'borst', 'handen', 'benen', 'voeten']) {
           const it = d.maakItem(slot, 10, i % 5, kl);
-          n++;
-          if (it.grap) grap++;
+          const p = per[i % 5];
+          p.n++;
+          if (it.grap) p.grap++;
+          if (it.tint) p.bont++;
+          if (slot !== 'wapen' && (it.vorm || it.stijl)) p.naam++;
           vormen.add(slot + (it.vorm || it.stijl || '') + (slot === 'wapen' ? kl : ''));
           kleuren.add(it.kl + it.kl2);
           S().aan[slot] = it;
@@ -930,7 +978,10 @@ window.testAlles = async function (alleen) {
         Object.values(l).filter(v => v.naam).length >= 50,
       ]),
       [kleuren.size + ' kleurstellingen', kleuren.size >= 20],
-      ['grappen ' + Math.round((100 * grap) / n) + '%', grap / n > 0.08 && grap / n < 0.25],
+      ['gewone spullen zijn simpel', !per[0].grap && !per[0].bont && !per[0].naam],
+      ['bijzondere spullen zijn nog geen grap', !per[1].grap],
+      ['hoe zeldzamer, hoe gekker ' + per.map(p => Math.round((100 * p.grap) / p.n) + '%'), per[2].grap / per[2].n < 0.12],
+      ['episch en legendarisch zijn het gekst', per[3].grap / per[3].n > 0.3 && per[4].grap > per[3].grap],
     );
   });
   await T('monsters: ze reageren op hoe je vecht', async () => {
@@ -1949,6 +2000,31 @@ window.testAlles = async function (alleen) {
       leeg();
     }
     return [mis.length === 0, mis.join(', ') || n + ' portretten'];
+  });
+  await T('Botto: wat hij zegt staat ook linksonder', async () => {
+    leeg();
+    b.stuur('bottoZegt', 'Proefzin van Botto.');
+    const regel = [...document.querySelectorAll('#chatlog p')].find(p => p.textContent.includes('Proefzin')),
+      r = regel?.getBoundingClientRect();
+    return alles(['staat er', !!regel], ['links', r?.left < innerWidth * 0.2], ['onder', r?.top > innerHeight * 0.4]);
+  });
+  await T('poppetjes: de zolen staan op de vloer', async () => {
+    const { tekenMens, ZOOL } = await import('../../js/poppetjes/mens.js'),
+      { VOETEN } = await import('../../js/inhoud/vormen/kleding.js'),
+      cv = document.createElement('canvas'),
+      mis = [];
+    cv.width = 256;
+    cv.height = 340;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    for (const schoenVorm of [undefined, ...Object.keys(VOETEN)]) {
+      g.clearRect(0, 0, 256, 340);
+      tekenMens(g, { ...sp_.uiterlijk(), schoenVorm }, { loop: -1, adem: 0 });
+      const px = g.getImageData(0, 0, 256, 340).data;
+      let onder = 339;
+      while (onder && !Array.from({ length: 256 }, (_, x) => px[(onder * 256 + x) * 4 + 3]).some(a => a > 128)) onder--;
+      if (Math.abs(onder + 1 - ZOOL) > 4) mis.push(`${schoenVorm || 'gewone schoen'} ${onder + 1 - ZOOL}`);
+    }
+    return [!mis.length, mis.join(', ') || 'alle schoenen staan goed'];
   });
   await T('controller: RT en LT bladeren in elk menu met bladen, en geven nooit een aanval', async () => {
     rijk();

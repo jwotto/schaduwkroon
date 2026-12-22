@@ -1,6 +1,6 @@
 // Monsters maken en weghalen, en de vaste plekken waar ze staan.
 
-import { THREE, scene, schaduwGeo, schaduwMat } from '../render.js';
+import { THREE, opVloer, scene, schaduwGeo, schaduwMat } from '../render.js';
 import { TAU, rnd, kies, zaad } from '../basis.js';
 import { hoogte, steilheid } from '../wereld/land.js';
 import { grond, vrijePlek } from '../wereld/botsing.js';
@@ -51,15 +51,17 @@ export function maakVijand(soort, x, z, lvl, o = {}) {
   v.zichtH = (MONSTERS[v.plaatje].tekening ? zichtHoogte(v.plaatje, MONSTERS[v.plaatje].tekening) : def.hoog) * schaal;
   v.maxHp = v.hp = Math.round(vijandLeven(lvl) * def.hp * (o.hpF || 1));
   v.pos.y = grond(x, z, o.y ?? 500, 999).y + (def.vlieg || 0);
-  const mat = new THREE.SpriteMaterial({
-    map: beeld(v.plaatje, false, 'adem:0', 0, def.baas || def.elite),
-    alphaTest: 0.4,
-    side: THREE.DoubleSide,
-  });
+  const mat = opVloer(
+    new THREE.SpriteMaterial({
+      map: beeld(v.plaatje, false, 'adem:0', 0, def.baas || def.elite),
+      alphaTest: 0.4,
+      side: THREE.DoubleSide,
+    }),
+  );
   v.sp = new THREE.Sprite(mat);
   v.b = m.b * schaal;
   v.h = m.h * schaal;
-  v.sp.center.set(0.5, 1 - 240 / 256);
+  v.sp.center.set(0.5, 1 - 245 / 256);
   v.sp.scale.set(v.b, v.h, 1);
   v.sp.position.copy(v.pos);
   v.schaduw = new THREE.Mesh(schaduwGeo, schaduwMat);

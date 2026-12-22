@@ -2,7 +2,7 @@
 import { HEX, K, TAU, kies, rnd, stuur } from '../../basis.js';
 import { G } from '../../staat.js';
 import { scene, maakPlaatje } from '../../render.js';
-import { tekenMens } from '../../poppetjes/mens.js';
+import { tekenMens, ZOOL } from '../../poppetjes/mens.js';
 import { gereedschap } from '../../spel/schade.js';
 import { ring, stoot, getal, v3 } from '../../spel/effecten.js';
 import { E, voegDing } from '../../expeditie/stand.js';
@@ -123,7 +123,7 @@ export const SLOTGEVECHT = {
         // wie kan helpen eerst, en van de rest zoveel als er plek is
         rij = [...wie.filter(id => SLOTHULP[id]), ...wie.filter(id => !SLOTHULP[id])].slice(0, plekken.length);
       const mensen = rij.map((id, i) => {
-        const pl = maakPlaatje(436, 474, (2.32 * 436) / 256, (2.9 * 474) / 320, 430),
+        const pl = maakPlaatje(436, 474, (2.32 * 436) / 256, (2.9 * 474) / 320, 130 + ZOOL),
           [x, z] = k.p(...plekken[i]);
         pl.sp.position.set(x, k.y, z);
         scene.add(pl.sp);

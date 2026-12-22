@@ -1,7 +1,7 @@
 // Menu's zijn schermvullend en je hoeft er nooit in te scrollen. Past een lijst niet op het scherm, dan wordt het bladeren:
 // de lijst toont zoveel als er past, met eronder pijlen en een teller. Met de controller blader je met LT en RT.
 // Een scherm wijst zijn lijst aan met class "blad"; doet het dat niet, dan kiest dit bestand zelf de langste lijst.
-// Enige uitzondering is de vaardighedenboom (.vkaart): die schuif je met de rechterstick of door te slepen.
+// Wat altijd in één keer te zien moet zijn krijgt class "geenblad" (de skilltree): daar knipt het bladeren nooit in.
 import { sfx } from './geluid.js';
 
 const stand = new Map(); // per scherm en lijst: op welk blad sta je
@@ -145,7 +145,6 @@ export function bladen(kaart, naam) {
   nu = { kaart, naam, gepland: false, kijker: new MutationObserver(plan) };
   nu.kijker.observe(kaart, { childList: true, subtree: true });
   plan();
-  kaart.querySelectorAll('.vkaart').forEach(sleep);
 }
 // bladeren met de controller: het blad van de lijst waar je in staat, anders de eerste lijst
 export function blader(d) {
@@ -161,38 +160,3 @@ export function blader(d) {
   return true;
 }
 addEventListener('resize', plan);
-// de vaardighedenboom verschuif je door te slepen met de muis of je vinger
-function sleep(v) {
-  if (v.dataset.sleep) return;
-  v.dataset.sleep = 1;
-  let beet = null;
-  v.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'touch') return;
-    beet = { x: e.clientX, y: e.clientY, l: v.scrollLeft, t: v.scrollTop, ver: false };
-  });
-  addEventListener('pointermove', e => {
-    if (!beet || !v.isConnected) return;
-    const dx = e.clientX - beet.x,
-      dy = e.clientY - beet.y;
-    if (Math.abs(dx) + Math.abs(dy) > 6) {
-      beet.ver = true;
-      v.classList.add('sleept');
-    }
-    if (beet.ver) {
-      v.scrollLeft = beet.l - dx;
-      v.scrollTop = beet.t - dy;
-    }
-  });
-  addEventListener('pointerup', () => {
-    if (beet?.ver) {
-      const stop = e => {
-        e.stopPropagation();
-        e.preventDefault();
-      };
-      v.addEventListener('click', stop, { capture: true, once: true });
-      setTimeout(() => v.removeEventListener('click', stop, { capture: true }), 50);
-    }
-    beet = null;
-    v.classList.remove('sleept');
-  });
-}

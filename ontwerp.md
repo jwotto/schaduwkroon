@@ -604,4 +604,5 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   het lawaai is, dus je bespeelt instrumenten terwijl de bewoners om de beurt helpen.
 - **22 dec 2026, minstens vijftig vormen per soort (wens van Jan).** Zwaarden, bogen, staven, harnassen, helmen, schouders, handschoenen, broeken,
   schoenen en schilden, veel met een knipoog, in twintig kleurstellingen. Een eigen kleur gaat voor de kleur van je speelstijl.
+  Wens van Jan: je begint simpel. Gewone spullen zijn effen en eenvoudig, bijzondere iets mooier, en pas episch en legendarisch worden echt gek.
 - **22 dec 2026, schermen in het midden (wens van Jan).** Ook het verhaal aan het begin en het einde. Vervangt de kaart onderin van 21 december.

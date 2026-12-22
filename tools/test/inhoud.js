@@ -19,6 +19,7 @@ window.inhoudTest = async function () {
     { DINGEN } = await m('inhoud/uiterlijk/dingen'),
     { SCHOUDERS } = await m('inhoud/uiterlijk/schouders'),
     { WAPENS } = await m('inhoud/wapens'),
+    { SCHILDEN } = await m('inhoud/vormen/kleding'),
     { STIJLEN, TWEEDE } = await m('inhoud/wapenstijlen'),
     { KLASSEN, TALENTEN, BOMEN } = await m('inhoud/klassen/index'),
     { EFFECTEN } = await m('inhoud/effecten'),
@@ -53,7 +54,7 @@ window.inhoudTest = async function () {
     { KEUZES } = await m('inhoud/keuzes'),
     { SCHIP } = await m('inhoud/luchtschip'),
     { SLOTHULP } = await m('inhoud/slothulp'),
-    { VORMEN } = await m('inhoud/vormen/index'),
+    { VORMEN, RUSTIG } = await m('inhoud/vormen/index'),
     { HEKKEN } = await m('inhoud/hekken'),
     { PLATSTIJL } = await m('wereld/bouwen'),
     { buitSoorten } = await m('buitplaatjes');
@@ -225,6 +226,11 @@ window.inhoudTest = async function () {
       for (const x of t.matchAll(/plaatje: '(\w+)'(?! \+)/g))
         in_(plaatjes, x[1], pad, 'plaatje', 'buitplaatjes.js, of plaatjes bij het voorwerp');
   // ---- vormen van wapens en kleren
+  for (const [soort, ids] of Object.entries(RUSTIG)) {
+    const blokken = WAPENS[soort]?.vormen || VORMEN[soort] || SCHILDEN;
+    for (const id of ids)
+      if (!blokken[id]?.naam || blokken[id].grap) mis(`rustige vorm ${soort} ${id}`, 'bestaat niet of is een grap');
+  }
   for (const [slot, vormen] of Object.entries(VORMEN))
     for (const [id, v] of Object.entries(vormen)) velden(v, `vorm ${slot} ${id}`, 'teken');
   // ---- uitrusting, stad en Botto

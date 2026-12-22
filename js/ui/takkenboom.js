@@ -17,7 +17,7 @@ export function takkenBoom(k, o) {
   let gekozen = null;
   const doos = el(
     'div',
-    'tboom',
+    'tboom geenblad', // past altijd in één keer: hier wordt nooit gebladerd
     '<div class="vkaart tveld"></div><div class="tzij"><div class="tlvl"></div><div class="tinfo" aria-live="polite"></div></div>',
   );
   k.appendChild(doos);
@@ -33,13 +33,18 @@ export function takkenBoom(k, o) {
       doen = r ? 'word meester' : 'leer deze skill';
     info.innerHTML = `<h2>${t.naam}</h2><small>${takken[t.tak].naam}${t.rij === KLAPPER ? ', de klapper' : ''}</small>
       <div class="tstap${r > 0 ? ' heb' : ''}"><b>1</b><span>${t.tekst}</span></div><div class="tstap${r > 1 ? ' heb' : ''}"><b>2</b><span>${t.meester}</span></div>
-      <em class="vstand ${r >= t.max ? 'vol' : dicht ? 'slot' : 'kan'}">${dicht || (I.soort === 'pad' ? '<kbd>A</kbd> en ' : 'Klik en ') + doen}</em>`;
+      <em class="vstand ${r >= t.max ? 'vol' : dicht ? 'dicht' : 'kan'}">${dicht || (I.soort === 'pad' ? '<kbd>A</kbd> en ' : 'Klik en ') + doen}</em>`;
+    // zo groot mogelijke letters, en altijd helemaal te lezen
+    for (let m = 120; m >= 70; m -= 5) {
+      info.style.fontSize = m + '%';
+      if (info.scrollHeight <= info.clientHeight + 1) break;
+    }
   }
   function teken(focus) {
     const B = veld.clientWidth,
       H = veld.clientHeight,
       kop = Math.max(108, Math.min(200, H * 0.25)),
-      stap = (H - kop - 112) / KLAPPER,
+      stap = (H - kop - 126) / KLAPPER,
       maat = Math.max(36, Math.min(66, stap * 0.54));
     veld.style.setProperty('--n', maat + 'px');
     let lijnen = '';
@@ -66,7 +71,7 @@ export function takkenBoom(k, o) {
         }
         const b = el(
           'button',
-          `tn vn${t.rij === KLAPPER ? ' klapper' : ''}${r > 1 ? ' vol' : r ? ' heeft' : ''}${dicht ? '' : ' kan'}${!r && dicht && punten() + r >= 0 && !dicht.startsWith('Geen') ? ' slot' : ''}${net === t.id ? ' net' : ''}`,
+          `tn vn${t.rij === KLAPPER ? ' klapper' : ''}${r > 1 ? ' vol' : r ? ' heeft' : ''}${dicht ? '' : ' kan'}${!r && dicht && punten() + r >= 0 && !dicht.startsWith('Geen') ? ' dicht' : ''}${net === t.id ? ' net' : ''}`,
           `${svg(t.icoon)}<i class="tstip"><u class="${r > 0 ? 'v' : ''}"></u><u class="${r > 1 ? 'v' : ''}"></u></i>`,
         );
         b.style.cssText = `left:${x}px;top:${y}px;--tak:${tak.kl}`;

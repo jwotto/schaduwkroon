@@ -460,7 +460,9 @@ function dingInHand(d) {
   g.restore();
 }
 
-// Ontwerpmaat 256 x 320, voeten op y = 300. o = uiterlijk, p = houding.
+// Ontwerpmaat 256 x 320, enkels op y = 300 en de zolen op ZOOL: die lijn komt op de vloer te staan.
+export const ZOOL = 310;
+// o = uiterlijk, p = houding.
 // o: { huid, haar, haarStijl: 'buzz'|'kort'|'lang'|'bob'|'knot'|'staart'|'vlechten'|'krullen'|'kuif'|'stekels'|'hanenkam'|'kaal', snor, baard, baardKleur, ogen: 'gewoon'|'lach'|'boos',
 //      shirt, shirt2 (bies), broek, schoen, hand, cape, schouder, schouderStijl, helm, helmKleur, helmKleur2, schort, riem,
 //      shirtVorm, broekVorm, schoenVorm, handVorm, schildVorm (js/inhoud/vormen/kleding.js) met broek2, schoen2 en hand2 als tweede kleur,

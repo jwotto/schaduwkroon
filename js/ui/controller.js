@@ -62,11 +62,8 @@ export function padMenu(dt) {
       )?.focus();
     }
   }
-  // met de rechterstick schuif je over de vaardighedenboom; LT en RT bladeren door een lange lijst
-  if (Math.abs(pad.rx) > 0.15 || Math.abs(pad.ry) > 0.15) {
-    const doel = wortel.querySelector('.vkaart') || (open === 'dialoog' ? $('dialoog') : null);
-    doel?.scrollBy(pad.rx * dt * 1100, pad.ry * dt * 1100);
-  }
+  // met de rechterstick schuif je door een lang gesprek; LT en RT bladeren door een lange lijst
+  if (open === 'dialoog' && Math.abs(pad.ry) > 0.15) $('dialoog').scrollBy(0, pad.ry * dt * 1100);
   if (m[6] || m[7]) {
     blader(m[7] ? 1 : -1);
     for (const k in m) delete m[k];

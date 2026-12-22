@@ -99,7 +99,7 @@ export function toon(naam, kaart, o = {}) {
         'padvoet',
         {
           tas: '<kbd>X</kbd> meteen aandoen of gebruiken · <kbd>A</kbd> kiezen, nog eens <kbd>A</kbd> aandoen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug',
-          boom: '<kbd>A</kbd> leren · stick of pijltjes kiezen · rechterstick schuiven · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug',
+          boom: 'stick of pijltjes kiezen · <kbd>A</kbd> leren · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug',
           quests: '<kbd>A</kbd> deze quest volgen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug',
         }[naam] ||
           '<kbd>A</kbd> kiezen · links en rechts verstelt een schuif · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug',

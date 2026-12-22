@@ -13,7 +13,7 @@ import { sfx } from './geluid.js';
 import { LIJN } from './botto/zinnen.js';
 import { zeg, zegSoms, praatjes } from './botto/zeggen.js';
 
-const pl = maakPlaatje(448, 448, 2.75, 2.75, 229.6 * 1.75);
+const pl = maakPlaatje(448, 448, 2.75, 2.75, 290 * 1.4);
 const schaduw = new THREE.Mesh(schaduwGeo, schaduwMat);
 schaduw.scale.setScalar(0.6);
 export function maakBotto() {

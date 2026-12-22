@@ -5,7 +5,7 @@ import { maakHaakje } from './haakje.js';
 import { werkStralen } from './spel/stralen.js';
 import { startUitleg, werkUitleg } from './uitleg.js';
 import { doelTekst } from './expeditie/index.js';
-import { THREE, renderer, scene, camera, stuurKwaliteit, uniforms } from './render.js';
+import { renderer, scene, camera, stuurKwaliteit } from './render.js';
 import { stuur, op, kies } from './basis.js';
 import { bouwHoogte, hoogte } from './wereld/land.js';
 import { werkWereld, maakVijvers } from './wereld/lucht.js';
@@ -318,19 +318,7 @@ function tik(dt) {
       bewaar();
     }
   }
-  // waar staat de speler op het scherm? (voor het stippelen van wat ervoor staat)
-  {
-    const pr = renderer.getPixelRatio();
-    tmpV.set(sp.pos.x, sp.pos.y + 1.2, sp.pos.z).project(camera);
-    uniforms.uSp.value.set(
-      (tmpV.x * 0.5 + 0.5) * innerWidth * pr,
-      (tmpV.y * 0.5 + 0.5) * innerHeight * pr,
-      camera.position.distanceTo(sp.pos),
-    );
-    uniforms.uSpR.value = innerHeight * pr * 0.17;
-  }
 }
-const tmpV = new THREE.Vector3();
 
 addEventListener('beforeunload', () => {
   if (gestart && S && !G.speler.dood) {

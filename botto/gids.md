@@ -118,4 +118,4 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Heb je alle vijf de schildplaten, dan hangt het laatste gevecht op het missiebord. Koning Brombeer heeft oordoppen in en voelt bijna niets. Bespeel de trom, de bel, de tuba of de pannen, dan is hij vijf tellen kwetsbaar. Alle geredde bewoners staan langs de kant en helpen om de beurt.
 - Bij Jaimy bouw je in vijf dure stappen een luchtschip. Is het af, dan hangt er een Verre Reis op het bord: monsters uit een andere wereld, heel zwaar, heel veel buit.
 - Barend smeedt vanaf smederij niveau 2 een erfstuk: een wapen dat met je level meegroeit en eindeloos verder gesmeed kan worden.
-- Gevonden wapens en kleren hebben honderden vormen, van een Katana tot een Bevroren makreel, en van een Riddershelm tot een Hoge hoed met een konijn. Wat je leuk vindt om te zien kies je in de kleedkamer van je huis.
+- Gevonden wapens en kleren hebben honderden vormen, van een Katana tot een Bevroren makreel, en van een Riddershelm tot een Hoge hoed met een konijn. Gewone spullen zien er simpel uit, en hoe zeldzamer, hoe gekker. Wat je leuk vindt om te zien kies je in de kleedkamer van je huis.

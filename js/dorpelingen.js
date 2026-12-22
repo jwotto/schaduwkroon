@@ -8,7 +8,7 @@ import { rondToe } from './wereld/botsing.js';
 import { P } from './plekken.js';
 import { G, S, bottoRol, boomVan, T } from './staat.js';
 import { KLASSEN } from './inhoud/klassen/index.js';
-import { tekenMens } from './poppetjes/mens.js';
+import { tekenMens, ZOOL } from './poppetjes/mens.js';
 import { kerkers } from './oefenkamer.js';
 import { v3 } from './spel/effecten.js';
 import { sfx } from './geluid.js';
@@ -61,7 +61,7 @@ op('eilandGroeit', () => {
 export function maakNpcs() {
   for (const [id, def] of Object.entries(BEWONERS)) {
     const look = def.look,
-      pl = maakPlaatje(PW, PH, (2.32 * (look.lang || 1) * NPC_GROOT * PW) / 256, (2.9 * NPC_GROOT * PH) / 320, 300 + MT);
+      pl = maakPlaatje(PW, PH, (2.32 * (look.lang || 1) * NPC_GROOT * PW) / 256, (2.9 * NPC_GROOT * PH) / 320, ZOOL + MT);
     const { x, z, y } = plekVan(def),
       n = { id, def, look, pl, x, z, pos: v3(x, y, z), tekenT: rnd(0.2), richting: 0 };
     pl.sp.position.copy(n.pos);

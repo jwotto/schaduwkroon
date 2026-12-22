@@ -13,6 +13,8 @@ window.voortgangTest = async function (aantal = 80, o = {}) {
     st_ = await m('staat'),
     b = await m('basis'),
     d = await m('inhoud/meubels'),
+    sc = await m('schip'),
+    er = await m('erfstuk'),
     pk = await samen('pronk', 'inhoud/pronkstukken');
   const s = __spel,
     G = s.G,
@@ -143,6 +145,14 @@ window.voortgangTest = async function (aantal = 80, o = {}) {
           meld('pronkstuk ' + p.naam.toLowerCase());
           iets = true;
         }
+      if (sc.bouwSchip()) {
+        meld('luchtschip stap ' + sc.schipStap());
+        iets = true;
+      }
+      if (Math.random() < 0.5 && er.smeedErfstuk()) {
+        meld('erfstuk rang ' + er.erfRang());
+        iets = true;
+      }
       if (st_.geb('stadhuis') >= 2 && sd.betaal(sb.offerKost())) {
         sb.offer();
         if (sb.gunst() % 5 === 0) meld('gunst ' + sb.gunst());

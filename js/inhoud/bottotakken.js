@@ -41,11 +41,11 @@ export const BOTTO_TAKKEN = [
         },
         werk(b, { sp, vijanden, tijd, gevecht, zeg, roepBotto }, n) {
           if (!gevecht || b.cd.lok > 0) return;
-          b.cd.lok = 12;
           const wie = vijanden
             .filter(v => vecht(v) && !v.def.baas && (n > 1 || !(v.def.elite || v.kampioen)))
             .filter(v => v.pos.distanceTo(sp.pos) < 16 || v.pos.distanceTo(b.pos) < 12)
             .slice(0, n > 1 ? 9 : 5);
+          b.cd.lok = wie.length > 1 ? 12 : wie.length ? 4 : 0.5; // geen lange pauze voor één ratje, de rest komt vaak nog
           for (const v of wie) {
             v.doelBotto = true;
             v.lokT = tijd + (n > 1 ? 8 : 5);

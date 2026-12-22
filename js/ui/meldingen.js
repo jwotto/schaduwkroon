@@ -28,14 +28,10 @@ function regel(wie, tekst) {
   );
 }
 op('chat', regel);
-// wat Botto zegt staat in zijn ballon. In de chatregels komt het alleen als je met hem aan het praten bent, anders staat dezelfde zin twee keer in beeld
-let praatT = -99;
-op('chat', wie => {
-  if (wie === 'jan') praatT = G.tijd;
-});
+// wat Botto zegt staat in zijn ballon én linksonder, zodat je het ook kunt lezen als hij achter je loopt
 export let belT = 0;
-op('bottoZegt', (tekst, lang) => {
-  if (lang || G.tijd - praatT < 90) regel('botto', tekst);
+op('bottoZegt', tekst => {
+  regel('botto', tekst);
   const b = $('bottoBel');
   b.textContent = tekst;
   b.classList.remove('verborgen');
