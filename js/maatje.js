@@ -1,9 +1,10 @@
 // Een bevrijd monster dat met je meevecht. Het zit eerst in een kooi in een gevechtskamer;
 // maak je die open, dan loopt het de rest van de expeditie met je mee en slaat het op wat jou aanvalt.
+import { MONSTERS } from './inhoud/monsters/index.js';
 import { scene } from './render.js';
 import { naarHoek } from './basis.js';
 import { G } from './staat.js';
-import { VIJAND, vijandLeven } from './data.js';
+import { vijandLeven } from './data.js';
 import { maakVijand, tekenVijand } from './vijanden.js';
 import { botstMuur, grond, vrijePlek } from './wereld.js';
 import { schadeVijand, getal, v3 } from './spel.js';
@@ -15,7 +16,7 @@ const MINT = 0x9ff0c4;
 
 // kies een soort die kan lopen (een vliegend monster past niet in een kooi)
 export const maatjeSoort = (lijst, n) => {
-  const kan = lijst.filter(s => VIJAND[s] && !VIJAND[s].vlieg);
+  const kan = lijst.filter(s => MONSTERS[s] && !MONSTERS[s].vlieg);
   return kan.length ? kan[n % kan.length] : null;
 };
 

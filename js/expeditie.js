@@ -1,5 +1,6 @@
 // Expedities: een kerker die elke keer anders wordt opgebouwd uit losse kamers (vechten, platformstukken, rust, schat, eind),
 // met een eigen doel per missie, zegens onderweg en een einde als je neergaat.
+import { MONSTERS, heeftTrekje } from './inhoud/monsters/index.js';
 import { THREE, scene, MAT, vorm, doos, cil, kegel } from './render.js';
 import { K, TAU, klem, rnd, kies, zaad, stuur, op, tint } from './basis.js';
 import {
@@ -18,7 +19,7 @@ import {
   zitVast,
 } from './wereld.js';
 import { G, S, T, bewaar, krijgStof, krijgXp, Z, geb, krijgItem } from './staat.js';
-import { maakItem, maakUniek, xpQuest, VIJAND, verrijk, BAASBUIT, KLASSEN, willekeurigRelikwie } from './data.js';
+import { maakItem, maakUniek, xpQuest, verrijk, BAASBUIT, KLASSEN, willekeurigRelikwie } from './data.js';
 import { maakVijand, wisVijanden, laatVallen, monsterStem } from './vijanden.js';
 import { schadeVijand, duw } from './spel.js';
 import {
@@ -483,7 +484,7 @@ const VAN = [
   'onder de Wasmand',
 ];
 export const DOELEN = {
-  baas: { naam: 'Versla de baas', tekst: m => `Aan het eind zit ${VIJAND[WERELDEN[m.wereld].baas].naam}. Die moet weg.` },
+  baas: { naam: 'Versla de baas', tekst: m => `Aan het eind zit ${MONSTERS[WERELDEN[m.wereld].baas].naam}. Die moet weg.` },
   red: {
     naam: 'Bevrijd een bewoner',
     tekst: () => 'Iemand zit opgesloten in de laatste kamer. Versla de bewakers en maak de kooi open.',
@@ -494,7 +495,7 @@ export const DOELEN = {
   },
   jacht: {
     naam: 'Grote schoonmaak',
-    tekst: m => `Versla ${m.n} keer een ${VIJAND[m.soort].naam.toLowerCase()} en daarna hun aanvoerder.`,
+    tekst: m => `Versla ${m.n} keer een ${MONSTERS[m.soort].naam.toLowerCase()} en daarna hun aanvoerder.`,
   },
   sleutel: {
     naam: 'De zware sleutel',
@@ -2044,7 +2045,7 @@ export function doelTekst() {
     met = t => (w ? t + '\n' + w : t); // het doel op de eerste regel, de wens van Botto eronder
   if (E.klaar) return 'Doel gehaald, zoek het portaal';
   if (m.doel === 'kristal') return met(`Kristallen ${E.kristal} van ${m.n}`);
-  if (m.doel === 'jacht') return met(E.jacht < m.n ? `${VIJAND[m.soort].naam} ${E.jacht} van ${m.n}` : 'Versla de aanvoerder');
+  if (m.doel === 'jacht') return met(E.jacht < m.n ? `${MONSTERS[m.soort].naam} ${E.jacht} van ${m.n}` : 'Versla de aanvoerder');
   if (m.doel === 'zegel') return met(`Zegels ${E.zegels} van 3`);
   if (m.doel === 'sleutel')
     return met(E.sleutelVast ? 'Breng de sleutel naar het slot' : 'Haal de zware sleutel in de laatste kamer');
@@ -2062,7 +2063,7 @@ export function doelTekst() {
       E.lift ? `Houd stand: nog ${Math.max(0, Math.ceil(E.lift.tot - E.lift.t))} tellen` : 'Roep de lift in de laatste kamer',
     );
   if (m.doel === 'red') return met('Bevrijd de gevangene');
-  return met('Versla ' + VIJAND[WERELDEN[m.wereld].baas].naam);
+  return met('Versla ' + MONSTERS[WERELDEN[m.wereld].baas].naam);
 }
 op('spelerPijn', () => {
   if (E && E.kamers[E.kamerNu]) E.kamers[E.kamerNu].pijn = true;
@@ -2315,7 +2316,6 @@ op('gooi', () => {
   sfx('gooi');
 });
 // monsters gebruiken de rode vaten: een goblin, bandiet, ork of imp die naast een vat staat schopt het jouw kant op, met de lont al aan
-const SCHOPPERS = new Set(['goblin', 'goblinboog', 'goblinbaas', 'bandiet', 'ork', 'imp', 'skelet']);
 let schopT = 0;
 function werkSchoppers(t) {
   if (t < schopT) return;
@@ -2329,7 +2329,7 @@ function werkSchoppers(t) {
       v =>
         !v.dood &&
         !v.weg &&
-        SCHOPPERS.has(v.soort) &&
+        heeftTrekje(v, 'schopt') &&
         v.staat === 'jaag' &&
         !(v.verdoofd > 0) &&
         !(v.bevroren > 0) &&
@@ -2381,7 +2381,7 @@ werkers.push(dt => {
       k.t0 = t;
       // de helft komt meteen (na een korte waarschuwing op de grond), de rest als de eerste groep is uitgedund. Bazen en schutters op een verhoging staan er direct
       const lijst = k.wacht.splice(0),
-        nu = lijst.filter(w => w[3].eind || w[3].meteen || VIJAND[w[0]].baas),
+        nu = lijst.filter(w => w[3].eind || w[3].meteen || MONSTERS[w[0]].baas),
         rest = lijst.filter(w => !nu.includes(w)),
         eerst = Math.ceil(rest.length * (rest.length > 3 ? 0.55 : 1));
       for (const w of nu) roep(k, ...w);

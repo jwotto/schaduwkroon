@@ -21,6 +21,7 @@ window.testAlles = async function (alleen) {
       'vijanden',
     ].map(m),
   );
+  const mon = await m('inhoud/monsters/index');
   const s = __spel,
     G = s.G,
     I = s.I,
@@ -1308,28 +1309,15 @@ window.testAlles = async function (alleen) {
   });
   await T('geluid: elk gebruikt geluid bestaat, elk monster en elke dorpeling heeft een stem', async () => {
     const namen = new Set(gel.SFX_NAMEN);
-    const bron = await Promise.all(
-      [
-        'spel',
-        'expeditie',
-        'stadbouw',
-        'maat',
-        'schermen',
-        'vijanden',
-        'botto',
-        'ui',
-        'main',
-        'quests',
-        'kaart',
-        'stad',
-        'schildpad',
-      ].map(async n => (await fetch('js/' + n + '.js')).text()),
-    );
+    const bestanden = performance
+      .getEntriesByType('resource')
+      .map(r => r.name)
+      .filter(n => /\/js\/.*\.js/.test(n));
+    const bron = await Promise.all([...new Set(bestanden)].map(async n => (await fetch(n)).text()));
     const gebruikt = new Set();
     for (const t of bron) for (const x of t.matchAll(/sfx\('(\w+)'/g)) gebruikt.add(x[1]);
     const mist = [...gebruikt].filter(n => !namen.has(n) && ![...namen].some(x => x.startsWith(n)));
-    const vt = bron[5],
-      zonder = Object.keys(d.VIJAND).filter(k => !d.VIJAND[k].pop && !new RegExp('\\b' + k + ": 'm").test(vt));
+    const zonder = Object.keys(mon.MONSTERS).filter(k => !mon.MONSTERS[k].pop && !namen.has(mon.MONSTERS[k].stem));
     return alles(
       [gebruikt.size + ' gebruikte geluiden bestaan' + (mist.length ? ' behalve ' + mist.join(',') : ''), mist.length === 0],
       ['monsters zonder stem: ' + (zonder.join(',') || 'geen'), zonder.length === 0],
@@ -1565,7 +1553,7 @@ window.testAlles = async function (alleen) {
     const y0 = 10,
       VX = 1960 + 4.5 * 4,
       VZ = -60 + 8.4 * 4; // in de oefenkamer: een vlakke vloer zonder iets ertussen
-    for (const [soort, def] of Object.entries(d.VIJAND)) {
+    for (const [soort, def] of Object.entries(mon.MONSTERS)) {
       if (def.dier || def.pop) continue;
       n++;
       const proef = deel => {

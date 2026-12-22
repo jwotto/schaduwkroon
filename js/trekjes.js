@@ -6,6 +6,7 @@ import { G, S } from './staat.js';
 import { gevaar, inGevaar, schadeSpeler, stoot, getal, v3, ring } from './spel.js';
 import { maakVijand } from './vijanden.js';
 import { vijandSchade } from './data.js';
+import { heeftTrekje } from './inhoud/monsters/index.js';
 import { sfx } from './geluid.js';
 
 const gevaarNu = () => S.run?.m?.gevaar || 1;
@@ -15,10 +16,6 @@ const EIGENSCHAP = {
   magneet: { naam: 'Grijpende', kleur: 0x9a6bff }, // trekt je naar zich toe
   tweeling: { naam: 'Dubbele', kleur: 0x7fd6b0 }, // valt uiteen in twee kleinere
 };
-const OPSTAAN = new Set(['skelet', 'mummie', 'doodsridder']); // staan één keer weer op
-const SPIN = new Set(['spin', 'gifspin']); // zakken aan een draad van het plafond
-const HANGT = new Set(['vleermuis']); // hangen aan het plafond tot je eronderdoor loopt of ze raakt
-const BANG = new Set(['rat', 'goblinboog', 'imp']); // slaan op de vlucht als ze bijna dood zijn
 
 export function trekje(v, dt) {
   const sp = G.speler,
@@ -30,7 +27,7 @@ export function trekje(v, dt) {
   // spinnen in een kerker komen van boven: ze zakken aan een draad en kunnen dan nog niets
   if (v.zakT === undefined) {
     v.zakT =
-      SPIN.has(v.soort) && v.kerkerVan === 'expeditie' && !v.def.baas && !v.eind && G.tijd - (S.run?.t0 || 0) >= 0
+      heeftTrekje(v, 'zakt') && v.kerkerVan === 'expeditie' && !v.def.baas && !v.eind && G.tijd - (S.run?.t0 || 0) >= 0
         ? 0.9 + Math.random() * 0.4
         : 0;
     if (v.zakT) {
@@ -42,7 +39,7 @@ export function trekje(v, dt) {
   }
   // vleermuizen in een kerker slapen aan het plafond: kom je dichtbij of raak je er een, dan laat hij los
   if (v.hangt === undefined) {
-    v.hangt = HANGT.has(v.soort) && v.kerkerVan === 'expeditie' && !v.kampioen && !v.hulpje && Math.random() < 0.6;
+    v.hangt = heeftTrekje(v, 'hangt') && v.kerkerVan === 'expeditie' && !v.kampioen && !v.hulpje && Math.random() < 0.6;
     if (v.hangt) {
       v.zakX = v.pos.x;
       v.zakZ = v.pos.z;
@@ -79,7 +76,7 @@ export function trekje(v, dt) {
     v.t = 0;
   } // uitgevlucht: hij komt terug
   if (v.staat !== 'jaag' && v.staat !== 'aanval') return;
-  if (BANG.has(v.soort) && !v.vluchtte && !v.kampioen && v.hp < v.maxHp * 0.35 && v.staat === 'jaag') {
+  if (heeftTrekje(v, 'vlucht') && !v.vluchtte && !v.kampioen && v.hp < v.maxHp * 0.35 && v.staat === 'jaag') {
     v.vluchtte = true;
     v.staat = 'vlucht';
     v.t = 2.2;
@@ -159,7 +156,7 @@ export function trekjeDood(v) {
     sfx('plof', { vol: 0.6 });
   }
   // ondoden staan één keer weer op, vaker op hoger gevaar. Sla de botten uit elkaar (een klap op de plek) en het blijft liggen
-  if (OPSTAAN.has(v.soort) && !v.herrees && !v.kampioen && v.kerkerVan === 'expeditie' && Math.random() < 0.1 * gevaarNu()) {
+  if (heeftTrekje(v, 'staatOp') && !v.herrees && !v.kampioen && v.kerkerVan === 'expeditie' && Math.random() < 0.1 * gevaarNu()) {
     const x = v.pos.x,
       y = v.pos.y,
       z = v.pos.z,

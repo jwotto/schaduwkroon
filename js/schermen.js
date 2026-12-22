@@ -1,4 +1,5 @@
 // Schermen van de nieuwe game: het missiebord, zegens kiezen, rusten, en de afloop van een expeditie.
+import { MONSTERS } from './inhoud/monsters/index.js';
 import { G, S, bewaar, stof } from './staat.js';
 import { stuur, op } from './basis.js';
 import { el, svg, toon, kaartEl, sluit, banier, tekenPop, tekenKop, startScherm } from './ui.js';
@@ -52,7 +53,7 @@ import {
   neemZegen,
   rustUit,
 } from './expeditie.js';
-import { VIJAND, ZELDZAAM } from './data.js';
+import { ZELDZAAM } from './data.js';
 import { sfx } from './geluid.js';
 import { vraagVast, heeftTouch } from './invoer.js';
 
@@ -1081,7 +1082,7 @@ op('huisScherm', () => {
     'breed',
     `<h1>JOUW HUIS</h1><p>Huis niveau ${geb('huis')}. </p><p class="voorraad vast"><b>Je hebt</b> <span class="goud">${S.goud}</span> ${voorraadRij()}</p>
     <div class="rij" style="justify-content:flex-start;gap:0.4rem;flex-wrap:wrap"><button class="knop twee" id="hStad">De stad en je ambachten</button>${S.meubels.kast ? '<button class="knop twee" id="hKast">Kleedkamer</button>' : ''}</div>
-    <h2>Meubels</h2><div class="zegens"></div><h2>Trofeeën</h2><p>${bazen.length ? bazen.map(i => 'De kop van ' + VIJAND[WERELDEN[i].baas].naam).join(', ') + '.' : 'Nog niets aan de muur. Versla de baas van een wereld.'}${S.record ? ` Langste reeks zonder geraakt te worden: ${S.record}.` : ''}</p>`,
+    <h2>Meubels</h2><div class="zegens"></div><h2>Trofeeën</h2><p>${bazen.length ? bazen.map(i => 'De kop van ' + MONSTERS[WERELDEN[i].baas].naam).join(', ') + '.' : 'Nog niets aan de muur. Versla de baas van een wereld.'}${S.record ? ` Langste reeks zonder geraakt te worden: ${S.record}.` : ''}</p>`,
   );
   toon('huis', k);
   k.querySelector('#hStad').onclick = () => stuur('stadScherm');

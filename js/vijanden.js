@@ -5,20 +5,8 @@ import { K, TAU, klem, lerp, rnd, kies, hoekVerschil, naarHoek, stuur, op, zaad,
 import { loopVrij, routeStap } from './route.js';
 import { hoogte, grond, botst, botstMuur, steilheid, zichtlijn, vrijePlek } from './wereld.js';
 import { G, S, krijgXp, inTas, boekRang, instel, isBeter, trekAan, maakPlaats } from './staat.js';
-import {
-  VIJAND,
-  KAMPEN,
-  ROMMEL,
-  vijandLeven,
-  vijandSchade,
-  xpVijand,
-  rolBuit,
-  maakItem,
-  maakUniek,
-  ZELDZAAM,
-  SPUL,
-} from './data.js';
-import { MONSTERS } from './monsters.js';
+import { KAMPEN, ROMMEL, vijandLeven, vijandSchade, xpVijand, rolBuit, maakItem, maakUniek, ZELDZAAM, SPUL } from './data.js';
+import { MONSTERS, heeftTrekje } from './inhoud/monsters/index.js';
 import {
   projectielen,
   gevaar,
@@ -53,7 +41,7 @@ function beeld(soort, rug, stand, fase, groot) {
   if (soortStand === 'loop') p.loop = [0.01, 0.25, 0.5, 0.75][+nr];
   if (soortStand === 'aanval') p.aanval = [0.2, 0.5, 0.8][+nr];
   if (soortStand === 'pijn') p.pijn = 1;
-  const m = MONSTERS[soort];
+  const m = MONSTERS[soort].tekening;
   try {
     if (m) m.teken(g, p);
     else nood(g, soort);
@@ -119,8 +107,8 @@ function zichtHoogte(plaatje, m) {
   return (zichtCache[plaatje] = h);
 }
 export function maakVijand(soort, x, z, lvl, o = {}) {
-  const def = VIJAND[soort],
-    m = MONSTERS[def.plaatje || soort] || { b: def.hoog * 1.1, h: def.hoog * 1.1 },
+  const def = MONSTERS[soort],
+    m = MONSTERS[def.plaatje || soort].tekening || { b: def.hoog * 1.1, h: def.hoog * 1.1 },
     schaal = (o.schaal || def.schaal || 1) * (def.dier || def.pop || def.baas ? 1 : 1.5); // monsters zijn flink groter getekend, zodat ze indruk maken
   if (o.kerkerVan) {
     const r_ = def.r * schaal * 0.6;
@@ -155,7 +143,7 @@ export function maakVijand(soort, x, z, lvl, o = {}) {
     popT: 0,
     ...o,
   };
-  v.zichtH = (MONSTERS[v.plaatje] ? zichtHoogte(v.plaatje, MONSTERS[v.plaatje]) : def.hoog) * schaal;
+  v.zichtH = (MONSTERS[v.plaatje].tekening ? zichtHoogte(v.plaatje, MONSTERS[v.plaatje].tekening) : def.hoog) * schaal;
   v.maxHp = v.hp = Math.round(vijandLeven(lvl) * def.hp * (o.hpF || 1));
   v.pos.y = grond(x, z, o.y ?? 500, 999).y + (def.vlieg || 0);
   const mat = new THREE.SpriteMaterial({
@@ -238,7 +226,7 @@ function werkPlekken(dt) {
     if (!p.v && d < (p.kerker ? 400 : 72) && G.tijd >= p.terug && !p.eenmalig?.gedaan && (p.kerker || !p.geweest || d > 34)) {
       // een verslagen vijand komt pas terug als je er niet bovenop staat
       p.geweest = true;
-      const def = VIJAND[p.soort];
+      const def = MONSTERS[p.soort];
       let kamp = null;
       if (!p.extra && !p.kerker && !def.baas && !def.elite && !def.dier && !def.pop && p.lvl >= 2 && Math.random() < 0.07) {
         const k = kies(KAMPIOEN);
@@ -377,7 +365,6 @@ function zetOp(v, nx, nz) {
   return ok;
 }
 // lichte monsters die over een gat of op een platform springen en je van een afstand bespringen
-const SPRINGERS = { wolf: 1, schemerwolf: 1, spin: 1, gifspin: 1, goblin: 1, bandiet: 1, imp: 1, rat: 1, slijm: 1, slijmpje: 1 };
 const BESPRING = { t: 'sprong', naam: 'bespring', cd: 8, bereik: [0, 12], wind: 0.6, r: 2.2, f: 1 };
 // extra zetten van een baas: een slag rondom als je op hem blijft inhakken, een sprong naar je toe als je wegrent, een regen van inslagen in de laatste fase
 const ROND = { t: 'mep', naam: 'rondomslag', rond: true, cd: 5, bereik: [0, 99], wind: 0.7, r: 6, f: 1.25 };
@@ -986,48 +973,6 @@ function werkBommen() {
 
 // ------------------------------------------------------------------ denken
 // elk monster zijn eigen geluid: de familie hoort bij het soort beest, de toonhoogte bij het monster zelf
-const MSTEM = {
-  wolf: 'mGrom',
-  schemerwolf: 'mGrom',
-  everzwijn: 'mGrom',
-  kip: 'mKakel',
-  varken: 'mKnor',
-  schaap: 'mBlaat',
-  koe: 'mLoei',
-  rat: 'mPiep',
-  vleermuis: 'mPiep',
-  goblin: 'mKrijs',
-  goblinboog: 'mKrijs',
-  goblinbaas: 'mBrul',
-  bandiet: 'mKreun',
-  imp: 'mKrijs',
-  harpij: 'mKrijs',
-  spin: 'mSis',
-  gifspin: 'mSis',
-  spinnenkoningin: 'mSis',
-  schorpioen: 'mSis',
-  zandworm: 'mSis',
-  skelet: 'mRammel',
-  botmagier: 'mRammel',
-  doodsridder: 'mRammel',
-  mimic: 'mRammel',
-  ork: 'mBrul',
-  orksjamaan: 'mBrul',
-  orkbaas: 'mBrul',
-  trol: 'mBrul',
-  steengolem: 'mBrul',
-  draak: 'mBrul',
-  demon: 'mBrul',
-  heks: 'mGil',
-  schim: 'mGil',
-  djinn: 'mGil',
-  lich: 'mGil',
-  farao: 'mKreun',
-  mummie: 'mKreun',
-  boomgeest: 'mKreun',
-  slijm: 'mBlub',
-  slijmpje: 'mBlub',
-};
 const TOONVAN = {};
 let stemT = 0;
 // boerderijdieren blijven in hun wei: het midden en de straal van hun kamp uit KAMPEN (losse dieren zonder kamp hebben er geen)
@@ -1044,7 +989,7 @@ function dierSchrik(v, t) {
   }
 }
 export function monsterStem(v, vol = 0.5, extra = 0) {
-  const naam = MSTEM[v.soort];
+  const naam = v.def.stem;
   if (!naam || v.def.pop || G.tijd < stemT) return;
   stemT = G.tijd + 0.12;
   const toon_ = (TOONVAN[v.soort] ??= ([...v.soort].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 9) - 4);
@@ -1340,7 +1285,7 @@ function werkVijand(v, dt) {
       // springers: kan lopen niet (een gat, een platform), dan springen ze naar je toe; op een slimmere missie bespringen ze je ook zomaar van een afstand
       if (
         !gekozen &&
-        SPRINGERS[v.soort] &&
+        heeftTrekje(v, 'springt') &&
         !G.domAI &&
         doel === sp &&
         v.t > 0.35 &&

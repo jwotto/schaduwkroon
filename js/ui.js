@@ -1,4 +1,5 @@
 // Alles op het scherm: balken, kruisje, kaartje, tas, vaardighedenboom, quests, winkels, praten.
+import { MONSTERS } from './inhoud/monsters/index.js';
 import { THREE, camera } from './render.js';
 import { HEX, TAU, klem, stuur, op, hoekVerschil } from './basis.js';
 import { hoogte } from './wereld.js';
@@ -25,7 +26,6 @@ import {
   bewaarInstel,
   telSpul,
 } from './staat.js';
-import { VIJAND } from './data.js';
 import { ALGEMEEN_TAKKEN, SETS, GEWICHT } from './data.js';
 import { vLevel } from './staat.js';
 import { KLASSEN, VAARDIG, BOOM, SLOTS, SLOT_NAAM, ZELDZAAM, SPUL, xpNodig, maakItem, MAX_LEVEL } from './data.js';
@@ -461,12 +461,12 @@ function tekenKop(cv, look, botto) {
 // het jagersboek: blijvende bonussen per soort monster (staat onderaan de tas)
 function jagersboek(k) {
   const soorten = Object.entries(S.boek)
-    .filter(([s]) => VIJAND[s])
+    .filter(([s]) => MONSTERS[s])
     .sort((a, b) => b[1] - a[1]);
   const jb = el(
     'div',
     '',
-    `<h2>Jagersboek</h2><p>Kopschoten ${S.kop}, dat geeft ${kopRang()}% kritiek${kopRang() < KOP_TRAP.length ? ' (volgende bij ' + KOP_TRAP[kopRang()] + ')' : ''}.</p><div class="boek">${soorten.map(([s, n]) => `<span class="r${boekRang(s)}"><b>${VIJAND[s].naam}</b> ${n}${boekRang(s) < 3 ? '/' + BOEK_TRAP[boekRang(s)] : ''} · +${boekRang(s) * 3}%</span>`).join('') || '<span>Nog leeg. Ga op jacht.</span>'}</div>`,
+    `<h2>Jagersboek</h2><p>Kopschoten ${S.kop}, dat geeft ${kopRang()}% kritiek${kopRang() < KOP_TRAP.length ? ' (volgende bij ' + KOP_TRAP[kopRang()] + ')' : ''}.</p><div class="boek">${soorten.map(([s, n]) => `<span class="r${boekRang(s)}"><b>${MONSTERS[s].naam}</b> ${n}${boekRang(s) < 3 ? '/' + BOEK_TRAP[boekRang(s)] : ''} · +${boekRang(s) * 3}%</span>`).join('') || '<span>Nog leeg. Ga op jacht.</span>'}</div>`,
   );
   k.appendChild(jb);
 }
@@ -1685,19 +1685,11 @@ op('buit', o => {
 op('tas', () => {
   if (open === 'tas') $('mk_tas')?.classList.remove('let');
 });
-const BAASTITEL = {
-  goblinbaas: 'Hoofdman van de goblins',
-  spinnenkoningin: 'Moeder van duizend spinnen',
-  orkbaas: 'Krijgsheer van de Donderbergen',
-  draak: 'Schrik van de bergtop',
-  farao: 'De onsterfelijke farao',
-  lich: 'Breker van het schild',
-};
 op('baasBegin', v => {
   G.baas = v;
   if (!v.intro) {
     v.intro = true;
-    banier((v.naam || v.def.naam).toUpperCase(), BAASTITEL[v.soort] || 'Baas', 3);
+    banier((v.naam || v.def.naam).toUpperCase(), v.def.titel || 'Baas', 3);
   }
 });
 op('baasEind', (v, dood) => {

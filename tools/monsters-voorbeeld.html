@@ -38,7 +38,7 @@
 <div id="lijst"></div>
 
 <script type="module">
-import { MONSTERS } from '../js/monsters.js';
+import { MONSTERS } from '../js/inhoud/monsters/index.js';
 
 const vraag = new URLSearchParams(location.search);
 const alleen = vraag.get('alleen') ? vraag.get('alleen').split(',') : null;   // ?alleen=ruisje,baron
@@ -55,7 +55,7 @@ const levend = [];    // geanimeerde plaatjes: { cv, naam, fase }
 function teken(cv, naam, p) {
   const g = cv.getContext('2d');
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 256, 256);
-  try { MONSTERS[naam].teken(g, { ...basis, ...p, lw }); }
+  try { MONSTERS[naam].tekening.teken(g, { ...basis, ...p, lw }); }
   catch (fout) { console.error(naam, p, fout); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#ff5757'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#1a1a2e'; g.font = '16px sans-serif'; g.fillText(String(fout).slice(0, 30), 6, 128); }
 }
 function cel(rij, naam, tekst, p, groot) {
@@ -67,9 +67,9 @@ function cel(rij, naam, tekst, p, groot) {
 }
 
 const lijst = document.getElementById('lijst');
-for (const naam of Object.keys(MONSTERS)) {
+for (const naam of Object.keys(MONSTERS).filter(n => MONSTERS[n].tekening)) {
   if (alleen && !alleen.includes(naam)) continue;
-  const mon = MONSTERS[naam], maxFase = BAZEN[naam] || 0;
+  const mon = MONSTERS[naam].tekening, maxFase = BAZEN[naam] || 0;
   const rij = document.createElement('div'); rij.className = 'rij';
   const kop = document.createElement('div'); kop.className = 'naam';
   kop.innerHTML = `${naam} <small>${mon.b} × ${mon.h} m${maxFase ? ', baas' : ''}</small>`;
