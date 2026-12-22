@@ -1,17 +1,18 @@
 // De boogschutter. Uitleg van alle velden staat in index.js.
 
-import { HEX, stuur } from '../../basis.js';
+import { HEX, K, stuur } from '../../basis.js';
 import { JAN } from '../uiterlijk/kleuren.js';
 import { sfx } from '../../geluid.js';
 
 const bijna = v => v.hp < v.maxHp * 0.25; // bijna neer
 
 // drie pijlen in een waaier, een tel nadat je bent weggedoken
-const groet = (pijl, kan, wacht = 430) =>
+const groet = ({ pijl, kan, sp, ring }, wacht = 430) =>
   setTimeout(() => {
     if (!kan()) return;
-    for (const s of [-0.2, 0, 0.2]) pijl(0.5, { snel: 70, spreidH: s });
-    sfx('pijl', { vol: 0.6, toon: 4 });
+    for (const s of [-0.2, 0, 0.2]) pijl(0.5, { snel: 70, spreidH: s, spoor: K.KORAAL });
+    ring(sp.pos, 2.6, K.KORAAL, 0.3);
+    sfx('groet', { vol: 0.6 });
   }, wacht);
 export const JAGER = {
   naam: 'Boogschutter',
@@ -21,7 +22,7 @@ export const JAGER = {
   bron: 'Focus',
   bronKleur: HEX.ZON,
   bronHerstel: 13, // per tel
-  levenF: 1,
+  levenF: 1.05,
   pantserF: 1,
   basis: 'schot',
   tweede: 'snelschot',
@@ -215,11 +216,11 @@ export const JAGER = {
       icoon: 'rolI',
       tekst: 'Na elke koprol schiet je vanzelf drie pijlen.',
       meester: 'Ook na een muursprong en een luchtsprint.',
-      ontweken({ soort, pijl, kan }, n) {
-        if (soort === 'rol' || (n > 1 && soort === 'sprint')) groet(pijl, kan);
+      ontweken(k, n) {
+        if (k.soort === 'rol' || (n > 1 && k.soort === 'sprint')) groet(k);
       },
-      muursprong({ pijl, kan }, n) {
-        if (n > 1) groet(pijl, kan, 60);
+      muursprong(k, n) {
+        if (n > 1) groet(k, 60);
       },
     },
     {
@@ -298,7 +299,12 @@ export const JAGER = {
       icoon: 'voeten',
       tekst: 'Na elke vijand ren en schiet je even veel sneller.',
       meester: 'Elke volgende vijand maakt het langer, zonder einde.',
-      dood({ sp }, n) {
+      dood({ sp, zuil, ring }, n) {
+        if (!(sp.koortsT > 0)) {
+          zuil(sp.pos, 1.5, 4, K.MINT, 0.45);
+          ring(sp.pos, 3.5, K.MINT, 0.4);
+          sfx('koorts', { vol: 0.6 });
+        }
         sp.koortsT = n > 1 ? Math.max(0, sp.koortsT || 0) + 4 : 4;
       },
     },

@@ -81,6 +81,9 @@ export function stuur(naam, a, b, c, d) {
 }
 
 // kleur mengen (voor tinten van een merkkleur)
+// twee kleuren mengen: u = 0 is a, u = 1 is b
+export const meng = (a, b, u) =>
+  [16, 8, 0].reduce((uit, s) => uit | (Math.round(((a >> s) & 255) * (1 - u) + ((b >> s) & 255) * u) << s), 0);
 export function tint(k, f) {
   // f < 1 donkerder, > 1 lichter
   let r = (k >> 16) & 255,

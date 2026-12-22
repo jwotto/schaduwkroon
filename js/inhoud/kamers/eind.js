@@ -11,7 +11,7 @@ export const EIND = {
         w = groot ? 13 : 11,
         h = w,
         mid = (h - 1) / 2,
-        ar = groot ? BAASARENA[c.W.baas] || BAASARENA.goblinbaas : null;
+        ar = groot ? BAASARENA[doel.arena(c.W)] : null;
       const poel = (i, j) =>
         groot &&
         ar.poelen &&

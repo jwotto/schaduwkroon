@@ -409,3 +409,7 @@ body.pad, body.pad * { cursor:none !important; }
 .tinfo .vstand { margin-top:auto; text-align:center; font-size:0.95rem; padding:0.35rem 0.6rem; }
 @media (max-width:900px) { .tboom { grid-template-columns:1fr; grid-template-rows:minmax(0, 1fr) auto; } .tzij { display:grid; grid-template-columns:1fr 1.3fr; } }
 @media (max-width:560px) { .tzij { grid-template-columns:1fr; } .tnaam { font-size:0.72rem; padding:0 0.15rem; } .tkop b { font-size:0.8rem; padding:0 0.3rem; } .tkop small { font-size:0.7rem; } }
+/* pronkstukken bij Jaimy */
+.pronkfoto { display:grid; place-items:center; background:#cfeadb; border-bottom:3px solid var(--ink); height:8.5rem; }
+.pronkfoto canvas { height:8rem; width:8rem; }
+.pronkfoto.dicht canvas { filter:brightness(0) opacity(0.35); }

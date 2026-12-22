@@ -5,7 +5,7 @@
 //   maak(m, o)          mag: vult de missie aan (aantal m.n, soort monster). o = { rk, zwak }: een willekeurige keuze en de gewone monsters van het thema
 //   verhaal()           mag: de missie is belangrijk; geeft de regel voor op het bord (of niets als het nu geen verhaalmissie is)
 //   goud                mag: zoveel keer de gewone beloning
-//   arena               true: de laatste kamer is de arena van de baas
+//   arena(W)            mag: de laatste kamer is de arena van dit monster (BAASARENA in baasarenas.js). W is de wereld
 //   vuur                true: het kampvuur staat vlak voor de laatste kamer
 //   verstop(m, plan, c) mag: in welke kamers (nummers) een kristal ligt
 //   bouw(k, o)          richt de laatste kamer in. o = { c, m, W, w, h, mid, ci, helpers, lf, arena }: helpers is hoeveel vijanden je er los bij zet
@@ -28,6 +28,7 @@ import { MONSTERS } from './monsters/index.js';
 import { WERELDEN } from './werelden.js';
 
 const baasVan = m => MONSTERS[WERELDEN[m.wereld].baas];
+const handlangerVan = m => MONSTERS[WERELDEN[m.wereld].handlanger];
 const tellen = () => Math.max(0, Math.ceil(E.lift.tot - E.lift.t));
 // zet n losse vijanden in de kamer; wie(a) kiest de soort
 function losse(k, { c, w, h }, n, wie, o = { eind: true }, i1 = w - 4, j0 = 3) {
@@ -37,6 +38,9 @@ const vaten = (k, h) => {
   k.pot(5, 2, true);
   k.pot(5, h - 3, true);
 };
+
+// de handlanger van Morvath in deze wereld is verslagen
+export const handlangerWeg = wereld => !!S.vlaggen['handlanger_' + wereld];
 
 export const DOELEN = {
   kristal: {
@@ -208,16 +212,42 @@ export const DOELEN = {
     },
     stand: () => (E.gegrepen ? 'Klim naar het portaal' : 'Grijp het gouden beeld in de laatste kamer'),
   },
+  // halverwege elke wereld: een handlanger met een plan. Dwarsboom je dat, dan gaat er meteen een hoger gevaar open
+  handlanger: {
+    naam: 'Dwarsboom het plan',
+    tekst: m => `${WERELDEN[m.wereld].plan} Versla ${handlangerVan(m).naam}.`,
+    verhaal: () => 'Een handlanger van Morvath. Er gaat meteen een hoger gevaar open en de baas van deze wereld wordt zwakker.',
+    goud: 1.6,
+    arena: W => W.handlanger,
+    vuur: true,
+    bouw(k, { c, m, W, w, h, mid, ci, lf, arena }) {
+      k.vijand(W.handlanger, ci, mid, { eind: true, hpF: lf * (0.95 + 0.06 * Math.min(8, m.gevaar)), baasLvl: 2 });
+      arena.bouw(k, c, w, h, mid);
+    },
+    stand: () => 'Versla ' + handlangerVan(E.m).naam,
+    eindDood: klaarDoel,
+    beloon(m, uit) {
+      const eerst = !handlangerWeg(m.wereld);
+      S.vlaggen['handlanger_' + m.wereld] = true;
+      const relikwie = willekeurigRelikwie(m.lvl + 1);
+      if (krijgItem(relikwie)) uit.relikwie = relikwie;
+      if (!eerst) return;
+      if (m.gevaar >= S.vrij[m.wereld]) S.vrij[m.wereld] = m.gevaar + 1;
+      uit.vrij = `Zijn plan is mislukt. Gevaar ${S.vrij[m.wereld]} in ${WERELDEN[m.wereld].naam} is open, en Jaimy kan een beeld van hem maken`;
+    },
+  },
   baas: {
     naam: 'Versla de baas',
     tekst: m => `Aan het eind zit ${baasVan(m).naam}. Die moet weg.`,
     verhaal: () =>
       'Versla de baas en breng een schildplaat van Dobber terug. Het eiland groeit en er gaat een nieuwe wereld open.',
     goud: 2,
-    arena: true,
+    arena: W => W.baas,
     vuur: true,
     bouw(k, { c, m, W, w, h, mid, ci, arena }) {
-      k.vijand(W.baas, ci, mid, { eind: true, hpF: 1.0 + 0.08 * Math.min(8, m.gevaar), baasLvl: 3 });
+      // heb je zijn handlanger al verslagen, dan staat hij er minder sterk voor
+      const alleen = handlangerWeg(m.wereld) ? 0.85 : 1;
+      k.vijand(W.baas, ci, mid, { eind: true, hpF: alleen * (1 + 0.08 * Math.min(8, m.gevaar)), baasLvl: 3 });
       arena.bouw(k, c, w, h, mid);
     },
     stand: () => 'Versla ' + baasVan(E.m).naam,

@@ -10,7 +10,7 @@ import { wisGevaren } from './spel/gevaar.js';
 import { eindeExpeditie } from './expeditie/afloop.js';
 import { laatLos } from './invoer.js';
 import { K, kies, stuur, op } from './basis.js';
-import { stoot } from './spel/effecten.js';
+import { stoot, zuil } from './spel/effecten.js';
 import { zeg } from './botto/zeggen.js';
 import { LIJN } from './botto/zinnen.js';
 import { sfx } from './geluid.js';
@@ -35,7 +35,9 @@ op('spelerNeer', () => {
       if (meester) stuur('explosie', sp.pos.clone(), 6, 1.5);
       sp.onkwetsbaar = 2;
       stoot(sp.pos, 30, [K.ZON, K.CREAM], 6, 8);
-      sfx('genees');
+      zuil(sp.pos, 2, 12, K.ZON, 0.9);
+      zuil(sp.pos, 1, 14, K.CREAM, 0.7);
+      sfx('opwekken');
     }, 1300);
     return;
   }

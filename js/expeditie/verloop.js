@@ -1,5 +1,6 @@
 // Wat er tijdens een expeditie elk beeldje gebeurt: kamers wakker maken, deuren, golven, vallen en wat je opraapt.
 
+import { toonTot, werkOpkomst } from './opkomst.js';
 import { MONSTERS } from '../inhoud/monsters/index.js';
 import { K, stuur, op } from '../basis.js';
 import { G, S, som } from '../staat.js';
@@ -105,7 +106,7 @@ function maakWakker(k) {
     for (const b of k.deuren) b.zet(true);
     sluitVrij(k, true);
     sfx('deur', { toon: -4 });
-    stuur('melding', k.soort === 'eind' ? 'Geen weg terug' : 'De deuren vallen dicht');
+    stuur('melding', k.soort === 'eind' ? 'Geen weg terug' : 'Het hek valt dicht');
   }
   if (k.soort === 'eind') {
     const b = k.vijanden.find(v => v.def.baas);
@@ -166,7 +167,7 @@ function maakSchoon(k) {
   }
   if (k.deuren.length) {
     sfx('deur');
-    stuur('melding', 'De weg is vrij');
+    stuur('melding', E.kamers[k.nr + 1]?.groep ? 'Er komt een nieuw eiland omhoog' : 'De weg is vrij');
   }
   if (
     k.soort === 'gevecht' &&
@@ -177,6 +178,7 @@ function maakSchoon(k) {
       if (E && !G.speler.dood) stuur('zegenKeuze');
     }, 900);
   if (k.soort === 'eind') DOELEN[E.m.doel].schoon?.(k);
+  toonTot(k.nr);
 }
 
 // ------------------------------------------------------------------ elke beeldje
@@ -193,9 +195,8 @@ werkers.push(dt => {
     beoordeelOverkant(E.kamers[E.kamerNu], nr);
     E.kamerNu = nr;
     const k = E.kamers[nr];
-    if (!k.actief) {
-      maakWakker(k);
-    }
+    if (!k.actief) maakWakker(k);
+    toonTot(nr);
   }
   for (const k of E.kamers) if (k.actief && k.komt?.length) werkGolf(k);
   for (const k of E.kamers)
@@ -213,6 +214,7 @@ werkers.push(dt => {
   for (const [soort, o] of E.werkers) VOORWERPEN[soort].werk(o, dt, t);
   werkPuin(dt, t);
   werkRapers(t);
+  werkOpkomst(t);
 });
 
 // talenten en sterren kunnen iets laten vallen

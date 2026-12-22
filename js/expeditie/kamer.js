@@ -1,7 +1,9 @@
 // Eén kamer neerzetten: vloer en muren, de hulpjes waarmee een kamer zichzelf inricht (k.plat, k.blok, k.pot, ...), de deuren en wat er los bij komt.
-import { THREE, vorm } from '../render.js';
+import { inGroep } from './opkomst.js';
+import { poortVorm } from '../wereld/hekbouw.js';
+import { vorm, prisma } from '../render.js';
 import { platform, blok, losBlok } from '../wereld/bouwen.js';
-import { bouw } from '../wereld/stukken.js';
+import { bouw, bouwLos } from '../wereld/stukken.js';
 import { bouwKerker } from '../wereld/plattegrond.js';
 import { grond, vrijePlek } from '../wereld/botsing.js';
 import { S } from '../staat.js';
@@ -14,49 +16,20 @@ import { legRaper } from './rapen.js';
 import { zetVrij } from './vrijleggen.js';
 import { E, voegDing } from './stand.js';
 
-// een recht prisma (een veelhoek van [x, z]-punten, van y0 tot y1), voor schuine muren
-function prisma(pt, y0, y1) {
-  const n = pt.length,
-    pos = [],
-    cx = pt.reduce((a, p) => a + p[0], 0) / n,
-    cz = pt.reduce((a, p) => a + p[1], 0) / n,
-    cy = (y0 + y1) / 2;
-  const drie = (a, b, c_) => {
-    const ux = b[0] - a[0],
-      uy = b[1] - a[1],
-      uz = b[2] - a[2],
-      vx = c_[0] - a[0],
-      vy = c_[1] - a[1],
-      vz = c_[2] - a[2],
-      nx = uy * vz - uz * vy,
-      ny = uz * vx - ux * vz,
-      nz = ux * vy - uy * vx;
-    const naarBuiten =
-      nx * ((a[0] + b[0] + c_[0]) / 3 - cx) + ny * ((a[1] + b[1] + c_[1]) / 3 - cy) + nz * ((a[2] + b[2] + c_[2]) / 3 - cz) > 0;
-    pos.push(...a, ...(naarBuiten ? b : c_), ...(naarBuiten ? c_ : b));
-  };
-  for (let i = 1; i < n - 1; i++) {
-    drie([pt[0][0], y1, pt[0][1]], [pt[i][0], y1, pt[i][1]], [pt[i + 1][0], y1, pt[i + 1][1]]);
-    drie([pt[0][0], y0, pt[0][1]], [pt[i][0], y0, pt[i][1]], [pt[i + 1][0], y0, pt[i + 1][1]]);
-  }
-  for (let i = 0; i < n; i++) {
-    const a = pt[i],
-      b = pt[(i + 1) % n];
-    drie([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]]);
-    drie([a[0], y0, a[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
-  g.computeVertexNormals();
-  return g;
-}
-
 // k: de kamer in aanbouw. Alles wat bouw(k) in inhoud/kamers mag gebruiken staat hierin
 function maakKamer(c, { soort, def, fr, y: yIn }, nr, kristal) {
   const { w, h } = def,
     Y0 = yIn + (def.inY || 0),
-    MH = c.kl.buiten && def.soort !== 'platform' ? 2.4 : (def.muurHoog || 7) - (def.inY || 0),
-    /* een buitenthema heeft lage muren: je kijkt over de rand de kerker in */ q = fr.q;
+    MH = (def.muurHoog || 7) - (def.inY || 0),
+    q = fr.q,
+    // elke kamer is een eiland met een hekje eromheen, behalve als hij zijn muren nodig heeft (muren: true). Verderop zijn er ook zonder hek
+    eiland = def.muren ? null : { dicht: !zonderHek(c, def, nr) },
+    half = new Map();
+  if (eiland?.dicht)
+    for (const [i, j, si, sj] of schuineTegels(def)) {
+      const [x, z] = fr.m(U(i), U(j));
+      half.set(Math.floor((x - fr.minX) / TG) + ',' + Math.floor((z - fr.minZ) / TG), draai(q, si, sj));
+    }
 
   bouwKerker({
     x: fr.minX,
@@ -67,6 +40,8 @@ function maakKamer(c, { soort, def, fr, y: yIn }, nr, kristal) {
     lucht: c.kl.lucht,
     naam: c.m.naam,
     muurHoog: MH,
+    eiland,
+    half,
   });
   const schuin = new Set(schuineTegels(def).map(([i, j]) => i + ',' + j));
   const k = {
@@ -87,7 +62,8 @@ function maakKamer(c, { soort, def, fr, y: yIn }, nr, kristal) {
     deuren: [],
     wilKristal: kristal, // hier moet nog een kristal komen te liggen
     c,
-    muurHoog: MH,
+    eiland,
+    muurHoog: eiland ? Math.min(MH, 4.6) : MH, // hoe hoog zuilen zijn: op een eiland zijn het ruïnes waar je overheen kijkt
     minX: fr.minX,
     maxX: fr.maxX,
     minZ: fr.minZ,
@@ -172,28 +148,35 @@ function maakKamer(c, { soort, def, fr, y: yIn }, nr, kristal) {
   k.voor = draai(q, 1, 0);
   k.yaw = Math.atan2(k.voor[0], k.voor[1]); // de looprichting van de kamer in de wereld
   k.midden = k.p((w - 1) / 2, (h - 1) / 2);
-  k.begin = k.p(def.rIn < 0 ? 3 : 2, def.rIn < 0 ? def.rOut : def.rIn); // het midden van de kamer, en waar je staat als je net binnen bent
+  k.begin = k.p(def.rIn < 0 ? 4 : 2, def.rIn < 0 ? def.rOut : def.rIn); // het midden van de kamer, en waar je staat als je net binnen bent
   return k;
 }
+// eilanden zonder hek: pas als je het spel kent (gevaar 2), en alleen waar gevochten wordt. Zelf eraf vallen kost leven, een monster eraf duwen is winst
+const zonderHek = (c, def, nr) => def.soort === 'gevecht' && c.gevaar >= 2 && nr > 1 && (c.m.zaad * 7 + nr * 13) % 10 < 3;
 function schuineHoeken(k) {
-  const { c, def, fr, q, y: Y0, muurHoog: MH } = k;
+  const { c, def, fr, q, y: Y0, muurHoog: MH, eiland } = k;
+  if (eiland && !eiland.dicht) return;
   // afgeschuinde hoeken: een halve muur over de schuine lijn (te zien als één schuin vlak, te voelen als een trapje van smalle blokken)
   for (const [i, j, si, sj] of schuineTegels(def)) {
     const pt = (a, b) => fr.m((i + 0.5 + a * 0.5) * TG, (j + 0.5 + b * 0.5) * TG);
-    bouw(
-      ...k.p(i, j),
-      vorm([
-        [
-          prisma([pt(si, sj), pt(-si, sj), pt(si, -sj)], Y0 - 0.2, Y0 + MH),
-          (t, mm, n) => (n.y > 0.5 ? c.kl.rand : c.kl.muur),
-          1.5,
-        ],
-      ]),
-    );
+    if (!eiland)
+      bouw(
+        ...k.p(i, j),
+        vorm([
+          [
+            prisma([pt(si, sj), pt(-si, sj), pt(si, -sj)], Y0 - 0.2, Y0 + MH),
+            (t, mm, n) => (n.y > 0.5 ? c.kl.rand : c.kl.muur),
+            1.5,
+          ],
+        ]),
+      );
     for (let s_ = 0; s_ < 5; s_++) {
       const lang = ((5 - s_) / 5) * TG,
         [x, z] = fr.m((i + 0.5) * TG + si * (TG / 2 - lang / 2), (j + 0.5) * TG + sj * (TG / 2 - ((s_ + 0.5) * TG) / 5));
-      blok(x, z, q % 2 ? TG / 5 : lang, q % 2 ? lang : TG / 5, Y0 - 1, Y0 + MH, { muur: true });
+      blok(x, z, q % 2 ? TG / 5 : lang, q % 2 ? lang : TG / 5, Y0 - 1, Y0 + (eiland ? 14 : MH), {
+        muur: true,
+        hek: !!eiland,
+      });
     }
   }
 }
@@ -242,8 +225,16 @@ function deurenEnDrempel(k) {
     for (const d of [deurIn, deurUit]) {
       if (!d) continue;
       const [x, z] = k.p(d[0], d[1]),
-        b = losBlok(x, Y0 + (d === deurUit ? def.uitY || 0 : 0), z, TG, 6.5, TG, c.kl.rand, { muur: true });
+        b = losBlok(x, Y0 + (d === deurUit ? def.uitY || 0 : 0), z, TG, 6.5, TG, c.kl.rand, { muur: true, hek: true });
       [b.inX, b.inZ] = draai(q, d[2], d[3]);
+      b.mesh.geometry.dispose();
+      b.mesh.geometry = poortVorm(c.kl, TG, !!b.inZ);
+      // zonder hek kun je er anders zo omheen springen
+      if (k.eiland && !k.eiland.dicht) {
+        const as = b.inX ? 'Z' : 'X';
+        b['min' + as] -= TG;
+        b['max' + as] += TG;
+      }
       b.zet(false);
       k.deuren.push(b);
     }
@@ -258,6 +249,9 @@ function deurenEnDrempel(k) {
   } // net voorbij de uitgang (voor de testbots)
 }
 export function bouwKamer(c, deel, nr, kristal) {
+  inGroep(() => zetKamer(c, deel, nr, kristal));
+}
+function zetKamer(c, deel, nr, kristal) {
   const k = maakKamer(c, deel, nr, kristal),
     { def, w } = k;
   schuineHoeken(k);
@@ -273,5 +267,7 @@ export function bouwKamer(c, deel, nr, kristal) {
   }
   zetVrij(k, E.rapers.slice(r0), E.potten.slice(p0), E.dingen.slice(d0));
   deurenEnDrempel(k);
+  bouwLos();
   E.kamers.push(k);
+  return k;
 }

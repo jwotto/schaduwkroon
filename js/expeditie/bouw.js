@@ -1,7 +1,7 @@
 // Een expeditie beginnen: de hele kerker neerzetten volgens de plattegrond.
 
+import { toonTot } from './opkomst.js';
 import { stuur } from '../basis.js';
-import { bouwLos } from '../wereld/stukken.js';
 import { zetVanger } from '../wereld/botsing.js';
 import { G, S, bewaar, geb, som } from '../staat.js';
 import { wisVijanden } from '../vijanden/maken.js';
@@ -62,7 +62,6 @@ export function startExpeditie(m) {
   const plan = planKerker(c, kiesRij(c, m));
   const kristallen = DOELEN[m.doel].verstop?.(m, plan, c); // de kamers waar een kristal ligt
   plan.forEach((deel, nr) => bouwKamer(c, deel, nr, !!kristallen?.has(nr)));
-  bouwLos();
   zetVanger(null);
   ontklem();
   const eerste = E.kamers[0],
@@ -92,8 +91,8 @@ export function startExpeditie(m) {
   wisGevaren();
   wisProjectielen();
   wisVijanden();
-  zetSpeler(...eerste.p(3, 3), OY);
-  G.botto.pos.set(eerste.p(3, 3)[0] - 1.5, OY, eerste.p(3, 3)[1] + 1.5);
+  zetSpeler(...eerste.p(4, 3), OY);
+  G.botto.pos.set(eerste.p(4, 3)[0] - 1.5, OY, eerste.p(4, 3)[1] + 1.5);
   G.cam.yaw = Math.PI / 2;
   G.cam.pitch = 0.3;
   sp.hp = sp.stats.maxLeven;
@@ -105,6 +104,7 @@ export function startExpeditie(m) {
   sp.hp = sp.stats.maxLeven;
   sfx('portaal');
   stuur('kerkerIn', 'expeditie', kerkers.expeditie);
+  toonTot(0, true);
   stuur('expeditieStart', m);
   bewaar();
   cameraNu();

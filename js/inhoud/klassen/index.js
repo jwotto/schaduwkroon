@@ -4,6 +4,7 @@
 //   basis, tweede, speciaal, v, ult   de krachten op de knoppen, namen uit vaardigheden.js; v zijn er vier. vLevels en ultLevel: vanaf welk level (mogen weg)
 //   bron, bronKleur   hoe je kracht heet (Focus, Woede, Mana);  bronHerstel: erbij per tel;  bronBegin: waar hij op begint (gewoon 100)
 //                     bronRaak en bronPijn: erbij als je raakt of geraakt wordt;  bronRust: eraf per tel buiten een gevecht
+//                     bronTegen: erbij na een tegenstoot. Je slaat dan ook vier tellen harder (sp.wraakT)
 //   levenF, pantserF  keer het gewone leven en pantser
 //   blok              hoe je verdedigt, zie BLOK hieronder. Weg = gewoon
 //   koker, schild     pijlen op je rug, een schild in je hand

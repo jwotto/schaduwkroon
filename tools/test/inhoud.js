@@ -28,6 +28,7 @@ window.inhoudTest = async function () {
     { VAARDIG } = await m('inhoud/vaardigheden'),
     { KRACHT } = await m('inhoud/krachten'),
     { MONSTERS, TREKJES } = await m('inhoud/monsters/index'),
+    { REACTIES } = await m('inhoud/reacties'),
     { AANVALLEN } = await m('inhoud/aanvallen'),
     { ROMMEL, SPUL } = await m('inhoud/spullen'),
     { UNIEK } = await m('inhoud/uitrusting'),
@@ -45,8 +46,10 @@ window.inhoudTest = async function () {
     { RECEPTEN, VOEDSEL, AMBACHT, PERKS } = await m('inhoud/ambachten'),
     { MEUBELS } = await m('inhoud/meubels'),
     { RUNEN } = await m('inhoud/runen'),
+    { PRONKSTUKKEN } = await m('inhoud/pronkstukken'),
     { SFX } = await m('inhoud/geluiden/index'),
     { ICOON } = await m('ui/iconen'),
+    { HEKKEN } = await m('inhoud/hekken'),
     { PLATSTIJL } = await m('wereld/bouwen'),
     { buitSoorten } = await m('buitplaatjes');
   const plaatjes = Object.fromEntries(buitSoorten().map(n => [n, 1]));
@@ -153,22 +156,24 @@ window.inhoudTest = async function () {
     if (!d.pop) in_(SFX, d.stem, wie, 'stem', 'geluiden/stemmen.js');
     if (d.buit !== 'niets') in_(ROMMEL, d.buit, wie, 'buit', 'ROMMEL in spullen.js');
     for (const t of d.trekjes || []) in_(TREKJES, t, wie, 'trekje', 'TREKJES in monsters/index.js');
+    in_(REACTIES, d.reactie, wie, 'reactie', 'REACTIES in reacties.js');
     for (const a of d.aanval || []) {
       in_(AANVALLEN, a.t, wie, 'aanval', 'AANVALLEN in aanvallen.js');
       velden(a, `${wie}, aanval ${a.naam || a.t}`, 'cd', 'bereik', 'wind');
       in_(MONSTERS, a.wat, wie, 'hulp', 'MONSTERS');
     }
   }
+  for (const [id, r] of Object.entries(REACTIES)) velden(r, 'reactie ' + id, 'groot', 'klein', 'raak');
   for (const [id, a] of Object.entries(AANVALLEN)) velden(a, 'aanval ' + id, 'begin');
   // ---- werelden en kerkers
   for (const w of WERELDEN) {
     const wie = 'wereld ' + w.id;
-    velden(w, wie, 'naam', 'lvl', 'kleur', 'themas', 'zwak', 'schut', 'sterk', 'vlieg');
+    velden(w, wie, 'naam', 'handlanger', 'plan', 'lvl', 'kleur', 'themas', 'zwak', 'schut', 'sterk', 'vlieg');
     in_(STOF, w.stof, wie, 'stof', 'STOF in werelden.js');
     in_(UNIEK, w.baasbuit, wie, 'baasbuit', 'UNIEK in uitrusting.js');
-    in_(BAASARENA, w.baas, wie, 'arena van de baas', 'BAASARENA in baasarenas.js');
+    for (const x of [w.baas, w.handlanger]) in_(BAASARENA, x, wie, 'arena van ' + x, 'BAASARENA in baasarenas.js');
     in_(SETS, w.id, wie, 'set', 'SETS in sets.js');
-    for (const x of [w.baas, w.elite]) in_(MONSTERS, x, wie, 'monster', 'MONSTERS');
+    for (const x of [w.baas, w.handlanger, w.elite]) in_(MONSTERS, x, wie, 'monster', 'MONSTERS');
     for (const t of [w, ...w.themas]) {
       const wt = t === w ? wie : `thema ${t.naam}`;
       for (const g of ['zwak', 'schut', 'sterk', 'vlieg'])
@@ -176,6 +181,7 @@ window.inhoudTest = async function () {
       if (t === w) continue;
       velden(t, wt, 'naam', 'decor', 'mech', 'patroon');
       in_(PLATSTIJL, t.platstijl, wt, 'platstijl', 'PLATSTIJL in js/wereld/bouwen.js');
+      in_(HEKKEN, t.platstijl, wt, 'platstijl', 'HEKKEN in hekken.js');
       for (const x of t.mech || []) if (x !== 'glad') in_(VLOERDINGEN, x, wt, 'mech', 'VLOERDINGEN in vloerdingen.js');
       for (const x of t.decor || []) in_(plaatjes, x[0], wt, 'decor', 'buitplaatjes.js');
     }
@@ -237,6 +243,13 @@ window.inhoudTest = async function () {
   for (const [id, g] of Object.entries(GEBOUWEN)) {
     in_(BEWONERS, g[1], 'gebouw ' + id, 'bewoner', 'BEWONERS');
     for (const s of g[5]) in_(STOF, s, 'gebouw ' + id, 'grondstof', 'STOF in werelden.js');
+  }
+  for (const [id, p] of Object.entries(PRONKSTUKKEN)) {
+    const wie = 'pronkstuk ' + id;
+    velden(p, wie, 'naam', 'tekst', 'plek', 'prijs', 'maat', ...(p.als ? ['eerst'] : []), ...(p.beeld ? [] : ['teken']));
+    in_(MONSTERS, p.beeld, wie, 'beeld', 'MONSTERS');
+    in_(plaatjes, 'pronk_' + id, wie, 'plaatje', 'pronk.js');
+    for (const s in p.prijs) if (s !== 'goud') in_(STOF, s, wie, 'grondstof', 'STOF in werelden.js');
   }
   for (const [id, r] of Object.entries(RECEPTEN)) {
     for (const x in r[1]) in_(VOEDSEL, x, 'recept ' + id, 'eten', 'VOEDSEL in ambachten.js');

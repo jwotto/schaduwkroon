@@ -252,6 +252,43 @@ export const cil = (r1, r2, h, n = 7, x = 0, y = 0, z = 0) => new THREE.Cylinder
 export const kegel = (r, h, n = 6, x = 0, y = 0, z = 0) => new THREE.ConeGeometry(r, h, n).translate(x, y + h / 2, z);
 export const bol = (r, det = 1, x = 0, y = 0, z = 0) => new THREE.IcosahedronGeometry(r, det).translate(x, y, z);
 
+// een recht prisma (een veelhoek van [x, z]-punten, van y0 tot y1), voor schuine muren
+export function prisma(pt, y0, y1) {
+  const n = pt.length,
+    pos = [],
+    cx = pt.reduce((a, p) => a + p[0], 0) / n,
+    cz = pt.reduce((a, p) => a + p[1], 0) / n,
+    cy = (y0 + y1) / 2;
+  const drie = (a, b, c_) => {
+    const ux = b[0] - a[0],
+      uy = b[1] - a[1],
+      uz = b[2] - a[2],
+      vx = c_[0] - a[0],
+      vy = c_[1] - a[1],
+      vz = c_[2] - a[2],
+      nx = uy * vz - uz * vy,
+      ny = uz * vx - ux * vz,
+      nz = ux * vy - uy * vx;
+    const naarBuiten =
+      nx * ((a[0] + b[0] + c_[0]) / 3 - cx) + ny * ((a[1] + b[1] + c_[1]) / 3 - cy) + nz * ((a[2] + b[2] + c_[2]) / 3 - cz) > 0;
+    pos.push(...a, ...(naarBuiten ? b : c_), ...(naarBuiten ? c_ : b));
+  };
+  for (let i = 1; i < n - 1; i++) {
+    drie([pt[0][0], y1, pt[0][1]], [pt[i][0], y1, pt[i][1]], [pt[i + 1][0], y1, pt[i + 1][1]]);
+    drie([pt[0][0], y0, pt[0][1]], [pt[i][0], y0, pt[i][1]], [pt[i + 1][0], y0, pt[i + 1][1]]);
+  }
+  for (let i = 0; i < n; i++) {
+    const a = pt[i],
+      b = pt[(i + 1) % n];
+    drie([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]]);
+    drie([a[0], y0, a[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
+  g.computeVertexNormals();
+  return g;
+}
+
 // plaatje op een canvas dat in de wereld naar de camera kijkt
 export function maakPlaatje(w, h, breed, hoog, voetY) {
   const cv = document.createElement('canvas');

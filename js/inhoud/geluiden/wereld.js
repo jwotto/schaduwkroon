@@ -3,6 +3,25 @@ import { mf, R, toon, ruis, bel, marimba, klikje } from '../../geluid/klank.js';
 import { kies } from '../../basis.js';
 
 export const WERELD = {
+  // een eiland dat uit de diepte omhoog komt, en dan op zijn plek valt
+  eilandOp: [
+    1.3,
+    '',
+    () => {
+      ruis(0, 'lowpass', 140, 900, 0.8, 1.1, 0.6, 0.3);
+      toon(0, 'sine', 42, 110, 1.1, 0.5, { aan: 0.2 });
+      for (const [i, n] of [48, 55, 60, 64].entries()) toon(0.2 + i * 0.2, 'triangle', mf(n), 0, 0.3, 0.08);
+    },
+  ],
+  eilandVast: [
+    0.7,
+    'e',
+    () => {
+      toon(0, 'sine', 120, 38, 0.35, 0.7);
+      ruis(0, 'lowpass', 1400, 180, 0.8, 0.25, 0.5);
+      for (const [i, n] of [72, 76, 79].entries()) bel(0.04 + i * 0.06, mf(n), 0.14, 0.45);
+    },
+  ],
   // --- bewegen
   sprong: [0.18, 'v', () => toon(0, 'square', 290, 600, 0.15, 0.06, { lp: 2200 }), 1.4],
   dubbelsprong: [

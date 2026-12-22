@@ -4,7 +4,7 @@
 //   zwaai   hoe snel de zwaai van het wapen gaat
 
 import { KLASSEN } from './klassen/index.js';
-import { ring, v3, stoot } from '../spel/effecten.js';
+import { ring, v3, stoot, streep } from '../spel/effecten.js';
 import { hoekVerschil, K, stuur } from '../basis.js';
 import { schadeVijand, alleVijandenBij, duw, vuurplas } from '../spel/schade.js';
 import { projectiel } from '../spel/projectielen.js';
@@ -57,11 +57,11 @@ export const TWEEDE = {
           Math.abs(v.pos.y - sp.pos.y) < 3.5 &&
           Math.abs(hoekVerschil(cam.yaw, Math.atan2(v.pos.x - sp.pos.x, v.pos.z - sp.pos.z))) < 1.4
         ) {
-          schadeVijand(v, A() * 2.1, { zwaar: true });
+          schadeVijand(v, A() * 1.9, { zwaar: true });
           raak++;
           if (!v.def.baas) {
             duw(v, sp.pos, 4);
-            v.verdoofd = Math.max(v.verdoofd || 0, 0.5);
+            v.verdoofd = Math.max(v.verdoofd || 0, 0.3);
           }
         }
       });
@@ -116,7 +116,7 @@ export const STIJLEN = {
         sp.schietT = 0.6;
         sp.richting = cam.yaw;
         const bereik = 3.7 * reik(),
-          f = zwaar ? 1.7 : 0.88;
+          f = zwaar ? 1.6 : 0.84;
         let raak = 0;
         alleVijandenBij(sp.pos.x, sp.pos.z, bereik, v => {
           if (
@@ -143,11 +143,18 @@ export const STIJLEN = {
               bereik: 17,
               door: true,
               spoor: K.ZON,
-              raak: (p, v) => schadeVijand(v, A() * 0.9),
+              raak: (p, v) => schadeVijand(v, A() * 0.55),
               eind: p => terug && golf(p.pos, h + Math.PI, false),
             });
           golf(v3(sp.pos.x, sp.pos.y + 1.1, sp.pos.z), cam.yaw, T('k_nagalm') > 1);
-          sfx('nagalm', { vol: 0.5 });
+          ring(sp.pos, 5, K.ZON, 0.45);
+          for (const s of [-0.35, 0, 0.35]) {
+            const h = cam.yaw + s,
+              v = l => v3(sp.pos.x + Math.sin(h) * l, sp.pos.y + 0.5, sp.pos.z + Math.cos(h) * l);
+            streep(v(1.5), v(s ? 7 : 11), s ? 0.4 : 0.8, s ? K.CREAM : K.ZON, 0.4);
+          }
+          stuur('schud', 0.2);
+          sfx('nagalm', { vol: 0.7 });
         }
       }
     },
@@ -168,7 +175,7 @@ export const STIJLEN = {
           sp.straalT = 0;
           const v = G.richt.vijand;
           if (v && v.pos.distanceTo(sp.pos) < 26) {
-            schadeVijand(v, A() * 0.34);
+            schadeVijand(v, A() * 0.34, { ijs: true });
             v.traag = 1.2;
             v.traagF = 0.5;
             stoot(tmp.set(v.pos.x, v.pos.y + 1, v.pos.z), 2, 0x9fd8ff, 2, 2, 0.6);

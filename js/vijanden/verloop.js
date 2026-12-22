@@ -1,5 +1,6 @@
 // Eén beeldje van alle monsters.
 
+import { REACTIES } from '../inhoud/reacties.js';
 import { werkBommen } from './bommen.js';
 import { K, TAU, klem, rnd, naarHoek, stuur } from '../basis.js';
 import { loopVrij, routeStap } from '../route.js';
@@ -55,7 +56,7 @@ function werkBrandEnGif(v, dt) {
       e.som = (e.som || 0) + e.dps * dt;
       if (e.som >= 1 && (e.tik = (e.tik || 0) + dt) >= 0.5) {
         e.tik = 0;
-        schadeVijand(v, e.som, { vast: true, dot: true });
+        schadeVijand(v, e.som, { vast: true, dot: true, brand: soort === 'brand' });
         e.som = 0;
         if (soort === 'brand') moment('brandt', { v, e });
         else moment('gifTik', { v, e });
@@ -352,6 +353,10 @@ function werkVijand(v, dt) {
   v.pijnT -= dt;
   v.merk -= dt;
   v.traag -= dt;
+  if (def.reactie) {
+    const { immuun } = REACTIES[def.reactie];
+    if (immuun) v[immuun] = 0;
+  }
   werkBrandEnGif(v, dt);
   if (v.dood) return;
   werkDuw(v, dt);

@@ -588,3 +588,11 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
 - **22 dec 2026, getallen terug in de klasse-skills (wens van Jan).** Alleen de algemene skills waren gek, niet de getallen van een
   klasse. Kopschoten doen met Koppensneller anderhalf keer zoveel, en kritiek, bereik, leven, pantser, snelheid en spannen zitten nu
   in de skill waar ze bij passen. Monsters zijn iets mee omhoog gegaan.
+- **22 dec 2026, eilanden (idee van Jan).** Het voelde hokkerig: de camera schoof bij elke muur tegen je hoofd aan. Elke kamer is nu een
+  eiland met een laag hekje, zuilen zijn ruïnes, en het volgende stuk komt pas uit de diepte omhoog als je dit hebt gehaald. Over het hek
+  val je niet. Drie op de tien gevechtskamers hebben vanaf gevaar 2 geen hek. Of dat leuk is wil Jan zelf nog voelen.
+- **22 dec 2026, vijf verbeteringen (gekozen door Jan).** Handlangers van Morvath met een plan halverwege elke wereld (vult het gat tussen de
+  werelden). Zes monsters die reageren op je speelstijl. Zeventien pronkstukken voor hout en steen, met beelden van wie je versloeg.
+  Elke klapper heeft een eigen geluid en een eigen groot effect. De klassen zijn gelijk getrokken: de zwaardvechter houdt minder uit en slaat
+  gewoon wat zachter, maar op tijd blokken geeft 30 Woede en vier tellen lang 40% hardere klappen.
+- **22 dec 2026, hersteld.** Een gravend monster dat verdoofd raakte liet het spel vastlopen.

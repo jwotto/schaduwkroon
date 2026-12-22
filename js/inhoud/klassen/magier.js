@@ -11,7 +11,7 @@ export const MAGIER = {
   bron: 'Mana',
   bronKleur: '#6aa8ff',
   bronHerstel: 11, // per tel
-  levenF: 0.88,
+  levenF: 0.94,
   pantserF: 0.8,
   basis: 'vuurbal',
   tweede: 'ijsstraal',
@@ -151,8 +151,8 @@ export const MAGIER = {
       meester: 'Bij drie op een rij valt er een meteoor.',
       dood({ v, o, sp, tijd, ontplof }, n) {
         if (o.keten || !(v.brand?.t > 0)) return;
-        ontplof(v, { f: 0.6, kleur: 0xff9a3c, brand: true });
         sp.kettingN = sp.kettingT > tijd ? sp.kettingN + 1 : 1;
+        ontplof(v, { f: 0.6, kleur: 0xff9a3c, brand: true, geluid: 'kettingbrand', toon: sp.kettingN * 3 });
         sp.kettingT = tijd + 5;
         if (n > 1 && sp.kettingN >= 3) {
           sp.kettingN = 0;
@@ -223,7 +223,7 @@ export const MAGIER = {
       icoon: 'waaier',
       tekst: 'Raak je een bevroren vijand, dan vliegen er scherven rond.',
       meester: 'Een scherf kan een nieuwe vijand bevriezen.',
-      raak({ v, d, o, vijanden, schadeVijand, stoot }, rang) {
+      raak({ v, d, o, vijanden, schadeVijand, stoot, streep }, rang) {
         if (o.keten || o.dot || !(v.bevroren > 0)) return;
         let n = 0;
         for (const w of vijanden)
@@ -232,9 +232,11 @@ export const MAGIER = {
             schadeVijand(w, d * 0.45, { vast: true, dot: true, keten: 1 });
             w.traag = Math.max(w.traag || 0, 2);
             if (rang > 1 && !w.def.baas && Math.random() < 0.3) w.bevroren = 1.5;
-            stoot(w.pos.clone().setY(w.pos.y + 1), 5, [0x9fd8ff, K.CREAM], 4, 3);
+            const hoog = x => x.pos.clone().setY(x.pos.y + 1);
+            stoot(hoog(w), 5, [0x9fd8ff, K.CREAM], 4, 3);
+            streep(hoog(v), hoog(w), 0.3, 0x9fd8ff, 0.3);
           }
-        if (n) sfx('glas', { vol: 0.3 });
+        if (n) sfx('scherven', { vol: 0.5 });
       },
     },
     {

@@ -2,7 +2,7 @@
 
 import { EIGEN } from '../inhoud/eigenaardigheden.js';
 import { DOELEN } from '../inhoud/doelen.js';
-import { zaad } from '../basis.js';
+import { zaad, meng } from '../basis.js';
 import { KAMERS, GANGEN } from '../inhoud/kamers/index.js';
 import { zetNeer } from './tegels.js';
 import { WERELDEN } from '../inhoud/werelden.js';
@@ -26,7 +26,8 @@ export function maakContext(m) {
     m,
     r,
     W,
-    kl: W.themas[m.thema],
+    // de lucht om de eilanden heen: van een binnenthema een stuk lichter, zodat het ruim voelt
+    kl: { ...th_, lucht: th_.buiten ? th_.lucht : meng(th_.lucht, th_.rand, 0.42) },
     gevaar: m.gevaar,
     // een regel van de eigenaardigheden van deze missie, zoals 'extraVijanden' (of niets)
     regel: r => EIGEN[m.eigen]?.[r] ?? EIGEN[m.eigen2]?.[r],

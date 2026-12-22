@@ -281,14 +281,6 @@ export const AVONTUUR = {
       toon(0.12, 'square', 105, 85, 0.06, 0.06, { lp: 500 });
     },
   ],
-  nagalm: [
-    0.15,
-    '',
-    () => {
-      toon(0, 'sawtooth', 520, 140, 0.25, 0.14, { lp: 1800 });
-      ruis(0, 'bandpass', 1800, 500, 0.8, 0.22, 0.2);
-    },
-  ],
   ontwijk: [
     0.12,
     '',

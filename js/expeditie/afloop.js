@@ -1,5 +1,6 @@
 // Het einde van een expeditie: beloning, records en opruimen.
 
+import { ruimOpkomst } from './opkomst.js';
 import { DOELEN } from '../inhoud/doelen.js';
 import { scene } from '../render.js';
 import { klem, stuur } from '../basis.js';
@@ -135,6 +136,7 @@ export function sluitExpeditie() {
   for (const d of E.dingen) dingWeg(d);
   for (const r of E.rapers) scene.remove(r.mesh);
   G.speler.draagt = null;
+  ruimOpkomst();
   ruimExpeditie(E.meshes.filter(m => m.eigenGeo !== false));
   for (const m of E.meshes) if (m.eigenGeo === false) scene.remove(m);
   zetE(null);

@@ -37,6 +37,7 @@ export const GANGEN = {
         soort: 'gang',
         hoek: 0,
         muurHoog: 5,
+        muren: true, // anders zie je de nis al liggen
         teken: (i, j) => (j === 4 || (j === 3 && i === ni) || (j <= 2 && j >= 1 && Math.abs(i - ni) <= 1) ? '.' : '#'),
         bouw(k) {
           k.barst(ni, 3);

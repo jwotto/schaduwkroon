@@ -1,6 +1,6 @@
 // Het missiebord: welke missies er hangen, hoe zwaar ze zijn en wanneer een wereld verder opengaat.
 
-import { DOELEN } from '../inhoud/doelen.js';
+import { DOELEN, handlangerWeg } from '../inhoud/doelen.js';
 import { volgendeBewoner } from '../inhoud/bewoners.js';
 import { zaad } from '../basis.js';
 import { S } from '../staat.js';
@@ -40,6 +40,7 @@ const VAN = [
   'onder de Wasmand',
 ];
 export const BAAS_GEVAAR = 4;
+const HANDLANGER_GEVAAR = 2;
 // hoe vaak moet je een gevaar halen voor het volgende opengaat
 export const nodigVoor = g => (g <= 1 ? 1 : 2);
 export const levelVan = (wereld, gevaar) => WERELDEN[wereld].lvl + (gevaar - 1) * 2 + Math.max(0, gevaar - 5);
@@ -74,6 +75,10 @@ export function maakMissies() {
     // de baas van een wereld komt vrij zodra je daar gevaar 3 aankunt; wie hem verslaat opent de volgende wereld
     let doel = rk(TREKKING);
     if (i === 0 && top >= BAAS_GEVAAR && !S.vlaggen['baasweg_' + wereld]) doel = 'baas';
+    // eerst de handlanger van deze wereld, halverwege op weg naar de baas. Heb je hem in een oude wereld gemist, dan hangt hij af en toe op de derde plek
+    const baasWeg = S.vlaggen['baasweg_' + wereld];
+    if (!handlangerWeg(wereld) && (i === 0 ? top >= HANDLANGER_GEVAAR && !baasWeg : i === 2 && baasWeg && r() < 0.6))
+      doel = 'handlanger';
     if (bevrijd) doel = 'red';
     const m = {
       wereld,
@@ -94,7 +99,7 @@ export function maakMissies() {
     m.naam = `De ${rk(BIJV)} ${W.themas[m.thema].naam} ${rk(VAN)}`;
     m.lvl = levelVan(wereld, gevaar);
     // een belangrijke missie (een bewoner of een schildplaat) groeit met je mee: nooit meer dan één level onder jou. Gewone missies blijven op hun eigen level.
-    if (doel === 'baas' || (doel === 'red' && bevrijd)) m.lvl = Math.max(m.lvl, (S.level || 1) - 1);
+    if (doel === 'baas' || doel === 'handlanger' || (doel === 'red' && bevrijd)) m.lvl = Math.max(m.lvl, (S.level || 1) - 1);
     const ef = 1 + (m.eigen ? 0.5 : 0) + (m.eigen2 ? 0.5 : 0);
     m.goud = Math.round((30 + 22 * m.lvl) * (1 + 0.25 * gevaar) * (DOELEN[doel].goud || 1) * ef);
     m.stof = Math.round((6 + gevaar * 4) * ef);

@@ -64,14 +64,53 @@ export function flits(pos, r, kleur = K.ZON, duur = 0.28) {
   scene.add(m);
   fxLijst.push({ m, r, duur, t: 0, bol: true });
 }
+// een zuil van licht die uit de grond schiet, een streep van a naar b, en een koepel over de grond: de grote gebaren van de klappers
+const fxZuil = new THREE.CylinderGeometry(1, 1, 1, 14, 1, true).translate(0, 0.5, 0),
+  fxStreep = new THREE.BoxGeometry(1, 1, 1),
+  fxKoepel = new THREE.IcosahedronGeometry(1, 2);
+function fx(geo, kleur, duur, zet) {
+  const m = new THREE.Mesh(geo, ditherMat(kleur, 1));
+  m.material.side = THREE.DoubleSide;
+  scene.add(m);
+  fxLijst.push({ m, duur, t: 0, zet });
+  zet(m, 0);
+  return m;
+}
+export function zuil(pos, r, hoog, kleur = K.ZON, duur = 0.5) {
+  fx(fxZuil, kleur, duur, (m, u) => {
+    const dik = r * (1 - u * u);
+    m.scale.set(Math.max(0.01, dik), Math.max(0.01, hoog * (1 - (1 - u) ** 3)), Math.max(0.01, dik));
+    m.material.userData.dither.value = 0.75 - u * 0.6;
+  }).position.copy(pos);
+}
+export function streep(a, b, dik, kleur = K.ZON, duur = 0.3) {
+  const lang = a.distanceTo(b);
+  if (lang < 0.1) return;
+  const m = fx(fxStreep, kleur, duur, (mm, u) => {
+    const d = Math.max(0.01, dik * (1 - u));
+    mm.scale.set(d, d, lang);
+    mm.material.userData.dither.value = 1 - u * 0.6;
+  });
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.lookAt(b);
+}
+export function koepel(pos, r, kleur = K.BLAUW, duur = 0.5) {
+  fx(fxKoepel, kleur, duur, (m, u) => {
+    m.scale.setScalar(r * Math.min(1, 0.6 + u * 1.6));
+    m.material.userData.dither.value = 0.34 * (1 - u);
+  }).position.copy(pos);
+}
 function werkFx(dt) {
   for (let i = fxLijst.length - 1; i >= 0; i--) {
     const f = fxLijst[i];
     f.t += dt;
     const u = Math.min(1, f.t / f.duur),
       e = 1 - (1 - u) * (1 - u);
-    f.m.scale.setScalar(Math.max(0.01, f.r * (f.bol ? 0.3 + 0.7 * e : e)));
-    f.m.material.userData.dither.value = f.bol ? 1 - u * u : 1 - u * 0.75;
+    if (f.zet) f.zet(f.m, u);
+    else {
+      f.m.scale.setScalar(Math.max(0.01, f.r * (f.bol ? 0.3 + 0.7 * e : e)));
+      f.m.material.userData.dither.value = f.bol ? 1 - u * u : 1 - u * 0.75;
+    }
     if (u >= 1) {
       scene.remove(f.m);
       f.m.material.dispose();

@@ -8,7 +8,7 @@
 //   geraakt(b, k, n)   hij kreeg een klap van k.v (of van niemand)
 //   genas(b, k, n)     hij heeft jou net genezen
 import { K, HEX, TAU, kies, stuur } from '../basis.js';
-import { stoot, getal, ring, flits, v3 } from '../spel/effecten.js';
+import { stoot, getal, ring, flits, zuil, koepel, v3 } from '../spel/effecten.js';
 import { gevaar } from '../spel/gevaar.js';
 import { sfx } from '../geluid.js';
 
@@ -124,7 +124,8 @@ export const BOTTO_TAKKEN = [
           b.schild = Math.round(b.maxHp * 0.3);
           if (n > 1) b.koepelT = 4; // projectielen.js houdt schoten tegen zolang dit loopt
           ring(b.pos, 5.5, K.CREAM, 0.6);
-          sfx('schild', { vol: 0.5 });
+          koepel(b.pos, 5.5, 0x7ab4ff, 0.8);
+          sfx('koepel', { vol: 0.6 });
         },
       },
     ],
@@ -354,6 +355,11 @@ export const BOTTO_TAKKEN = [
         meester: 'En jij rent en vecht dan ook sneller.',
         dood({ v, sp, tijd, botto }, n) {
           if (v.def.pop || v.def.dier || !botto) return;
+          if (!(botto.overTot > tijd)) {
+            zuil(botto.pos, 0.9, 3.5, 0xff9a3c, 0.4);
+            getal(botto.pos, 'overuren!', 'botto');
+            sfx('overuren', { vol: 0.5 });
+          }
           botto.overTot = tijd + 4;
           if (n > 1) sp.koortsT = Math.max(sp.koortsT || 0, 3);
         },

@@ -1,7 +1,133 @@
 // Vechten: boog, zwaard, toverkunst, gevaar en treffers. Uitleg over een blok staat in index.js.
-import { mf, toon, ruis, bel, fan, klikje } from '../../geluid/klank.js';
+import { mf, toon, ruis, bel, fan, klikje, akkoord } from '../../geluid/klank.js';
 
 export const STRIJD = {
+  // --- de klappers uit de skilltrees: elke klapper zijn eigen geluid
+  kaats: [
+    0.3,
+    'ev',
+    () => {
+      toon(0, 'triangle', 700, 1500, 0.07, 0.25);
+      bel(0.03, mf(91), 0.16, 0.2);
+    },
+  ],
+  groet: [
+    0.35,
+    'v',
+    () => {
+      for (const i of [0, 1, 2]) {
+        ruis(i * 0.05, 'bandpass', 1200 + i * 500, 4500, 2.5, 0.12, 0.45, 0.01);
+        toon(i * 0.05, 'triangle', mf(72 + i * 4), mf(60 + i * 4), 0.09, 0.16);
+      }
+    },
+  ],
+  koorts: [
+    0.6,
+    'e',
+    () => {
+      // een hartslag die op hol slaat
+      for (const [i, d] of [0, 0.12, 0.3, 0.38].entries()) toon(d, 'sine', 95 + i * 12, 55, 0.11, 0.5);
+      toon(0.1, 'sawtooth', 220, 660, 0.4, 0.07, { lp: 1600 });
+    },
+  ],
+  nagalm: [
+    0.8,
+    'e',
+    () => {
+      toon(0, 'sawtooth', 520, 90, 0.4, 0.2, { lp: 1800 });
+      ruis(0, 'bandpass', 2200, 300, 0.8, 0.4, 0.35);
+      bel(0.02, mf(55), 0.3, 0.7);
+      bel(0.05, mf(62), 0.18, 0.6);
+    },
+  ],
+  levendeMuur: [
+    0.7,
+    'e',
+    () => {
+      toon(0, 'sine', 130, 48, 0.35, 0.6);
+      ruis(0, 'lowpass', 900, 200, 0.8, 0.25, 0.5);
+      for (const [i, n] of [60, 67, 72].entries()) bel(0.05 + i * 0.05, mf(n), 0.16, 0.5);
+    },
+  ],
+  bloedbad: [
+    0.6,
+    'v',
+    () => {
+      toon(0, 'sine', 190, 40, 0.3, 0.6);
+      ruis(0, 'lowpass', 1800, 160, 0.9, 0.32, 0.6);
+      toon(0.02, 'sawtooth', 90, 45, 0.25, 0.16, { lp: 700 });
+    },
+  ],
+  kettingbrand: [
+    0.6,
+    'v',
+    () => {
+      ruis(0, 'bandpass', 500, 2600, 0.8, 0.4, 0.55, 0.05);
+      toon(0, 'sine', 240, 60, 0.26, 0.45);
+      toon(0.06, 'triangle', mf(64), mf(76), 0.22, 0.12);
+    },
+  ],
+  scherven: [
+    0.45,
+    'ev',
+    () => {
+      for (const [i, n] of [98, 103, 95, 107].entries()) bel(i * 0.03, mf(n), 0.1, 0.2);
+      ruis(0, 'highpass', 4200, 7000, 0.8, 0.14, 0.25);
+    },
+  ],
+  bliksemspoor: [
+    0.6,
+    'e',
+    () => {
+      ruis(0, 'highpass', 1500, 6000, 0.8, 0.16, 0.5, 0.002);
+      toon(0, 'square', 1400, 120, 0.22, 0.14, { lp: 3200 });
+      for (const d of [0.09, 0.15, 0.24]) ruis(d, 'bandpass', 3200, 1800, 2, 0.05, 0.35);
+    },
+  ],
+  koepel: [
+    0.8,
+    'e',
+    () => {
+      toon(0, 'sine', 110, 330, 0.5, 0.3);
+      akkoord(0.08, [60, 67, 74], 0.6, 0.07);
+      ruis(0, 'bandpass', 300, 1400, 1.2, 0.35, 0.25, 0.1);
+    },
+  ],
+  opwekken: [
+    1.4,
+    'e',
+    () => {
+      toon(0, 'sine', 130, 523, 0.5, 0.25);
+      for (const [i, n] of [60, 64, 67, 72, 76, 79].entries()) bel(0.15 + i * 0.08, mf(n), 0.18, 0.6);
+      akkoord(0.6, [72, 76, 79], 0.7, 0.08);
+    },
+  ],
+  overuren: [
+    0.4,
+    'v',
+    () => {
+      for (const [i, n] of [72, 79, 76, 84].entries()) fan(i * 0.055, n, 0.05, 0.1);
+      ruis(0.2, 'bandpass', 900, 3000, 2, 0.12, 0.25);
+    },
+  ],
+  // --- monsters die reageren op hoe je vecht (inhoud/reacties.js)
+  schildOpen: [
+    0.4,
+    '',
+    () => {
+      toon(0, 'triangle', 190, 70, 0.22, 0.4);
+      ruis(0, 'bandpass', 900, 300, 1.2, 0.16, 0.5);
+      bel(0.05, mf(79), 0.14, 0.25);
+    },
+  ],
+  spiegel: [
+    0.35,
+    'ev',
+    () => {
+      bel(0, mf(100), 0.12, 0.22);
+      toon(0, 'sine', 2600, 3800, 0.08, 0.06);
+    },
+  ],
   // --- boog en pijl
   boogSpan: [
     0.55,

@@ -8,4 +8,5 @@ import './schermen/expeditie.js';
 import './schermen/huis.js';
 import './schermen/poppetje.js';
 import './schermen/stad.js';
+import './schermen/pronk.js';
 import './schermen/standen.js';

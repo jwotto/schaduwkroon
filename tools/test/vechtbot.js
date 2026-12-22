@@ -37,7 +37,10 @@ window.vechtBot = async function (o) {
   s.S.moves = { dubbel: 1, muur: 1, sprint: 1, stamp: 1 };
   s.S.vrij = {};
   for (let w = 0; w <= wereld; w++) s.S.vrij[w] = w === wereld ? gevaar : 5;
-  for (let w = 0; w < 5; w++) s.S.vlaggen['baasweg_' + w] = doel !== 'baas';
+  for (let w = 0; w < 5; w++) {
+    s.S.vlaggen['baasweg_' + w] = doel !== 'baas' && doel !== 'handlanger';
+    s.S.vlaggen['handlanger_' + w] = doel !== 'handlanger';
+  }
   let m = null;
   for (let z = 1; z < 60 && !m; z++) {
     s.S.missieZaad = z + (o.zaad || 0);

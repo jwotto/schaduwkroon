@@ -337,7 +337,7 @@ export const AANVALLEN = {
       stoot(v.pos, 10, 0xe8b84a, 4, 4);
       const x = sp.x,
         z = sp.z;
-      v.aanval.naar = [x, z, grond(x, z, sp.y + 1, 2).y];
+      const bodem = grond(x, z, sp.y + 1, 2).y; // niet in v.aanval: die is weg als hij onderweg verdoofd raakt
       waarschuw({
         vorm: 'cirkel',
         x,
@@ -346,8 +346,8 @@ export const AANVALLEN = {
         r: a.r,
         wind: a.wind,
         raak: g => {
-          if (v.dood || v.weg) return;
-          v.pos.set(x, v.aanval.naar[2], z);
+          if (!leeft(v)) return;
+          v.pos.set(x, bodem, z);
           v.onder = false;
           v.sp.visible = v.schaduw.visible = true;
           raakIn(g, v, a);

@@ -5,7 +5,9 @@ import { K, rnd, stuur } from '../basis.js';
 import { G, S, roep, boekRang, KOP_TRAP } from '../staat.js';
 import { KLASSEN } from '../inhoud/klassen/index.js';
 import { sfx } from '../geluid.js';
-import { stoot, getal, ring, flits, v3 } from './effecten.js';
+import { stoot, getal, ring, flits, v3, zuil, koepel, streep } from './effecten.js';
+import { REACTIES } from '../inhoud/reacties.js';
+import { vijandSchade } from '../inhoud/niveaus.js';
 import { herreken, voorSpeler, buff, heeftBuff } from './held.js';
 
 export function genees(n, bron) {
@@ -32,6 +34,9 @@ const GEREEDSCHAP = {
   getal,
   stoot,
   ring,
+  zuil,
+  streep,
+  koepel,
 };
 export const gereedschap = () => ({
   ...GEREEDSCHAP,
@@ -49,12 +54,13 @@ function eenKeer(naam) {
   return !S.run.gebruikt[naam] && (S.run.gebruikt[naam] = true);
 }
 // een verslagen monster ontploft (één keer: de klap zelf zet geen nieuwe keten in gang)
-function ontplof(v, { f, kleur, brand, keten = 1 }) {
+function ontplof(v, { f, kleur, brand, keten = 1, geluid = 'explosie', toon = 4 }) {
   const { x, y, z } = v.pos,
     { aanval } = G.speler.stats;
   ring(v3(x, y + 0.2, z), 5, kleur, 0.4);
   stoot(v3(x, y + 1, z), 22, [kleur, K.ZON], 7, 7);
-  sfx('explosie', { vol: 0.35, toon: 4 });
+  zuil(v.pos, 2.2, 6, kleur, 0.45);
+  sfx(geluid, { vol: 0.5, toon });
   for (const w of [...G.vijanden])
     if (w !== v && !w.dood && !w.weg && Math.hypot(w.pos.x - x, w.pos.z - z) < 5) {
       schadeVijand(w, aanval * f, { vast: true, keten });
@@ -74,11 +80,24 @@ export function vuurplas(x, z, { r, wind, blijf, raakt = r, y = G.speler.pos.y }
     wind,
     blijf,
     plas: 'vuur',
-    tik: g => alleVijandenBij(g.x, g.z, raakt, v => schadeVijand(v, sp.stats.aanval * 0.3, { dot: true })),
+    tik: g => alleVijandenBij(g.x, g.z, raakt, v => schadeVijand(v, sp.stats.aanval * 0.3, { dot: true, brand: true })),
   });
 }
 // ------------------------------------------------------------------ schade
 const tmp2 = v3();
+// een monster dat reageert op hoe je vecht (inhoud/reacties.js). Geeft [de schade die overblijft, hoe hard je je eraan prikt]
+function reageer(v, o, d) {
+  const van = (o.botto ? G.botto : G.speler).pos,
+    k = { ...gereedschap(), v, o, d, van, ver: Math.hypot(van.x - v.pos.x, van.z - v.pos.z), prik: 0 };
+  k.zeg = tekst => {
+    stuur('reactie', v.def.reactie);
+    if (G.tijd < (v.zegT || 0)) return;
+    v.zegT = G.tijd + 0.7;
+    getal(v.pos, tekst, 'mis');
+  };
+  REACTIES[v.def.reactie].raak(k);
+  return [k.d, k.prik];
+}
 export function schadeVijand(v, basis, o = {}) {
   if (v.dood || v.weg || v.onder) return 0;
   if (v.schildT > G.tijd) {
@@ -97,6 +116,7 @@ export function schadeVijand(v, basis, o = {}) {
     krit = o.krit ?? (Math.random() * 100 < st.krit || sp.kritNu);
     if (sp.kritNu && !o.dot) sp.kritNu = false;
     if (o.kop) krit = true;
+    if (sp.wraakT > G.tijd && !o.botto) d *= 1.4;
     ({ d, krit } = moment('klap', { v, o, d, krit }));
     if (krit) d *= st.kritSchade;
     if (v.bevroren > 0) d *= 1.25;
@@ -104,6 +124,8 @@ export function schadeVijand(v, basis, o = {}) {
     d *= 1 + 0.02 * ((S.botto?.band?.lvl || 1) - 1);
     d *= 1 + 0.03 * boekRang(v.soort);
   }
+  let prik = 0;
+  if (v.def.reactie) [d, prik] = reageer(v, o, d);
   d = Math.max(1, Math.round(d));
   v.hp -= d;
   v.pijnT = 0.22;
@@ -143,6 +165,7 @@ export function schadeVijand(v, basis, o = {}) {
   }
   stoot(tmp2.set(v.pos.x, v.pos.y + v.def.hoog * 0.6, v.pos.z), krit ? 7 : 3, krit ? [K.ZON, K.CREAM] : K.CREAM, 3, 3, 0.7);
   moment('raak', { v, o, d, krit });
+  if (prik) schadeSpeler(vijandSchade(v.lvl) * v.def.dmg * prik, { van: v, lvl: v.lvl, ver: true });
   if (v.hp <= 0) {
     v.hp = 0;
     stuur('vijandDood', v, o);
@@ -174,6 +197,12 @@ export function schadeSpeler(n, o = {}) {
       stuur('schud', 0.12);
       sp.wacht = Math.min(100, sp.wacht + 20);
       sp.onkwetsbaar = Math.max(sp.onkwetsbaar, 0.3);
+      // wie op tijd blokt wordt beloond: bron erbij, en vier tellen lang hardere klappen
+      const { bronTegen } = KLASSEN[S.klasse];
+      if (bronTegen) {
+        sp.bron = Math.min(100, sp.bron + bronTegen);
+        sp.wraakT = G.tijd + 4;
+      }
       const { f } = moment('tegenstoot', { o, f: blok.terug });
       if (o.van && !o.van.dood) {
         if (!o.ver) schadeVijand(o.van, st.aanval * f);
@@ -260,7 +289,7 @@ export function nova(pos, r, f, vries) {
   stuur('schud', 0.2);
   gevaar({ van: 'speler', vorm: 'cirkel', x: pos.x, z: pos.z, y: pos.y, r, wind: 0.12 });
   alleVijandenBij(pos.x, pos.z, r, v => {
-    schadeVijand(v, G.speler.stats.aanval * f);
+    schadeVijand(v, G.speler.stats.aanval * f, { ijs: true });
     if (!v.def.baas) v.bevroren = vries;
     else v.traag = vries;
   });

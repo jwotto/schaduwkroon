@@ -1,4 +1,4 @@
-// Hoe de laatste kamer eruitziet bij elke baas: vallen (dingen), lavapoelen en wat er staat.
+// Hoe de laatste kamer eruitziet bij elke baas en elke handlanger: vallen (dingen), lavapoelen en wat er staat.
 
 import { hoeken } from '../expeditie/tegels.js';
 
@@ -133,6 +133,96 @@ export const BAASARENA = {
         [5, h - 4],
       ])
         k.pot(i, j, true);
+    },
+  },
+
+  // ---- de handlangers van Morvath
+  // Karel: een open plek vol omgezaagde stammen die blijven rollen
+  kaalslag: {
+    dingen: (w, h, mid) => [
+      ['wijnvat', mid - 2, mid, { langs: false }],
+      ['wijnvat', mid + 2, mid, { langs: false }],
+      ['struikeldraad', 4, 3],
+      ['struikeldraad', 4, h - 4],
+    ],
+    bouw(k, c, w, h, mid) {
+      for (const [i, j] of [
+        [mid, 3],
+        [mid, h - 4],
+      ])
+        k.zuil(i, j);
+      for (const [i, j] of hoeken(w, h, 2)) k.pot(i, j, false);
+    },
+  },
+  // Moeder Mompel: haar keuken. Overal dampt het
+  mompel: {
+    dingen: (w, h, mid) => [
+      ['sporen', mid, mid],
+      ['sporen', 4, 3],
+      ['sporen', 4, h - 4],
+      ['zwam', mid, 2],
+      ['zwam', mid, h - 3],
+      ['modder', mid + 3, mid - 3],
+      ['modder', mid + 3, mid + 3],
+    ],
+    bouw(k, c, w, h, mid) {
+      for (const [i, j] of [
+        [mid - 2, mid - 3],
+        [mid - 2, mid + 3],
+      ])
+        k.zuil(i, j);
+      for (const [i, j] of hoeken(w, h, 2)) k.pot(i, j, false);
+    },
+  },
+  // Baas Blaasbalg: zijn ketelhuis. Stoom uit de vloer en hamers die nooit pauze hebben
+  blaasbalg: {
+    poelen: true,
+    dingen: (w, h, mid) => [
+      ['hamer', mid, mid],
+      ['geiser', mid - 3, mid],
+      ['geiser', mid, 2],
+      ['geiser', mid, h - 3],
+      ['geiser', mid + 2, mid - 3],
+      ['geiser', mid + 2, mid + 3],
+    ],
+    bouw(k, c, w, h, mid) {
+      for (const [i, j] of [
+        [mid - 2, mid - 3],
+        [mid - 2, mid + 3],
+      ])
+        k.pot(i, j, true);
+    },
+  },
+  // Graaf Zandloper: een rond uurwerk met zuilen op de hele uren
+  zandloper: {
+    dingen: (w, h, mid) => [
+      ['drukplaat', mid, mid],
+      ['drukplaat', 3, mid],
+      ['drukplaat', mid, 2],
+      ['drukplaat', mid, h - 3],
+    ],
+    bouw(k, c, w, h, mid) {
+      for (const [i, j] of hoeken(w, h, 3)) k.zuil(i, j);
+      for (const [i, j] of hoeken(w, h, 2)) k.pot(i, j, false);
+    },
+  },
+  // Notaris Nacht: een archief waar het licht het niet doet
+  notaris: {
+    dingen: (w, h, mid) => [
+      ['schaduwvuur', mid, mid],
+      ['schaduwvuur', 4, 3],
+      ['schaduwvuur', 4, h - 4],
+      ['kristal', mid, 3],
+      ['kristal', mid, h - 4],
+    ],
+    bouw(k, c, w, h, mid) {
+      for (const [i, j] of [
+        [mid - 3, mid - 2],
+        [mid - 3, mid + 2],
+        [mid + 2, mid - 3],
+        [mid + 2, mid + 3],
+      ])
+        k.zuil(i, j);
     },
   },
 };

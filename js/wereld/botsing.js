@@ -18,6 +18,7 @@ function inVakken(minX, maxX, minZ, maxZ, ding) {
     }
 }
 export const bewegers = []; // dozen die bewegen of aan/uit kunnen (deuren, liften)
+// hek: true = onzichtbare rand langs een eiland: je loopt er niet doorheen, maar camera, schoten en blikken wel
 // doos: { minX, maxX, minY, maxY, minZ, maxZ, veer?, schade?, aan? }
 // een expeditie wordt elke keer opnieuw gebouwd: alles wat tijdens het bouwen bijkomt krijgt een merk en kan daarna in één keer weg
 export let vanger = null;
@@ -176,7 +177,7 @@ export function puntVast(x, y, z, minR = 0) {
       if (d.r >= minR && y < d.top && Math.hypot(x - d.x, z - d.z) < d.r) return (raak = true);
       return;
     }
-    if (d.aan && !d.geest && x > d.minX && x < d.maxX && z > d.minZ && z < d.maxZ && y > d.minY && y < d.maxY)
+    if (d.aan && !d.geest && !d.hek && x > d.minX && x < d.maxX && z > d.minZ && z < d.maxZ && y > d.minY && y < d.maxY)
       return (raak = true);
   });
   return raak;

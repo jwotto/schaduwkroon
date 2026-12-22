@@ -1,5 +1,6 @@
 // Hoe een monster eruitziet: zijn plaatje, hoogte en de tekening elk beeldje.
 
+import { REACTIES } from '../inhoud/reacties.js';
 import { THREE } from '../render.js';
 import { TAU, hoekVerschil, HEX } from '../basis.js';
 import { grond } from '../wereld/botsing.js';
@@ -101,7 +102,13 @@ export function tekenVijand(v, dt, loopt) {
     const u = v.aanval.t / (v.aanval.a.wind + 0.3);
     stand = 'aanval:' + (u < 0.75 ? 0 : u < 1.05 ? 1 : 2);
   } else if (loopt) stand = 'loop:' + Math.floor(v.loop * 4);
-  const tex = beeld(v.plaatje, rug, stand, def.baas ? v.fase : 0, def.baas || def.elite);
+  const tex = beeld(
+    v.plaatje,
+    rug,
+    stand,
+    def.reactie ? (REACTIES[def.reactie].fase?.(v, G.tijd) ?? 0) : def.baas ? v.fase : 0,
+    def.baas || def.elite,
+  );
   if (v.sp.material.map !== tex) v.sp.material.map = tex;
   const kant = -Math.sin(dh) * (rug ? -1 : 1) >= 0 ? 1 : -1;
   v.popT -= dt;

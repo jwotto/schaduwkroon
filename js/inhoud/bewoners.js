@@ -20,7 +20,10 @@ export const BEWONERS = {
     naam: 'Jaimy',
     titel: 'Bouwmeester',
     plek: bij(-3.5, -13),
-    gesprek: [{ t: 'Bouwen', stuur: 'bouwScherm' }],
+    gesprek: [
+      { t: 'Bouwen', stuur: 'bouwScherm' },
+      { t: 'Pronkstukken', stuur: 'pronkScherm' },
+    ],
     look: { ...JAIMY, schort: '#3a3550', ding: 'hamer', breed: 1.12, wangen: true },
     praat: [
       'Welkom in Bottopia. Of wat ervan over is. Breng me hout en steen, dan bouwen we het weer op.',

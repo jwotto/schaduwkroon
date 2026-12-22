@@ -6,7 +6,7 @@ import { grond, botst } from '../wereld/botsing.js';
 import { G, T } from '../staat.js';
 import { I } from '../invoer.js';
 import { sfx } from '../geluid.js';
-import { v3, stoot, getal, fxBol, ring, flits } from '../spel/effecten.js';
+import { v3, stoot, getal, fxBol, ring, flits, streep } from '../spel/effecten.js';
 import { tmp, mond, mik, beweegRichting } from '../spel/richten.js';
 import { gevaar, inGevaar } from '../spel/gevaar.js';
 import { projectiel } from '../spel/projectielen.js';
@@ -38,6 +38,10 @@ function kaats(van, f, nog, gehad) {
     doel,
     spoor: K.ZON,
     raak: (p, v) => {
+      const hoog = x => v3(x.pos.x, x.pos.y + 1.2, x.pos.z);
+      streep(hoog(van), hoog(v), 0.34, K.ZON, 0.35);
+      flits(hoog(v), 1.1, K.ZON, 0.2);
+      sfx('kaats', { vol: 0.6, toon: gehad.size * 3 });
       schadeVijand(v, A() * f * 0.6);
       if (nog > 1) kaats(v, f * 0.85, nog - 1, gehad);
     },
@@ -59,6 +63,7 @@ export function pijl(f, o = {}) {
       schadeVijand(v, A() * f * (T('j_door') > 1 && o.door ? 1 + 0.35 * (p.geraakt.size - 1) : 1), {
         kop: p.kop,
         geladen: o.geladen,
+        ijs: !!o.vries,
       });
       if (o.geladen && T('j_kaats')) kaats(v, f, T('j_kaats') > 1 ? 3 : 1, new Set([v]));
       if (o.vries) {
@@ -99,7 +104,7 @@ export function explosie(pos, r, f, kleur = [0xff9a3c, K.ZON, K.KORAAL]) {
   flits(pos, r * 0.45, K.CREAM, 0.18);
   ring(pos, r * 1.15, kleur[0], 0.5);
   ring(pos, r * 0.8, K.CREAM, 0.35);
-  alleVijandenBij(pos.x, pos.z, r, v => schadeVijand(v, A() * f));
+  alleVijandenBij(pos.x, pos.z, r, v => schadeVijand(v, A() * f, { brand: true }));
   stuur('schud', 0.4);
 }
 // de meteoor zelf: een gloeiende bol die schuin uit de lucht komt
@@ -212,7 +217,7 @@ export const KRACHT = {
             plas: 'vuur',
             tik: g =>
               alleVijandenBij(g.x, g.z, 4.2, v => {
-                schadeVijand(v, A() * 0.3, { dot: true });
+                schadeVijand(v, A() * 0.3, { dot: true, brand: true });
                 v.brand = { t: 1.5, dps: A() * 0.2 };
               }),
           });
@@ -319,7 +324,10 @@ export const KRACHT = {
           stoot(tmp.set(v.pos.x, v.pos.y + 1.2, v.pos.z), 10, [0xfff069, K.CREAM], 6, 4);
         }
       }
-      sfx('bliksem', { vol: 0.4 });
+      const midden = p => v3(p.x, p.y + 1.1, p.z);
+      streep(midden(van), midden(sp.pos), 1.5, 0xb98bff, 0.45);
+      streep(midden(van), midden(sp.pos), 0.6, K.ZON, 0.3);
+      sfx('bliksemspoor', { vol: 0.6 });
       if (T('m_spoorflits') > 1)
         gevaar({
           van: 'speler',

@@ -340,7 +340,7 @@ function zetStap(b) {
   if (stapX && magStaan(b, sp.pos.x + stapX, sp.pos.z, true)) sp.pos.x += stapX;
   if (stapZ && magStaan(b, sp.pos.x, sp.pos.z + stapZ, false)) sp.pos.z += stapZ;
   const { muurRaak } = b;
-  if (muurRaak && !sp.opGrond) {
+  if (muurRaak && !muurRaak.b.hek && !sp.opGrond) {
     const b = muurRaak.b,
       dy = b.maxY - sp.pos.y;
     if (sp.pos.y + 0.9 < b.maxY) {

@@ -7,7 +7,7 @@ import { G, S, T, som, boomVan, bottoRol } from './staat.js';
 import { B, bottoGroei, bottoSchade } from './maat.js';
 import { projectiel } from './spel/projectielen.js';
 import { schadeVijand, genees, gereedschap } from './spel/schade.js';
-import { stoot, getal, v3, ring, flits } from './spel/effecten.js';
+import { stoot, getal, v3, ring, flits, koepel } from './spel/effecten.js';
 import { tekenBotto } from './poppetjes/botto.js';
 import { sfx } from './geluid.js';
 import { LIJN } from './botto/zinnen.js';
@@ -440,6 +440,7 @@ export function werkBotto(dt) {
     if ((b.koepelR = (b.koepelR || 0) - dt) <= 0) {
       b.koepelR = 0.45;
       ring(b.pos, 5.5, 0x7ab4ff, 0.5);
+      koepel(b.pos, 5.5, 0x7ab4ff, 0.6);
     }
   }
   const doel = b.neer ? null : gevechtsDoel(),

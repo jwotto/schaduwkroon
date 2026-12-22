@@ -18,7 +18,7 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Op expeditie heb je een paar geneesdrankjes en meer niet. Bij een kampvuur kies je: uitrusten of een zegen.
   Na elke tweede gevechtskamer mag je een zegen kiezen. Zegens gelden alleen die expeditie.
 - In gevechtskamers kondigen vijanden zich aan met een paarse kring en komen ze in twee golven. Elke kamer krijgt een cijfer (S als je niet geraakt bent) met bonusgoud. Een reeks vijanden verslaan zonder geraakt te worden geeft meer buit. Potten kapot slaan (rollen of slaan) geeft goud. Rode vaten ontploffen een tel nadat je ze aanraakt: lok er vijanden naartoe. Rechtsboven staat een kaartje van de kamers.
-- Kamers: gevechtskamers (deuren dicht tot alles verslagen is), eilanden boven een afgrond, klimkamers met randen,
+- Kamers: gevechtskamers (het hek dicht tot alles verslagen is), eilanden boven een afgrond, klimkamers met randen,
   tunnels met lage balken en zaagbladen (bukken of glijden), knipperende platforms, een toren waar de lava omhoog
   komt, een schacht voor de muursprong, schatkamers en de eindkamer.
   Er is ook een brug die onder je voeten wegvalt (blijven rennen). Platformkamers geven een S als je niet valt.
@@ -107,3 +107,8 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - In de tunnel stampt soms een pers. Wacht tot hij omhoog gaat en ren eronderdoor.
 - Een paar vaardigheden zijn veranderd. Arendsoog, Zwakke plek en Vonkenregen maken elke zesde treffer zeker kritiek. Heter vuur geeft om de zoveel schoten een reuzenvuurbal. Scherp staal maakt elke rake klap sterker dan de vorige.
 - Bij Grijp en ren rommelt de grond eerst een paar tellen voordat de lava komt. Ren meteen naar de eerste tree.
+- Elke kamer is een eiland met een hekje eromheen. Het volgende eiland komt pas omhoog als deze kamer gehaald is. Over het hek val je niet, maar sommige eilanden hebben geen hek: daar kun je monsters eraf duwen, en er zelf ook af vallen.
+- Op gevaar 2 komt in elke wereld een handlanger van Morvath met een plan. Karel Kaalslag zaagt het bos om, Moeder Mompel vergiftigt het water, Baas Blaasbalg smeedt een halsband voor Dobber, Graaf Zandloper steelt uren en Notaris Nacht heeft een vals contract. Wie hem verslaat krijgt meteen een hoger gevaar en een zwakkere baas.
+- Sommige monsters reageren op hoe je vecht. Een deurdrager of grafwachter heeft een schild: raak hem van achteren, terwijl hij uithaalt, of met een zware treffer. Een stekelrug sla je niet als zijn stekels omhoog staan. Bij een spiegelkrab ketsen schoten van ver af. Een vuurvreter wordt sneller van vuur en kan niet tegen ijs. Een ijsbrok smelt van vuur en bevriest niet.
+- Bij Jaimy koop je pronkstukken voor de stad met hout en steen: een fontein, een klokkentoren, een gouden banaan, en een beeld van elke baas en handlanger die je versloeg.
+- De zwaardvechter krijgt de meeste Woede door op het laatste moment te blokken. Na zo'n tegenstoot slaat hij vier tellen lang veel harder.

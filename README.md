@@ -20,17 +20,21 @@ startscherm). Draait het spel via de eigen server van Studio Wotto, of is die se
 daar en speel je op de pc en de iPad met dezelfde voortgang verder. De nieuwste stand wint.
 
 - **Je eigen poppetje:** naam, huid, kapsel, gezicht, kleren en bouw kies je zelf.
-- **Expedities:** op het missiebord hangen steeds drie missies. Elke kerker wordt opnieuw opgebouwd uit kamers:
+- **Expedities:** op het missiebord hangen steeds drie missies. Elke kerker is een rij eilanden met een hekje eromheen. Het volgende
+  eiland komt pas uit de diepte omhoog als je dit hebt gehaald. Er zijn
   gevechtskamers, eilanden boven een afgrond, klimkamers, tunnels met zaagbladen, knipperende platforms, een toren met
-  stijgende lava, een schacht voor de muursprong, schatkamers, een rustplek en een eindkamer. Vijf soorten doelen,
+  stijgende lava, een schacht voor de muursprong, schatkamers, een rustplek en een eindkamer. Tien soorten doelen,
   wisselende thema's per wereld, zegens onderweg, en op hoger gevaar eigenaardigheden.
 - **In de kerker:** een kaartje van de kamers, vijanden die zich aankondigen en in golven komen, een cijfer per
   gevechtskamer (S als je niet geraakt bent), een stijlmeter voor reeksen, hartjes, kampioenen met een naam, potten
   met goud en rode vaten die ontploffen.
 - **Neergaan** kost de helft van wat je op die expeditie vond. Veilig naar huis kan bij het startportaal en een kampvuur.
-- **Steeds zwaarder:** elk gehaald gevaar speelt het volgende vrij, zonder einde. Vanaf gevaar 4 komt de baas van een
+- **Steeds zwaarder:** elk gehaald gevaar speelt het volgende vrij, zonder einde. Op gevaar 2 wacht een handlanger van
+  Morvath met een plan: dwarsboom je dat, dan gaat er meteen een hoger gevaar open en wordt de baas zwakker. Vanaf gevaar 4 komt de baas van een
   wereld, die een schildplaat teruggeeft en de volgende wereld opent (Groene Marken, Schemerwoud, Donderbergen, Gloeiende Zanden,
   Schaduwlanden).
+- **Monsters die reageren op hoe je vecht:** een schild van voren, stekels, een spiegel tegen schoten van ver, vuur eten, van ijs zijn.
+- **Pronkstukken:** zeventien beelden en versieringen voor de stad, betaald met hout en steen (bij Jaimy).
 - **De stad:** twaalf gebouwen met vijf niveaus (bouwen bij Jaimy), bewoners die je bevrijdt, en een eiland dat groeit.
 - **Ambachten:** boeren, mijnen, vissen, koken en smeden, elk met een eigen niveau.
 - **Klassen:** je kiest bij het begin meteen boogschutter, zwaardvechter of magiër, wisselen kan bij Meester Do. Een oude spelstand zonder klasse krijgt de keuze bij het laden. Geen hoogste level.
@@ -117,11 +121,13 @@ zijn, hij vraagt het aan de lijst. Bovenaan elk bestand in `js/inhoud/` staat we
 | `spullen.js`, `meubels.js` | drankjes en rommel, meubels voor je huis |
 | `monsters/` | alle vijanden en dieren per gebied, met hun tekening; `aanvallen.js` in deze map heeft de gewone waarden van elke aanval |
 | `aanvallen.js` | wat elke soort aanval doet (mep, sprong, schot, kegel ...) |
+| `reacties.js` | hoe een monster reageert op jouw manier van vechten (schild, stekels, spiegel, vuur, ijs) |
 | `werelden.js` | werelden met hun thema's (kleuren, monsters, decor, dingen op de vloer) en de grondstoffen |
-| `kamers/`, `baasarenas.js` | alle kamers en tussenstukken, elk in eigen maten, en de arena van elke baas |
+| `kamers/`, `baasarenas.js` | alle kamers en tussenstukken, elk in eigen maten, en de arena van elke baas en handlanger |
+| `hekken.js` | het hekje langs een eiland, één soort per `platstijl` van een thema |
 | `voorwerpen/`, `rapers.js`, `vloerdingen.js` | wat er in een kamer staat, wat je opraapt, en wat op de vloer ligt (webben, geisers, karren) |
 | `doelen.js`, `zegens.js`, `eigenaardigheden.js` | missiedoelen, zegens, extra regels op hoger gevaar |
-| `gebouwen.js`, `ambachten.js`, `bewegingen.js` | gebouwen, ambachten met recepten, bewegingen van Meester Do |
+| `gebouwen.js`, `pronkstukken.js`, `ambachten.js`, `bewegingen.js` | gebouwen, beelden en versiering, ambachten met recepten, bewegingen van Meester Do |
 | `sterren.js` | de sterren die je na level 30 kiest |
 | `bottotakken.js`, `bottogedrag.js`, `bottowensen.js`, `bottozinnen.js` | Botto: zijn skilltree, gedrag, wensen, zinnen per kamer, geheugen en logboek |
 | `geluiden/`, `niveaus.js` | alle geluidjes, en hoe alles meegroeit met je level |
@@ -131,11 +137,11 @@ zijn, hij vraagt het aan de lijst. Bovenaan elk bestand in `js/inhoud/` staat we
 | `main.js` | opstarten en de spellus; `uitleg.js`, `neergaan.js`, `versie.js` en `haakje.js` (om te testen) horen erbij |
 | `basis.js`, `render.js` | kleuren, rekenhulpjes, vast toeval en de berichtenbus (`op`, `stuur`); renderer en het materiaal met inktrand |
 | `staat.js`, `werking.js`, `invoer.js`, `wolk.js` | de spelstand en bewaren; alles wat nu aan je werkt (talenten, uitrusting, zegens) bij elkaar; toetsen, controller en aanraken; spelstanden delen via de eigen server |
-| `wereld/` | `land` (hoogtes), `botsing`, `stukken`, `begroeiing`, `bouwen` (platforms en blokken), `plattegrond`, `lucht` (water, licht) |
+| `wereld/` | `land` (hoogtes), `botsing`, `stukken`, `begroeiing`, `bouwen` (platforms en blokken), `plattegrond`, `hekbouw` (een kamer als los eiland), `lucht` (water, licht) |
 | `spel/` | de speler: `lopen` (elk beeldje, in vaste volgorde), `springen`, `held` (stats en uiterlijk), `richten`, `camera`, `schade`, `projectielen`, `gevaar`, `effecten`, `stralen` |
 | `vijanden/` | `verloop` (elk beeldje, één functie per stand), `denken`, `lopen`, `aanvallen`, `maken`, `beeld`, `stem`, `buit` en meer; `trekjes.js` en `route.js` (de weg naar de speler) |
-| `expeditie/` | `missies`, `plan` (welke kamers), `bouw` (ze aan elkaar zetten), `kamer`, `thema`, `vrijleggen`, `verloop`, `rapen`, `puin`, `zegens`, `afloop`; `stand` is de lopende expeditie, `index` de voordeur |
-| `stad.js`, `dorp.js`, `dorpelingen.js`, `stadbouw.js`, `ambachten.js`, `schildpad.js` | de stad, de straten, praten, bouwen, boeren tot smeden, en de schildpad met zijn vlotten |
+| `expeditie/` | `missies`, `plan` (welke kamers), `bouw` (ze aan elkaar zetten), `kamer`, `opkomst` (het volgende eiland komt omhoog), `thema`, `vrijleggen`, `verloop`, `rapen`, `puin`, `zegens`, `afloop`; `stand` is de lopende expeditie, `index` de voordeur |
+| `stad.js`, `dorp.js`, `dorpelingen.js`, `stadbouw.js`, `pronk.js`, `ambachten.js`, `schildpad.js` | de stad, de straten, praten, bouwen, boeren tot smeden, en de schildpad met zijn vlotten |
 | `botto.js`, `botto/`, `maat.js`, `maatje.js` | Botto in het spel, zijn ballonnetje en gesprekken, zijn groei, en het bevrijde monster dat meevecht |
 | `ui/`, `ui/schermen/`, `bladen.js` | balken, tas, boom, kaart, gesprek en controller; elk scherm van de stad en de expeditie; bladeren met LT en RT |
 | `poppetjes/`, `buitplaatjes.js`, `stadplaatjes.js` | mensen en Botto tekenen; platte plaatjes voor buit en voorwerpen; tekeningen voor de stad |
@@ -156,6 +162,7 @@ Schrijf één blok, draai de test, klaar. `await inhoudTest()` (in `tools/test/i
 | Bewoner (npc) | `BEWONERS` in `bewoners.js` | met `vrij` is hij eerst vermist en bevrijd je hem, zonder `vrij` woont hij er meteen |
 | Kapsel, hoed, helm, ding in de hand | `uiterlijk/` | daarna gebruik je de naam in `look` van een bewoner |
 | Monster | het bestand van zijn gebied in `monsters/` | daarna zet je zijn naam bij een wereld of thema in `werelden.js` (`zwak`, `schut`, `sterk` of `vlieg`) |
+| Reactie op je speelstijl | `REACTIES` in `reacties.js` | een monster kiest hem met `reactie`; zorg dat elke klasse er een uitweg voor heeft |
 | Soort aanval | `AANVALLEN` in `aanvallen.js` | en de gewone waarden in `monsters/aanvallen.js` |
 | Vorm van een wapen | `vormen` van dat wapen in `wapens.js` | met een `naam` erbij is het een grapwapen dat af en toe valt |
 | Soort wapen | `WAPENS` in `wapens.js` | vecht het anders, dan ook een blok in `wapenstijlen.js`; een klasse kiest ze met `wapen` en `stijl` |
@@ -171,7 +178,9 @@ Schrijf één blok, draai de test, klaar. `await inhoudTest()` (in `tools/test/i
 | Iets om op te rapen | `RAPERS` in `rapers.js` | |
 | Missiedoel | `DOELEN` in `doelen.js` | met `kans` komt het vanzelf op het missiebord |
 | Kamer of gang | een bestand in `kamers/` | met `kans` wordt hij vanzelf gekozen |
-| Thema of wereld | `WERELDEN` in `werelden.js` | een nieuwe wereld heeft ook een baasarena en een set nodig, de test zegt het |
+| Thema of wereld | `WERELDEN` in `werelden.js` | een nieuwe wereld heeft ook een baas, een handlanger met een plan, twee arena's en een set nodig, de test zegt het |
+| Hekje | `HEKKEN` in `hekken.js` | hoort bij een `platstijl`, onder de 1,3 meter blijven |
+| Pronkstuk | `PRONKSTUKKEN` in `pronkstukken.js` | een beeld van een monster hoef je niet te tekenen, zet `beeld: 'naam'` |
 | Skill of tak van Botto | `bottotakken.js` | met zijn eigen momenten, die staan bovenaan dat bestand |
 | Geluidje | een bestand in `geluiden/` | afspelen met `sfx('naam')` |
 | Scherm | een bestand in `ui/schermen/` | en één regel in `ui/index.js` |
@@ -239,6 +248,21 @@ reuzenslijm: {
 7. **Verbouw je zonder iets te willen veranderen**, laat dan oud en nieuw hetzelfde doen met dezelfde knoppen en hetzelfde
    toeval, en vergelijk. Zo is op 22 december 2026 de hele code opgesplitst.
 
+## Kamers zijn eilanden
+
+De camera mocht nooit in een muur komen en zat daarom steeds vlak achter je hoofd: hokkerig. Daarom hebben kamers geen buitenmuren
+meer (idee van Jan, 22 december 2026).
+
+- **De plattegrond blijft hetzelfde.** Een `#` die aan de buitenkant vastzit is lucht, met een hekje op de grens met de vloer
+  (`wereld/hekbouw.js`). Binnenmuren, zuilen en blokken die een kamer zelf neerzet blijven gewoon staan.
+- **Over het hek val je niet.** Er staat een onzichtbare botsdoos met `hek: true`. Speler en monsters houden hem aan, de camera,
+  schoten en blikken gaan eroverheen. Vraag je iets na met `puntVast` of `zichtlijn`, dan tellen hekken dus niet mee.
+- **Zonder hek** zijn drie op de tien gevechtskamers vanaf gevaar 2 (`zonderHek` in `expeditie/kamer.js`). Daar kun je eraf vallen, en monsters ook.
+- **Heeft een kamer zijn muren echt nodig**, zet dan `muren: true` in wat `maak()` teruggeeft (zoals de gang met de geheime nis).
+- **Het volgende eiland komt pas omhoog als dit gehaald is** (`expeditie/opkomst.js`). Alles staat er al, met botsdozen en al, alleen de
+  tekening zit nog in de groep `k.groep` onder water. Een gang telt niet als halte. Loop je ergens toch binnen, dan staat het er meteen.
+- **Wat aan een muur hangt** (webben, kettingen, pegels) komt op een eiland niet voor: zie `HANGT` in `expeditie/thema.js`.
+
 ## Niets flikkert en niets steekt door elkaar
 
 Twee vlakken op precies dezelfde plek flikkeren: de videokaart kiest elk beeldje een andere. En een bewegend platform dat
@@ -281,8 +305,8 @@ missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules 
 
 - **Knoppen in een menu**: zolang een menu open is wist `wisSpelknoppen()` (invoer.js) elke spelknop, zodat LT en RT daar alleen
   bladeren en nooit een aanval worden. Een nieuwe actie hoeft daar niet bij: alles telt als spelknop, behalve de lijst `BLIJFT`.
-- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 58 tests): bewegen, vechten, klassen,
-  knoppen, expedities en alle vijf de doelen, kerkers, de stad, ambachten, Botto, uitrusting, huis, opslaan, geluid en
+- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 62 tests): bewegen, vechten, klassen,
+  knoppen, expedities en alle doelen, kerkers, de stad, ambachten, Botto, uitrusting, huis, opslaan, geluid en
   alle schermen. Elke test zegt wat er mis is. Draai hem na elke wijziging; alles moet slagen.
 - **`tools/test/inhoud.js` zegt wat je vergeten bent** (`await inhoudTest()`) en of bestanden in een kring van elkaar afhangen
   (`await codeTest()`). Beide lijsten horen leeg te zijn. Ze zitten ook in de testreeks: laad `clipping.js`, `klimbot.js`,
@@ -295,7 +319,7 @@ missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules 
 - `tools/test/speel.py` start het spel in de testbrowser en voert stappen uit (klikken, JavaScript, schermafbeelding).
 - `tools/test/klimbot.js` beklimt platformkamers echt (`klimBot(kamer)`): klimkamer, toren en schacht moeten altijd te halen zijn met de bewegingen die de speler heeft. `knipperBot(kamer)` steekt een knipperkamer over.
 - `tools/test/clipping.js` zoekt flikkerende vlakken en blokken die door elkaar gaan (`await clipTest(60, { muren: true })`, nul fouten is goed). Zie hierboven.
-- `tools/test/vechtbot.js` is een testbot die hele expedities vecht (`vechtBot({ wereld, gevaar, level, klasse, zeldzaam, vaardig })`), om de moeilijkheid af te stellen. Richtlijn: een bot die de helft ontwijkt haalt gevaar 1 tot 3 met twee of drie drankjes en gaat op baasmissies meestal neer zonder zegens en talenten.
+- `tools/test/vechtbot.js` is een testbot die hele expedities vecht (`vechtBot({ wereld, gevaar, level, klasse, zeldzaam, vaardig })`), om de moeilijkheid af te stellen. De drie klassen horen ongeveer evenveel klappen, drankjes en tijd nodig te hebben. Richtlijn: een bot die de helft ontwijkt haalt gevaar 1 tot 3 met twee of drie drankjes en gaat op baasmissies meestal neer zonder zegens en talenten.
 
 Voor een wijziging klaar is:
 

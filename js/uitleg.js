@@ -1,6 +1,7 @@
 // Uitleg voor de speler: de eerste minuten, en de eerste keer dat je iets tegenkomt.
 // Nieuwe uitleg bij een soort kamer: een regel in UITLEG onder de naam van die kamer.
 
+import { REACTIES } from './inhoud/reacties.js';
 import { op } from './basis.js';
 import { expeditie } from './expeditie/stand.js';
 import { S, G } from './staat.js';
@@ -70,6 +71,7 @@ op('buit', o => {
       1500,
     );
 });
+op('reactie', naam => tip('r_' + naam, REACTIES[naam].groot, REACTIES[naam].klein));
 op('level', L => {
   if (L === 2)
     setTimeout(
@@ -95,7 +97,7 @@ const tipLang = (id, groot, klein) => {
 const UITLEG = {
   gevecht: () => [
     'GEVECHTSKAMER',
-    `Een paarse kring: daar komt een vijand. ${K_('rol')} ontwijken, ${K_('speciaal')} verdedigen. De deuren gaan open als iedereen verslagen is.`,
+    `Een paarse kring: daar komt een vijand. ${K_('rol')} ontwijken, ${K_('speciaal')} verdedigen. Is iedereen verslagen, dan gaat het hek open en komt er een nieuw eiland omhoog.`,
   ],
   eilanden: () => [
     'EILANDEN',

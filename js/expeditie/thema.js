@@ -3,9 +3,13 @@ import { plat, zetVloerding, VLOERGEDRAG } from '../inhoud/vloerdingen.js';
 import { zaad } from '../basis.js';
 import { G } from '../staat.js';
 import { grond, zitVast } from '../wereld/botsing.js';
+const HANGT = ['decor_web', 'decor_ketting', 'decor_pegel', 'decor_wortel']; // hangt aan een muur
 function themaDecor(E, k, c) {
-  const lijst = c.kl.decor;
-  if (!lijst || !k.vloer || k.def.soort === 'platform') return;
+  // op een eiland is er geen muur om iets aan te hangen: alleen wat op de grond kan staan
+  const lijst = k.eiland
+    ? c.kl.decor?.filter(d => !HANGT.includes(d[0])).map(([naam, maat, , ...kl]) => [naam, maat, 0, ...kl])
+    : c.kl.decor;
+  if (!lijst?.length || !k.vloer || k.def.soort === 'platform') return;
   const r = zaad(k.nr * 977 + (E.m.zaad || 1)),
     w = k.w,
     h = k.h,

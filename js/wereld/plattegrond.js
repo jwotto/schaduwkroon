@@ -1,9 +1,10 @@
 // Kerkers uit een plattegrond van letters.
 
-import { THREE, scene, MAT, verf, rand_, samen, doos } from '../render.js';
+import { THREE, scene, MAT, verf, rand_, samen, doos, prisma } from '../render.js';
 import { tint } from '../basis.js';
 import { kerkerGebieden } from './land.js';
 import { vanger, doosToe } from './botsing.js';
+import { buitenkant, bouwHek } from './hekbouw.js';
 
 // ------------------------------------------------------------------ kerkers uit een plattegrond van letters
 // # muur, . vloer, spatie = afgrond, andere tekens = vloer met een merkteken (de aanroeper krijgt de plekken terug)
@@ -35,7 +36,10 @@ export function bouwKerker(def) {
     merken = {},
     MH = def.muurHoog || 2.8;
   const vloer = [],
-    muur = [];
+    muur = [],
+    eiland = def.eiland, // { dicht }: hekjes in plaats van buitenmuren, zie hekbouw.js
+    buiten = eiland ? buitenkant(rijen) : null,
+    half = def.half || new Map();
   const kl = def.kleuren; // { vloer: [a, b], muur, rand }
   rijen.forEach((rij, j) => {
     let start = -1,
@@ -55,7 +59,7 @@ export function bouwKerker(def) {
     };
     for (let i = 0; i <= rij.length; i++) {
       const c = rij[i] ?? ' ',
-        s = c === '#' ? '#' : c === ' ' ? null : c === '^' ? '^' : '.';
+        s = buiten?.has(i + ',' + j) ? null : c === '#' ? '#' : c === ' ' ? null : c === '^' ? '^' : '.';
       if (s !== soort) {
         sluit(i);
         soort = s;
@@ -63,7 +67,7 @@ export function bouwKerker(def) {
       }
       if (s === '^') vloer.push([ox + i * T + T / 2, oz + j * T + T / 2, 2]);
       if (s === '.') {
-        vloer.push([ox + i * T + T / 2, oz + j * T + T / 2, patroon(kl.patroon, i, j)]);
+        if (!half.has(i + ',' + j)) vloer.push([ox + i * T + T / 2, oz + j * T + T / 2, patroon(kl.patroon, i, j)]);
         if (c !== '.') (merken[c] ||= []).push([ox + i * T + T / 2, oz + j * T + T / 2]);
       }
     }
@@ -80,6 +84,20 @@ export function bouwKerker(def) {
     delen.push(verf(m.clone(), (t, mm, n) => (n.y > 0.5 ? kl.rand : kl.muur)));
     delen.push(rand_(m, 1.5));
   }
+  for (const [s, [si, sj]] of half) {
+    // een halve tegel langs een schuine rand
+    const [i, j] = s.split(',').map(Number),
+      pt = (a, b) => [ox + (i + 0.5 + a * 0.5) * T, oz + (j + 0.5 + b * 0.5) * T],
+      kleur = kl.vloer[patroon(kl.patroon, i, j)];
+    delen.push(
+      verf(
+        prisma([pt(-si, -sj), pt(-si, sj), pt(si, -sj)], oy - 1.2, oy),
+        (t, m, n) => (n.y > 0.5 ? kleur : tint(kleur, 0.7)),
+        true,
+      ),
+    );
+  }
+  if (eiland) delen.push(...bouwHek({ kaart: rijen, x: ox, z: oz, y: oy, T, kl, half, dicht: eiland.dicht }));
   const mesh = new THREE.Mesh(samen(delen), MAT);
   mesh.matrixAutoUpdate = false;
   mesh.frustumCulled = false;

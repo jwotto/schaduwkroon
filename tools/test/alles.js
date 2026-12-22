@@ -634,10 +634,11 @@ window.testAlles = async function (alleen) {
       fout ? 'FOUT ' + fout : mist.length ? 'mist ' + mist : 'alle 11 soorten, niets achtergebleven',
     ];
   });
-  for (const doel of ['kristal', 'jacht', 'zegel', 'red', 'baas', 'lift', 'bewaak', 'ontsnap', 'sleutel'])
+  for (const doel of ['kristal', 'jacht', 'zegel', 'red', 'handlanger', 'baas', 'lift', 'bewaak', 'ontsnap', 'sleutel'])
     await T('expedities: doel "' + doel + '" is te halen', () => {
       S().vrij = { 0: 4 };
       S().vlaggen.baasweg_0 = false;
+      S().vlaggen.handlanger_0 = doel !== 'handlanger';
       S().stad.bewoners = {};
       const mis = missie({ doel, wereld: 0 });
       if (!mis) return 'geen missie gevonden';
@@ -658,9 +659,102 @@ window.testAlles = async function (alleen) {
       return alles(
         ['doel gehaald', klaar],
         ...(doel === 'red' ? [['bewoner erbij', bew === 1]] : []),
+        ...(doel === 'handlanger' ? [['plan mislukt, gevaar 5 open', S().vlaggen.handlanger_0 && S().vrij[0] === 5]] : []),
         ...(doel === 'baas' ? [['scherf en nieuwe wereld', S().scherven >= 1 && S().vrij[1] === 1]] : []),
       );
     });
+  await T('expedities: het volgende eiland komt pas omhoog als dit gehaald is, en over het hek val je niet', async () => {
+    S().vrij = { 0: 1 };
+    let k = null;
+    for (let z = 1; z < 40 && !k; z++) {
+      S().missieZaad = z;
+      ex.startExpeditie(ex.maakMissies()[0]);
+      k = ex.expeditie().kamers.find(k => k.soort === 'gevecht' && k.eiland?.dicht && !k.def.open && !k.def.uitY);
+      if (!k) ex.sluitExpeditie();
+    }
+    const E = ex.expeditie(),
+      volgende = E.kamers[k.nr + 1];
+    s.naar(k.begin[0], k.begin[1], k.y + 0.2);
+    s.sim(1);
+    const eerst = !!volgende.groep;
+    // tien tellen lang springend tegen de rand aan, alle kanten op
+    let eraf = 0;
+    for (let h = 0; h < 8; h++) {
+      s.naar(...k.midden, k.y + 0.2);
+      G.cam.yaw = (h * Math.PI) / 4;
+      I.houd.op = true;
+      for (let t = 0; t < 30; t++) {
+        I.druk.spring = true;
+        s.sim(0.1);
+      }
+      if (sp().pos.y < k.y - 0.5 || !k.binnen(sp().pos.x, sp().pos.z, 0)) eraf++;
+    }
+    I.houd.op = false;
+    for (let t = 0; t < 30 && !k.schoon; t++) {
+      for (const v of [...G.vijanden]) if (!v.dood) sp_.schadeVijand(v, 1e7, { vast: true });
+      s.sim(0.5);
+    }
+    s.sim(3);
+    leeg();
+    const daarna = !volgende.groep;
+    ex.eindeExpeditie('terug');
+    leeg();
+    return alles(
+      ['eerst nog onder water', eerst],
+      ['nooit over het hek (' + eraf + ' keer)', eraf === 0],
+      ['daarna boven', daarna],
+    );
+  });
+  await T('monsters: ze reageren op hoe je vecht', async () => {
+    const { maakVijand } = vij,
+      p = sp().pos,
+      meet = (soort, ver, o, zet = {}) => {
+        const v = maakVijand(soort, p.x, p.z + ver, 1, { y: p.y + 1 });
+        v.richting = Math.PI; // kijkt naar jou
+        v.staat = 'jaag';
+        Object.assign(v, zet);
+        const voor = v.hp;
+        sp_.schadeVijand(v, 10, { vast: true, ...o });
+        const d = voor - v.hp;
+        vij.haalWeg(v);
+        return d;
+      };
+    return alles(
+      ['schild van voren', meet('deurdrager', 3, {}) === 2],
+      ['schild van achteren', meet('deurdrager', 3, {}, { richting: 0 }) === 10],
+      ['schild terwijl hij uithaalt', meet('deurdrager', 3, {}, { staat: 'aanval' }) === 10],
+      ['kopschot gaat eroverheen', meet('grafwachter', 12, { kop: true }) === 10],
+      ['stekels op', meet('stekelrug', 2, {}, { ritme: 5.8 - (G.tijd % 5.8) + 0.1 }) === 4],
+      ['stekels plat', meet('stekelrug', 2, {}, { ritme: 5.8 - (G.tijd % 5.8) + 3 }) === 10],
+      ['spiegel van ver', meet('spiegelkrab', 15, {}) === 3],
+      ['spiegel dichtbij', meet('spiegelkrab', 4, {}) === 10],
+      ['vuur', meet('vuurvreter', 6, { vuur: true }) === 4 && meet('vuurvreter', 6, { ijs: true }) === 16],
+      ['ijs', meet('ijsbrok', 6, { vuur: true }) === 16 && meet('ijsbrok', 6, { ijs: true }) === 3],
+    );
+  });
+  await T('stad: een pronkstuk kopen kost hout en steen en blijft staan', async () => {
+    const pr = await import('../../js/pronk.js'),
+      { PRONKSTUKKEN } = await import('../../js/inhoud/pronkstukken.js');
+    S().stad.pronk = {};
+    S().voorraad.hout = 39;
+    const arm = pr.koopPronk('vlaggenmast');
+    S().voorraad.hout = 45;
+    const kan = pr.koopPronk('vlaggenmast'),
+      dubbel = pr.koopPronk('vlaggenmast');
+    S().vlaggen.baasweg_0 = false;
+    S().voorraad.steen = S().voorraad.hout = 500;
+    const dicht = pr.koopPronk('beeld_goblinbaas');
+    S().vlaggen.baasweg_0 = true;
+    const open = pr.koopPronk('beeld_goblinbaas');
+    leeg();
+    return alles(
+      ['te weinig hout', !arm],
+      ['gekocht', kan && !!S().stad.pronk.vlaggenmast],
+      ['niet nog een keer', !dubbel],
+      ['beeld pas na de baas', !dicht && open],
+      ['prijzen kloppen', S().voorraad.steen === 500 - PRONKSTUKKEN.beeld_goblinbaas.prijs.steen],
+    );
+  });
   await T('expedities: neergaan kost de helft, veilig terug houdt alles, eerst veldflessen dan drankjes uit je tas', () => {
     S().vrij = { 0: 1 };
     S().voorraad.hout = 0;
@@ -698,6 +792,7 @@ window.testAlles = async function (alleen) {
     S().vrij = { 0: 2 };
     S().winst = {};
     S().vlaggen.baasweg_0 = false;
+    S().vlaggen.handlanger_0 = true;
     S().dagKlaar = null;
     S().records = {};
     const win = () => {
@@ -1655,6 +1750,7 @@ window.testAlles = async function (alleen) {
     try {
       for (const sc of [
         'bouwScherm',
+        'pronkScherm',
         'smeedScherm',
         'marktScherm',
         'keukenScherm',
@@ -1704,6 +1800,7 @@ window.testAlles = async function (alleen) {
     for (const sc of [
       'missiebord',
       'bouwScherm',
+      'pronkScherm',
       'keukenScherm',
       'smeedScherm',
       'marktScherm',

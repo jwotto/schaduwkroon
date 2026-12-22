@@ -125,7 +125,8 @@ window.clipTest = async function (aantal = 60, opties = {}) {
 
   const moves = { ...S.moves },
     W = (await import('../../js/inhoud/werelden.js')).WERELDEN,
-    DOEL = ['kristal', 'jacht', 'zegel', 'red', 'lift', 'bewaak', 'ontsnap', 'sleutel', 'baas'];
+    { toonTot } = await import('../../js/expeditie/opkomst.js'),
+    DOEL = ['kristal', 'jacht', 'zegel', 'red', 'lift', 'bewaak', 'ontsnap', 'sleutel', 'handlanger', 'baas'];
   for (let n = 0; n < aantal; n++) {
     const wereld = n % 5,
       gevaar = 1 + ((n * 3) % 7);
@@ -147,6 +148,7 @@ window.clipTest = async function (aantal = 60, opties = {}) {
     ex.startExpeditie(m);
     G.speler.onkwetsbaar = 1e9;
     const E = ex.expeditie();
+    toonTot(E.kamers.length - 1, true); // alle eilanden boven, anders meet je niets
     await new Promise(r => setTimeout(r, 0));
     for (const k of E.kamers) {
       kamers++;

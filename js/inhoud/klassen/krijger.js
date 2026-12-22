@@ -8,14 +8,14 @@ const bijna = v => v.hp < v.maxHp * 0.25; // bijna neer
 
 export const KRIJGER = {
   naam: 'Zwaardvechter',
-  kort: 'Midden in het gevecht. Hakken, blokken met je schild en door vijanden heen stormen.',
+  kort: 'Midden in het gevecht. Blok op het laatste moment, dan sla je keihard terug.',
   wapen: 'zwaard',
   schild: true,
   bron: 'Woede',
   bronKleur: HEX.KORAAL,
   bronHerstel: 0, // per tel
-  levenF: 1.3,
-  pantserF: 1.35,
+  levenF: 1.12,
+  pantserF: 0.95,
   basis: 'houw',
   tweede: 'zwareklap',
   speciaal: 'verdedig',
@@ -24,8 +24,9 @@ export const KRIJGER = {
   stijl: 'zwaard',
   verhaal: 'een zwaard dat',
   bronBegin: 0, // woede bouw je op in het gevecht
-  bronRaak: 7,
-  bronPijn: 5,
+  bronRaak: 5,
+  bronPijn: 3,
+  bronTegen: 30, // op tijd blokken is de snelste weg naar volle Woede
   bronRust: 4,
   blok: { laat: 0.15, kost: 20, terug: 1.8, loop: 0.55, zoomt: false },
   helm: ({ pracht, tier }) => (pracht >= 4 ? 'vleugel' : pracht >= 3 ? 'hoorn' : tier ? 'helm' : 'leer'),
@@ -97,13 +98,13 @@ export const KRIJGER = {
       rij: 0,
       naam: 'Scherp staal',
       icoon: 'zwaard',
-      tekst: 'Elke rake klap maakt de volgende 4% sterker, tot vijf keer.',
+      tekst: 'Elke rake klap maakt de volgende 3% sterker, tot vijf keer.',
       meester: 'Bij vijf gaat je zwaard gloeien en reikt het verder.',
       klap(k, n) {
         const { sp, o, tijd, getal } = k;
         if (o.dot) return;
         const reeks = sp.staal && sp.staal.t > tijd ? sp.staal.n : 0;
-        k.d *= 1 + 0.04 * reeks;
+        k.d *= 1 + 0.03 * reeks;
         if (reeks === 4) getal(sp.pos, 'scherp!', 'krit');
         if (n > 1 && reeks >= 4) sp.gloeit = tijd + 2.5; // het zwaard gloeit en reikt verder (wapenstijlen.js)
         sp.staal = { n: Math.min(5, reeks + 1), t: tijd + 2.5 };
@@ -123,7 +124,7 @@ export const KRIJGER = {
       raak({ v, o, sp, tijd, duw }) {
         if (!o.zwaar || v.def.baas) return;
         duw(v, sp.pos, 3);
-        v.verdoofd = Math.max(v.verdoofd || 0, v.def.elite || v.kampioen ? 0 : 0.3);
+        v.verdoofd = Math.max(v.verdoofd || 0, v.def.elite || v.kampioen ? 0 : 0.15);
         v.slagT = tijd + 1.2;
       },
       bonk({ v, tijd }, n) {
@@ -152,11 +153,11 @@ export const KRIJGER = {
       rij: 3,
       naam: 'Genadeslag',
       icoon: 'kroon',
-      tekst: 'Je hebt 6% meer kans op kritiek, en doet dubbele schade op een vijand die bijna neer is.',
+      tekst: 'Je hebt 6% meer kans op kritiek, en doet anderhalf keer zoveel schade op een vijand die bijna neer is.',
       meester: 'Sneuvelt hij, dan kun je meteen doorslaan en is je zware slag dichterbij.',
       per: { krit: () => 6 },
       klap(k) {
-        if (bijna(k.v) && !k.o.dot) k.d *= k.v.def.baas ? 1.4 : 2;
+        if (bijna(k.v) && !k.o.dot) k.d *= k.v.def.baas ? 1.25 : 1.5;
       },
       dood({ o, sp }, n) {
         if (n < 2 || o.dot || o.botto) return;
@@ -216,7 +217,7 @@ export const KRIJGER = {
       meester: 'En hij vliegt een stuk achteruit.',
       pijn({ d, o, sp, st, schadeVijand, duw }, n) {
         if (!o.van || o.ver) return;
-        schadeVijand(o.van, d * 0.3 + st.aanval * 0.3, { vast: true, dot: true });
+        schadeVijand(o.van, d * 0.25 + st.aanval * 0.2, { vast: true, dot: true });
         if (n > 1 && !o.van.def.baas) duw(o.van, sp.pos, 3);
       },
     },
@@ -247,13 +248,15 @@ export const KRIJGER = {
       icoon: 'kroon',
       tekst: 'Een tegenstoot smijt iedereen weg en geeft je een schild.',
       meester: 'Botto krijgt hetzelfde schild.',
-      tegenstoot({ sp, st, ring, getal, duw, alleVijandenBij }, n) {
+      tegenstoot({ sp, st, ring, koepel, getal, duw, alleVijandenBij }, n) {
         alleVijandenBij(sp.pos.x, sp.pos.z, 6.5, w => {
           if (!w.def.baas) duw(w, sp.pos, 3);
         });
         sp.schild = Math.max(sp.schild || 0, Math.round(st.maxLeven * 0.2));
         if (n > 1) stuur('bottoKrijgtSchild', st.maxLeven * 0.2);
         ring(sp.pos, 6.5, K.BLAUW, 0.45);
+        koepel(sp.pos, 6, K.BLAUW, 0.55);
+        sfx('levendeMuur', { vol: 0.7 });
         getal(sp.pos, 'schild', 'genees');
       },
     },
@@ -289,12 +292,13 @@ export const KRIJGER = {
       rij: 2,
       naam: 'Bloeddorst',
       icoon: 'drank',
-      tekst: 'Je klappen genezen je.',
+      tekst: 'Je klappen genezen je een beetje, en na een tegenstoot een stuk meer.',
       meester: 'Ben je al helemaal fit, dan wordt het een schild.',
-      raak({ d, o, sp, st, genees }, n) {
+      raak({ d, o, sp, st, genees, tijd }, n) {
         if (o.dot || o.botto) return;
-        const over = sp.hp + d * 0.015 - st.maxLeven;
-        genees(d * 0.015, 'stil');
+        const f = sp.wraakT > tijd ? 0.02 : 0.007,
+          over = sp.hp + d * f - st.maxLeven;
+        genees(d * f, 'stil');
         if (n > 1 && over > 0) sp.schild = Math.min(st.maxLeven * 0.25, (sp.schild || 0) + over);
       },
     },
@@ -321,7 +325,7 @@ export const KRIJGER = {
       meester: 'Elke ontploffing kan een nieuwe starten.',
       dood({ v, o, ontplof }, n) {
         const keten = (o.keten || 0) + 1;
-        if (keten <= (n > 1 ? 2 : 1)) ontplof(v, { f: 0.45, kleur: K.KORAAL, keten });
+        if (keten <= (n > 1 ? 2 : 1)) ontplof(v, { f: 0.32, kleur: K.KORAAL, keten, geluid: 'bloedbad', toon: keten * 2 });
       },
     },
   ],
