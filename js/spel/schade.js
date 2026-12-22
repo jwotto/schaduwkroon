@@ -2,7 +2,7 @@
 
 import { gevaar } from './gevaar.js';
 import { K, rnd, stuur } from '../basis.js';
-import { G, S, som, roep, boekRang, KOP_TRAP } from '../staat.js';
+import { G, S, roep, boekRang, KOP_TRAP } from '../staat.js';
 import { KLASSEN } from '../inhoud/klassen/index.js';
 import { sfx } from '../geluid.js';
 import { stoot, getal, ring, flits, v3 } from './effecten.js';
@@ -27,14 +27,29 @@ const GEREEDSCHAP = {
   ontplof,
   vuurplas,
   buff,
+  heeftBuff,
+  eenKeer,
   getal,
   stoot,
   ring,
 };
-export const moment = (naam, k) =>
-  roep(naam, { ...GEREEDSCHAP, sp: G.speler, st: G.speler.stats, vijanden: G.vijanden, tijd: G.tijd, ...k });
+export const gereedschap = () => ({
+  ...GEREEDSCHAP,
+  sp: G.speler,
+  st: G.speler.stats,
+  vijanden: G.vijanden,
+  tijd: G.tijd,
+  botto: G.botto,
+});
+export const moment = (naam, k) => roep(naam, { ...gereedschap(), ...k });
+// één keer per expeditie waar, daarna niet meer
+function eenKeer(naam) {
+  if (!S.run) return false;
+  S.run.gebruikt ||= {};
+  return !S.run.gebruikt[naam] && (S.run.gebruikt[naam] = true);
+}
 // een verslagen monster ontploft (één keer: de klap zelf zet geen nieuwe keten in gang)
-function ontplof(v, { f, kleur, brand }) {
+function ontplof(v, { f, kleur, brand, keten = 1 }) {
   const { x, y, z } = v.pos,
     { aanval } = G.speler.stats;
   ring(v3(x, y + 0.2, z), 5, kleur, 0.4);
@@ -42,19 +57,19 @@ function ontplof(v, { f, kleur, brand }) {
   sfx('explosie', { vol: 0.35, toon: 4 });
   for (const w of [...G.vijanden])
     if (w !== v && !w.dood && !w.weg && Math.hypot(w.pos.x - x, w.pos.z - z) < 5) {
-      schadeVijand(w, aanval * f, { vast: true, keten: true });
+      schadeVijand(w, aanval * f, { vast: true, keten });
       if (brand && !w.dood) w.brand = { t: 3, dps: aanval * 0.2 };
     }
 }
 // een brandende plek op de grond
-function vuurplas(x, z, { r, wind, blijf, raakt = r }) {
+export function vuurplas(x, z, { r, wind, blijf, raakt = r, y = G.speler.pos.y }) {
   const sp = G.speler;
   gevaar({
     van: 'speler',
     vorm: 'cirkel',
     x,
     z,
-    y: sp.pos.y,
+    y,
     r,
     wind,
     blijf,
@@ -81,22 +96,11 @@ export function schadeVijand(v, basis, o = {}) {
     d *= st.schade * (1 + heeftBuff('schade')) * (1 + heeftBuff('woede')) * rnd(0.93, 1.07);
     krit = o.krit ?? (Math.random() * 100 < st.krit || sp.kritNu);
     if (sp.kritNu && !o.dot) sp.kritNu = false;
-    {
-      const rk = som('zekerKrit'); // elke zoveelste treffer is zeker raak op de zwakke plek
-      if (rk && !o.dot && o.krit === undefined) {
-        sp.trefN = (sp.trefN || 0) + 1;
-        if (sp.trefN >= 7 - rk) {
-          sp.trefN = 0;
-          krit = true;
-        }
-      }
-    }
     if (o.kop) krit = true;
-    d = moment('klap', { v, o, d }).d;
+    ({ d, krit } = moment('klap', { v, o, d, krit }));
     if (krit) d *= st.kritSchade;
     if (v.bevroren > 0) d *= 1.25;
     if (v.merk > 0) d *= 1.2;
-    if (v.ant) d *= 1 + 0.03 * v.ant;
     d *= 1 + 0.02 * ((S.botto?.band?.lvl || 1) - 1);
     d *= 1 + 0.03 * boekRang(v.soort);
   }
@@ -138,7 +142,7 @@ export function schadeVijand(v, basis, o = {}) {
     sp.bron = Math.min(100, sp.bron + (KLASSEN[S.klasse].bronRaak || 0));
   }
   stoot(tmp2.set(v.pos.x, v.pos.y + v.def.hoog * 0.6, v.pos.z), krit ? 7 : 3, krit ? [K.ZON, K.CREAM] : K.CREAM, 3, 3, 0.7);
-  moment('raak', { v, o, d });
+  moment('raak', { v, o, d, krit });
   if (v.hp <= 0) {
     v.hp = 0;
     stuur('vijandDood', v, o);
@@ -214,6 +218,10 @@ export function schadeSpeler(n, o = {}) {
   stuur('spelerPijn', d);
   sp.bron = Math.min(100, sp.bron + (KLASSEN[S.klasse].bronPijn || 0));
   moment('pijn', { o, d, bijnaDood: sp.hp < st.maxLeven * 0.3 && sp.hp > 0 });
+  if (sp.hp <= 0 && moment('neer', { o }).ja) {
+    sp.hp = Math.max(1, sp.hp);
+    return true;
+  }
   if (sp.hp <= 0 && S.run && S.run.tweede) {
     S.run.tweede = false;
     sp.hp = Math.round(st.maxLeven * 0.3);

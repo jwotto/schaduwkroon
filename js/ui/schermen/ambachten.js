@@ -254,7 +254,7 @@ op('smeedScherm', () => {
   }
 });
 // ------------------------------------------------------------------ markt: grondstoffen verkopen en kopen
-const WAARDE = { hout: 3, steen: 3, zijde: 6, ijzer: 8, glas: 11, schaduwsteen: 15, kristal: 40, onderdeel: 30 };
+const WAARDE = { hout: 3, steen: 3, zijde: 6, ijzer: 8, glas: 11, schaduwsteen: 15, kristal: 40 };
 op('marktScherm', () => {
   const L = geb('markt'),
     verkoop = n => Math.max(1, Math.round(WAARDE[n] * (0.5 + 0.08 * L))),

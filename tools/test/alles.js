@@ -23,7 +23,7 @@ window.testAlles = async function (alleen) {
     ),
     sb = await samen('stadbouw', 'ambachten', 'inhoud/gebouwen', 'inhoud/ambachten'),
     sd = await samen('stad', 'inhoud/bewegingen'),
-    mt = await samen('maat', 'inhoud/bottodelen', 'inhoud/bottozinnen', 'inhoud/bottoklassen', 'inhoud/bottowensen'),
+    mt = await samen('maat', 'inhoud/bottogedrag', 'inhoud/bottozinnen', 'inhoud/bottotakken', 'inhoud/bottowensen'),
     w = await samen('wereld/land', 'wereld/botsing', 'wereld/bouwen');
   const sp_ = await samen('spel/held', 'spel/schade', 'spel/projectielen', 'spel/effecten'),
     vij = await samen('vijanden/maken', 'vijanden/buit');
@@ -55,7 +55,7 @@ window.testAlles = async function (alleen) {
   const wacht = ms => new Promise(r => setTimeout(r, ms));
   const rijk = () => {
     S().goud = 999999;
-    for (const n of ['hout', 'steen', 'zijde', 'ijzer', 'glas', 'schaduwsteen', 'kristal', 'onderdeel']) S().voorraad[n] = 9999;
+    for (const n of ['hout', 'steen', 'zijde', 'ijzer', 'glas', 'schaduwsteen', 'kristal']) S().voorraad[n] = 9999;
   };
   const thuis = () => {
     if (ex.expeditie()) {
@@ -461,129 +461,116 @@ window.testAlles = async function (alleen) {
     G.vastDoel = null;
     return alles(['vastgezet', vast], ['camera volgt (verschil ' + dif.toFixed(2) + ')', dif < 0.3]);
   });
-  await T('klassen: bij het kiezen van een klasse houd je wat je al geleerd had', () => {
-    S().klasse = 'avonturier';
+  // geef een klasse (of Botto) een aantal skills: { id: 1 of 2 }
+  const leer = o => {
+    S().talenten = { ...o };
+    b.stuur('stats');
+  };
+  await T('klassen: wisselen geeft je punten terug, vanaf level 25 houd je beide, Botto houdt altijd de zijne', () => {
+    S().klasse = 'jager';
     s.level(10);
-    const eigen = d.BOOM.avonturier
-      .filter(t => t.rij === 0)
-      .slice(0, 2)
-      .map(t => t.id);
-    S().talenten = Object.fromEntries(eigen.map(id => [id, 1]));
-    S().punten = 3;
-    S().klassen = [];
-    b.stuur('trainer', 'klasse');
-    document.querySelectorAll('#schermen .klas')[0].click();
-    leeg();
-    const kl1 = S().klasse,
-      houdt = eigen.every(id => S().talenten[id] === 1),
-      punten1 = S().punten;
-    const vanKlasse = d.BOOM[kl1].find(t => !d.BOOM.avonturier.some(x => x.id === t.id) && t.rij === 0);
-    S().talenten[vanKlasse.id] = 1;
-    b.stuur('trainer', 'klasse');
-    const knoppen = [...document.querySelectorAll('#schermen .klas')];
-    knoppen[1].click();
-    leeg();
-    const kl2 = S().klasse;
-    const r = alles(
-      ['klasse gekozen (' + kl1 + ')', kl1 !== 'avonturier'],
-      ['algemene vaardigheden blijven', houdt],
-      ['geen punten terug (' + punten1 + ')', punten1 === 3],
-      ['andere klasse (' + kl2 + ')', kl2 !== kl1],
-      [
-        'alleen de klassevaardigheid komt terug als punt',
-        !S().talenten[vanKlasse.id] && S().punten === 4 && eigen.every(id => S().talenten[id] === 1),
-      ],
-    );
-    S().talenten = {};
-    S().punten = 0;
-    return r;
-  });
-  await T('vaardigheden: avonturier kiest alleen algemeen, Botto heeft eigen punten en kan zelf kiezen', async () => {
-    S().klasse = 'avonturier';
-    s.level(5);
-    S().talenten = {};
-    S().punten = 2;
-    const B = mt.B();
-    B.punten = 0;
-    B.zelfKiezen = false;
-    const ui_ = await m('ui/boom');
-    ui_.boomScherm();
-    const armen = [...document.querySelectorAll('#schermen .vtak b')].map(x => x.textContent),
-      knoppen = document.querySelectorAll('#schermen .vkaart .tn').length,
-      slot0 = document.querySelectorAll('#schermen .vkaart .tn.slot').length;
-    leeg();
-    S().talenten = { a_voet: 1 };
-    ui_.boomScherm();
-    const knoppenNa = slot0 - document.querySelectorAll('#schermen .vkaart .tn.slot').length;
-    leeg();
-    S().talenten = {};
-    const bt = d.BOOM.avonturier.find(t => t.id.startsWith('b_') && t.rij === 0),
-      alg = d.BOOM.avonturier.find(t => !t.id.startsWith('b_') && t.rij === 0);
-    const nietMetMijnPunten = !st_.kanTalent(bt),
-      welAlgemeen = st_.kanTalent(alg);
-    B.punten = 2;
-    const metZijnPunten = st_.kanTalent(bt);
-    st_.kiesTalent(bt);
-    const eigenPot = B.punten === 1 && S().punten === 2;
-    const gekozen = mt.bottoKiest(),
-      op = B.punten === 0 && gekozen.length === 1;
-    st_.wisTalenten();
-    const terug = B.punten === 2 && S().punten === 2;
-    S().talenten = {};
-    S().punten = 0;
-    B.punten = 0;
-    return alles(
-      ['drie algemene takken (' + armen.join(', ') + ')', armen.length === 3 && !armen.includes('Botto')],
-      ['je ziet de hele boom (' + knoppen + ')', knoppen > 10],
-      ['na leren gaat er iets van het slot (' + knoppenNa + ')', knoppenNa > 0],
-      ['Botto leert niet van jouw punten', nietMetMijnPunten],
-      ['jij leert algemeen', welAlgemeen],
-      ['Botto leert van zijn eigen punten', metZijnPunten && eigenPot],
-      ['Botto kiest zelf (' + gekozen.join(', ') + ')', op],
-      ['opnieuw verdelen geeft ieder zijn eigen punten terug', terug],
-    );
-  });
-  await T('klassen: avonturier tot 10, klasse kiezen, krachten op het goede level, tweede klasse vanaf 25', () => {
-    S().klasse = 'avonturier';
-    s.level(9);
-    const a1 = st_.vLevel(0) === 2 && st_.vLevel(4) > 9000;
-    s.level(10);
-    b.stuur('trainer', 'klasse');
-    const knoppen = document.querySelectorAll('#schermen .klas').length;
-    document.querySelectorAll('#schermen .klas')[0].click();
-    leeg();
-    const k1 = S().klasse,
+    S().klassen = ['jager'];
+    S().punten = 1;
+    leer({ j_hand: 2, j_kop: 1, b_lok: 1 });
+    const kiesKlasse = i => {
+      b.stuur('trainer', 'klasse');
+      document.querySelectorAll('#schermen .klas')[i].click();
+      leeg();
+    };
+    kiesKlasse(1);
+    const terug = S().klasse === 'krijger' && S().punten === 4 && !S().talenten.j_hand && S().talenten.b_lok === 1,
       v = [0, 1, 2, 3, 4].map(st_.vLevel).join(',');
-    S().talenten = { j_krit: 2 };
+    leer({ k_staal: 2 });
     s.level(26);
-    b.stuur('trainer', 'klasse');
-    document.querySelectorAll('#schermen .klas')[1].click();
-    leeg();
+    kiesKlasse(2);
+    const houdt = S().klasse === 'magier' && S().talenten.k_staal === 2;
+    leer({});
+    S().punten = 0;
     return alles(
-      ['avonturier krachten vanaf 2', a1],
-      ['drie klassen te kiezen', knoppen === 3],
-      ['werd ' + k1, k1 === 'jager'],
-      ['krachten op ' + v, v === '10,12,15,18,22'],
-      ['tweede klasse houdt talenten', S().talenten.j_krit === 2 && S().klasse === 'krijger'],
+      ['punten terug, Botto houdt de zijne', terug],
+      ['krachten op ' + v, v === '1,4,7,10,12'],
+      ['tweede klasse houdt je skills', houdt],
     );
   });
-  await T('vaardigheden: algemene boom werkt en meesterschap kan zonder einde', () => {
-    S().klasse = 'avonturier';
+  await T('skilltree: van boven naar beneden, twee stappen, klappers op 15, 22 en 30, titel en kleuren', async () => {
+    S().klasse = 'krijger';
+    s.level(14);
+    S().punten = 30;
+    leer({});
+    const bm = id => st_.boomVan('krijger').find(t => t.id === id),
+      r = [];
+    r.push(['tweede skill zit dicht', !st_.kanTalent(bm('k_slag'))]);
+    r.push(['eerste kan', st_.kiesTalent(bm('k_staal')) && st_.kiesTalent(bm('k_staal')) && !st_.kiesTalent(bm('k_staal'))]);
+    for (const id of ['k_slag', 'k_bloed', 'k_genade']) st_.kiesTalent(bm(id));
+    r.push(['klapper dicht op level 14', !st_.kanTalent(bm('k_nagalm'))]);
+    r.push(['speelstijl', st_.speelstijl()?.naam === 'Wapenmeester']);
+    S().mom = {};
+    S().verf = null;
+    r.push(['draagt de kleuren', sp_.uiterlijk().shirt === st_.speelstijl().look.shirt]);
+    S().verf = '#123456';
+    r.push(['eigen verf gaat voor', sp_.uiterlijk().shirt === '#123456']);
+    S().verf = null;
+    s.level(15);
+    r.push(['klapper open op 15', st_.kiesTalent(bm('k_nagalm')), st_.klapperVanaf('krijger') === 22]);
+    const p0 = S().punten;
+    st_.wisTalenten();
+    r.push(['opnieuw verdelen geeft alles terug', S().punten === p0 + 6]);
+    (await m('ui/boom')).boomScherm();
+    await wacht(60);
+    r.push(['vijftien skills op het scherm', document.querySelectorAll('#schermen .tveld .tn').length === 15]);
+    r.push(['uitleg met twee stappen', document.querySelectorAll('#schermen .tstap').length === 2]);
+    const veld = document.querySelector('.tveld').getBoundingClientRect();
+    r.push([
+      'alles past zonder schuiven',
+      [...document.querySelectorAll('.tveld .tn, .tveld .tnaam')].every(e => e.getBoundingClientRect().bottom <= veld.bottom + 1),
+    ]);
+    document.querySelector('#schermen .tn.kan').click();
+    r.push(['klikken leert', Object.keys(S().talenten).length === 1]);
+    leeg();
+    leer({});
+    S().punten = 0;
+    return alles(...r);
+  });
+  await T('skilltree: na level 30 word je elk level sterker en kies je sterren', async () => {
+    S().klasse = 'magier';
+    S().sterren = {};
+    leer({});
     s.level(30);
-    S().talenten = {};
-    b.stuur('stats');
-    const l0 = sp().stats.maxLeven,
-      sn0 = sp().stats.snelheid;
-    S().talenten = { a_leven: 5, a_voet: 5, a_meester: 40 };
-    b.stuur('stats');
-    const st = sp().stats;
-    S().talenten = {};
+    const a = { ...sp().stats };
+    s.level(40);
+    const c = sp().stats,
+      tegoed = st_.sterrenTegoed();
+    b.stuur('sterKeuze');
+    const keus = document.querySelectorAll('#schermen .zegen').length;
+    document.querySelector('#schermen .zegen').click();
+    leeg();
+    const over = st_.sterrenTegoed();
+    S().sterren = {};
     b.stuur('stats');
     return alles(
-      ['leven ' + l0 + ' naar ' + st.maxLeven, st.maxLeven > l0 * 1.5],
-      ['snelheid omhoog', st.snelheid > sn0 + 0.1],
-      ['meesterschap geeft schade ' + st.schade.toFixed(2), st.schade >= 1.39],
+      ['schade ' + a.schade.toFixed(2) + ' naar ' + c.schade.toFixed(2), c.schade > a.schade * 1.09],
+      ['twee sterren te goed', tegoed === 2],
+      ['drie om uit te kiezen', keus === 3],
+      ['een gekozen', over === 1],
     );
+  });
+  await T('skills: alle vijftien van elke klasse en van Botto draaien als meester zonder fouten', async () => {
+    const r = [];
+    for (const kl of ['jager', 'krijger', 'magier']) {
+      const u = await vechtBot({
+        wereld: 1,
+        gevaar: 3,
+        level: 32,
+        klasse: kl,
+        zeldzaam: 2,
+        vaardig: 2,
+        zaad: 5,
+        skills: [kl, 'botto'],
+      });
+      r.push([kl + ' ' + (u.fout || u.kamers.length + ' kamers'), !u.fout && u.kamers.length > 0]);
+    }
+    leer({});
+    return alles(...r);
   });
 
   // ------------------------------------------------------------------ knoppen
@@ -964,15 +951,15 @@ window.testAlles = async function (alleen) {
     S().moves = {};
     s.level(1);
     S().goud = 0;
-    const arm = sd.betaal(sd.MOVES.dubbel[3]);
+    const arm = sd.betaal(sd.MOVES.dubbel.kost);
     rijk();
     const levels = Object.values(sd.MOVES)
-      .map(x => x[2])
+      .map(x => x.lvl)
       .join(',');
     return alles(
       ['zonder goud lukt het niet', arm === false],
-      ['levels ' + levels, levels === '2,4,6,8'],
-      ['vier bewegingen', Object.keys(sd.MOVES).length === 4],
+      ['levels ' + levels, levels === '2,4,6,8,11,14,17'],
+      ['zeven bewegingen', Object.keys(sd.MOVES).length === 7],
     );
   });
   await T('stad: Altaar van de Schildpad geeft gunst en laat het eiland groeien', async () => {
@@ -1072,63 +1059,70 @@ window.testAlles = async function (alleen) {
   });
 
   // ------------------------------------------------------------------ Botto
-  await T('Botto: level met grens van de werkplaats, vier klassen doen iets, onderdelen, band, geheugen, logboek', async () => {
+  await T('Botto: een punt per level zonder iets te kopen, drie takken doen hun werk, rol, band, geheugen, logboek', async () => {
     const B = mt.B();
-    Object.assign(B, { lvl: 1, xp: 0, klasse: null, deel: {}, geheugen: 0, log: [] });
+    Object.assign(B, { lvl: 1, xp: 0, punten: 1, geheugen: 0, log: [], zelfKiezen: false });
     B.band = { lvl: 1, xp: 0 };
     S().stad.gebouwen.werkplaats = 0;
-    mt.bottoXp(1e7);
-    leeg();
-    const cap0 = B.lvl;
-    S().stad.gebouwen.werkplaats = 3;
-    mt.bottoXp(1e7);
-    leeg();
-    const cap3 = B.lvl;
+    leer({});
     const sch0 = mt.bottoSchade();
-    B.deel.kern = 5;
-    const sch1 = mt.bottoSchade();
-    B.klasse = 'kanonnier';
-    const sch2 = mt.bottoSchade();
+    while (B.lvl < 12) mt.bottoXp(mt.bottoXpNodig(B.lvl));
+    leeg();
+    const punten = B.punten,
+      sch1 = mt.bottoSchade();
+    B.zelfKiezen = true;
+    const gekozen = mt.bottoKiest().length;
+    B.zelfKiezen = false;
+    st_.wisBotto();
+    const terug = B.punten;
     mt.bandXp(200);
     leeg();
-    const band = B.band.lvl;
-    const g = mt.vindGeheugen();
+    const band = B.band.lvl,
+      g = mt.vindGeheugen();
     leeg();
     s.level(15);
     s.uitrusten(1);
     S().vrij = { 0: 2 };
     const uitk = {};
-    for (const kl of ['wachter', 'kanonnier', 'knutselaar', 'priester']) {
-      B.klasse = kl;
+    for (const [tak, ids] of Object.entries({
+      tank: ['b_lok', 'b_lijf', 'b_schil', 'b_terug', 'b_koepel'],
+      healer: ['b_pleister', 'b_veld', 'b_drank', 'b_hart', 'b_opwek'],
+      schade: ['b_dubbel', 'b_knal', 'b_merk', 'b_bom', 'b_over'],
+    })) {
+      leer(Object.fromEntries(ids.map(id => [id, 2])));
       ex.startExpeditie(missie({ zaad: 11 }));
       const E = ex.expeditie(),
         k = E.kamers.find(k => k.soort === 'gevecht');
       s.naar(k.begin[0], k.begin[1], k.y + 0.2);
       s.sim(2.2);
       G.botto.neer = false;
-      G.botto.hp = 1e9;
       sp().hp = sp().stats.maxLeven * 0.3;
-      sp().onkwetsbaar = 99;
-      /* de speler staat stil; het gaat hier om wat Botto doet */ const hp0 = sp().hp,
+      sp().onkwetsbaar = 99; // de speler staat stil; het gaat hier om wat Botto doet
+      const hp0 = sp().hp,
         lijst = [...G.vijanden],
         v0 = lijst.reduce((a, v) => a + v.hp, 0);
-      s.sim(10);
+      let gelokt = false;
+      for (let i = 0; i < 100; i++) {
+        s.sim(0.1);
+        gelokt ||= G.vijanden.some(v => v.lokT > G.tijd);
+      }
       const schade = v0 - lijst.reduce((a, v) => a + Math.max(0, v.hp), 0);
-      uitk[kl] =
-        kl === 'priester' ? sp().hp > hp0 : kl === 'wachter' ? G.vijanden.some(v => v.doelBotto) || schade > 0 : schade > 0;
+      uitk[tak + ' (' + Math.round(schade) + ' schade)'] =
+        st_.bottoRol()?.id === tak && (tak === 'healer' ? sp().hp > hp0 : tak === 'tank' ? gelokt : schade > 0);
       sp().onkwetsbaar = 0;
       ex.eindeExpeditie('terug');
       leeg();
       await wacht(50);
     }
+    leer({});
     return alles(
-      ['zonder werkplaats tot ' + cap0, cap0 === 5],
-      ['met werkplaats 3 tot ' + cap3, cap3 === 20],
-      ['kern maakt sterker', sch1 > sch0 * 1.5],
-      ['kanonnier schiet harder', sch2 > sch1 * 1.5],
+      ['twaalf levels, twaalf punten', punten === 12],
+      ['wordt vanzelf sterker', sch1 > sch0 * 1.7],
+      ['kiest zelf ' + gekozen, gekozen === 12],
+      ['alles terug', terug === 12],
       ['band ' + band, band >= 3],
       ['geheugenkaart', g && B.geheugen === 1],
-      ['logboek ' + B.log.length, B.log.length >= 4],
+      ['logboek ' + B.log.length, B.log.length >= 3],
       ...Object.entries(uitk).map(([k, v]) => [k + ' doet zijn werk', v]),
     );
   });

@@ -23,14 +23,16 @@ op('spelerNeer', () => {
   sp.kanaal = null;
   sp.span = 0;
   sfx('spelerDood');
-  if (S.botto?.klasse === 'priester' && T('b_opwek') && !(b.cd.opwek > 0) && !b.neer) {
+  if (T('b_opwek') && !(b.cd.opwek > 0) && !b.neer) {
     b.cd.opwek = 180;
     b.tover = 0.001;
     b.toverSoort = 'niets';
     zeg('Nee nee nee. Opstaan jij!');
     setTimeout(() => {
       sp.dood = false;
-      sp.hp = sp.stats.maxLeven * 0.45;
+      const meester = T('b_opwek') > 1;
+      sp.hp = sp.stats.maxLeven * (meester ? 1 : 0.45);
+      if (meester) stuur('explosie', sp.pos.clone(), 6, 1.5);
       sp.onkwetsbaar = 2;
       stoot(sp.pos, 30, [K.ZON, K.CREAM], 6, 8);
       sfx('genees');

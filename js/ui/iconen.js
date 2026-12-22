@@ -3,7 +3,7 @@
 import { WAPENS } from '../inhoud/wapens.js';
 import { HEX } from '../basis.js';
 import { S } from '../staat.js';
-import { KLASSEN, TALENTEN } from '../inhoud/klassen/index.js';
+import { KLASSEN } from '../inhoud/klassen/index.js';
 import { SPUL } from '../inhoud/spullen.js';
 
 // icoontjes (24 x 24): L is een lijntekening, V een dichte vorm
@@ -78,4 +78,3 @@ export const itemIcoon = it =>
           ? WAPENS[KLASSEN[S.klasse].wapen].icoon
           : it.slot;
 export const itemKleur = it => (it.spul ? SPUL[it.spul].kl : it.rommel ? '#6b6880' : it.kl || HEX.INK);
-export const talentIcoon = id => TALENTEN[id]?.icoon || 'ster';

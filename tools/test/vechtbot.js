@@ -6,15 +6,34 @@ window.vechtBot = async function (o) {
     G = s.G,
     I = s.I,
     uit = { ...o, kamers: [] };
-  const { wereld = 0, gevaar = 1, level = 1, klasse = 'avonturier', zeldzaam = 0, vaardig = 2, doel = null, botto = null } = o;
+  const { wereld = 0, gevaar = 1, level = 1, klasse = 'avonturier', zeldzaam = 0, vaardig = 2, doel = null } = o;
   document.getElementById('schermen').innerHTML = '';
   G.pauze = false;
   s.S.klasse = klasse;
   s.level(level);
   s.uitrusten(zeldzaam);
+  // skills: true deelt zoveel punten uit als je op dit level hebt (tak voor tak), of een lijst bomen die helemaal vol zijn
+  const st = await import('../../js/staat.js');
   s.S.talenten = {};
+  s.S.sterren = {};
+  if (Array.isArray(o.skills)) for (const boom of o.skills) for (const t of st.boomVan(boom)) s.S.talenten[t.id] = 2;
+  else if (o.skills) {
+    s.S.botto = { ...s.S.botto, lvl: level, punten: level };
+    s.S.punten = level;
+    for (const boom of [klasse, 'botto']) {
+      const tak0 = (o.zaad || 0) % 3;
+      for (let i = 0; i < 30; i++) {
+        const kan = st
+          .boomVan(boom)
+          .filter(st.kanTalent)
+          .sort((a, b) => ((a.tak - tak0 + 3) % 3) - ((b.tak - tak0 + 3) % 3) || st.T(a.id) - st.T(b.id));
+        if (!kan.length) break;
+        st.kiesTalent(kan[0]);
+      }
+    }
+  }
+  s.uitrusten(zeldzaam);
   s.S.moves = { dubbel: 1, muur: 1, sprint: 1, stamp: 1 };
-  if (botto) Object.assign((await import('../../js/maat.js')).B(), botto);
   s.S.vrij = {};
   for (let w = 0; w <= wereld; w++) s.S.vrij[w] = w === wereld ? gevaar : 5;
   for (let w = 0; w < 5; w++) s.S.vlaggen['baasweg_' + w] = doel !== 'baas';

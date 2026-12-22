@@ -1,8 +1,10 @@
 // De zwaardvechter. Uitleg van alle velden staat in index.js.
 
-import { HEX, K } from '../../basis.js';
-import { sfx } from '../../geluid.js';
+import { HEX, K, stuur } from '../../basis.js';
 import { JAN } from '../uiterlijk/kleuren.js';
+import { sfx } from '../../geluid.js';
+
+const bijna = v => v.hp < v.maxHp * 0.25; // bijna neer
 
 export const KRIJGER = {
   naam: 'Zwaardvechter',
@@ -19,7 +21,6 @@ export const KRIJGER = {
   speciaal: 'verdedig',
   v: ['stormloop', 'wervelwind', 'grondklap', 'strijdkreet'],
   ult: 'titanenwoede',
-  takken: ['Wapenmeester', 'Schildwacht', 'Berserker'],
   stijl: 'zwaard',
   verhaal: 'een zwaard dat',
   bronBegin: 0, // woede bouw je op in het gevecht
@@ -48,133 +49,154 @@ export const KRIJGER = {
     benen: 'Beenplaten',
     voeten: 'Laarzen',
   },
+  takken: [
+    {
+      naam: 'Wapenmeester',
+      kort: 'Steeds hardere klappen',
+      kl: '#fff069',
+      look: {
+        shirt: '#e8b84a',
+        shirt2: '#fffefb',
+        cape: '#fffefb',
+        capeRand: '#e8b84a',
+        helmKleur: '#e8b84a',
+        helmKleur2: '#fff069',
+      },
+    },
+    {
+      naam: 'Schildwacht',
+      kort: 'Laat ze maar komen',
+      kl: '#7ab4ff',
+      look: {
+        shirt: '#0061e0',
+        shirt2: '#c9d2e3',
+        cape: '#1f3570',
+        capeRand: '#fff069',
+        helmKleur: '#0061e0',
+        helmKleur2: '#fff069',
+      },
+    },
+    {
+      naam: 'Berserker',
+      kort: 'Hoe bozer, hoe beter',
+      kl: '#ff5757',
+      look: {
+        shirt: '#c2452e',
+        shirt2: '#1a1a2e',
+        cape: '#1a1a2e',
+        capeRand: '#ff5757',
+        helmKleur: '#ff5757',
+        helmKleur2: '#ff9a3c',
+      },
+    },
+  ],
   talenten: [
     {
-      id: 'k_schade',
+      id: 'k_staal',
       tak: 0,
       rij: 0,
-      max: 3,
       naam: 'Scherp staal',
-      tekst: 'Elke rake klap maakt de volgende sterker, tot vijf keer. Raak je 2 seconden niets, dan ben je het kwijt.',
       icoon: 'zwaard',
-      alleenKlasse: true,
+      tekst: 'Elke rake klap maakt de volgende sterker, tot vijf keer.',
+      meester: 'Bij vijf gaat je zwaard gloeien en reikt het verder.',
       klap(k, n) {
         const { sp, o, tijd, getal } = k;
         if (o.dot) return;
         const reeks = sp.staal && sp.staal.t > tijd ? sp.staal.n : 0;
-        k.d *= 1 + 0.02 * n * reeks;
+        k.d *= 1 + 0.06 * reeks;
         if (reeks === 4) getal(sp.pos, 'scherp!', 'krit');
-        sp.staal = { n: Math.min(5, reeks + 1), t: tijd + 2 };
+        if (n > 1 && reeks >= 4) sp.gloeit = tijd + 2.5; // het zwaard gloeit en reikt verder (wapenstijlen.js)
+        sp.staal = { n: Math.min(5, reeks + 1), t: tijd + 2.5 };
       },
     },
     {
-      id: 'k_krit',
-      tak: 0,
-      rij: 0,
-      max: 3,
-      naam: 'Zwakke plek',
-      tekst: 'Elke zesde klap is zeker kritiek. Per rang één klap eerder.',
-      icoon: 'oog',
-      per: { zekerKrit: 1 },
-    },
-    {
-      id: 'k_combo',
+      id: 'k_slag',
       tak: 0,
       rij: 1,
-      max: 2,
       naam: 'Zware slag',
-      tekst: 'Je derde klap doet 25% extra schade per rang.',
-      icoon: 'zwaard',
-      in: 'wapenstijlen.js',
+      icoon: 'bom',
+      tekst: 'Je derde klap slaat vijanden omver.',
+      meester: 'Vliegt er een tegen een muur, dan blijft hij versuft liggen.',
+      raak({ v, o, sp, tijd, duw }) {
+        if (!o.zwaar || v.def.baas) return;
+        duw(v, sp.pos, 4.5);
+        v.verdoofd = Math.max(v.verdoofd || 0, 0.7);
+        v.slagT = tijd + 1.2;
+      },
+      bonk({ v, tijd }, n) {
+        if (n > 1 && v.slagT > tijd && !v.def.baas) v.verdoofd = 2.6;
+      },
     },
     {
       id: 'k_bloed',
       tak: 0,
       rij: 2,
-      max: 1,
       naam: 'Diepe wonden',
-      tekst: 'Je zware slag laat vijanden 4 seconden bloeden.',
       icoon: 'drank',
-      in: 'wapenstijlen.js',
+      tekst: 'Je zware slag laat vijanden bloeden.',
+      meester: 'Vijanden die bloeden laten hartjes vallen.',
+      raak({ v, o, st }) {
+        if (o.zwaar) v.gif = { t: 4, dps: (st.aanval * 0.6) / 4, bloed: true };
+      },
+      gifTik({ v, e }, n) {
+        if (n > 1 && e.bloed && Math.random() < 0.12) stuur('hart', v.pos);
+      },
     },
     {
-      id: 'k_bereik',
+      id: 'k_genade',
       tak: 0,
       rij: 3,
-      max: 2,
-      naam: 'Lange armen',
-      tekst: 'Je zwaard reikt 12% verder per rang.',
-      icoon: 'zwaard',
-      in: 'wapenstijlen.js',
+      naam: 'Genadeslag',
+      icoon: 'kroon',
+      tekst: 'Dubbele schade op een vijand die bijna neer is.',
+      meester: 'Sneuvelt hij, dan is je zware slag meteen klaar.',
+      klap(k) {
+        if (bijna(k.v) && !k.o.dot) k.d *= k.v.def.baas ? 1.4 : 2;
+      },
+      dood({ o, sp }, n) {
+        if (n < 2 || o.dot || o.botto) return;
+        sp.combo = 2;
+        sp.vuurCd = Math.min(sp.vuurCd, 0.12);
+      },
     },
     {
       id: 'k_nagalm',
       tak: 0,
-      rij: 5,
-      max: 1,
-      naam: 'Nagalm',
-      tekst: 'Je zware slag stuurt een schokgolf vooruit die door alle vijanden heen snijdt.',
-      in: 'wapenstijlen.js',
-    },
-    {
-      id: 'k_executie',
-      tak: 0,
       rij: 4,
-      max: 1,
-      naam: 'Genadeslag',
-      tekst: 'Dubbele schade op vijanden met minder dan een kwart leven.',
-      icoon: 'pijl',
-      alleenKlasse: true,
-      klap(k) {
-        if (k.v.hp < k.v.maxHp * 0.25) k.d *= k.v.def.baas ? 1.4 : 2;
-      },
-    },
-    {
-      id: 'k_leven',
-      tak: 1,
-      rij: 0,
-      max: 3,
-      naam: 'IJzeren gestel',
-      tekst: '6% meer leven per rang.',
-      icoon: 'hart',
-      per: { leven: 0.06 },
-    },
-    {
-      id: 'k_pantser',
-      tak: 1,
-      rij: 0,
-      max: 3,
-      naam: 'Dik pantser',
-      tekst: '8% meer pantser per rang.',
-      icoon: 'borst',
-      per: { pantser: 0.08 },
+      naam: 'Nagalm',
+      icoon: 'roep',
+      tekst: 'Je zware slag stuurt een schokgolf door iedereen heen.',
+      meester: 'De schokgolf komt ook weer terug.',
+      in: 'wapenstijlen.js',
     },
     {
       id: 'k_blok',
       tak: 1,
-      rij: 1,
-      max: 2,
+      rij: 0,
       naam: 'Schildmeester',
-      tekst: 'Blokken kost 25% minder Woede per rang.',
       icoon: 'schild',
-      blok(k, n) {
-        k.kost *= 1 - 0.15 * n;
-        if (k.eigen) k.laat *= 1 - 0.2 * n;
+      tekst: 'Elke klap die je blokt geeft je Woede en kost minder verdediging.',
+      meester: 'Je kunt rennen terwijl je blokt.',
+      per: { blokLoop: (S, n) => (n > 1 ? 0.95 : 0) },
+      blok(k) {
+        k.kost *= 0.7;
+        k.sp.bron = Math.min(100, k.sp.bron + 8);
       },
     },
     {
       id: 'k_kaats',
       tak: 1,
-      rij: 2,
-      max: 1,
+      rij: 1,
       naam: 'Terugkaatsen',
-      tekst: 'Projectielen die je blokt, vliegen terug naar de schutter.',
-      icoon: 'schild',
-      kogel({ p, sp, schadeVijand }) {
+      icoon: 'draai',
+      tekst: 'Schoten die je blokt vliegen terug naar de schutter.',
+      meester: 'Ze komen terug als drie schoten tegelijk.',
+      kogel({ p, schadeVijand, kopie }, n) {
         p.van = 'speler';
         p.v.multiplyScalar(-1.3);
         p.schade = (p.schade || 10) * 2;
         p.raak = (pp, v) => schadeVijand(v, pp.schade, { vast: true });
+        if (n > 1) for (const hoek of [-0.25, 0.25]) kopie(p, hoek);
         sfx('blok');
         return true;
       },
@@ -182,124 +204,118 @@ export const KRIJGER = {
     {
       id: 'k_doorn',
       tak: 1,
-      rij: 3,
-      max: 2,
+      rij: 2,
       naam: 'Doornen',
-      tekst: 'Wie jou van dichtbij raakt, krijgt 15% van die schade terug per rang.',
-      icoon: 'schild',
-      pijn({ d, o, schadeVijand }, n) {
-        if (o.van && !o.ver) schadeVijand(o.van, d * 0.15 * n, { vast: true, dot: true });
-      },
-    },
-    {
-      id: 'k_muur',
-      tak: 1,
-      rij: 5,
-      max: 1,
-      naam: 'Levende muur',
-      tekst: 'Een tegenstoot smijt alle vijanden om je heen weg en geeft je een schild.',
-      alleenKlasse: true,
-      tegenstoot({ sp, st, ring, getal, duw, alleVijandenBij }) {
-        alleVijandenBij(sp.pos.x, sp.pos.z, 6.5, w => {
-          if (!w.def.baas) duw(w, sp.pos, 3);
-        });
-        sp.schild = Math.max(sp.schild || 0, Math.round(st.maxLeven * 0.2));
-        ring(sp.pos, 6.5, K.BLAUW, 0.45);
-        getal(sp.pos, 'schild', 'genees');
+      icoon: 'ijs',
+      tekst: 'Wie jou van dichtbij raakt, krijgt zelf ook een klap.',
+      meester: 'En hij vliegt een stuk achteruit.',
+      pijn({ d, o, sp, st, schadeVijand, duw }, n) {
+        if (!o.van || o.ver) return;
+        schadeVijand(o.van, d * 0.3 + st.aanval * 0.3, { vast: true, dot: true });
+        if (n > 1 && !o.van.def.baas) duw(o.van, sp.pos, 3);
       },
     },
     {
       id: 'k_laatste',
       tak: 1,
-      rij: 4,
-      max: 1,
+      rij: 3,
       naam: 'Laatste verzet',
-      tekst: 'Zakt je leven onder de 30%, dan krijg je 6 seconden lang de helft minder schade. Eén keer per minuut.',
       icoon: 'hart',
+      tekst: 'Ben je bijna neer, dan houd je zes tellen veel meer uit. Eén keer per minuut.',
+      meester: 'Zolang het duurt kun je niet neergaan.',
       pijn({ sp, bijnaDood, buff, getal }) {
         if (!bijnaDood || sp.cd.laatste > 0) return;
         sp.cd.laatste = 60;
         buff('laatste', 6);
         getal(sp.pos, 'Laatste verzet!', 'krit');
       },
+      neer({ heeftBuff }, n) {
+        return n > 1 && heeftBuff('laatste') > 0;
+      },
+    },
+    {
+      id: 'k_muur',
+      tak: 1,
+      rij: 4,
+      naam: 'Levende muur',
+      icoon: 'kroon',
+      tekst: 'Een tegenstoot smijt iedereen weg en geeft je een schild.',
+      meester: 'Botto krijgt hetzelfde schild.',
+      tegenstoot({ sp, st, ring, getal, duw, alleVijandenBij }, n) {
+        alleVijandenBij(sp.pos.x, sp.pos.z, 6.5, w => {
+          if (!w.def.baas) duw(w, sp.pos, 3);
+        });
+        sp.schild = Math.max(sp.schild || 0, Math.round(st.maxLeven * 0.2));
+        if (n > 1) stuur('bottoKrijgtSchild', st.maxLeven * 0.2);
+        ring(sp.pos, 6.5, K.BLAUW, 0.45);
+        getal(sp.pos, 'schild', 'genees');
+      },
     },
     {
       id: 'k_woede',
       tak: 2,
       rij: 0,
-      max: 3,
       naam: 'Opgekropte woede',
-      tekst: 'Een klap incasseren maakt je kwaad. Je krijgt er Woede van, meer per rang.',
       icoon: 'vuur',
-      alleenKlasse: true,
-      geslagen({ sp }, n) {
-        sp.bron = Math.min(100, sp.bron + 6 * n);
+      tekst: 'Elke klap die je krijgt geeft extra Woede.',
+      meester: 'Met een volle balk sla je een stuk sneller.',
+      geslagen({ sp }) {
+        sp.bron = Math.min(100, sp.bron + 10);
       },
-    },
-    {
-      id: 'k_voet',
-      tak: 2,
-      rij: 0,
-      max: 3,
-      naam: 'Stormpas',
-      tekst: 'Je loopt 3% sneller per rang.',
-      icoon: 'voeten',
-      per: { snelheid: 0.03 },
+      raak({ o, sp, buff }, n) {
+        if (n > 1 && !o.dot && sp.bron >= 99) buff('haast', 1.5, 0.3);
+      },
     },
     {
       id: 'k_storm',
       tak: 2,
       rij: 1,
-      max: 1,
       naam: 'Doorstormen',
-      tekst: 'Versla je iemand met Stormloop, dan kun je meteen opnieuw.',
-      icoon: 'storm',
-      in: 'krachten.js',
-    },
-    {
-      id: 'k_wervel',
-      tak: 2,
-      rij: 2,
-      max: 2,
-      naam: 'Orkaan',
-      tekst: 'Wervelwind is 20% groter en duurt een halve seconde langer per rang.',
-      icoon: 'draai',
+      icoon: 'flits',
+      tekst: 'Versla je iemand met Stormloop, dan mag je meteen weer.',
+      meester: 'Elke vijand die je raakt maakt je Stormloop langer.',
       in: 'krachten.js',
     },
     {
       id: 'k_roof',
       tak: 2,
-      rij: 3,
-      max: 2,
+      rij: 2,
       naam: 'Bloeddorst',
-      tekst: 'Je klappen genezen je voor 2% van de schade per rang.',
-      icoon: 'hart',
-      alleenKlasse: true,
-      raak({ d, o, genees }, n) {
-        if (!o.dot && !o.botto) genees(d * 0.02 * n, 'stil');
-      },
-    },
-    {
-      id: 'k_bloedbad',
-      tak: 2,
-      rij: 5,
-      max: 1,
-      naam: 'Bloedbad',
-      tekst: 'Wie je verslaat ontploft en raakt iedereen die ernaast staat.',
-      alleenKlasse: true,
-      dood({ v, o, ontplof }) {
-        if (!o.keten) ontplof(v, { f: 0.7, kleur: K.KORAAL });
+      icoon: 'drank',
+      tekst: 'Je klappen genezen je.',
+      meester: 'Ben je al helemaal fit, dan wordt het een schild.',
+      raak({ d, o, sp, st, genees }, n) {
+        if (o.dot || o.botto) return;
+        const over = sp.hp + d * 0.03 - st.maxLeven;
+        genees(d * 0.03, 'stil');
+        if (n > 1 && over > 0) sp.schild = Math.min(st.maxLeven * 0.25, (sp.schild || 0) + over);
       },
     },
     {
       id: 'k_titaan',
       tak: 2,
-      rij: 4,
-      max: 1,
+      rij: 3,
       naam: 'Onstuitbaar',
-      tekst: 'Titanenwoede duurt 5 seconden langer.',
       icoon: 'kroon',
-      in: 'krachten.js',
+      tekst: 'Titanenwoede duurt vijf tellen langer.',
+      meester: 'Elke vijand die je verslaat houdt hem langer aan.',
+      // hoe lang hij duurt staat bij de kracht, in krachten.js: T('k_titaan')
+      dood({ sp, heeftBuff }, n) {
+        if (n > 1 && heeftBuff('woede')) sp.buffs.woede.t += 1.5;
+      },
+    },
+    {
+      id: 'k_bloedbad',
+      tak: 2,
+      rij: 4,
+      naam: 'Bloedbad',
+      icoon: 'bom',
+      tekst: 'Wie je verslaat ontploft tussen zijn vrienden.',
+      meester: 'Elke ontploffing kan een nieuwe starten.',
+      dood({ v, o, ontplof }, n) {
+        const keten = (o.keten || 0) + 1;
+        if (keten <= (n > 1 ? 3 : 1)) ontplof(v, { f: 0.7, kleur: K.KORAAL, keten });
+      },
     },
   ],
 };

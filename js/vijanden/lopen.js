@@ -3,7 +3,7 @@
 import { K, lerp, naarHoek, stuur } from '../basis.js';
 import { grond, botstMuur } from '../wereld/botsing.js';
 import { G } from '../staat.js';
-import { schadeVijand } from '../spel/schade.js';
+import { schadeVijand, moment } from '../spel/schade.js';
 import { stoot, getal, v3 } from '../spel/effecten.js';
 import { sfx } from '../geluid.js';
 import { haalWeg } from './maken.js';
@@ -42,6 +42,7 @@ export function bonk(v) {
   getal(v3(v.pos.x, v.pos.y + v.zichtH + 0.5, v.pos.z), 'BONK', 'krit');
   stuur('beuk', v.pos.x, v.pos.z, 1.2, 1);
   if (!v.def.baas) v.verdoofd = Math.max(v.verdoofd || 0, 0.9);
+  moment('bonk', { v });
   schadeVijand(v, Math.max(G.speler.stats.aanval * 0.8, v.maxHp * 0.08), { vast: true, dot: true });
 }
 // van een rand of een verdwenen platform gevallen. Gewone monsters zijn weg (hun buit ligt waar ze het laatst veilig stonden), elites, kampioenen, bazen en doelwitten klimmen terug met schade

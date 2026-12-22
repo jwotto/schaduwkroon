@@ -1,8 +1,7 @@
 // Het ballonnetje van Botto: wanneer hij uit zichzelf iets zegt.
 
-import { K, rnd, kies, stuur, op } from '../basis.js';
-import { G, T } from '../staat.js';
-import { stoot, v3 } from '../spel/effecten.js';
+import { rnd, kies, stuur, op } from '../basis.js';
+import { G } from '../staat.js';
 import { sfx } from '../geluid.js';
 import { I } from '../invoer.js';
 import { LIJN } from './zinnen.js';
@@ -128,13 +127,6 @@ op('buit', o => {
   if (o.item && o.item.z >= 3) setTimeout(() => zeg(kies(LIJN.episch)), 600);
 });
 op('bottoZeg', t => zeg(t));
-op('gedood', (soort, v) => {
-  const b = G.botto;
-  if (b && T('b_overuren') && !v.def.pop && !v.def.dier) {
-    b.overTot = G.tijd + 4;
-    stoot(v3(b.pos.x, b.pos.y + 2, b.pos.z), 6, K.ZON, 3, 3);
-  }
-});
 op('gedood', (soort, v) => {
   if (
     !v.def.pop &&

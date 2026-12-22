@@ -82,7 +82,7 @@ export function startScherm(heeft, f) {
 export function klasseScherm(wissel, f) {
   const k = kaartEl(
     '',
-    `<h1>${wissel ? (KLASSEN[S.klasse].beginner ? 'WAT WORD JE?' : 'EEN ANDERE KLASSE') : 'WIE BEN JIJ?'}</h1><p>${wissel ? 'Je houdt je level, je spullen en alles wat je al geleerd hebt.' : 'Kies hoe je vecht. Je kunt later altijd wisselen bij Meester Do.'}</p><div class="klassen"></div>`,
+    `<h1>${wissel ? (KLASSEN[S.klasse].beginner ? 'WAT WORD JE?' : 'EEN ANDERE KLASSE') : 'WIE BEN JIJ?'}</h1><p>${wissel ? (S.level < 25 ? 'Je houdt je level en je spullen. De punten uit je skilltree krijg je terug.' : 'Je houdt alles, ook de skills van je andere klasse.') : 'Kies hoe je vecht. Je kunt later altijd wisselen bij Meester Do.'}</p><div class="klassen"></div>`,
   );
   toon('klasse', k, { vast: !wissel });
   const kg = k.querySelector('.klassen');

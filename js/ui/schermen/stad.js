@@ -22,7 +22,7 @@ op('movesScherm', () => {
   toon('moves', k);
   const lijst = k.querySelector('.zegens');
   let eerst = true;
-  for (const [id, [naam, tekst, lvl, kost]] of Object.entries(MOVES)) {
+  for (const [id, { naam, tekst, lvl, kost }] of Object.entries(MOVES)) {
     const heb = !!S.moves[id],
       b = el(
         'button',

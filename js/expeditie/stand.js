@@ -1,6 +1,5 @@
 // De lopende expeditie (E) en de kleine dingen die elk onderdeel ervan nodig heeft: een voorwerp of vijand erbij zetten, grondstof geven, het doel halen.
 
-import { BOTTO_KLASSEN } from '../inhoud/bottoklassen.js';
 import { THREE, scene, MAT } from '../render.js';
 import { K, klem, stuur } from '../basis.js';
 import { botst } from '../wereld/botsing.js';
@@ -32,7 +31,7 @@ export function voegDing(o) {
   return d;
 }
 export function geefStof(naam, n, bij) {
-  n = Math.max(1, Math.round(n * (1 + som('stof') + (BOTTO_KLASSEN[S.botto?.klasse]?.stof || 0))));
+  n = Math.max(1, Math.round(n * (1 + som('stof'))));
   krijgStof(naam, n);
   const p = bij ? v3(bij.x, (bij.y ?? G.speler.pos.y) + 1.6, bij.z) : G.speler.pos;
   getal(p, `+${n} ${STOF[naam][0].toLowerCase()}`, 'genees');

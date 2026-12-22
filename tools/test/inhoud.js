@@ -20,7 +20,7 @@ window.inhoudTest = async function () {
     { SCHOUDERS } = await m('inhoud/uiterlijk/schouders'),
     { WAPENS } = await m('inhoud/wapens'),
     { STIJLEN, TWEEDE } = await m('inhoud/wapenstijlen'),
-    { KLASSEN, TALENTEN } = await m('inhoud/klassen/index'),
+    { KLASSEN, TALENTEN, BOMEN } = await m('inhoud/klassen/index'),
     { EFFECTEN } = await m('inhoud/effecten'),
     { RELIKWIE } = await m('inhoud/relikwieen'),
     { SETS, GEWICHT, VLOEK } = await m('inhoud/sets'),
@@ -39,7 +39,8 @@ window.inhoudTest = async function () {
     { DOELEN } = await m('inhoud/doelen'),
     { KAMERS, GANGEN } = await m('inhoud/kamers/index'),
     { ZEGENS } = await m('inhoud/zegens'),
-    { BOTTO_KLASSEN } = await m('inhoud/bottoklassen'),
+    { STERREN } = await m('inhoud/sterren'),
+    { MOVES } = await m('inhoud/bewegingen'),
     { GEBOUWEN } = await m('inhoud/gebouwen'),
     { RECEPTEN, VOEDSEL, AMBACHT, PERKS } = await m('inhoud/ambachten'),
     { MEUBELS } = await m('inhoud/meubels'),
@@ -70,7 +71,9 @@ window.inhoudTest = async function () {
       if (!luistert(g.stuur)) mis(wie, `niets luistert naar het bericht '${g.stuur}' van de knop ${g.t}`);
   }
   // ---- klassen, krachten en wapens
-  const SPELER = Object.keys(alles.match(/moment\('\w+'/g).reduce((uit, x) => ({ ...uit, [x.slice(8, -1)]: 1 }), {})),
+  const SPELER = Object.keys(
+      alles.match(/(?:moment|roepBotto)\('\w+'/g).reduce((uit, x) => ({ ...uit, [x.split("'")[1]]: 1 }), {}),
+    ),
     TELT = new Set([...alles.matchAll(/(?:som|factor|tel|keer)\('(\w+)'/g)].map(x => x[1]));
   // iets wat werkt: een effect, waarden in per die ergens geteld worden, of een moment dat ergens geroepen wordt
   const werking = (blok, wie, mag = []) => {
@@ -109,24 +112,29 @@ window.inhoudTest = async function () {
     for (const s of ['hoofd', 'schouders', 'borst', 'handen', 'benen', 'voeten'])
       if (!k.kleding?.[s]) mis(wie, `kleding: naam voor ${s} ontbreekt`);
     for (let pracht = 0; pracht <= 6; pracht++) in_(HELMEN, k.helm?.({ pracht, tier: 0 }), wie, 'helm', 'HELMEN');
-    if (!k.beginner)
-      for (const tak of [0, 1, 2]) {
-        if (!k.takken?.[tak]) mis(wie, `naam van tak ${tak} ontbreekt in takken`);
-        const rijen = (k.talenten || []).filter(t => t.tak === tak).map(t => t.rij);
-        if (!rijen.length) mis(wie, `tak ${tak} heeft geen talenten`);
-        for (let r = 0; r < Math.max(0, ...rijen); r++)
-          if (!rijen.includes(r)) mis(wie, `tak ${tak} mist een talent op rij ${r}: wat erna komt is dan onbereikbaar`);
-      }
+  }
+  // een boom heeft drie takken van vijf skills, met elk een uitleg voor de eerste stap en voor meester
+  for (const [boom, { takken, talenten, beginner }] of Object.entries(BOMEN)) {
+    if (beginner) continue;
+    const wie = 'boom ' + boom;
+    if (takken.length !== 3) mis(wie, 'heeft drie takken nodig');
+    takken.forEach((tak, i) => {
+      velden(tak, `${wie}, tak ${i}`, 'naam', 'kort', 'kl', ...(boom === 'botto' ? ['id', 'teken'] : ['look']));
+      for (let rij = 0; rij < 5; rij++)
+        if (talenten.filter(t => t.tak === i && t.rij === rij).length !== 1)
+          mis(`${wie}, ${tak.naam}`, `heeft op rij ${rij} niet precies één skill`);
+    });
   }
   const aantal = {};
   for (const k of Object.values(KLASSEN)) for (const t of k.talenten || []) aantal[t.id] = (aantal[t.id] || 0) + 1;
   for (const [id, n] of Object.entries(aantal)) if (n > 1) mis('talent ' + id, 'deze id komt twee keer voor');
   for (const [id, t] of Object.entries(TALENTEN)) {
     const wie = 'talent ' + id;
-    velden(t, wie, 'tak', 'rij', 'max', 'naam', 'tekst');
+    velden(t, wie, 'tak', 'rij', 'naam', 'tekst', 'meester', 'icoon');
     in_(ICOON, t.icoon, wie, 'icoon', 'ICOON in js/ui/iconen.js');
-    werking(t, wie);
+    werking(t, wie, ['plek']);
     const doet = t.per || t.effect || Object.values(t).some(x => typeof x === 'function');
+    if (t.in && !alles.includes(`T('${id}')`)) mis(wie, `zou in ${t.in} moeten werken, maar niemand vraagt T('${id}')`);
     if (!doet && !alles.includes(`T('${id}')`))
       mis(wie, "doet niets: geef het per, een moment, of vraag T('" + id + "') in een kracht");
   }
@@ -237,10 +245,6 @@ window.inhoudTest = async function () {
   for (const a in AMBACHT) in_(PERKS, a, 'ambacht ' + a, 'extra', 'PERKS in ambachten.js');
   for (const [id, x] of Object.entries(MEUBELS))
     for (const s in x.prijs) if (s !== 'goud') in_(STOF, s, 'meubel ' + id, 'grondstof', 'STOF in werelden.js');
-  for (const [id, k] of Object.entries(BOTTO_KLASSEN)) {
-    velden(k, 'klasse van Botto ' + id, 'naam', 'tekst', 'icoon', 'teken');
-    in_(ICOON, k.icoon, 'klasse van Botto ' + id, 'icoon', 'ICOON in js/ui/iconen.js');
-  }
   return fouten;
 };
 

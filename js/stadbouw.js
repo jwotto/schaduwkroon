@@ -48,7 +48,7 @@ export function bouwKost(id) {
     g = GEBOUWEN[id],
     k = {
       goud: Math.round(60 * L * L * L * (id === 'stadhuis' ? 1.5 : 1)),
-      [g[5][L - 1]]: g[5][L - 1] === 'onderdeel' ? 3 + 2 * L : g[5][L - 1] === 'kristal' ? 2 + L : 6 + 6 * L,
+      [g[5][L - 1]]: g[5][L - 1] === 'kristal' ? 2 + L : 6 + 6 * L,
     };
   if (L >= 2 && g[5][L - 1] !== 'hout') k.hout = 8 * L;
   if (L >= 3 && g[5][L - 1] !== 'steen') k.steen = 4 * L;

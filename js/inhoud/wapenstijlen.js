@@ -6,7 +6,7 @@
 import { KLASSEN } from './klassen/index.js';
 import { ring, v3, stoot } from '../spel/effecten.js';
 import { hoekVerschil, K, stuur } from '../basis.js';
-import { schadeVijand, alleVijandenBij, duw } from '../spel/schade.js';
+import { schadeVijand, alleVijandenBij, duw, vuurplas } from '../spel/schade.js';
 import { projectiel } from '../spel/projectielen.js';
 import { mik, mond, schietRicht, tmp } from '../spel/richten.js';
 import { sfx } from '../geluid.js';
@@ -14,6 +14,8 @@ import { pijl, schietPijl, A } from './krachten.js';
 import { haast } from '../spel/held.js';
 import { G, T, S } from '../staat.js';
 // de tweede aanval bij de stijl zwaard, gekozen met tweede in de klasse. na: pas als je gewone klap klaar is
+// Scherp staal: een gloeiend zwaard reikt verder
+const reik = () => (G.speler.gloeit > G.tijd ? 1.35 : 1);
 export const TWEEDE = {
   slinger: {
     val() {
@@ -50,12 +52,12 @@ export const TWEEDE = {
       sp.schietT = 0.7;
       sp.richting = cam.yaw;
       let raak = 0;
-      alleVijandenBij(sp.pos.x, sp.pos.z, 4.3 * (1 + 0.12 * T('k_bereik')), v => {
+      alleVijandenBij(sp.pos.x, sp.pos.z, 4.3 * reik(), v => {
         if (
           Math.abs(v.pos.y - sp.pos.y) < 3.5 &&
           Math.abs(hoekVerschil(cam.yaw, Math.atan2(v.pos.x - sp.pos.x, v.pos.z - sp.pos.z))) < 1.4
         ) {
-          schadeVijand(v, A() * 2.1 * (1 + 0.25 * T('k_combo')));
+          schadeVijand(v, A() * 2.1, { zwaar: true });
           raak++;
           if (!v.def.baas) {
             duw(v, sp.pos, 4);
@@ -84,10 +86,12 @@ export const STIJLEN = {
       } // snel schot
       if (vuur && sp.vuurCd <= 0) {
         if (sp.span === 0) sfx('boogSpan', { vol: 0.5 });
-        sp.span = Math.min(
-          1,
-          sp.span + dt / (0.85 / (haast() * (1 + 0.07 * T('j_snel')) * (sp.richt ? 1.1 + 0.2 * T('j_zoom') : 1))),
-        );
+        if (sp.spanKlaar) {
+          sp.spanKlaar = false; // een gespannen schot cadeau
+          sp.span = 1;
+          sfx('klik', { vol: 0.5, toon: 6 });
+        }
+        sp.span = Math.min(1, sp.span + (dt * haast() * (sp.richt ? 1.2 : 1)) / 0.82);
         b.snel *= 0.8;
         sp.schietT = 0.4;
       } else if (sp.span > 0) {
@@ -111,36 +115,38 @@ export const STIJLEN = {
         sp.zwaai = 0.001;
         sp.schietT = 0.6;
         sp.richting = cam.yaw;
-        const bereik = 3.7 * (1 + 0.12 * T('k_bereik')),
-          f = zwaar ? 1.6 * (1 + 0.25 * T('k_combo')) : 0.85;
+        const bereik = 3.7 * reik(),
+          f = zwaar ? 1.7 : 0.88;
         let raak = 0;
         alleVijandenBij(sp.pos.x, sp.pos.z, bereik, v => {
           if (
             Math.abs(v.pos.y - sp.pos.y) < 3.5 &&
             Math.abs(hoekVerschil(cam.yaw, Math.atan2(v.pos.x - sp.pos.x, v.pos.z - sp.pos.z))) < 1.15
           ) {
-            schadeVijand(v, A() * f);
+            schadeVijand(v, A() * f, { zwaar });
             raak++;
-            if (zwaar && T('k_bloed')) v.gif = { t: 4, dps: (A() * 0.5) / 4 };
             if (zwaar && !v.def.baas) duw(v, sp.pos, 3);
           }
         });
         sfx(raak ? 'zwaardRaak' : 'zwaard', { toon: zwaar ? -4 : 0 });
         if (zwaar && raak) stuur('schud', 0.15);
         if (zwaar && T('k_nagalm')) {
-          projectiel({
-            pos: v3(sp.pos.x, sp.pos.y + 1.1, sp.pos.z),
-            richting: v3(Math.sin(cam.yaw), 0, Math.cos(cam.yaw)),
-            snel: 30,
-            van: 'speler',
-            soort: 'licht',
-            r: 1.1,
-            groot: 1,
-            bereik: 17,
-            door: true,
-            spoor: K.ZON,
-            raak: (p, v) => schadeVijand(v, A() * 0.9),
-          });
+          const golf = (pos, h, terug) =>
+            projectiel({
+              pos,
+              richting: v3(Math.sin(h), 0, Math.cos(h)),
+              snel: 30,
+              van: 'speler',
+              soort: 'licht',
+              r: 1.1,
+              groot: 1,
+              bereik: 17,
+              door: true,
+              spoor: K.ZON,
+              raak: (p, v) => schadeVijand(v, A() * 0.9),
+              eind: p => terug && golf(p.pos, h + Math.PI, false),
+            });
+          golf(v3(sp.pos.x, sp.pos.y + 1.1, sp.pos.z), cam.yaw, T('k_nagalm') > 1);
           sfx('nagalm', { vol: 0.5 });
         }
       }
@@ -164,7 +170,7 @@ export const STIJLEN = {
           if (v && v.pos.distanceTo(sp.pos) < 26) {
             schadeVijand(v, A() * 0.34);
             v.traag = 1.2;
-            v.traagF = 0.4 + 0.1 * T('m_traag');
+            v.traagF = 0.5;
             stoot(tmp.set(v.pos.x, v.pos.y + 1, v.pos.z), 2, 0x9fd8ff, 2, 2, 0.6);
           }
         }
@@ -174,44 +180,33 @@ export const STIJLEN = {
           sp.vuurCd = 0.55 / haast();
           sp.zwaai = 0.001;
           sp.schietT = 0.6;
-          const vuurbal = (f, dh = 0) =>
-            projectiel({
-              pos: (mik(dh), mond),
-              richting: schietRicht,
-              snel: 40,
-              van: 'speler',
-              soort: 'vuur',
-              r: 0.45 * (sp.fenix ? 1.5 : 1),
-              spoor: 0xff9a3c,
-              bereik: 60,
-              raak: (p, v) => {
-                const d = schadeVijand(v, A() * f);
-                if (T('m_brand')) v.brand = { t: 3, dps: ((A() * 0.15 * T('m_brand')) / 3) * f };
-                if (T('m_fenix') && d > A() * f * 1.5) sp.fenix = true;
-              },
-              eind: p => {
-                const r = T('m_groot') ? 4.6 : 2.3;
-                stoot(p.pos, 10, [0xff9a3c, K.ZON], 5, 4);
-                alleVijandenBij(p.pos.x, p.pos.z, r, v => {
-                  if (!p.geraakt.has(v)) schadeVijand(v, A() * 0.5 * f);
-                });
-                sfx('vuurbal', { vol: 0.4 });
-              },
-            });
-          let f = sp.fenix ? 2 : 1;
+          // Heter vuur: elke vijfde is een reuzenvuurbal. Fenixvuur: na een kritieke ook
+          const reus = !!T('m_vuur') && (sp.vuurN = ((sp.vuurN || 0) + 1) % 5) === 0,
+            f = (reus ? 2 : 1) * (sp.fenix ? 2 : 1);
           sp.fenix = false;
-          if (T('m_vuur')) {
-            sp.vuurN = (sp.vuurN || 0) + 1;
-            if (sp.vuurN >= 7 - T('m_vuur')) {
-              sp.vuurN = 0;
-              f *= 2;
-              sp.fenix = true;
-              sfx('reuzenvuurbal');
-            }
-          } // de reuzenvuurbal: dubbel zo sterk en groter
-          vuurbal(f);
-          sp.fenix = false;
-          if (Math.random() < 0.1 * T('m_echo')) vuurbal(f * 0.7, 0.06);
+          if (reus) sfx('reuzenvuurbal');
+          mik();
+          projectiel({
+            pos: mond,
+            richting: schietRicht,
+            snel: 40,
+            van: 'speler',
+            soort: 'vuur',
+            r: f > 1 ? 0.7 : 0.45,
+            spoor: 0xff9a3c,
+            bereik: 60,
+            raak: (p, v) => schadeVijand(v, A() * f, { vuur: true }),
+            eind: p => {
+              const r = T('m_groot') ? 4.6 : 2.3;
+              stoot(p.pos, 10, [0xff9a3c, K.ZON], 5, 4);
+              alleVijandenBij(p.pos.x, p.pos.z, r, v => {
+                if (!p.geraakt.has(v)) schadeVijand(v, A() * 0.5 * f, { vuur: true });
+                if (T('m_groot') > 1 && !v.def.baas) duw(v, p.pos, 2.2);
+              });
+              if (reus && T('m_vuur') > 1) vuurplas(p.pos.x, p.pos.z, { r: 2.8, wind: 0.05, blijf: 3.5, y: p.pos.y });
+              sfx('vuurbal', { vol: 0.4 });
+            },
+          });
           sfx('tover', { vol: 0.6 });
         }
       }

@@ -1,4 +1,4 @@
-// Alles wat nu aan je werkt: talenten, uitrusting met effecten, mantels, runen, sets, gewicht, vloeken, zegens, meubels en de regel van de missie.
+// Alles wat nu aan je werkt: talenten, sterren, bewegingen, uitrusting met effecten, mantels, runen, sets, gewicht, vloeken, zegens, meubels en de regel van de missie.
 // Dit bestand kent geen enkel talent of voorwerp bij naam. Het verzamelt de blokken uit js/inhoud/, telt hun per op en roept hun momenten aan.
 // De rest van het spel vraagt het via staat.js: som('snelheid'), factor('leven') en roep('raak', k).
 import { TALENTEN } from './inhoud/klassen/index.js';
@@ -10,6 +10,8 @@ import { RUNEN } from './inhoud/runen.js';
 import { ZEGENS } from './inhoud/zegens.js';
 import { MEUBELS } from './inhoud/meubels.js';
 import { EIGEN } from './inhoud/eigenaardigheden.js';
+import { STERREN } from './inhoud/sterren.js';
+import { MOVES } from './inhoud/bewegingen.js';
 
 // hoeveel stukken van elke set je draagt
 export function setsVan(S) {
@@ -27,8 +29,9 @@ export function werkzaam(S) {
       if (blok.effect) effecten.add(blok.effect);
       if (blok.per || !blok.effect) uit.push({ groep, blok, n });
     };
-  for (const [id, t] of Object.entries(TALENTEN))
-    if (S.talenten[id] && !(t.alleenKlasse && t.klasse !== S.klasse)) bij('talent', t, S.talenten[id]);
+  for (const [id, t] of Object.entries(TALENTEN)) if (S.talenten[id]) bij('talent', t, S.talenten[id]);
+  for (const s in S.sterren) bij('ster', STERREN[s], S.sterren[s]);
+  for (const m in S.moves) if (S.moves[m]) bij('beweging', MOVES[m]);
   const aan = SLOTS.map(s => S.aan[s]).filter(Boolean);
   for (const it of aan)
     if (it.relikwie) bij('mantel', RELIKWIE[it.relikwie]);
@@ -48,7 +51,7 @@ export function werkzaam(S) {
 }
 const waarde = (S, { blok, n }, naam) => {
   const w = blok.per?.[naam];
-  return w === undefined ? 0 : (typeof w === 'function' ? w(S) : w) * n;
+  return w === undefined ? 0 : typeof w === 'function' ? w(S, n) : w * n; // een functie rekent zelf uit hoeveel het bij n is
 };
 // alles bij elkaar opgeteld
 export const somVan = (S, lijst, naam) => lijst.reduce((s, w) => s + waarde(S, w, naam), 0);
@@ -62,11 +65,7 @@ export function factorVan(S, lijst, naam, plus = {}) {
   return Object.values(groepen).reduce((f, x) => f * (1 + x), 1);
 }
 // roep een moment aan bij alles wat er iets mee doet. k.ja wordt waar als een van hen true teruggeeft
-export function roepAan(S, lijst, moment, k) {
-  for (const { blok, n } of lijst)
-    if (blok[moment]) {
-      k.eigen = blok.klasse === S.klasse;
-      if (blok[moment](k, n) === true) k.ja = true;
-    }
+export function roepAan(lijst, moment, k) {
+  for (const { blok, n } of lijst) if (blok[moment]?.(k, n) === true) k.ja = true;
   return k;
 }

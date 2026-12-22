@@ -6,7 +6,7 @@ import { rnd, kies, stuur, op, hoekVerschil } from './basis.js';
 import { hoogte } from './wereld/land.js';
 import { rondToe } from './wereld/botsing.js';
 import { P } from './plekken.js';
-import { G, S } from './staat.js';
+import { G, S, bottoRol, boomVan, T } from './staat.js';
 import { KLASSEN } from './inhoud/klassen/index.js';
 import { tekenMens } from './poppetjes/mens.js';
 import { kerkers } from './oefenkamer.js';
@@ -162,7 +162,10 @@ export function spelStaat() {
     botto_zelf: S.botto
       ? {
           level: S.botto.lvl,
-          klasse: S.botto.klasse || 'hulpje (nog geen klasse)',
+          rol: bottoRol()?.naam || 'hulpje (nog niets geleerd)',
+          skills: boomVan('botto')
+            .filter(t => T(t.id))
+            .map(t => t.naam),
           band: S.botto.band?.lvl,
           gedrag: S.botto.gedrag,
           geheugenkaarten: S.botto.geheugen + ' van 12',

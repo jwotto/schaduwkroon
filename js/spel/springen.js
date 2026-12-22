@@ -1,5 +1,6 @@
 // Springen, vallen en aan een rand hangen.
 
+import { pijl } from '../inhoud/krachten.js';
 import { schadeSpeler, alleVijandenBij, schadeVijand, duw, moment } from './schade.js';
 import { I } from '../invoer.js';
 import { tmp } from './richten.js';
@@ -108,6 +109,7 @@ export function springEnVal({ dt, loopt, wx, wz, lw, inWater }) {
       sp.muurVorig = sp.muurN;
       sp.muurT = 0;
       sp.stampt = false;
+      moment('muursprong', { pijl, kan: () => !sp.dood && G.modus === 'spel' });
       sp.richting = Math.atan2(sp.muurN[0], sp.muurN[1]);
       stoot(tmp.set(sp.pos.x - sp.muurN[0] * 0.4, sp.pos.y + 0.6, sp.pos.z - sp.muurN[1] * 0.4), 7, K.CREAM, 3, 1, 0.8);
     } else if (sp.sprongen < maxSprong && !sp.stampt) {

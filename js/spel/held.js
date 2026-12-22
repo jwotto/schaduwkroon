@@ -4,7 +4,7 @@ import { WAPENS } from '../inhoud/wapens.js';
 import { THREE, scene, camera, schaduwGeo, schaduwMat } from '../render.js';
 import { K, HEX, TAU, klem, hoekVerschil, stuur, op, richt } from '../basis.js';
 import { grond } from '../wereld/botsing.js';
-import { G, S, stats, som } from '../staat.js';
+import { G, S, speelstijl, stats, som } from '../staat.js';
 import { KLASSEN } from '../inhoud/klassen/index.js';
 import { SETS } from '../inhoud/sets.js';
 import { tekenMens } from '../poppetjes/mens.js';
@@ -125,7 +125,7 @@ export const buff = (naam, duur, waarde = 1) => {
   G.speler.buffs[naam] = { t: duur, w: waarde };
 };
 export const heeftBuff = naam => (G.speler.buffs[naam]?.t > 0 ? G.speler.buffs[naam].w : 0);
-export const haast = () => (1 + G.speler.stats.haast) * (G.speler.koortsT > 0 ? 1.25 : 1);
+export const haast = () => (1 + G.speler.stats.haast + heeftBuff('haast')) * (G.speler.koortsT > 0 ? 1.25 : 1);
 
 // uiterlijk van Jantje Willie uit zijn uitrusting
 export function uiterlijk() {
@@ -155,6 +155,12 @@ export function uiterlijk() {
     for (const it of Object.values(a)) if (it && it.set) tel[it.set] = (tel[it.set] || 0) + 1;
     for (const [s_, n] of Object.entries(tel)) if (n >= 6) o.setGloed = SETS[s_].kl2;
   }
+  // de kleuren van je speelstijl. Wat je zelf kiest in de kleedkamer of bij de verf gaat voor
+  const stijl = speelstijl()?.look;
+  if (stijl) {
+    if (!S.mom?.borst) Object.assign(o, { shirt: stijl.shirt, shirt2: stijl.shirt2 });
+    if (!S.mom?.mantel) Object.assign(o, { cape: stijl.cape, capeRand: stijl.capeRand });
+  }
   if (S.verf) {
     o.shirt = S.verf;
     o.shirt2 = S.verf2 || o.shirt2;
@@ -174,6 +180,7 @@ export function uiterlijk() {
     o.helm = a.hoofd.stijl || kl.helm({ pracht: pr(a.hoofd), tier: a.hoofd.tier || 0 });
     o.helmKleur = a.hoofd.kl;
     o.helmKleur2 = a.hoofd.kl2;
+    if (stijl && !S.mom?.hoofd) Object.assign(o, { helmKleur: stijl.helmKleur, helmKleur2: stijl.helmKleur2 });
     if (pr(a.hoofd) >= 4) o.helmJuweel = a.hoofd.kl2;
     if (pr(a.hoofd) >= 5) o.helmPluim = a.hoofd.kl2;
   }
@@ -281,7 +288,7 @@ export function werkPlaatje(dt) {
     zak = 0.25;
     om(128, 300, () => g.rotate(reik * 0.12));
   } else if (sp.landT > 0) zak = (0.5 * sp.landT) / 0.16;
-  tekenMens(g, look, {
+  tekenMens(g, sp.gloeit > G.tijd ? { ...look, wapenGloed: '#ff5757' } : look, {
     loop: sp.loopt && sp.opGrond ? sp.loop : -1,
     adem: (G.tijd * 0.4) % 1,
     rug,

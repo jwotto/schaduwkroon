@@ -108,7 +108,7 @@ op('level', L => {
     cadeau = L % 5 === 0 ? 5 : 5 - (L % 5);
   banier(
     'LEVEL ' + L,
-    'Een vaardigheidspunt erbij. ' +
+    'Een punt voor je skilltree. ' +
       (volgt && volgt[0] - L <= cadeau
         ? `Nog ${volgt[0] - L} tot ${volgt[1]}.`
         : L % 5 === 0

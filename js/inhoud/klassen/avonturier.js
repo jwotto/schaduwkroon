@@ -1,11 +1,11 @@
-// De avonturier: wie nog geen klasse heeft. Tot level 10 een zwaard, een slinger en van elke klasse een kracht om te proeven.
+// De avonturier: alleen nog in oude spelstanden, voor wie nog geen klasse koos.
 
 import { KRIJGER } from './krijger.js';
 
 export const AVONTURIER = {
   beginner: true, // staat niet bij de klassen waaruit je kiest
   naam: 'Avonturier',
-  kort: 'Nog van alles een beetje. Op level 10 kies je bij Meester Do wat je echt wordt.',
+  kort: 'Nog van alles een beetje. Kies bij Meester Do wat je echt wordt.',
   wapen: 'zwaard',
   wapenVormen: false, // een beginner krijgt een gewoon zwaard
   stijl: 'zwaard',
@@ -21,7 +21,7 @@ export const AVONTURIER = {
   ult: 'klassekeuze',
   vLevels: [2, 4, 6, 8],
   ultLevel: 99999,
-  takken: ['', '', ''],
+  takken: [],
   verhaal: 'een zwaard dat',
   helm: KRIJGER.helm,
   kleding: KRIJGER.kleding,

@@ -51,7 +51,7 @@ op('gedood', (soort, v) => {
   if (v.kampioen) sfx('kampioen');
   if ((v.kampioen || v.def.elite) && Math.random() < 0.3) geefStof('kristal', 1, { x: v.pos.x, y: v.pos.y, z: v.pos.z });
   if (v.kampioen && !v.eind) {
-    geefStof('onderdeel', 1, { x: v.pos.x, y: v.pos.y, z: v.pos.z });
+    stuur('bottoLekkers', 4);
     const g_ = Math.round(m.lvl * 14 * reeksF);
     S.goud += g_;
     run.goud += g_;
@@ -213,4 +213,12 @@ werkers.push(dt => {
   for (const [soort, o] of E.werkers) VOORWERPEN[soort].werk(o, dt, t);
   werkPuin(dt, t);
   werkRapers(t);
+});
+
+// talenten en sterren kunnen iets laten vallen
+op('hart', pos => E && legRaper('hart', pos.x, pos.y + 0.1, pos.z));
+op('goudregen', v => {
+  if (!E) return;
+  for (let i = 0; i < 6; i++) legRaper('goud', v.pos.x + Math.cos(i) * 1.4, v.pos.y + 0.1, v.pos.z + Math.sin(i) * 1.4);
+  sfx('munt', { toon: 4 });
 });

@@ -152,7 +152,7 @@ function maakKamer(c, { soort, def, fr, y: yIn }, nr, kristal) {
           c.r() < 0.14 && (S.botto?.geheugen || 0) < 12 && !E.geheugen
             ? (E.geheugen = 'geheugen')
             : c.r() < 0.25
-              ? 'onderdeel'
+              ? 'schroef'
               : c.r() < 0.5
                 ? 'goud'
                 : 'stof',

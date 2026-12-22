@@ -70,13 +70,7 @@ export function eindeExpeditie(soort) {
     DOELEN[m.doel].beloon?.(m, uit);
     if (!krijgItem(uit.item)) uit.item = null;
     S.klaar = (S.klaar || 0) + 1;
-    {
-      const od = 1 + Math.floor(m.gevaar / 2);
-      S.run = null;
-      krijgStof('onderdeel', od);
-      S.run = run;
-      uit.buit.onderdeel = (uit.buit.onderdeel || 0) + od;
-    } // onderdelen voor Botto als vaste beloning
+    stuur('bottoLekkers', 6 + 3 * m.gevaar);
     uit.sec = Math.round(S.speeltijd - run.begon);
     S.records ||= {};
     {

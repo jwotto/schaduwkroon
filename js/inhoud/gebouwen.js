@@ -21,8 +21,8 @@ export const GEBOUWEN = {
     null,
     bij(-17, -22),
     K.ZON,
-    'Botto wordt sterker en schiet 10% harder.',
-    ['hout', 'onderdeel', 'ijzer', 'onderdeel', 'kristal'],
+    'Botto schiet 10% harder per niveau.',
+    ['hout', 'steen', 'ijzer', 'glas', 'kristal'],
   ],
   oefenveld: [
     'Oefenveld',

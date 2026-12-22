@@ -1,7 +1,7 @@
-// ------------------------------------------------------------------ Botto: een robotje met zijn eigen gezicht en het wapen van zijn klasse
+// ------------------------------------------------------------------ Botto: een robotje met zijn eigen gezicht en het wapen van zijn rol
 // Ontwerpmaat 320 x 320, voeten op y = 287.
-// s: { loop (0..1 of -1), adem, rug, kijk (-1..1), tover (0..1), pijn, neer, dans, blij, praat, lucht, lw, hoed, wapen: klasse van Botto of niets }
-import { BOTTO_KLASSEN } from '../inhoud/bottoklassen.js';
+// s: { loop (0..1 of -1), adem, rug, kijk (-1..1), tover (0..1), pijn, neer, dans, blij, praat, lucht, lw, hoed, wapen: zijn rol (tank, healer, schade) of niets }
+import { BOTTO_TAKKEN } from '../inhoud/bottotakken.js';
 import { HEX, TAU, klem } from '../basis.js';
 export function tekenBotto(g, s) {
   const lw = s.lw ?? 5,
@@ -75,7 +75,7 @@ export function tekenBotto(g, s) {
     lid([[cx + k * 16, ly + 30], [cx + k * 20, (ly + 30 + v[1]) / 2 + 2], v]);
     vul(() => g.roundRect(v[0] - 14 + k * 3, v[1] - 9, 28, 18, 6), HEX.CREAM);
   }
-  // armen (de rechter houdt het wapen van zijn klasse vast; zonder klasse heeft hij niets)
+  // armen (de rechter houdt het wapen van zijn rol vast; zonder klasse heeft hij niets)
   const sch = [
     [cx - 38, ly - 22],
     [cx + 38, ly - 22],
@@ -97,7 +97,7 @@ export function tekenBotto(g, s) {
   if (s.wijs) handen[0] = [sch[0][0] - 50, sch[0][1] - 20];
   const wapen = () => {
     if (s.neer) return;
-    BOTTO_KLASSEN[s.wapen]?.teken({ g, vul, lw, tv, hx: handen[1][0], hy: handen[1][1] });
+    BOTTO_TAKKEN.find(t => t.id === s.wapen)?.teken({ g, vul, lw, tv, hx: handen[1][0], hy: handen[1][1] });
   };
   if (rug) wapen();
   lid([sch[0], [(sch[0][0] + handen[0][0]) / 2 - 6, (sch[0][1] + handen[0][1]) / 2 + 4], handen[0]]);
@@ -114,7 +114,7 @@ export function tekenBotto(g, s) {
       g.lineTo(cx + 11, ly - 14 + i * 11);
       g.stroke();
     }
-  } else if (s.wapen !== 'priester')
+  } else if (s.wapen !== 'healer')
     vul(() => g.arc(cx + kijk * 5, ly - 4, 11, 0, TAU), s.wapen ? HEX.ZON : HEX.BLAUW, 3); // een lampje op zijn borst
   else {
     // priesterstola met een zonnetje

@@ -6,8 +6,7 @@ export const VAARDIG = {
   klassekeuze: {
     naam: 'Nog geen klasse',
     icoon: 'ster',
-    tekst:
-      'Op level 10 kies je bij Meester Do of je boogschutter, zwaardvechter of magiër wordt. Dan krijg je ook een ultieme kracht.',
+    tekst: 'Kies bij Meester Do of je boogschutter, zwaardvechter of magiër wordt. Dan krijg je ook een ultieme kracht.',
   },
   verdedig: {
     naam: 'Verdedigen',

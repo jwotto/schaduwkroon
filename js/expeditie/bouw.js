@@ -48,7 +48,9 @@ export function startExpeditie(m) {
     zegens: {},
     buit: {},
     goud: 0,
-    drank: c.regel('flessen') ?? Math.max(1, 3 + som('flessen') + Math.floor(geb('kruidentuin') / 2)),
+    drank:
+      c.regel('flessen') ??
+      Math.max(1, 3 + Math.min(2, Math.floor(S.level / 15)) + som('flessen') + Math.floor(geb('kruidentuin') / 2)),
     begon: S.speeltijd,
     tweede: som('opstaan') > 0,
   };

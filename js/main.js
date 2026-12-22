@@ -155,8 +155,8 @@ function begin(nieuw) {
   if (S.kaartMelding) {
     delete S.kaartMelding;
     setTimeout(() => {
-      banier('PUNTEN TERUG', 'Je vaardigheidspunten zijn terug. Verdeel ze opnieuw op de nieuwe kaart.', 6);
-      zeg('Ik heb nu mijn eigen punten. Kijk maar in mijn scherm. Mag ik ze zelf uitgeven?');
+      banier('PUNTEN TERUG', 'Er is een nieuwe skilltree. Je hebt al je punten terug, en Botto ook.', 6);
+      zeg('Ik heb nu een eigen skilltree. Tank, healer of schade. Jij mag kiezen. Of ik.');
     }, 3500);
   }
   if (nieuw) {
@@ -290,7 +290,7 @@ function tik(dt) {
   if (nam('bottoStand')) wisselStand();
   if (nam('bottoVolg')) wisselVolg();
   if (nam('markeer')) {
-    if (!T('b_merk')) zeg('Markeren? Dat heb ik nog niet uitgevonden. Misschien zit het ergens in die vaardighedenboom (K).');
+    if (!T('b_merk')) zeg('Markeren? Dat heb ik nog niet uitgevonden. Misschien zit het ergens in mijn skilltree.');
     else if (G.richt.vijand) {
       bottoMerk(G.richt.vijand);
       zeg('Die daar!');

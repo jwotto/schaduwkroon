@@ -2,7 +2,21 @@
 
 import { MONSTERS } from '../inhoud/monsters/index.js';
 import { stuur } from '../basis.js';
-import { boekRang, BOEK_TRAP, KOP_TRAP, kopRang, G, S, stats, trekAan, uitTas, isBeter, score, TAS_MAX } from '../staat.js';
+import {
+  boekRang,
+  BOEK_TRAP,
+  KOP_TRAP,
+  kopRang,
+  G,
+  S,
+  stats,
+  trekAan,
+  uitTas,
+  isBeter,
+  score,
+  TAS_MAX,
+  bottoRol,
+} from '../staat.js';
 import { SETS, GEWICHT } from '../inhoud/sets.js';
 import { SLOTS, SLOT_NAAM, ZELDZAAM } from '../inhoud/uitrusting.js';
 import { SPUL } from '../inhoud/spullen.js';
@@ -24,7 +38,6 @@ const STOFKLEUR = {
   glas: '#fff069',
   schaduwsteen: '#1a1a2e',
   kristal: '#ff5757',
-  onderdeel: '#fff069',
 };
 let bezitOud = '';
 export function toonBezit() {
@@ -103,14 +116,20 @@ export function tekenPop(cv, look, p = {}) {
   g.scale(s, s);
   tekenMens(g, look, { loop: -1, adem: 0.2, lw: 5, ...p });
 }
-export function tekenKop(cv, look, botto) {
+export function tekenKop(cv, look, botto, rol = S?.botto && bottoRol()?.id) {
   const g = cv.getContext('2d');
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, cv.width, cv.height);
   if (botto) {
-    g.scale(cv.width / 150, cv.height / 150);
-    g.translate(-85, -48);
-    tekenBotto(g, { loop: -1, adem: 0.2, wapen: S?.botto?.klasse, lw: 5 });
+    // in een hoog vak komt hij er helemaal op, anders alleen zijn hoofd
+    if (cv.height > cv.width) {
+      g.scale(cv.width / 270, cv.width / 270);
+      g.translate(-25, cv.height / (cv.width / 270) - 300);
+    } else {
+      g.scale(cv.width / 150, cv.height / 150);
+      g.translate(-85, -48);
+    }
+    tekenBotto(g, { loop: -1, adem: 0.2, wapen: rol, lw: 5 });
   } else {
     g.scale(cv.width / 128, cv.height / 128);
     g.translate(-64, -46);

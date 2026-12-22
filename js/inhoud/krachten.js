@@ -1,20 +1,48 @@
 // Wat elke kracht doet als je hem gebruikt. De naam, het icoon en de afkoeltijd staan in VAARDIG.
 
 import { THREE, scene } from '../render.js';
-import { K, TAU, klem, rnd, stuur, richt } from '../basis.js';
+import { K, TAU, klem, rnd, stuur, op, richt } from '../basis.js';
 import { grond, botst } from '../wereld/botsing.js';
 import { G, T } from '../staat.js';
 import { I } from '../invoer.js';
 import { sfx } from '../geluid.js';
 import { v3, stoot, getal, fxBol, ring, flits } from '../spel/effecten.js';
 import { tmp, mond, mik, beweegRichting } from '../spel/richten.js';
-import { gevaar } from '../spel/gevaar.js';
+import { gevaar, inGevaar } from '../spel/gevaar.js';
 import { projectiel } from '../spel/projectielen.js';
 import { buff } from '../spel/held.js';
-import { schadeVijand, alleVijandenBij, nova, genees } from '../spel/schade.js';
+import { schadeVijand, alleVijandenBij, nova, genees, duw } from '../spel/schade.js';
 
 // ------------------------------------------------------------------ vaardigheden
 export const A = () => G.speler.stats.aanval;
+// een gespannen pijl springt door naar de dichtste vijand die hij nog niet had
+function kaats(van, f, nog, gehad) {
+  let doel = null,
+    best = 13;
+  for (const x of G.vijanden) {
+    const d = x.pos.distanceTo(van.pos);
+    if (!gehad.has(x) && !x.dood && !x.weg && !x.onder && d < best) {
+      best = d;
+      doel = x;
+    }
+  }
+  if (!doel) return;
+  gehad.add(doel);
+  projectiel({
+    pos: v3(van.pos.x, van.pos.y + 1.2, van.pos.z),
+    richting: v3(0, 1, 0),
+    snel: 55,
+    van: 'speler',
+    soort: 'pijl',
+    bereik: 30,
+    doel,
+    spoor: K.ZON,
+    raak: (p, v) => {
+      schadeVijand(v, A() * f * 0.6);
+      if (nog > 1) kaats(v, f * 0.85, nog - 1, gehad);
+    },
+  }).geraakt.add(van);
+}
 export function pijl(f, o = {}) {
   const sp = G.speler,
     r = mik(o.spreidH, o.spreidV).clone();
@@ -28,31 +56,11 @@ export function pijl(f, o = {}) {
     door: o.door,
     groot: o.groot,
     raak: (p, v) => {
-      schadeVijand(v, A() * f, { kop: p.kop, geladen: o.geladen });
-      if (o.geladen && !o.kaats && T('j_kaats')) {
-        let w = null,
-          bd = 13;
-        for (const x of G.vijanden) {
-          if (x === v || x.dood || x.weg || x.onder) continue;
-          const d_ = x.pos.distanceTo(v.pos);
-          if (d_ < bd) {
-            bd = d_;
-            w = x;
-          }
-        }
-        if (w)
-          projectiel({
-            pos: v3(v.pos.x, v.pos.y + 1.2, v.pos.z),
-            richting: v3(0, 1, 0),
-            snel: 55,
-            van: 'speler',
-            soort: 'pijl',
-            bereik: 30,
-            doel: w,
-            spoor: K.ZON,
-            raak: (p2, v2) => schadeVijand(v2, A() * f * 0.6),
-          })?.geraakt?.add(v);
-      }
+      schadeVijand(v, A() * f * (T('j_door') > 1 && o.door ? 1 + 0.35 * (p.geraakt.size - 1) : 1), {
+        kop: p.kop,
+        geladen: o.geladen,
+      });
+      if (o.geladen && T('j_kaats')) kaats(v, f, T('j_kaats') > 1 ? 3 : 1, new Set([v]));
       if (o.vries) {
         if (v.def.baas) v.traag = o.vries;
         else v.bevroren = o.vries;
@@ -75,12 +83,12 @@ export function schietPijl(span) {
     ring(sp.pos, 2.2, K.ZON, 0.3);
     stuur('schud', 0.07);
   }
-  if (Math.random() < 0.08 * T('j_dubbel'))
+  // Dubbel geluk: elk derde schot stuurt er een mee, of drie
+  if (T('j_dubbel') && (sp.schotN = ((sp.schotN || 0) + 1) % 3) === 0)
     setTimeout(() => {
-      if (!sp.dood) {
-        pijl(f * 0.6, { snel: 70, spreidH: rnd(-0.03, 0.03) });
-        sfx('pijl', { vol: 0.6, toon: 5 });
-      }
+      if (sp.dood) return;
+      for (const h of T('j_dubbel') > 1 ? [-0.06, 0, 0.06] : [0]) pijl(f * 0.6, { snel: 70, spreidH: h });
+      sfx('pijl', { vol: 0.6, toon: 5 });
     }, 130);
   sp.schietT = 0.5;
 }
@@ -109,17 +117,59 @@ function komeet(x, z, y, duur, r) {
     };
   stap();
 }
+// een gladde vloer: wie erover loopt gaat om de paar tellen onderuit
+function ijsplas(x, z, y, r) {
+  gevaar({
+    van: 'speler',
+    vorm: 'cirkel',
+    x,
+    z,
+    y,
+    r,
+    wind: 0.2,
+    blijf: 7,
+    plas: 'ijs',
+    tik: g =>
+      alleVijandenBij(g.x, g.z, r, v => {
+        if (v.def.baas || v.def.vlieg || v.bevroren > 0 || v.gladT > G.tijd) return;
+        v.gladT = G.tijd + 2.5;
+        v.verdoofd = Math.max(v.verdoofd || 0, 0.9);
+        sfx('glij', { vol: 0.3 });
+      }),
+  });
+}
+// een meteoor die over wind tellen inslaat
+function laatVallen(R, r, f, wind) {
+  gevaar({
+    van: 'speler',
+    vorm: 'cirkel',
+    x: R.x,
+    z: R.z,
+    y: R.y,
+    r,
+    wind,
+    raak: g => {
+      explosie(tmp.set(g.x, R.y + 0.5, g.z).clone(), r, f);
+      ring(tmp, r * 1.6, K.KORAAL, 0.7);
+    },
+  });
+  komeet(R.x, R.z, R.y, wind, r);
+}
+// talenten mogen er ook een vragen
+op('meteoor', pos => laatVallen(pos.clone(), 4.5, 2, 0.8));
+op('explosie', (pos, r, f) => explosie(pos, r, f));
 export const KRACHT = {
   splijtpijl() {
     const n = T('j_waaier') ? 5 : 3;
     for (let i = 0; i < n; i++) pijl(0.8, { spreidH: (i - (n - 1) / 2) * 0.09, snel: 75 });
+    if (T('j_waaier') > 1) for (let i = 0; i < n; i++) pijl(0.8, { spreidH: Math.PI + (i - (n - 1) / 2) * 0.12, snel: 75 });
     sfx('pijlGeladen');
     G.speler.schietT = 0.5;
   },
   pijlenregen() {
     const R = G.richt.grond,
-      r = 6 * (1 + 0.2 * T('j_wolk')),
-      duur = 3 + T('j_wolk');
+      r = 6.6,
+      duur = 3.5;
     gevaar({
       van: 'speler',
       vorm: 'cirkel',
@@ -160,7 +210,11 @@ export const KRACHT = {
             wind: 0.05,
             blijf: 4,
             plas: 'vuur',
-            tik: g => alleVijandenBij(g.x, g.z, 4.2, v => schadeVijand(v, A() * 0.3, { dot: true })),
+            tik: g =>
+              alleVijandenBij(g.x, g.z, 4.2, v => {
+                schadeVijand(v, A() * 0.3, { dot: true });
+                v.brand = { t: 1.5, dps: A() * 0.2 };
+              }),
           });
       },
     });
@@ -173,7 +227,7 @@ export const KRACHT = {
     G.speler.schietT = 0.5;
   },
   stormsalvo() {
-    const duur = 3 + 2 * T('j_salvo');
+    const duur = 3 + (T('j_salvo') ? 2 : 0);
     G.speler.kanaal = { soort: 'salvo', t: duur, tik: 0 };
   },
   stormloop() {
@@ -185,7 +239,7 @@ export const KRACHT = {
   },
   wervelwind() {
     const sp = G.speler;
-    sp.kanaal = { soort: 'wervel', t: 1.5 + 0.5 * T('k_wervel'), tik: 0 };
+    sp.kanaal = { soort: 'wervel', t: 1.8, tik: 0 };
   },
   grondklap() {
     const sp = G.speler,
@@ -225,7 +279,7 @@ export const KRACHT = {
   },
   titanenwoede() {
     const sp = G.speler;
-    buff('woede', 12 + 5 * T('k_titaan'), 0.5);
+    buff('woede', 12 + (T('k_titaan') ? 5 : 0), 0.5);
     sp.bron = 100;
     stoot(sp.pos, 30, [K.KORAAL, K.ZON], 8, 8);
     sfx('levelOp', { toon: -5 });
@@ -251,6 +305,8 @@ export const KRACHT = {
     stoot(tmp.set(sp.pos.x, sp.pos.y + 1, sp.pos.z), 14, [0xb98bff, K.CREAM], 4, 4);
     sfx('teleport');
     if (T('m_spoor')) nova(van, 4.5, 0.8, 1.5);
+    if (T('m_spoor') > 1) nova(sp.pos.clone(), 4.5, 0.8, 1.5);
+    let trof = false;
     if (T('m_spoorflits') && ver > 0) {
       for (const v of [...G.vijanden]) {
         if (v.dood || v.weg || v.onder) continue;
@@ -258,22 +314,45 @@ export const KRACHT = {
           px = van.x + dx * ver * u,
           pz = van.z + dz * ver * u;
         if (Math.hypot(v.pos.x - px, v.pos.z - pz) < 2.6 && Math.abs(v.pos.y - van.y) < 4) {
+          trof = true;
           schadeVijand(v, A() * 1.1);
           stoot(tmp.set(v.pos.x, v.pos.y + 1.2, v.pos.z), 10, [0xfff069, K.CREAM], 6, 4);
         }
       }
       sfx('bliksem', { vol: 0.4 });
+      if (T('m_spoorflits') > 1)
+        gevaar({
+          van: 'speler',
+          vorm: 'lijn',
+          x: van.x,
+          z: van.z,
+          y: van.y,
+          richting: Math.atan2(dx, dz),
+          lang: ver,
+          breed: 2.6,
+          wind: 0.05,
+          blijf: 3.5,
+          plas: 'schaduw',
+          tik: g => {
+            for (const v of [...G.vijanden])
+              if (!v.dood && !v.weg && inGevaar(g, v.pos.x, v.pos.z, v.def.r)) schadeVijand(v, A() * 0.35, { dot: true });
+          },
+        });
     }
-    if (T('m_flits') && !sp.flits2) {
-      sp.flits2 = true;
-      sp.cd.flits = 0.4;
-      setTimeout(() => {
-        sp.flitsKlaar = true;
-      }, 0);
-    } else sp.flits2 = false;
+    // Dubbele flits: nog een keer, en als meester een derde keer als je iemand raakte
+    trof ||= G.vijanden.some(v => !v.dood && (v.pos.distanceTo(sp.pos) < 3 || v.pos.distanceTo(van) < 3));
+    sp.flitsN = (sp.flitsN || 0) + 1;
+    if (T('m_flits') && (sp.flitsN < 2 || (sp.flitsN === 2 && T('m_flits') > 1 && trof))) sp.flitsWeer = true;
+    else {
+      sp.flitsN = 0;
+      sp.flitsWeer = false;
+    }
   },
   vorstnova() {
-    nova(G.speler.pos, T('m_nova') ? 9 : 7, 1.0, T('m_nova') ? 5 : 3);
+    const p = G.speler.pos,
+      r = T('m_vries') ? 9 : 7;
+    nova(p, r, 1.0, T('m_vries') ? 5 : 3);
+    if (T('m_vries') > 1) ijsplas(p.x, p.z, p.y, r);
   },
   kettingbliksem() {
     const sp = G.speler;
@@ -293,9 +372,10 @@ export const KRACHT = {
       return false;
     }
     const gehad = new Set();
+    let viaBotto = T('m_geleid') > 1 && !!G.botto && !G.botto.neer;
     let van = tmp.set(sp.pos.x, sp.pos.y + 1.6, sp.pos.z).clone(),
       f = 1.4;
-    for (let i = 0; i < 4 + T('m_ketting') && doel; i++) {
+    for (let i = 0; i < 4 + (T('m_geleid') ? 2 : 0) && doel; i++) {
       gehad.add(doel);
       const naar = v3(doel.pos.x, doel.pos.y + doel.def.hoog * 0.6, doel.pos.z);
       stuur('bliksem', van, naar);
@@ -313,37 +393,30 @@ export const KRACHT = {
           }
         }
       doel = volgende;
+      // het einde van de ketting: via Botto begint hij opnieuw
+      const laatste = !doel || i === 3 + (T('m_geleid') ? 2 : 0);
+      if (laatste && viaBotto && G.botto.pos.distanceTo(sp.pos) < 20) {
+        viaBotto = false;
+        const bij = v3(G.botto.pos.x, G.botto.pos.y + 1.8, G.botto.pos.z);
+        stuur('bliksem', van, bij);
+        van = bij;
+        gehad.clear();
+        i = -1;
+        f = 1.0;
+        doel = G.vijanden
+          .filter(v => !v.dood && !v.weg && !v.def.pop && !v.def.dier && v.pos.distanceTo(G.botto.pos) < 14)
+          .sort((p, q) => p.pos.distanceTo(G.botto.pos) - q.pos.distanceTo(G.botto.pos))[0];
+      }
     }
     sfx('bliksem');
     sp.schietT = 0.5;
   },
   meteoor() {
-    const R = G.richt.grond.clone(),
-      val = (x, z, r, f, wind) => {
-        gevaar({
-          van: 'speler',
-          vorm: 'cirkel',
-          x,
-          z,
-          y: R.y,
-          r,
-          wind,
-          raak: g => {
-            explosie(tmp.set(g.x, R.y + 0.5, g.z).clone(), r, f);
-            ring(tmp, r * 1.6, K.KORAAL, 0.7);
-          },
-        });
-        komeet(x, z, R.y, wind, r);
-      };
-    val(R.x, R.z, 6, 3.6, 1.1);
-    for (let i = 0; i < T('m_meteoor'); i++) {
-      const a = rnd(TAU);
-      val(R.x + Math.cos(a) * 6, R.z + Math.sin(a) * 6, 3.5, 1.5, 1.4 + i * 0.25);
-    }
+    laatVallen(G.richt.grond.clone(), 6, 3.6, 1.1);
     sfx('lading');
   },
   arcanestorm() {
-    G.speler.kanaal = { soort: 'arcaan', t: 6 + 3 * T('m_storm'), tik: 0 };
+    G.speler.kanaal = { soort: 'arcaan', t: 6 + (T('m_storm') ? 3 : 0), tik: 0 };
     sfx('tover');
   },
 };
@@ -353,7 +426,7 @@ export const KANALEN = {
   salvo(k, b) {
     const sp = G.speler,
       { dt } = b;
-    b.snel *= 0.6;
+    if (T('j_salvo') < 2) b.snel *= 0.6;
     k.tik -= dt;
     sp.schietT = 0.3;
     if (k.tik <= 0) {
@@ -379,6 +452,8 @@ export const KANALEN = {
         stuur('bliksem', tmp.set(sp.pos.x, sp.pos.y + 3.5, sp.pos.z).clone(), v3(v.pos.x, v.pos.y + 1, v.pos.z));
         schadeVijand(v, A() * 0.55);
         if (T('m_storm')) genees(sp.stats.maxLeven * 0.01, 'stil');
+        if (T('m_storm') > 1 && !v.def.baas && !v.def.pop && v.pos.distanceTo(sp.pos) > 4)
+          duw(v, v3(2 * v.pos.x - sp.pos.x, 0, 2 * v.pos.z - sp.pos.z), 1.8);
       });
       sfx('bliksem', { vol: 0.4 });
     }
@@ -387,11 +462,11 @@ export const KANALEN = {
     const sp = G.speler,
       { dt } = b;
     k.tik -= dt;
-    sp.zwaai = ((1.5 - k.t) % 0.3) / 0.3;
+    sp.zwaai = ((1.8 - k.t) % 0.3) / 0.3;
     sp.draai = (sp.draai || 0) + dt * 18;
     if (k.tik <= 0) {
       k.tik = 0.3;
-      const r = 4.6 * (1 + 0.2 * T('k_wervel'));
+      const r = 5;
       alleVijandenBij(sp.pos.x, sp.pos.z, r, v => schadeVijand(v, A() * 0.75));
       stoot(tmp.set(sp.pos.x, sp.pos.y + 1, sp.pos.z), 6, K.CREAM, 7, 1);
       sfx('zwaard', { toon: 3 });
@@ -412,6 +487,7 @@ export const KANALEN = {
       k.raak.add(v);
       const voor = v.hp;
       schadeVijand(v, A() * 1.5);
+      if (T('k_storm') > 1) k.t += 0.1;
       if (!v.def.baas) v.verdoofd = 1.3;
       if (v.hp <= 0 && voor > 0 && T('k_storm')) sp.cd.stormloop = 0;
     });

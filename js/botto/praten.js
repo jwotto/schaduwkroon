@@ -1,8 +1,7 @@
 // Praten met Botto: zijn server, de korte bevelen en wat hij dan doet.
 
 import { kies, stuur, op } from '../basis.js';
-import { G, S, uitTas, instel } from '../staat.js';
-import { B } from '../maat.js';
+import { G, S, uitTas, instel, T } from '../staat.js';
 import { getal } from '../spel/effecten.js';
 import { gevechtsDoel, bottoGenees, bottoSchild, bottoMerk, bottoOpstaan } from '../botto.js';
 import { zeg, hintNu, staatNu, gok } from './zeggen.js';
@@ -133,8 +132,8 @@ export function doe(actie) {
   } else if (actie === 'blijf') {
     S.bottoVolg = false;
     b.blijfPos = b.pos.clone();
-  } else if (B().klasse !== 'priester' && (actie === 'genees' || actie === 'schild'))
-    zeg('Genezen? Dat kan ik nog niet. Ik ben maar een hulpje. Voorlopig.');
+  } else if ((actie === 'genees' && !T('b_pleister')) || (actie === 'schild' && !T('b_veld')))
+    zeg('Dat kan ik nog niet. Het staat in mijn skilltree, bij Healer.');
   else if (actie === 'genees') {
     if (!bottoGenees(b.cd.genees < 3)) getal(b.pos, 'nog even...', 'mis');
   } else if (actie === 'schild') {

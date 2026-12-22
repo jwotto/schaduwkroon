@@ -7,7 +7,7 @@ import { zichtlijn } from '../wereld/botsing.js';
 import { G, S } from '../staat.js';
 import { heeftTrekje } from '../inhoud/monsters/index.js';
 import { golf } from '../spel/gevaar.js';
-import { schadeVijand } from '../spel/schade.js';
+import { schadeVijand, moment } from '../spel/schade.js';
 import { stoot, v3 } from '../spel/effecten.js';
 import { sfx } from '../geluid.js';
 import { trekje } from '../trekjes.js';
@@ -57,6 +57,8 @@ function werkBrandEnGif(v, dt) {
         e.tik = 0;
         schadeVijand(v, e.som, { vast: true, dot: true });
         e.som = 0;
+        if (soort === 'brand') moment('brandt', { v, e });
+        else moment('gifTik', { v, e });
         if (v.dood) return;
       }
     }

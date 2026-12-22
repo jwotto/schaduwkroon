@@ -9,10 +9,10 @@ window.voortgangTest = async function (aantal = 80, o = {}) {
     sb = await samen('stadbouw', 'ambachten', 'inhoud/gebouwen', 'inhoud/ambachten'),
     sd = await samen('stad', 'inhoud/bewegingen'),
     sp_ = await m('spel/schade'),
-    mt = await samen('maat', 'inhoud/bottodelen', 'inhoud/bottozinnen', 'inhoud/bottoklassen'),
+    mt = await samen('maat', 'inhoud/bottogedrag', 'inhoud/bottozinnen'),
     st_ = await m('staat'),
     b = await m('basis'),
-    d = await samen('inhoud/klassen/index', 'inhoud/meubels');
+    d = await m('inhoud/meubels');
   const s = __spel,
     G = s.G,
     kans = o.winkans ?? 0.72,
@@ -110,9 +110,9 @@ window.voortgangTest = async function (aantal = 80, o = {}) {
     while (iets && rondes++ < 40) {
       iets = false;
       for (const [id, mv] of Object.entries(sd.MOVES))
-        if (!S.moves[id] && S.level >= mv[2] && sd.betaal(mv[3])) {
+        if (!S.moves[id] && S.level >= mv.lvl && sd.betaal(mv.kost)) {
           S.moves[id] = true;
-          meld('beweging ' + mv[0].toLowerCase());
+          meld('beweging ' + mv.naam.toLowerCase());
           iets = true;
         }
       let best = null,
@@ -131,13 +131,6 @@ window.voortgangTest = async function (aantal = 80, o = {}) {
         meld(best + ' ' + st_.geb(best));
         iets = true;
       }
-      for (const id of Object.keys(mt.DELEN))
-        if (mt.deel(id) < 5 && sd.betaal(mt.deelKost(id))) {
-          mt.B().deel[id] = mt.deel(id) + 1;
-          meld('botto ' + id + ' ' + mt.deel(id));
-          iets = true;
-          break;
-        }
       for (const [id, mb] of Object.entries(d.MEUBELS))
         if (!(S.meubels ||= {})[id] && st_.geb('huis') >= mb.huis && sd.betaal(mb.prijs)) {
           S.meubels[id] = true;
@@ -157,11 +150,8 @@ window.voortgangTest = async function (aantal = 80, o = {}) {
         }
       }
     }
-    if (!mt.B().klasse && mt.B().lvl >= 10) {
-      mt.B().klasse = 'kanonnier';
-      meld('botto wordt kanonnier');
-    }
-    if (S.klasse === 'avonturier' && S.level >= 10) {
+    for (const naam of mt.bottoKiest()) meld('botto ' + naam.toLowerCase());
+    if (S.klasse === 'avonturier') {
       S.klasse = 'krijger';
       meld('klasse gekozen');
       b.stuur('klasse');
@@ -173,9 +163,15 @@ window.voortgangTest = async function (aantal = 80, o = {}) {
       }
     S.tas = S.tas.filter(t => !t.slot);
     while (S.punten > 0) {
-      const kan = d.BOOM[S.klasse].filter(t => st_.kanTalent(t));
+      const kan = st_.boomVan(S.klasse).filter(st_.kanTalent);
       if (!kan.length) break;
-      st_.kiesTalent(kan[Math.floor(Math.random() * kan.length)]);
+      const t = kan[Math.floor(Math.random() * kan.length)];
+      st_.kiesTalent(t);
+      meld('skill ' + t.naam.toLowerCase() + (st_.T(t.id) > 1 ? ' meester' : ''));
+    }
+    while (st_.sterrenTegoed() > 0) {
+      S.sterren.hartjes = (S.sterren.hartjes || 0) + 1;
+      meld('ster');
     }
   };
   let vrijVoor = JSON.stringify(s.S.vrij);

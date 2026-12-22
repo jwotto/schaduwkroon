@@ -499,5 +499,4 @@ export const STOF = {
   glas: ['Glas', '#fff069'],
   schaduwsteen: ['Schaduwsteen', '#1a1a2e'],
   kristal: ['Kristal', '#ff5757'],
-  onderdeel: ['Onderdelen', '#fff069'],
 };

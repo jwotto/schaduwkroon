@@ -34,15 +34,20 @@ function gebruik(naam, slot) {
     sfx('fout', { vol: 0.4 });
     return;
   }
-  if (sp.bron < (v.kost || 0)) {
+  const { kost } = moment('kracht', { naam, kost: v.kost || 0 });
+  if (sp.bron < kost) {
     stuur('melding', `Te weinig ${KLASSEN[S.klasse].bron}`);
     sfx('fout');
     return;
   }
   sp.richting = G.cam.yaw;
   if (KRACHT[naam]() === false) return;
-  sp.bron -= v.kost || 0;
-  sp.cd[naam] = v.cd;
+  sp.bron -= kost;
+  // Dubbele lading: de eerste keer is hij meteen weer klaar
+  sp.lading ||= {};
+  sp.lading[naam] = !!som('lading') && !sp.lading[naam];
+  sp.cd[naam] = sp.lading[naam] ? 0.5 : v.cd;
+  if (sp.flitsWeer && naam === 'flits') sp.cd.flits = 0.4;
   sp.gevecht = Math.max(sp.gevecht, 3);
   sp.span = 0;
   stuur('vaardigheid', naam);
@@ -145,7 +150,7 @@ function ontwijk(b, fx, fz) {
         stoot(tmp.set(sp.pos.x, sp.pos.y + 1, sp.pos.z), 8, K.CREAM, 3, 1, 0.8);
       }
     } else if (voor > 0.55) {
-      zet('rol', 0.42, 7.6, 1.15);
+      zet('rol', 0.42, 7.6, 1.05);
       sfx('rol');
     } else {
       zet('zij', 0.24, 4.4, 0.55);
@@ -153,7 +158,7 @@ function ontwijk(b, fx, fz) {
       stoot(sp.pos, 4, K.CREAM, 2, 0.5, 0.6);
     }
     if (sp.rolT > 0) {
-      moment('ontweken', { soort: sp.rolSoort, pijl, kan: () => !sp.dood && G.modus === 'spel' });
+      moment('ontweken', { soort: sp.rolSoort, pijl, kan });
     }
   }
 }
@@ -181,7 +186,7 @@ function vecht(b) {
     sp.blokT += dt;
     sp.blokt = true;
     sp.schietT = 0.3;
-    b.snel *= kl.blok.loop;
+    b.snel *= Math.max(kl.blok.loop, som('blokLoop'));
     if (kl.blok.zoomt) sp.richt = true;
   }
   sp.wasWacht = spec && sp.wachtBreek <= 0;
@@ -268,6 +273,7 @@ function loop(b) {
   if (sp.vast > 0) vx = vz = 0;
   if (sp.rolT > 0) {
     sp.rolT -= dt;
+    if (sp.rolSoort === 'rol') moment('rolt', {});
     vx = (sp.rolRicht[0] * sp.rolAfst) / sp.rolDuur;
     vz = (sp.rolRicht[1] * sp.rolAfst) / sp.rolDuur;
     if (sp.rolSoort === 'sprint') sp.vy = Math.max(sp.vy, 0);
@@ -451,6 +457,7 @@ export function werkSpeler(dt) {
   sp.bron = klem(sp.bron + (bronHerstel - (sp.gevecht <= 0 ? bronRust : 0)) * dt, 0, 100);
   if (sp.gevecht <= 0 && sp.hp < st.maxLeven && !G.kerker) sp.hp = Math.min(st.maxLeven, sp.hp + st.maxLeven * 0.012 * dt);
   cam.zoom = lerp(cam.zoom, sp.richt ? 1 : sp.span > 0.2 ? 0.35 : 0, Math.min(1, dt * 9));
+  moment('elk', { dt });
   werkPlaatje(dt);
 }
 function drink() {

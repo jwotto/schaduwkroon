@@ -41,7 +41,7 @@ const matBal = s => (balMat[s] ||= new THREE.MeshBasicMaterial({ color: balKleur
 export const projectielen = [];
 // o: { pos, richting (Vector3, lengte 1), snel, van: 'speler'|'vijand'|'botto', soort, r, schade, bereik, door, zwaar, raak(p, doel), eind(p), doel (volgt) }
 export function projectiel(o) {
-  const p = { r: 0.35, bereik: 70, afgelegd: 0, geraakt: new Set(), ...o };
+  const p = { r: 0.35, bereik: 70, afgelegd: 0, ...o, geraakt: new Set() };
   p.pos = o.pos.clone();
   p.v = o.richting.clone().multiplyScalar(o.snel);
   if (o.soort === 'pijl') {
@@ -56,6 +56,16 @@ export function projectiel(o) {
   projectielen.push(p);
   return p;
 }
+// nog zo een, een stukje opzij gedraaid
+const kopie = (p, hoek) =>
+  projectiel({
+    ...p,
+    geraakt: undefined,
+    mesh: undefined,
+    afgelegd: 0,
+    snel: p.v.length(),
+    richting: p.v.clone().normalize().applyAxisAngle(THREE.Object3D.DEFAULT_UP, hoek),
+  });
 const pv = v3(),
   pw = v3();
 export function werkProjectielen(dt) {
@@ -75,14 +85,17 @@ export function werkProjectielen(dt) {
     for (let s = 0; s < n && !weg; s++) {
       p.pos.addScaledVector(p.v, dt / n);
       p.afgelegd += stap / n;
-      if (p.van === 'vijand') {
+      if (p.van === 'vijand' && G.botto?.koepelT > 0 && p.pos.distanceTo(G.botto.pos) < 5.5) {
+        weg = true; // de koepel van Botto houdt alle schoten tegen
+        stoot(p.pos, 6, [K.BLAUW, K.CREAM], 3, 2, 0.6);
+      } else if (p.van === 'vijand') {
         if (
           !sp.dood &&
           Math.hypot(p.pos.x - sp.pos.x, p.pos.z - sp.pos.z) < p.r + 0.5 &&
           p.pos.y > sp.pos.y - 0.2 &&
           p.pos.y < sp.pos.y + (sp.buk ? 1.15 : 2.2) * (1 + som('raakhoogte'))
         ) {
-          if (sp.blokt && voorSpeler(p.pos.x, p.pos.z) && moment('kogel', { p }).ja) continue;
+          if (sp.blokt && voorSpeler(p.pos.x, p.pos.z) && moment('kogel', { p, kopie }).ja) continue;
           if (p.raak) p.raak(p, sp);
           weg = true;
         }

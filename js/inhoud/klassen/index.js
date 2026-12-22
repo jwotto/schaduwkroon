@@ -8,34 +8,36 @@
 //   blok              hoe je verdedigt, zie BLOK hieronder. Weg = gewoon
 //   koker, schild     pijlen op je rug, een schild in je hand
 //   helm(h)           welke helm je draagt (uiterlijk/hoofddeksels.js), h = { pracht 0..6, tier 0..4 };  kleding: hoe je spullen heten
-//   takken, talenten  de drie takken van zijn vaardighedenboom, en de talenten
+//   takken            drie speelstijlen, elk { naam, kort, kl (kleur in de boom), look }. Heb je drie skills in een tak, dan draagt je poppetje de kleuren van look
+//   talenten          de skills, vijf per tak. Elke skill leer je in twee stappen, eerst tekst en daarna meester
 //
-// Een talent is één blok: id (begint met een eigen letter), tak 0..2, rij (rij r kan pas als je er in rij r-1 een hebt), max, naam, tekst, icoon (ui/iconen.js), en wat het doet:
-//   per               telt vanzelf op, per rang: leven, pantser, snelheid, schade, zekerKrit, sprong, glijden, valpijn, stof, goud, xp, flessen, geluk ...
-//   een moment        een functie (k, n), n = hoeveel rangen je hebt. k geeft wat je nodig hebt, ook sp (de speler) en st (zijn waarden):
-//     klap(k)         jouw klap gaat raken: k.d is de schade (k.d *= 1.2), k.v het monster, k.o hoe (kop, geladen, dot)
+// Een talent is één blok: id (begint met een eigen letter), tak 0..2, rij 0..4 (4 is de klapper), naam, icoon (ui/iconen.js), tekst en meester, en wat het doet:
+//   een moment        een functie (k, n), n = 1 (geleerd) of 2 (meester). k geeft wat je nodig hebt, ook sp (de speler), st (zijn waarden) en tijd:
+//     klap(k)         jouw klap gaat raken: k.d is de schade (k.d *= 1.2), k.krit, k.v het monster, k.o hoe (kop, geladen, zwaar, vuur, dot)
 //     raak(k)         de klap was raak;  dood(k): het monster is verslagen (k.ontplof(v, { f, kleur }) laat het ontploffen)
+//     brandt, gifTik  een vijand brandt of is vergiftigd, elke halve tel (k.e);  bonk(k): een vijand vliegt tegen een muur
 //     geslagen(k)     jij krijgt een klap, nog voor je verdediging;  pijn(k): hij deed echt pijn (k.d hoeveel, k.bijnaDood: onder de 30%)
+//     neer(k)         je gaat neer. Geef true en je blijft staan (k.eenKeer('naam') is één keer per expeditie waar)
 //     blok(k)         k.laat (hoeveel er doorheen komt) en k.kost;  tegenstoot(k): precies op tijd, k.f is hoe hard;  kogel(k): een schot tegen je schild
-//     ontwijk(k)      k.soort (rol, zij, sprint) en k.cd;  ontweken(k): daarna
-//     glijden(k), stamp(k), gevallen(k)   je glijdt, je grondstamp raakt de grond, een monster viel in de afgrond
+//     ontwijk(k)      k.soort (rol, zij, sprint) en k.cd;  ontweken(k): daarna;  rolt(k): elk beeldje van de rol;  muursprong(k)
+//     kracht(k)       je gebruikt een kracht: k.naam en k.kost
+//     glijden(k), stamp(k), gevallen(k)   je glijdt, je grondstamp raakt de grond, een monster viel in de afgrond;  elk(k): elk beeldje, k.dt
+//   per               telt vanzelf op, per rang: leven, pantser, snelheid, schade, krit, haast, sprong ... of een functie (S, n) die de waarde geeft
 //   in                het talent verandert één kracht of je gewone aanval: dan staat het dáár, met T('id'). Zet hier het bestand neer
-//   alleenKlasse      true: werkt niet als je met een tweede klasse speelt
+// Deze momenten en per werken precies zo bij zegens, sterren, runen, sets, mantels en effecten.
 import { AVONTURIER } from './avonturier.js';
 import { JAGER } from './jager.js';
 import { KRIJGER } from './krijger.js';
 import { MAGIER } from './magier.js';
-import { ALGEMEEN, BOTTO_TAK } from './algemeen.js';
+import { BOTTO_TAKKEN } from '../bottotakken.js';
 
 export const KLASSEN = { avonturier: AVONTURIER, jager: JAGER, krijger: KRIJGER, magier: MAGIER };
 // zo verdedigt iedereen: hoeveel er doorheen komt, wat het kost, hoe hard je tegenstoot is, hoe snel je loopt, en of je inzoomt
 const BLOK = { laat: 0.42, kost: 34, terug: 1.3, loop: 0.6, zoomt: true };
 for (const kl of Object.values(KLASSEN)) kl.blok = { ...BLOK, ...kl.blok };
 
-// de hele boom per klasse, en elk talent op naam (met de klasse waar het bij hoort)
-export const BOOM = Object.fromEntries(
-  Object.entries(KLASSEN).map(([id, kl]) => [id, [...kl.talenten, ...BOTTO_TAK, ...ALGEMEEN]]),
-);
+// elke skill op naam, met de boom waar hij in staat: een klasse, of 'botto'. Een skill heeft altijd twee stappen
+export const BOMEN = { ...KLASSEN, botto: { takken: BOTTO_TAKKEN, talenten: BOTTO_TAKKEN.flatMap(t => t.talenten) } };
 export const TALENTEN = {};
-for (const [id, kl] of Object.entries(KLASSEN)) for (const t of kl.talenten) TALENTEN[t.id] = { ...t, klasse: id };
-for (const t of [...BOTTO_TAK, ...ALGEMEEN]) TALENTEN[t.id] = t;
+for (const [boom, { talenten }] of Object.entries(BOMEN))
+  for (const t of talenten) TALENTEN[t.id] = Object.assign(t, { boom, max: 2 });

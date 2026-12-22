@@ -1,6 +1,6 @@
 // Hoe slim een monster is: op wie het let, wanneer het ontwijkt, en waar jij straks staat.
 
-import { K, klem, lerp, hoekVerschil, stuur } from '../basis.js';
+import { K, klem, lerp, hoekVerschil, stuur, op } from '../basis.js';
 import { zichtlijn } from '../wereld/botsing.js';
 import { G, S } from '../staat.js';
 import { vijandSchade } from '../inhoud/niveaus.js';
@@ -64,7 +64,14 @@ export function ontwijk(v, dd) {
   stoot(v3(v.pos.x, v.pos.y + 0.3, v.pos.z), 6, K.CREAM, 3, 2);
   return true;
 }
-export const doelVan = v => ((v.doelBotto || v.lokT > G.tijd) && G.botto && !G.botto.neer ? G.botto : G.speler);
+// de schaduw die je kunt achterlaten: zolang hij er staat gaan gewone vijanden daarop af
+op('lokschaduw', pos => {
+  G.lok = { pos, tot: G.tijd + 3 };
+  stuur('schaduwbeeld', pos, 3);
+});
+const gelokt = v => G.lok && G.lok.tot > G.tijd && !v.def.baas && !v.kampioen && v.pos.distanceTo(G.lok.pos) < 14;
+export const doelVan = v =>
+  gelokt(v) ? G.lok : (v.doelBotto || v.lokT > G.tijd) && G.botto && !G.botto.neer ? G.botto : G.speler;
 export const naarDoel = v => {
   const d = doelVan(v);
   return Math.atan2(d.pos.x - v.pos.x, d.pos.z - v.pos.z);
@@ -98,7 +105,7 @@ export function raakIn(g, v, a, f = 1) {
       if (a.vast) sp.vast = a.vast;
     }
   }
-  if (b && !b.neer && inGevaar(g, b.pos.x, b.pos.z) && !dekking(g, v, a, b.pos)) stuur('bottoPijn', schadeVan(v, a) * f * 0.5);
+  if (b && !b.neer && inGevaar(g, b.pos.x, b.pos.z) && !dekking(g, v, a, b.pos)) stuur('bottoPijn', schadeVan(v, a) * f * 0.5, v);
   return raak;
 }
 // waar is de speler over t tellen? Loopt hij een bocht (rondjes om een monster), dan rekent dit de bocht mee. f = hoe goed het monster dat doorheeft (0 tot 1)
