@@ -1,5 +1,7 @@
 // Kamers zonder gevecht: het begin, het kampvuur, de splitsing en de schat.
 
+import { KEUZEMAAT } from '../keuzes.js';
+
 export const RUSTIG = {
   start: {
     maak(c) {
@@ -42,6 +44,28 @@ export const RUSTIG = {
       };
     },
   },
+  // een kruispunt: er komen twee kleine eilandjes boven en je kiest waar je heen gaat. Wat je kiest wordt de volgende kamer (inhoud/keuzes.js)
+  kruispunt: {
+    maak(c) {
+      return {
+        w: 7,
+        h: 7,
+        rIn: 3,
+        rOut: 3,
+        uitY: 0,
+        soort: 'kruispunt',
+        slot: true,
+        hoek: 2,
+        bouw(k) {
+          k.wegwijzer(4.2, 1.4, -1, c.keuzes[0]);
+          k.wegwijzer(4.2, 4.6, 1, c.keuzes[1]);
+          for (let a = c.ri(0, 2); a > 0; a--) k.pot(2, c.rk([1.6, 4.4]), false);
+        },
+      };
+    },
+  },
+  // de plek van de kamer na het kruispunt. Hij wordt pas gebouwd als je hebt gekozen (expeditie/keuze.js)
+  keuze: { maak: () => ({ ...KEUZEMAAT, soort: 'keuze', bouw() {} }) },
   // een splitsing: twee deuren met elk iets anders erachter. Je mag er maar één kiezen
   splitsing: {
     maak(c) {

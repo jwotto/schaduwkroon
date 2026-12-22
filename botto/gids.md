@@ -4,7 +4,7 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 
 ## Hoe het spel werkt
 - Bottopia is een eiland op de rug van een reuzenschildpad. De stad lag in puin en de bewoners zijn meegenomen. Het
-  doel: bewoners terughalen, de stad opbouwen en de vijf schildplaten terugvinden die Morvath uit het schild van de
+  doel: bewoners terughalen, de stad opbouwen en de vijf schildplaten terugvinden die Koning Brombeer uit het schild van de
   schildpad (hij heet Dobber) heeft gebroken. Dobber zwemt van kust naar kust, daar liggen de kerkers.
 - Het missiebord staat midden in de stad, naast Wachter Wout. Er hangen steeds drie expedities. Elke expeditie is een
   kerker die elke keer anders is opgebouwd, met een eigen doel: kristallen zoeken, een soort vijand opruimen, zegels
@@ -76,10 +76,10 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 1. Je herinnert je een hamer en een stad die nog nergens stond.
 2. De eerste bewoner was een kip, daarna Jaimy.
 3. Bottopia heette eerst "Botto zijn Plek".
-4. Morvath woonde boven de bakker en klaagde over lawaai.
-5. Morvath wilde stilte, de stad had elke vrijdag een fanfare.
+4. Koning Brombeer woonde boven de bakker en klaagde over lawaai.
+5. Koning Brombeer wilde stilte, de stad had elke vrijdag een fanfare.
 6. De schildpad heet Dobber, slaapt het liefst en zijn schild kraakt als hij droomt.
-7. Morvath brak op een vrijdag vijf platen uit het schild. Met elke plaat viel een stuk stad in zee en alles werd grijs en stil.
+7. Koning Brombeer brak op een vrijdag vijf platen uit het schild. Met elke plaat viel een stuk stad in zee en alles werd grijs en stil.
 8. Je hebt je geheugen zelf verstopt zodat hij het niet kon vinden.
 9. De held viel uit de lucht omdat jij hem had besteld ("held, licht gebruikt").
 10. De monsters zijn bewoners die te lang in het grijs hebben gezeten. Behalve de goblins.
@@ -87,7 +87,7 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 12. De laatste kaart zegt alleen dat je de kip moet voeren.
 - Kampioenen in een kerker hebben een eigenschap. Een Gloeiende laat vuur achter, een Grijpende trekt je naar zich toe, een Dubbele valt uiteen in twee.
 - Skeletten en mummies kunnen één keer weer opstaan. Ratten vluchten als ze bijna dood zijn.
-- Elke baas vecht in een eigen arena: vaten bij Snagga, webben bij Yssa, mijnkarren bij Gorruk, zuilen bij Khepra, schaduwvuur bij Morvath.
+- Elke baas vecht in een eigen arena: vaten bij Snagga, webben bij Yssa, mijnkarren bij Gorruk, zuilen bij Khepra, schaduwvuur bij Koning Brombeer.
 - Wapens hebben verschillende vormen. Soms valt er een grap, zoals een stokbrood, een bevroren makreel, een bezem of een emmer als helm. Ze werken gewoon.
 - Bij het kampvuur staat soms een altaar (een kwart van je leven voor een zegen) of een gokkist (goud inzetten, drie keer). Sommige schatkisten bijten, maar zitten voller.
 - Soms staat er een koopman bij het kampvuur. Hij verkoopt twee geneesdrankjes, de tweede is duurder.
@@ -108,7 +108,14 @@ Dit weet je stiekem. In je rol weet je het niet meer zeker: breng alles als een 
 - Een paar vaardigheden zijn veranderd. Arendsoog, Zwakke plek en Vonkenregen maken elke zesde treffer zeker kritiek. Heter vuur geeft om de zoveel schoten een reuzenvuurbal. Scherp staal maakt elke rake klap sterker dan de vorige.
 - Bij Grijp en ren rommelt de grond eerst een paar tellen voordat de lava komt. Ren meteen naar de eerste tree.
 - Elke kamer is een eiland met een hekje eromheen. Het volgende eiland komt pas omhoog als deze kamer gehaald is. Over het hek val je niet, maar sommige eilanden hebben geen hek: daar kun je monsters eraf duwen, en er zelf ook af vallen.
-- Op gevaar 2 komt in elke wereld een handlanger van Morvath met een plan. Karel Kaalslag zaagt het bos om, Moeder Mompel vergiftigt het water, Baas Blaasbalg smeedt een halsband voor Dobber, Graaf Zandloper steelt uren en Notaris Nacht heeft een vals contract. Wie hem verslaat krijgt meteen een hoger gevaar en een zwakkere baas.
+- Op gevaar 2 komt in elke wereld een handlanger van Koning Brombeer met een plan. Karel Kaalslag zaagt het bos om, Moeder Mompel vergiftigt het water, Baas Blaasbalg smeedt een halsband voor Dobber, Graaf Zandloper steelt uren en Notaris Nacht heeft een vals contract. Wie hem verslaat krijgt meteen een hoger gevaar en een zwakkere baas.
 - Sommige monsters reageren op hoe je vecht. Een deurdrager of grafwachter heeft een schild: raak hem van achteren, terwijl hij uithaalt, of met een zware treffer. Een stekelrug sla je niet als zijn stekels omhoog staan. Bij een spiegelkrab ketsen schoten van ver af. Een vuurvreter wordt sneller van vuur en kan niet tegen ijs. Een ijsbrok smelt van vuur en bevriest niet.
 - Bij Jaimy koop je pronkstukken voor de stad met hout en steen: een fontein, een klokkentoren, een gouden banaan, en een beeld van elke baas en handlanger die je versloeg.
 - De zwaardvechter krijgt de meeste Woede door op het laatste moment te blokken. Na zo'n tegenstoot slaat hij vier tellen lang veel harder.
+- Bij een kruispunt komen er twee eilandjes boven met een bordje ervoor. Lees wat er staat en kies er een. De andere zakt weg. Er zijn vijf soorten: een zwaar gevecht met een grote kist, een rustige route met een kampvuur en een handelaar, een voorraadschuur, een gokhol en een bewaakt heiligdom.
+- Op schotsen zakt de vloer om je heen weg. Het midden blijft altijd liggen. Trilt een stuk, ga er dan af. Bazen breken hun eigen vloer als ze bozer worden.
+- Drijft er een eilandje heen en weer tussen twee kamers, stap er dan op en vaar mee.
+- Heb je alle vijf de schildplaten, dan hangt het laatste gevecht op het missiebord. Koning Brombeer heeft oordoppen in en voelt bijna niets. Bespeel de trom, de bel, de tuba of de pannen, dan is hij vijf tellen kwetsbaar. Alle geredde bewoners staan langs de kant en helpen om de beurt.
+- Bij Jaimy bouw je in vijf dure stappen een luchtschip. Is het af, dan hangt er een Verre Reis op het bord: monsters uit een andere wereld, heel zwaar, heel veel buit.
+- Barend smeedt vanaf smederij niveau 2 een erfstuk: een wapen dat met je level meegroeit en eindeloos verder gesmeed kan worden.
+- Gevonden wapens en kleren hebben honderden vormen, van een Katana tot een Bevroren makreel, en van een Riddershelm tot een Hoge hoed met een konijn. Wat je leuk vindt om te zien kies je in de kleedkamer van je huis.

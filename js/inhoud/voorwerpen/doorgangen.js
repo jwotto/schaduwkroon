@@ -5,9 +5,11 @@ import { maakItem, verrijk } from '../uitrusting.js';
 import { laatVallen } from '../../vijanden/buit.js';
 import { genees } from '../../spel/schade.js';
 import { stoot, v3 } from '../../spel/effecten.js';
-import { buitPlaatje } from '../../buitplaatjes.js';
+import { scene, vorm, doos, kegel } from '../../render.js';
+import { KEUZES } from '../keuzes.js';
+import { buitPlaatje, plaatjeIn } from '../../buitplaatjes.js';
 import { sfx } from '../../geluid.js';
-import { E, geefStof, hexKl, voegDing } from '../../expeditie/stand.js';
+import { E, geefStof, hexKl, voegDing, zetMesh } from '../../expeditie/stand.js';
 import { eindeExpeditie } from '../../expeditie/afloop.js';
 import { HEX } from '../../basis.js';
 
@@ -42,6 +44,9 @@ const DEUREN = {
   zegen: { tekst: 'Kies het heiligdom: een nieuwe zegen', kleur: 0x9a6bff, kies: () => stuur('zegenKeuze') },
 };
 
+// waar het lokeilandje zweeft: schuin voor je, naast de weg naar de volgende kamer
+const lokPlek = (k, kant) => k.p(k.w + 0.6, (k.h - 1) / 2 + kant * 3.1);
+const volgendeKeuze = k => E.kamers.findIndex(x => x.nr > k.nr && x.type === 'keuze');
 export const DOORGANGEN = {
   portaal: {
     zet(k, i, j) {
@@ -76,6 +81,64 @@ export const DOORGANGEN = {
         });
       E.uitgang = d;
       d.mesh.visible = false;
+    },
+  },
+  // het bordje op een kruispunt, met een klein eilandje erachter dat laat zien waar je heen gaat. kant: -1 links, 1 rechts
+  wegwijzer: {
+    zet(k, i, j, kant, id) {
+      const { naam, tekst, plaatje, kl } = KEUZES[id],
+        [x, z] = k.p(i, j),
+        [ex, ez] = lokPlek(k, kant),
+        plek = v3(ex, k.y, ez),
+        eiland = zetMesh(
+          vorm([
+            [doos(7, 1, 7, 0, -1, 0), k.kl.vloer[0]],
+            [kegel(4.2, 5, 5).rotateX(Math.PI).translate(0, -3.5, 0), k.kl.muur],
+          ]),
+          ex,
+          k.y,
+          ez,
+        ),
+        lok = plaatjeIn(scene, plaatje, ex, k.y, ez, 4, 3);
+      E.meshes.push(Object.assign(lok, { eigenGeo: false }));
+      eiland.userData.lok = true; // zakt weg voordat de volgende kamer er is, dus mag er in de weg zitten (tools/test/clipping.js)
+      // ligt daar al een kamer van eerder, dan zweeft het eronder
+      if (E.kamers.some(a => a.nr < k.nr && ex > a.minX - 4 && ex < a.maxX + 4 && ez > a.minZ - 4 && ez < a.maxZ + 4))
+        plek.y -= 12;
+      const o = { k, plek, eiland, lok, id, t0: 0, weg: false };
+      (k.wegwijzers ||= []).push(o);
+      o.ding = voegDing({
+        x,
+        z,
+        y: k.y,
+        plaatje: 'bord',
+        maat: 2.9,
+        scherp: 2,
+        kl,
+        tekst: `${naam}. ${tekst}`,
+        r: 3,
+        als: () => !k.gekozen,
+        doe() {
+          k.gekozen = id;
+          for (const w of k.wegwijzers) w.weg = G.tijd;
+          sfx('questKlaar', { vol: 0.6 });
+          stoot(v3(x, k.y + 1.6, z), 24, [kl, K.CREAM], 5, 6);
+          stuur('kiesKamer', volgendeKeuze(k), id);
+        },
+      });
+      k.open = () => !!k.gekozen;
+      return o;
+    },
+    werk(o, dt, t) {
+      const { k, plek, eiland, lok } = o;
+      if (!k.actief) return void (eiland.visible = lok.visible = false);
+      o.t0 ||= t;
+      const u = Math.min(1, (t - o.t0) / 1.2),
+        zak = o.weg ? (t - o.weg) ** 2 * 18 : 0,
+        y = plek.y + 0.6 - 24 * (1 - u) ** 3 - zak + Math.sin(t * 1.2 + plek.x) * 0.35;
+      eiland.visible = lok.visible = zak < 60;
+      eiland.position.y = y;
+      lok.position.y = y + 0.1;
     },
   },
   // een splitsing: twee deuren, je kiest er één. De andere gaat op slot

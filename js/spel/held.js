@@ -128,13 +128,13 @@ export const heeftBuff = naam => (G.speler.buffs[naam]?.t > 0 ? G.speler.buffs[n
 export const haast = () => (1 + G.speler.stats.haast + heeftBuff('haast')) * (G.speler.koortsT > 0 ? 1.25 : 1);
 
 // uiterlijk van Jantje Willie uit zijn uitrusting
+const pakLook = ({ kl, kl2, stijl, vorm, schild, tint }) => ({ kl, kl2, stijl, vorm, schild, tint });
 export function uiterlijk() {
   // de kleedkamer: per plek kun je het uiterlijk kiezen van iets wat je ooit hebt gedragen
   const a = { ...S.aan };
   for (const [slot, nr] of Object.entries(S.mom || {})) {
     const look_ = S.kast?.[slot]?.[nr];
-    if (look_ && a[slot])
-      a[slot] = { ...a[slot], kl: look_.kl, kl2: look_.kl2, stijl: look_.stijl, z: Math.max(a[slot].z, look_.z || 0) };
+    if (look_ && a[slot]) a[slot] = { ...a[slot], ...pakLook(look_), z: Math.max(a[slot].z, look_.z || 0) };
   }
   const kl = KLASSEN[S.klasse],
     o = { ...(S.look || JAN), wapen: kl.wapen };
@@ -143,6 +143,8 @@ export function uiterlijk() {
   if (a.borst) {
     o.shirt = a.borst.kl;
     o.shirt2 = a.borst.kl2;
+    o.shirtVorm = a.borst.vorm;
+    o.schildVorm = a.borst.schild;
     if (pr(a.borst) >= 2) o.embleem = a.borst.kl2;
     if (pr(a.borst) >= 2) o.cape = pr(a.borst) >= 3 ? a.borst.kl2 : a.borst.kl;
     if (pr(a.borst) >= 4) o.capeRand = a.borst.kl;
@@ -158,7 +160,7 @@ export function uiterlijk() {
   // de kleuren van je speelstijl. Wat je zelf kiest in de kleedkamer of bij de verf gaat voor
   const stijl = speelstijl()?.look;
   if (stijl) {
-    if (!S.mom?.borst) Object.assign(o, { shirt: stijl.shirt, shirt2: stijl.shirt2 });
+    if (!S.mom?.borst && !a.borst?.tint) Object.assign(o, { shirt: stijl.shirt, shirt2: stijl.shirt2 });
     if (!S.mom?.mantel) Object.assign(o, { cape: stijl.cape, capeRand: stijl.capeRand });
   }
   if (S.verf) {
@@ -166,9 +168,9 @@ export function uiterlijk() {
     o.shirt2 = S.verf2 || o.shirt2;
   }
   if (o.setGloed && !o.wapenGloed) o.wapenGloed = o.setGloed;
-  if (a.benen) o.broek = a.benen.kl;
-  if (a.voeten) o.schoen = a.voeten.kl;
-  if (a.handen) o.hand = a.handen.kl;
+  if (a.benen) Object.assign(o, { broek: a.benen.kl, broek2: a.benen.kl2, broekVorm: a.benen.vorm });
+  if (a.voeten) Object.assign(o, { schoen: a.voeten.kl, schoen2: a.voeten.kl2, schoenVorm: a.voeten.vorm });
+  if (a.handen) Object.assign(o, { hand: a.handen.kl, hand2: a.handen.kl2, handVorm: a.handen.vorm });
   if (a.schouders) {
     o.schouder = a.schouders.kl;
     o.schouder2 = a.schouders.kl2;
@@ -180,12 +182,12 @@ export function uiterlijk() {
     o.helm = a.hoofd.stijl || kl.helm({ pracht: pr(a.hoofd), tier: a.hoofd.tier || 0 });
     o.helmKleur = a.hoofd.kl;
     o.helmKleur2 = a.hoofd.kl2;
-    if (stijl && !S.mom?.hoofd) Object.assign(o, { helmKleur: stijl.helmKleur, helmKleur2: stijl.helmKleur2 });
+    if (stijl && !S.mom?.hoofd && !a.hoofd.tint) Object.assign(o, { helmKleur: stijl.helmKleur, helmKleur2: stijl.helmKleur2 });
     if (pr(a.hoofd) >= 4) o.helmJuweel = a.hoofd.kl2;
     if (pr(a.hoofd) >= 5) o.helmPluim = a.hoofd.kl2;
   }
   if (a.wapen) {
-    o.wapenKleur = WAPENS[kl.wapen].staal ? (a.wapen.tier >= 2 ? '#c9d2e3' : '#aab2c4') : a.wapen.kl;
+    o.wapenKleur = WAPENS[kl.wapen].staal && !a.wapen.tint ? (a.wapen.tier >= 2 ? '#c9d2e3' : '#aab2c4') : a.wapen.kl;
     o.wapenKleur2 = a.wapen.kl2;
     o.wapenGloed = a.wapen.gloed || (pr(a.wapen) >= 4 ? a.wapen.kl2 : null);
     if (WAPENS[kl.wapen].staal && a.wapen.gloed) o.wapenKleur = a.wapen.kl;

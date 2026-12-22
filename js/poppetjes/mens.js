@@ -4,6 +4,7 @@ import { WAPENS } from '../inhoud/wapens.js';
 import { HAARSTIJLEN } from '../inhoud/uiterlijk/haar.js';
 import { HELMEN, HOEDEN } from '../inhoud/uiterlijk/hoofddeksels.js';
 import { DINGEN } from '../inhoud/uiterlijk/dingen.js';
+import { BORST, HANDEN, BENEN, VOETEN, SCHILDEN } from '../inhoud/vormen/kleding.js';
 import { SCHOUDERS } from '../inhoud/uiterlijk/schouders.js';
 import { HAAR, HUID } from '../inhoud/uiterlijk/kleuren.js';
 import { HEX, TAU, klem, tintHex } from '../basis.js';
@@ -43,7 +44,7 @@ function kokerVoor(d) {
   }
 }
 function benen(d) {
-  const { g, vul, lijn, kijk, loopt, f, breed, lean, spr, zak, romp, broek, schoen } = d;
+  const { g, o, vul, lijn, kijk, loopt, f, breed, lean, spr, zak, romp, broek, schoen } = d;
   for (let i = 0; i < 2; i++) {
     const s = i ? 1 : -1,
       til = loopt ? Math.max(0, Math.sin(f + i * Math.PI)) : 0;
@@ -59,7 +60,10 @@ function benen(d) {
       broek,
       24 * breed,
     );
-    vul(() => g.roundRect(v[0] - 17 + s * 3 + kijk * 4, v[1] - 12, 34, 18, 7), schoen);
+    BENEN[o.broekVorm]?.teken(d, v[0], v[1], s, broek, o.broek2 || HEX.CREAM);
+    const voet = VOETEN[o.schoenVorm];
+    if (voet) voet.teken(d, v[0] + s * 3 + kijk * 4, v[1], s, schoen, o.schoen2 || HEX.ZON);
+    else vul(() => g.roundRect(v[0] - 17 + s * 3 + kijk * 4, v[1] - 12, 34, 18, 7), schoen);
   }
 }
 function lijf(d) {
@@ -92,6 +96,7 @@ function lijf(d) {
     g.restore();
     if (!rug) vul(() => g.roundRect(romp[0] - 7 + kijk * 6, romp[1] + 20, 14, 16, 3), HEX.ZON, 3);
   }
+  BORST[o.shirtVorm]?.teken(d, shirt, shirt2);
   if (o.schort && !rug) vul(() => g.roundRect(romp[0] - 26, romp[1] - 16, 52, 68, 8), o.schort);
 }
 // van achteren: cape, koker, schild of zwaard op de rug
@@ -211,9 +216,10 @@ function armen(d) {
       h = handen[i];
     lijn(sch[i], [(sch[i][0] + h[0]) / 2 + s * 10, (sch[i][1] + h[1]) / 2 + 6], h, shirt, 16 * Math.min(1.15, breed));
     vul(ovaal(h[0], h[1], 11, 11), hand);
+    HANDEN[o.handVorm]?.teken(d, h[0], h[1], s, hand, o.hand2 || HEX.CREAM);
     if (o.schouder) {
       vul(ovaal(sch[i][0] + s * 3, sch[i][1] - 8, 20, 15, s * 0.3), o.schouder);
-      SCHOUDERS[o.schouderStijl]?.(d, sch[i][0], sch[i][1], s);
+      SCHOUDERS[o.schouderStijl]?.teken(d, sch[i][0], sch[i][1], s);
     }
   }
 }
@@ -221,6 +227,7 @@ function schildVoor(d) {
   const { g, o, vul, ovaal, rug, handen } = d;
   if (!o.schild || rug) return;
   const [x, y] = handen[0];
+  if (SCHILDEN[o.schildVorm]?.teken) return SCHILDEN[o.schildVorm].teken(d, x - 6, y, o.schild, o.schild2 || HEX.ZON);
   vul(ovaal(x - 6, y, 26, 32), o.schild);
   g.fillStyle = o.schild2 || HEX.ZON;
   g.beginPath();
@@ -456,6 +463,7 @@ function dingInHand(d) {
 // Ontwerpmaat 256 x 320, voeten op y = 300. o = uiterlijk, p = houding.
 // o: { huid, haar, haarStijl: 'buzz'|'kort'|'lang'|'bob'|'knot'|'staart'|'vlechten'|'krullen'|'kuif'|'stekels'|'hanenkam'|'kaal', snor, baard, baardKleur, ogen: 'gewoon'|'lach'|'boos',
 //      shirt, shirt2 (bies), broek, schoen, hand, cape, schouder, schouderStijl, helm, helmKleur, helmKleur2, schort, riem,
+//      shirtVorm, broekVorm, schoenVorm, handVorm, schildVorm (js/inhoud/vormen/kleding.js) met broek2, schoen2 en hand2 als tweede kleur,
 //      wapen: een naam uit WAPENS (js/inhoud/wapens.js) of niets, wapenVorm, wapenKleur, wapenKleur2, wapenGloed, koker, schild, breed (dikte van het lijf 0.8..1.3), lang (0.85..1.15) }
 // p: { loop (0..1 of -1), adem (0..1), rug, kijk (-1..1 opzij), spring (0..1), span (0..1 boog gespannen), zwaai (0..1 zwaardslag of stafworp),
 //      pijn, blok, zit, praat, lw }

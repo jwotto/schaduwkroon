@@ -1,5 +1,6 @@
 // Wat er tijdens een expeditie elk beeldje gebeurt: kamers wakker maken, deuren, golven, vallen en wat je opraapt.
 
+import { kiesKamer } from './keuze.js';
 import { toonTot, werkOpkomst } from './opkomst.js';
 import { MONSTERS } from '../inhoud/monsters/index.js';
 import { K, stuur, op } from '../basis.js';
@@ -102,11 +103,11 @@ function maakWakker(k) {
     k.komt.push({ w, t: laat ? -1 : G.tijd + 0.9 + i * 0.12, laat });
     if (!laat) meld(w[1], w[2], k.y);
   });
-  if (k.def.slot && (k.vijanden.length || k.komt.length)) {
+  if (k.def.slot && (k.vijanden.length || k.komt.length || k.open)) {
     for (const b of k.deuren) b.zet(true);
     sluitVrij(k, true);
     sfx('deur', { toon: -4 });
-    stuur('melding', k.soort === 'eind' ? 'Geen weg terug' : 'Het hek valt dicht');
+    stuur('melding', k.open ? 'Kies waar je heen gaat' : k.soort === 'eind' ? 'Geen weg terug' : 'Het hek valt dicht');
   }
   if (k.soort === 'eind') {
     const b = k.vijanden.find(v => v.def.baas);
@@ -194,6 +195,7 @@ werkers.push(dt => {
   if (nr >= 0 && nr !== E.kamerNu) {
     beoordeelOverkant(E.kamers[E.kamerNu], nr);
     E.kamerNu = nr;
+    kiesKamer(nr); // sta je er al zonder te kiezen (kan alleen in een test), dan komt de eerste
     const k = E.kamers[nr];
     if (!k.actief) maakWakker(k);
     toonTot(nr);
@@ -205,6 +207,7 @@ werkers.push(dt => {
       !k.schoon &&
       !(k.komt && k.komt.length) &&
       !k.vijanden.some(v => !v.dood && !v.weg) &&
+      (!k.open || k.open()) &&
       (k.soort !== 'eind' || !DOELEN[E.m.doel].magOpen || DOELEN[E.m.doel].magOpen())
     ) {
       maakSchoon(k);

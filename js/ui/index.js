@@ -9,4 +9,7 @@ import './schermen/huis.js';
 import './schermen/poppetje.js';
 import './schermen/stad.js';
 import './schermen/pronk.js';
+import './schermen/einde.js';
+import './schermen/schip.js';
+import './schermen/erfstuk.js';
 import './schermen/standen.js';

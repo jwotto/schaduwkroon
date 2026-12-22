@@ -143,6 +143,40 @@ export const GANGEN = {
       };
     },
   },
+  // een eilandje dat heen en weer drijft: stap op als het langskomt en eraf aan de overkant
+  veer: {
+    kans: 2,
+    maak(c) {
+      const w = 8 + c.ri(0, 2);
+      return {
+        w,
+        h: 5,
+        rIn: 2,
+        rOut: 2,
+        uitY: 0,
+        soort: 'gang',
+        open: true,
+        hoek: 0,
+        teken: (i, j) => (j === 2 && (i <= 1 || i >= w - 2) ? '.' : ' '),
+        bouw(k) {
+          const maat = 7,
+            begin = 2 * TG + maat / 2 + 0.15,
+            eind = (w - 2) * TG - maat / 2 - 0.15,
+            f = c.r() * 6;
+          k.blok(begin, U(2), 0, maat, maat, c.kl.rand, {
+            h: 1.2,
+            los: true,
+            werk: (b, t) => {
+              // even stilliggen aan elke kant, dan rustig oversteken
+              const s = Math.max(-1, Math.min(1, Math.sin(t * 0.55 + f) * 1.5));
+              b.zetLok(((eind - begin) * (1 + s)) / 2, 0, 0);
+            },
+          });
+          k.raap('stof', (begin + eind) / 2, U(2), 1.5);
+        },
+      };
+    },
+  },
   // een smalle brug boven de afgrond, zonder muren
   brug: {
     kans: 1,

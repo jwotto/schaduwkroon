@@ -1,10 +1,17 @@
 // Hoe de laatste kamer eruitziet bij elke baas en elke handlanger: vallen (dingen), lavapoelen en wat er staat.
+//   breuk()   mag: stukken vloer (de arena is 13 bij 13 tegels) die wegzakken als de baas bozer wordt, [i, j, breed, diep, fase]. Zet daar niets op
 
 import { hoeken } from '../expeditie/tegels.js';
 
 export const BAASARENA = {
   // Snagga: een rommelhol vol kruitvaten, struikeldraad en rollende wijnvaten. Geen verhoging om op te schuilen
   goblinbaas: {
+    breuk: () => [
+      [7, 4, 3, 1, 1],
+      [7, 8, 3, 1, 1],
+      [2, 4, 2, 1, 2],
+      [2, 8, 2, 1, 2],
+    ],
     dingen: (w, h, mid) => [
       ['wijnvat', mid, 3, { langs: true }],
       ['wijnvat', mid, h - 4, { langs: true }],
@@ -24,6 +31,12 @@ export const BAASARENA = {
   },
   // Yssa: een web. Kleverige draden over de hele vloer, sporenbollen, en kleine spinnen die uit de hoeken komen
   spinnenkoningin: {
+    breuk: () => [
+      [6, 4, 3, 1, 1],
+      [6, 8, 3, 1, 1],
+      [9, 4, 2, 1, 2],
+      [9, 8, 2, 1, 2],
+    ],
     dingen: (w, h, mid) => [
       ['web', mid, mid],
       ['web', 4, 3],
@@ -47,6 +60,12 @@ export const BAASARENA = {
   },
   // Gorruk: een smederij. Mijnkarren denderen dwars door de arena en hamers slaan op de vloer, lava in de hoeken
   orkbaas: {
+    breuk: () => [
+      [5, 4, 1, 2, 1],
+      [5, 7, 1, 2, 1],
+      [7, 4, 1, 2, 2],
+      [7, 7, 1, 2, 2],
+    ],
     poelen: true,
     dingen: (w, h, mid) => [
       ['mijnkar', 4, mid, { langs: false }],
@@ -68,6 +87,12 @@ export const BAASARENA = {
   },
   // Khepra: een tempelzaal. Een kring van zuilen om achter te schuilen voor zijn vloeken, drukplaten ertussen
   farao: {
+    breuk: () => [
+      [5, 4, 1, 2, 1],
+      [5, 7, 1, 2, 1],
+      [8, 4, 1, 2, 2],
+      [8, 7, 1, 2, 2],
+    ],
     dingen: (w, h, mid) => [
       ['drukplaat', mid, mid],
       ['drukplaat', mid - 3, mid],
@@ -88,8 +113,14 @@ export const BAASARENA = {
         k.pot(i, j, false);
     },
   },
-  // Morvath: een troonzaal in het donker. Schaduwvuur slaat uit de vloer, kristallen geven dekking, een troon achterin
-  lich: {
+  // Koning Brombeer: zijn slaapkamer, vandaar het donker. Schaduwvuur slaat uit de vloer, kristallen geven dekking, een troon achterin
+  brombeer: {
+    breuk: () => [
+      [6, 4, 2, 1, 1],
+      [6, 8, 2, 1, 1],
+      [2, 4, 2, 1, 2],
+      [2, 8, 2, 1, 2],
+    ],
     dingen: (w, h, mid) => [
       ['schaduwvuur', mid, mid],
       ['schaduwvuur', mid - 3, 3],
@@ -136,7 +167,7 @@ export const BAASARENA = {
     },
   },
 
-  // ---- de handlangers van Morvath
+  // ---- de handlangers van Koning Brombeer
   // Karel: een open plek vol omgezaagde stammen die blijven rollen
   kaalslag: {
     dingen: (w, h, mid) => [
@@ -223,6 +254,31 @@ export const BAASARENA = {
         [mid + 2, mid + 3],
       ])
         k.zuil(i, j);
+    },
+  },
+
+  // het laatste gevecht: de rug van Dobber, met instrumenten op de hoeken en de hele stad langs de kant
+  brombeerWakker: {
+    dingen: () => [],
+    bouw(k) {
+      k.instrument(3, 3, 'trom');
+      k.instrument(9, 3, 'bel');
+      k.instrument(3, 9, 'tuba');
+      k.instrument(9, 9, 'pannen');
+      k.publiek([
+        [4.2, 0.55],
+        [6, 0.55],
+        [7.8, 0.55],
+        [4.2, 11.45],
+        [6, 11.45],
+        [7.8, 11.45],
+        [11.45, 4.2],
+        [11.45, 7.8],
+        [5.1, 0.55],
+        [6.9, 0.55],
+        [5.1, 11.45],
+        [6.9, 11.45],
+      ]);
     },
   },
 };

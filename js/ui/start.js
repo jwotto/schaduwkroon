@@ -124,7 +124,7 @@ export function verhaalScherm(f) {
       'robot',
     ],
     [
-      'Tot Morvath, de buurman die van stilte hield, vijf platen uit Dobbers schild brak en ermee verdween. Met elke plaat viel een stuk stad in zee. De bewoners spoelden aan op verre kusten en van Bottopia bleef een put en een paar scheve huizen over.',
+      'Tot Koning Brombeer, de buurman die al jaren aan zijn winterslaap probeerde te beginnen, vijf platen uit Dobbers schild brak en ermee verdween. Met elke plaat viel een stuk stad in zee. De bewoners spoelden aan op verre kusten en van Bottopia bleef een put en een paar scheve huizen over.',
       'schild',
     ],
     [

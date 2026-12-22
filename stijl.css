@@ -130,9 +130,6 @@ kbd { font:inherit; font-weight:700; font-size:0.8em; background:var(--cream); c
 .scherm { position:fixed; inset:0; display:flex; align-items:safe center; justify-content:center; padding:0.8rem; background:rgba(26,26,46,.45); z-index:6; overflow:auto; box-sizing:border-box; touch-action:pan-y; }
 .scherm.vol { background-color:var(--blauw); background-image:radial-gradient(circle, #1a73ea 0 22%, transparent 23%); background-size:3.4rem 3.4rem; z-index:9; transition:opacity .4s; }
 .scherm.vol.klaar { opacity:0; pointer-events:none; }
-/* het verhaal aan het begin: de kaart staat onderin, daarboven zie je de schildpad met het eiland zwemmen */
-.scherm > .verhaal { margin-top:auto; margin-bottom:0; align-self:flex-end; }
-.scherm:has(> .verhaal) { align-items:flex-end; padding-bottom:5vh; background:linear-gradient(transparent 55%, rgba(26,26,46,.45)); }
 .kaart { position:relative; background:var(--cream); border:4px solid var(--ink); border-radius:1.3rem; box-shadow:6px 6px 0 var(--ink); padding:1rem 1.1rem; width:100%; max-width:min(94vw, 46rem); box-sizing:border-box; margin:auto; }
 .kaart.smal { max-width:min(94vw, 28rem); } .kaart.breed { max-width:min(96vw, 60rem); }
 .kaart h1 { margin:0 2.4rem 0.5rem 0; font-size:1.7rem; line-height:1.05; color:var(--koraal); text-shadow:2px 2px 0 var(--ink); letter-spacing:.5px; }
@@ -211,7 +208,7 @@ button:focus-visible, .ding:focus-visible { outline:4px solid var(--blauw); outl
 .bottoindeling h2:first-of-type { margin-top:0.8rem; } @media (max-width:640px) { .bottoindeling { grid-template-columns:1fr; } }
 /* een kaart bij iemand of iets in de wereld: niet schermvullend, maar ook daar hoef je nooit te scrollen */
 .scherm:has(.kaart.past) { overflow:hidden; } .kaart.past { max-height:calc(100dvh - 1.6rem); display:flex; flex-direction:column; overflow:hidden; } .kaart.past > * { flex:none; } .kaart.past > .padvoet, .kaart.past .voorraad.vast { position:static; }
-.kaart.bord { max-width:min(98vw, 76rem); } .kaart.bord .missies { grid-template-columns:repeat(4, minmax(0, 1fr)); } @media (max-width:900px) { .kaart.bord .missies { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+.kaart.bord { max-width:min(98vw, 76rem); } .kaart.bord .missies { grid-template-columns:repeat(4, minmax(0, 1fr)); } .kaart.bord .missies:has(> :nth-child(5)) { grid-template-columns:repeat(5, minmax(0, 1fr)); } @media (max-width:900px) { .kaart.bord .missies, .kaart.bord .missies:has(> :nth-child(5)) { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
 .kaart.breed .zegens:not(:has(.runerij)) { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0.5rem; }
 /* instellingen in twee kolommen, zodat alles op één blad past */
 .kaart.schermvullend div:has(> .schakel) { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:0 2.5rem; align-items:center; } .kaart.schermvullend div:has(> .schakel) > :not(.schakel) { grid-column:1 / -1; }
@@ -413,3 +410,6 @@ body.pad, body.pad * { cursor:none !important; }
 .pronkfoto { display:grid; place-items:center; background:#cfeadb; border-bottom:3px solid var(--ink); height:8.5rem; }
 .pronkfoto canvas { height:8rem; width:8rem; }
 .pronkfoto.dicht canvas { filter:brightness(0) opacity(0.35); }
+/* het einde van het verhaal */
+.eindplaat { width:5rem; height:5rem; margin:0 auto 0.6rem; padding:0.6rem; box-sizing:border-box; background:var(--zon); border:4px solid var(--ink); border-radius:1.2rem; box-shadow:4px 4px 0 var(--ink); }
+.kaart.verhaal h1 { text-align:center; }

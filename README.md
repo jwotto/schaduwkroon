@@ -5,7 +5,7 @@ zo). Platte getekende figuren met een inktrand in een hoekige 3D-wereld, in de t
 [Botto werkt zich omhoog](https://github.com/jwotto/banaan-klimt).
 
 Bottopia is de stad van Botto, gebouwd op de rug van de reuzenschildpad Dobber, die door de zee zwemt. Buurman
-Morvath, die van stilte hield, brak vijf platen uit Dobbers schild. Met elke plaat viel een stuk stad in zee, de
+Koning Brombeer, die van stilte hield, brak vijf platen uit Dobbers schild. Met elke plaat viel een stuk stad in zee, de
 bewoners spoelden aan op verre kusten en de stad bleef grijs achter. Botto is zijn geheugen kwijt. Jij valt uit de
 lucht en gaat met hem op expeditie om bewoners terug te halen, de stad op te bouwen en de vijf schildplaten te vinden.
 Elke plaat die terugkomt maakt het eiland groter.
@@ -28,9 +28,14 @@ daar en speel je op de pc en de iPad met dezelfde voortgang verder. De nieuwste 
 - **In de kerker:** een kaartje van de kamers, vijanden die zich aankondigen en in golven komen, een cijfer per
   gevechtskamer (S als je niet geraakt bent), een stijlmeter voor reeksen, hartjes, kampioenen met een naam, potten
   met goud en rode vaten die ontploffen.
+- **Kruispunten:** op de helft van de expedities komen er twee eilandjes boven en kies jij waar je heen gaat. Schotsen zakken weg
+  tijdens een gevecht, een drijvend eilandje brengt je naar de overkant, en bazen breken hun eigen vloer.
+- **Het einde:** met alle vijf de platen terug wacht het laatste gevecht tegen Koning Brombeer op de rug van Dobber, samen met iedereen die
+  je hebt gered. Daarna speelt de fanfare elke keer als je thuiskomt.
+- **Sparen:** een luchtschip in vijf stappen (met de Verre Reis als het af is) en een erfstuk dat altijd met je meegroeit.
 - **Neergaan** kost de helft van wat je op die expeditie vond. Veilig naar huis kan bij het startportaal en een kampvuur.
 - **Steeds zwaarder:** elk gehaald gevaar speelt het volgende vrij, zonder einde. Op gevaar 2 wacht een handlanger van
-  Morvath met een plan: dwarsboom je dat, dan gaat er meteen een hoger gevaar open en wordt de baas zwakker. Vanaf gevaar 4 komt de baas van een
+  Koning Brombeer met een plan: dwarsboom je dat, dan gaat er meteen een hoger gevaar open en wordt de baas zwakker. Vanaf gevaar 4 komt de baas van een
   wereld, die een schildplaat teruggeeft en de volgende wereld opent (Groene Marken, Schemerwoud, Donderbergen, Gloeiende Zanden,
   Schaduwlanden).
 - **Monsters die reageren op hoe je vecht:** een schild van voren, stekels, een spiegel tegen schoten van ver, vuur eten, van ijs zijn.
@@ -115,6 +120,7 @@ zijn, hij vraagt het aan de lijst. Bovenaan elk bestand in `js/inhoud/` staat we
 | `uiterlijk/` | kapsels, helmen en hoeden, wat iemand vasthoudt, schouderstukken, huid- en haarkleuren |
 | `klassen/` | elke klasse in een eigen bestand, met zijn drie takken, zijn vijftien skills en wat die doen |
 | `krachten.js`, `vaardigheden.js` | wat een kracht doet, en zijn naam, icoon, kosten en uitleg |
+| `vormen/` | hoe gevonden wapens en kleren eruitzien: minstens vijftig vormen per soort, en de kleurstellingen |
 | `wapens.js`, `wapenstijlen.js` | wapens met hun vormen en tekening, en hoe je met een wapen vecht |
 | `uitrusting.js`, `sets.js`, `relikwieen.js`, `runen.js` | gewone en unieke uitrusting; sets, gewicht en vloeken; mantels en amuletten; runen |
 | `effecten.js` | eigenschappen die alles je kan geven door hun naam te noemen: brand, gif, doorn, driesprong ... |
@@ -124,9 +130,12 @@ zijn, hij vraagt het aan de lijst. Bovenaan elk bestand in `js/inhoud/` staat we
 | `reacties.js` | hoe een monster reageert op jouw manier van vechten (schild, stekels, spiegel, vuur, ijs) |
 | `werelden.js` | werelden met hun thema's (kleuren, monsters, decor, dingen op de vloer) en de grondstoffen |
 | `kamers/`, `baasarenas.js` | alle kamers en tussenstukken, elk in eigen maten, en de arena van elke baas en handlanger |
-| `hekken.js` | het hekje langs een eiland, één soort per `platstijl` van een thema |
+| `hekken.js` | het hekje langs een eiland (plat getekend), één soort per `platstijl` van een thema |
+| `keuzes.js` | de eilanden waar je op een kruispunt uit kiest |
+| `luchten.js` | wat er om de eilanden heen zweeft, per wereld |
 | `voorwerpen/`, `rapers.js`, `vloerdingen.js` | wat er in een kamer staat, wat je opraapt, en wat op de vloer ligt (webben, geisers, karren) |
 | `doelen.js`, `zegens.js`, `eigenaardigheden.js` | missiedoelen, zegens, extra regels op hoger gevaar |
+| `luchtschip.js`, `erfstuk.js`, `slothulp.js` | de stappen van het luchtschip, het wapen dat meegroeit, en wat elke bewoner doet in het laatste gevecht |
 | `gebouwen.js`, `pronkstukken.js`, `ambachten.js`, `bewegingen.js` | gebouwen, beelden en versiering, ambachten met recepten, bewegingen van Meester Do |
 | `sterren.js` | de sterren die je na level 30 kiest |
 | `bottotakken.js`, `bottogedrag.js`, `bottowensen.js`, `bottozinnen.js` | Botto: zijn skilltree, gedrag, wensen, zinnen per kamer, geheugen en logboek |
@@ -140,8 +149,8 @@ zijn, hij vraagt het aan de lijst. Bovenaan elk bestand in `js/inhoud/` staat we
 | `wereld/` | `land` (hoogtes), `botsing`, `stukken`, `begroeiing`, `bouwen` (platforms en blokken), `plattegrond`, `hekbouw` (een kamer als los eiland), `lucht` (water, licht) |
 | `spel/` | de speler: `lopen` (elk beeldje, in vaste volgorde), `springen`, `held` (stats en uiterlijk), `richten`, `camera`, `schade`, `projectielen`, `gevaar`, `effecten`, `stralen` |
 | `vijanden/` | `verloop` (elk beeldje, één functie per stand), `denken`, `lopen`, `aanvallen`, `maken`, `beeld`, `stem`, `buit` en meer; `trekjes.js` en `route.js` (de weg naar de speler) |
-| `expeditie/` | `missies`, `plan` (welke kamers), `bouw` (ze aan elkaar zetten), `kamer`, `opkomst` (het volgende eiland komt omhoog), `thema`, `vrijleggen`, `verloop`, `rapen`, `puin`, `zegens`, `afloop`; `stand` is de lopende expeditie, `index` de voordeur |
-| `stad.js`, `dorp.js`, `dorpelingen.js`, `stadbouw.js`, `pronk.js`, `ambachten.js`, `schildpad.js` | de stad, de straten, praten, bouwen, boeren tot smeden, en de schildpad met zijn vlotten |
+| `expeditie/` | `missies`, `plan` (welke kamers), `bouw` (ze aan elkaar zetten), `kamer`, `opkomst` (het volgende eiland komt omhoog), `keuze` (het kruispunt), `luchtspul` (de lucht eromheen), `thema`, `vrijleggen`, `verloop`, `rapen`, `puin`, `zegens`, `afloop`; `stand` is de lopende expeditie, `index` de voordeur |
+| `stad.js`, `dorp.js`, `dorpelingen.js`, `stadbouw.js`, `pronk.js`, `schip.js`, `erfstuk.js`, `feest.js`, `ambachten.js`, `schildpad.js` | de stad, de straten, praten, bouwen, boeren tot smeden, en de schildpad met zijn vlotten |
 | `botto.js`, `botto/`, `maat.js`, `maatje.js` | Botto in het spel, zijn ballonnetje en gesprekken, zijn groei, en het bevrijde monster dat meevecht |
 | `ui/`, `ui/schermen/`, `bladen.js` | balken, tas, boom, kaart, gesprek en controller; elk scherm van de stad en de expeditie; bladeren met LT en RT |
 | `poppetjes/`, `buitplaatjes.js`, `stadplaatjes.js` | mensen en Botto tekenen; platte plaatjes voor buit en voorwerpen; tekeningen voor de stad |
@@ -164,7 +173,13 @@ Schrijf één blok, draai de test, klaar. `await inhoudTest()` (in `tools/test/i
 | Monster | het bestand van zijn gebied in `monsters/` | daarna zet je zijn naam bij een wereld of thema in `werelden.js` (`zwak`, `schut`, `sterk` of `vlieg`) |
 | Reactie op je speelstijl | `REACTIES` in `reacties.js` | een monster kiest hem met `reactie`; zorg dat elke klasse er een uitweg voor heeft |
 | Soort aanval | `AANVALLEN` in `aanvallen.js` | en de gewone waarden in `monsters/aanvallen.js` |
-| Vorm van een wapen | `vormen` van dat wapen in `wapens.js` | met een `naam` erbij is het een grapwapen dat af en toe valt |
+| Vorm van een wapen | `vormen/zwaarden`, `bogen` of `staven` (en `-meer`) | `naam` en `teken`; met `grap: true` valt hij minder vaak |
+| Motief | `MOTIEVEN` in `vormen/motieven.js` | geeft in één keer een helm, schouders, handschoenen, een broek, schoenen en een schild |
+| Harnas of trui | `vormen/borst-meer.js` | altijd in `k1` en `k2`, dan kan hij in elke kleur |
+| Kleurstelling | `KLEURSTELLINGEN` in `vormen/index.js` | twee kleuren |
+| Keuze op een kruispunt | `KEUZES` in `keuzes.js` | de maat ligt vast, 11 bij 9 tegels |
+| Iets in de lucht | `LUCHTEN` in `luchten.js` | minstens 45 meter ver, dan hangt het nooit op je eiland |
+| Stap van het luchtschip | `SCHIP` in `luchtschip.js` | met `per`, zoals een skill |
 | Soort wapen | `WAPENS` in `wapens.js` | vecht het anders, dan ook een blok in `wapenstijlen.js`; een klasse kiest ze met `wapen` en `stijl` |
 | Kracht | `KRACHT` in `krachten.js` en de uitleg in `vaardigheden.js` | een klasse krijgt hem via `v` in zijn bestand; duurt hij even, dan ook een blok in `KANALEN` |
 | Klasse | een bestand in `klassen/` | en één regel in `klassen/index.js`; zie hieronder |
@@ -259,6 +274,9 @@ meer (idee van Jan, 22 december 2026).
   schoten en blikken gaan eroverheen. Vraag je iets na met `puntVast` of `zichtlijn`, dan tellen hekken dus niet mee.
 - **Zonder hek** zijn drie op de tien gevechtskamers vanaf gevaar 2 (`zonderHek` in `expeditie/kamer.js`). Daar kun je eraf vallen, en monsters ook.
 - **Heeft een kamer zijn muren echt nodig**, zet dan `muren: true` in wat `maak()` teruggeeft (zoals de gang met de geheime nis).
+- **Losse stukken vloer** zijn schollen (`k.schol`, in `voorwerpen/schollen.js`). In de plattegrond hoort daar een gat. Monsters onthouden
+  een schol nooit als veilige plek.
+- **De kamer na een kruispunt** bestaat pas als je hebt gekozen (`expeditie/keuze.js`), tot dan houdt een wachtkamer zijn plek vrij.
 - **Het volgende eiland komt pas omhoog als dit gehaald is** (`expeditie/opkomst.js`). Alles staat er al, met botsdozen en al, alleen de
   tekening zit nog in de groep `k.groep` onder water. Een gang telt niet als halte. Loop je ergens toch binnen, dan staat het er meteen.
 - **Wat aan een muur hangt** (webben, kettingen, pegels) komt op een eiland niet voor: zie `HANGT` in `expeditie/thema.js`.
@@ -305,7 +323,7 @@ missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules 
 
 - **Knoppen in een menu**: zolang een menu open is wist `wisSpelknoppen()` (invoer.js) elke spelknop, zodat LT en RT daar alleen
   bladeren en nooit een aanval worden. Een nieuwe actie hoeft daar niet bij: alles telt als spelknop, behalve de lijst `BLIJFT`.
-- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 62 tests): bewegen, vechten, klassen,
+- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 67 tests): bewegen, vechten, klassen,
   knoppen, expedities en alle doelen, kerkers, de stad, ambachten, Botto, uitrusting, huis, opslaan, geluid en
   alle schermen. Elke test zegt wat er mis is. Draai hem na elke wijziging; alles moet slagen.
 - **`tools/test/inhoud.js` zegt wat je vergeten bent** (`await inhoudTest()`) en of bestanden in een kring van elkaar afhangen
@@ -315,6 +333,7 @@ missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules 
   zoals een mens (wint ruim zeven op de tien, gebruikt winkels en ambachten) en telt wat er per blok nieuw vrijkomt.
   Richtlijn: in elk blok van tien expedities tientallen nieuwe dingen, nooit meer dan twee expedities zonder iets
   nieuws, en geen goud of grondstoffen die zich opstapelen.
+- **Bouw je in een test veel kerkers achter elkaar**, wacht dan af en toe even (`await wacht(20)`). Anders ruimt de browser niets op en loopt het geheugen van de server vol.
 - `tools/test/syntax.sh` kijkt elk js-bestand na op schrijffouten (`sh tools/test/syntax.sh`). Draai hem na elke wijziging.
 - `tools/test/speel.py` start het spel in de testbrowser en voert stappen uit (klikken, JavaScript, schermafbeelding).
 - `tools/test/klimbot.js` beklimt platformkamers echt (`klimBot(kamer)`): klimkamer, toren en schacht moeten altijd te halen zijn met de bewegingen die de speler heeft. `knipperBot(kamer)` steekt een knipperkamer over.

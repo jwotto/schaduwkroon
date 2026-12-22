@@ -11,6 +11,7 @@ import { ZEGENS } from './inhoud/zegens.js';
 import { MEUBELS } from './inhoud/meubels.js';
 import { EIGEN } from './inhoud/eigenaardigheden.js';
 import { STERREN } from './inhoud/sterren.js';
+import { SCHIP } from './inhoud/luchtschip.js';
 import { MOVES } from './inhoud/bewegingen.js';
 
 // hoeveel stukken van elke set je draagt
@@ -41,6 +42,7 @@ export function werkzaam(S) {
   for (const [g, n] of Object.entries(tel(aan.map(it => it.gewicht).filter(Boolean)))) bij('gewicht', GEWICHT[g], n);
   for (const [v, n] of Object.entries(tel(aan.map(it => it.vloek).filter(Boolean)))) bij('vloek', VLOEK[v], n);
   for (const m in S.meubels) if (S.meubels[m]) bij('meubel', MEUBELS[m]);
+  SCHIP.slice(0, S.stad?.schip || 0).forEach(stap => bij('schip', stap));
   if (S.run) {
     for (const [z, n] of Object.entries(S.run.zegens)) bij('zegen', ZEGENS[z], n);
     for (const e of [S.run.m?.eigen, S.run.m?.eigen2]) bij('missie', EIGEN[e]);

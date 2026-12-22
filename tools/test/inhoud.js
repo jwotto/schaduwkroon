@@ -49,6 +49,11 @@ window.inhoudTest = async function () {
     { PRONKSTUKKEN } = await m('inhoud/pronkstukken'),
     { SFX } = await m('inhoud/geluiden/index'),
     { ICOON } = await m('ui/iconen'),
+    { LUCHTEN, ALTIJD } = await m('inhoud/luchten'),
+    { KEUZES } = await m('inhoud/keuzes'),
+    { SCHIP } = await m('inhoud/luchtschip'),
+    { SLOTHULP } = await m('inhoud/slothulp'),
+    { VORMEN } = await m('inhoud/vormen/index'),
     { HEKKEN } = await m('inhoud/hekken'),
     { PLATSTIJL } = await m('wereld/bouwen'),
     { buitSoorten } = await m('buitplaatjes');
@@ -168,7 +173,7 @@ window.inhoudTest = async function () {
   // ---- werelden en kerkers
   for (const w of WERELDEN) {
     const wie = 'wereld ' + w.id;
-    velden(w, wie, 'naam', 'handlanger', 'plan', 'lvl', 'kleur', 'themas', 'zwak', 'schut', 'sterk', 'vlieg');
+    velden(w, wie, 'naam', 'handlanger', 'plan', 'lvl', 'kleur', 'hemel', 'themas', 'zwak', 'schut', 'sterk', 'vlieg');
     in_(STOF, w.stof, wie, 'stof', 'STOF in werelden.js');
     in_(UNIEK, w.baasbuit, wie, 'baasbuit', 'UNIEK in uitrusting.js');
     for (const x of [w.baas, w.handlanger]) in_(BAASARENA, x, wie, 'arena van ' + x, 'BAASARENA in baasarenas.js');
@@ -186,6 +191,14 @@ window.inhoudTest = async function () {
       for (const x of t.decor || []) in_(plaatjes, x[0], wt, 'decor', 'buitplaatjes.js');
     }
   }
+  for (const [id, lijst] of Object.entries({ ...LUCHTEN, altijd: ALTIJD })) {
+    if (id !== 'altijd' && !WERELDEN.some(w => w.id === id) && !Object.values(DOELEN).some(d => d.thema?.spul === id))
+      mis('lucht ' + id, 'die wereld bestaat niet (WERELDEN in werelden.js)');
+    for (const b of lijst) {
+      velden(b, 'lucht ' + id, 'plaatje', 'n', 'maat', 'ver', 'hoog', 'snel');
+      for (const x of [b.plaatje, b.flap]) in_(plaatjes, x, 'lucht ' + id, 'plaatje', 'LUCHTPLAATJES in luchten.js');
+    }
+  }
   for (const [id, v] of Object.entries(VLOERDINGEN)) {
     in_(VLOERGEDRAG, v.kind, 'vloerding ' + id, 'kind', 'VLOERGEDRAG in vloerdingen.js');
     in_(plaatjes, v.plaatje, 'vloerding ' + id, 'plaatje', 'buitplaatjes.js');
@@ -201,12 +214,19 @@ window.inhoudTest = async function () {
     in_(plaatjes, r.plaatje, 'raper ' + id, 'plaatje', 'buitplaatjes.js');
   }
   for (const [id, d] of Object.entries(DOELEN)) velden(d, 'doel ' + id, 'naam', 'tekst', 'bouw', 'stand');
+  for (const [id, x] of Object.entries(KEUZES)) {
+    velden(x, 'keuze ' + id, 'naam', 'tekst', 'plaatje', 'kl', 'maak', 'bouw');
+    in_(plaatjes, x.plaatje, 'keuze ' + id, 'plaatje', 'buitplaatjes.js');
+  }
   for (const [id, k] of Object.entries({ ...KAMERS, ...GANGEN })) velden(k, 'kamer ' + id, 'maak');
   // elk plaatje dat bij naam in een blok staat (plaatje: 'kist') moet getekend kunnen worden
   for (const [pad, t] of Object.entries(bron))
     if (/inhoud\/(voorwerpen\/(?!index)|rapers|doelen)/.test(pad))
-      for (const x of t.matchAll(/plaatje: '(\w+)'/g))
+      for (const x of t.matchAll(/plaatje: '(\w+)'(?! \+)/g))
         in_(plaatjes, x[1], pad, 'plaatje', 'buitplaatjes.js, of plaatjes bij het voorwerp');
+  // ---- vormen van wapens en kleren
+  for (const [slot, vormen] of Object.entries(VORMEN))
+    for (const [id, v] of Object.entries(vormen)) velden(v, `vorm ${slot} ${id}`, 'teken');
   // ---- uitrusting, stad en Botto
   for (const [id, e] of Object.entries(EFFECTEN)) werking(e, 'effect ' + id);
   for (const [id, x] of Object.entries(SETS)) {
@@ -251,6 +271,13 @@ window.inhoudTest = async function () {
     in_(plaatjes, 'pronk_' + id, wie, 'plaatje', 'pronk.js');
     for (const s in p.prijs) if (s !== 'goud') in_(STOF, s, wie, 'grondstof', 'STOF in werelden.js');
   }
+  SCHIP.forEach((x, i) => {
+    const wie = 'luchtschip stap ' + (i + 1);
+    velden(x, wie, 'naam', 'tekst', 'prijs', 'geeft', 'teken');
+    for (const s in x.prijs) if (s !== 'goud') in_(STOF, s, wie, 'grondstof', 'STOF in werelden.js');
+    werking(x, wie, ['teken']);
+  });
+  for (const id in SLOTHULP) in_(BEWONERS, id, 'slothulp ' + id, 'bewoner', 'BEWONERS');
   for (const [id, r] of Object.entries(RECEPTEN)) {
     for (const x in r[1]) in_(VOEDSEL, x, 'recept ' + id, 'eten', 'VOEDSEL in ambachten.js');
     for (const x in r[2]) in_(ZEGENS, x, 'recept ' + id, 'zegen', 'ZEGENS in zegens.js');
@@ -263,13 +290,12 @@ window.inhoudTest = async function () {
 
 // de tekst van elk bestand dat het spel laadt, vanaf main.js: { 'js/main.js': '...' }
 async function alleCode() {
-  const uit = {},
-    rij = ['js/main.js'];
-  while (rij.length) {
-    const pad = rij.pop();
-    if (pad in uit) continue;
-    uit[pad] = await (await fetch(pad)).text();
-    for (const p of haalt(pad, uit[pad])) rij.push(p);
+  const uit = {};
+  // laag voor laag tegelijk ophalen: een voor een duurt minuten als het spel ondertussen tekent
+  for (let laag = ['js/main.js']; laag.length;) {
+    const teksten = await Promise.all(laag.map(async pad => (await fetch(pad)).text()));
+    laag.forEach((pad, i) => (uit[pad] = teksten[i]));
+    laag = [...new Set(laag.flatMap(pad => haalt(pad, uit[pad])))].filter(p => !(p in uit));
   }
   return uit;
 }

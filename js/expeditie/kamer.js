@@ -1,6 +1,6 @@
 // Eén kamer neerzetten: vloer en muren, de hulpjes waarmee een kamer zichzelf inricht (k.plat, k.blok, k.pot, ...), de deuren en wat er los bij komt.
 import { inGroep } from './opkomst.js';
-import { poortVorm } from '../wereld/hekbouw.js';
+import { maakPoort } from '../wereld/hekbouw.js';
 import { vorm, prisma } from '../render.js';
 import { platform, blok, losBlok } from '../wereld/bouwen.js';
 import { bouw, bouwLos } from '../wereld/stukken.js';
@@ -228,7 +228,7 @@ function deurenEnDrempel(k) {
         b = losBlok(x, Y0 + (d === deurUit ? def.uitY || 0 : 0), z, TG, 6.5, TG, c.kl.rand, { muur: true, hek: true });
       [b.inX, b.inZ] = draai(q, d[2], d[3]);
       b.mesh.geometry.dispose();
-      b.mesh.geometry = poortVorm(c.kl, TG, !!b.inZ);
+      Object.assign(b.mesh, maakPoort(c.kl, TG, !!b.inZ)); // plat getekend
       // zonder hek kun je er anders zo omheen springen
       if (k.eiland && !k.eiland.dicht) {
         const as = b.inX ? 'Z' : 'X';
@@ -268,6 +268,6 @@ function zetKamer(c, deel, nr, kristal) {
   zetVrij(k, E.rapers.slice(r0), E.potten.slice(p0), E.dingen.slice(d0));
   deurenEnDrempel(k);
   bouwLos();
-  E.kamers.push(k);
+  E.kamers[nr] = k;
   return k;
 }

@@ -142,7 +142,7 @@ export function werkHoogte(v, dt) {
         sfx('lavaSis', { vol: 0.4 });
         schadeVijand(v, v.maxHp * (def.baas ? 0.02 : 0.14), { vast: true, dot: true });
         if (v.dood) return true;
-      } else if (!(v.smijt > 0)) v.veilig = [v.pos.x, v.pos.y, v.pos.z];
+      } else if (!(v.smijt > 0) && !gd?.los) v.veilig = [v.pos.x, v.pos.y, v.pos.z];
     }
     const doelY = g + (def.vlieg ? def.vlieg + Math.sin(G.tijd * 2.2 + v.loop * 9) * 0.25 : 0);
     v.pos.y = lerp(v.pos.y, doelY, Math.min(1, dt * 10));

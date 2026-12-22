@@ -1,5 +1,6 @@
 // Een expeditie beginnen: de hele kerker neerzetten volgens de plattegrond.
 
+import { wachtKamer } from './keuze.js';
 import { toonTot } from './opkomst.js';
 import { stuur } from '../basis.js';
 import { zetVanger } from '../wereld/botsing.js';
@@ -61,7 +62,7 @@ export function startExpeditie(m) {
   zetVanger(meshes);
   const plan = planKerker(c, kiesRij(c, m));
   const kristallen = DOELEN[m.doel].verstop?.(m, plan, c); // de kamers waar een kristal ligt
-  plan.forEach((deel, nr) => bouwKamer(c, deel, nr, !!kristallen?.has(nr)));
+  plan.forEach((deel, nr) => (deel.soort === 'keuze' ? wachtKamer(deel, nr) : bouwKamer(c, deel, nr, !!kristallen?.has(nr))));
   zetVanger(null);
   ontklem();
   const eerste = E.kamers[0],

@@ -506,6 +506,8 @@ window.testAlles = async function (alleen) {
     r.push(['speelstijl', st_.speelstijl()?.naam === 'Wapenmeester']);
     S().mom = {};
     S().verf = null;
+    delete S().aan.borst.tint; // een gevonden stuk met een eigen kleur gaat voor
+    b.stuur('uiterlijk');
     r.push(['draagt de kleuren', sp_.uiterlijk().shirt === st_.speelstijl().look.shirt]);
     S().verf = '#123456';
     r.push(['eigen verf gaat voor', sp_.uiterlijk().shirt === '#123456']);
@@ -665,11 +667,18 @@ window.testAlles = async function (alleen) {
     });
   await T('expedities: het volgende eiland komt pas omhoog als dit gehaald is, en over het hek val je niet', async () => {
     S().vrij = { 0: 1 };
+    // geen kamer met een gat in de vloer: daar val je natuurlijk wel in
+    const gaten = ({ w, h, teken }) => {
+      for (let i = 1; i < w - 1; i++) for (let j = 1; j < h - 1; j++) if (teken?.(i, j) === ' ') return true;
+      return false;
+    };
     let k = null;
     for (let z = 1; z < 40 && !k; z++) {
       S().missieZaad = z;
       ex.startExpeditie(ex.maakMissies()[0]);
-      k = ex.expeditie().kamers.find(k => k.soort === 'gevecht' && k.eiland?.dicht && !k.def.open && !k.def.uitY);
+      k = ex
+        .expeditie()
+        .kamers.find(k => k.soort === 'gevecht' && k.eiland?.dicht && !k.def.open && !k.def.uitY && !gaten(k.def));
       if (!k) ex.sluitExpeditie();
     }
     const E = ex.expeditie(),
@@ -703,6 +712,225 @@ window.testAlles = async function (alleen) {
       ['eerst nog onder water', eerst],
       ['nooit over het hek (' + eraf + ' keer)', eraf === 0],
       ['daarna boven', daarna],
+    );
+  });
+  // zoekt een missie waarvan de kerker aan de voorwaarde voldoet, en laat hem openstaan
+  // (af en toe wachten: anders ruimt de browser de vorige kerkers niet op en loopt het geheugen vol)
+  const zoekKerker = async (mag, vanaf = 1) => {
+    for (let zaad = vanaf; zaad < vanaf + 120; zaad++) {
+      if (zaad % 4 === 0) await wacht(20);
+      ex.startExpeditie({
+        wereld: zaad % 5,
+        thema: zaad % 4,
+        gevaar: 4,
+        zaad,
+        doel: 'zegel',
+        kamers: 7,
+        naam: 'Test',
+        lvl: 5,
+        goud: 1,
+        stof: 1,
+      });
+      const k = ex.expeditie().kamers.find(mag);
+      if (k) return Object.assign(k, { zaad });
+    }
+  };
+  await T('expedities: op het kruispunt kies je welk eiland er komt', async () => {
+    const { KEUZES } = await import('../../js/inhoud/keuzes.js'),
+      gehad = {},
+      mis = [];
+    for (let zaad = 1, keer = 0; keer < 25 && Object.keys(gehad).length < Object.keys(KEUZES).length; keer++, zaad++) {
+      const k = await zoekKerker(x => x.type === 'kruispunt', zaad);
+      zaad = k.zaad;
+      const E = ex.expeditie(),
+        id = E.c.keuzes.find(x => !gehad[x]);
+      if (!id) continue;
+      s.naar(k.begin[0], k.begin[1], k.y + 0.2);
+      s.sim(1.5);
+      const w = k.wegwijzers.find(x => x.id === id),
+        nr = E.kamers.findIndex(x => x.type === 'keuze'),
+        dicht = k.deuren.some(b => b.aan);
+      w.ding.doe();
+      s.sim(3);
+      const n = E.kamers[nr];
+      if (!dicht || n.type !== 'keuze_' + id || n.groep || !k.schoon) mis.push(id + ' ' + n.type + ' ' + dicht + ' ' + !!n.groep);
+      s.naar(n.begin[0], n.begin[1], n.y + 0.2);
+      s.sim(1);
+      if (sp().pos.y < n.y - 1) mis.push(id + ' geen vloer');
+      gehad[id] = true;
+      leeg();
+    }
+    ex.sluitExpeditie();
+    S().run = null;
+    return alles(
+      ['alle keuzes gehad: ' + Object.keys(gehad), Object.keys(gehad).length === Object.keys(KEUZES).length],
+      ['fouten: ' + mis, !mis.length],
+    );
+  });
+  await T('expedities: schotsen zakken weg en komen terug, en de veerboot brengt je naar de overkant', async () => {
+    const k = await zoekKerker(x => x.def.vorm === 'schotsen');
+    s.naar(...k.midden, k.y + 0.2);
+    s.onsterfelijk?.();
+    sp().onkwetsbaar = 1e9;
+    let laagst = k.schollen.length;
+    for (let t = 0; t < 60; t++) {
+      s.naar(...k.midden, k.y + 0.2);
+      s.sim(0.5);
+      laagst = Math.min(laagst, k.schollen.filter(o => o.b.aan).length);
+    }
+    for (let t = 0; t < 40 && !k.schoon; t++) {
+      for (const v of [...G.vijanden]) if (!v.dood) sp_.schadeVijand(v, 1e7, { vast: true });
+      s.sim(0.5);
+    }
+    s.sim(3);
+    const terug = k.schollen.every(o => o.b.aan),
+      tot = k.schollen.length;
+    leeg();
+    const v = await zoekKerker(x => x.type === 'veer'),
+      boot = w.bewegers.filter(
+        b => b.exp && b.werk && b.w === 7 && b.x0 > v.minX && b.x0 < v.maxX && b.z0 > v.minZ && b.z0 < v.maxZ,
+      )[0];
+    s.sim(0.1);
+    s.naar(boot.mesh.position.x, boot.mesh.position.z, v.y + 0.2);
+    const x0 = sp().pos.clone();
+    let ver = 0,
+      nat = false;
+    for (let t = 0; t < 600; t++) {
+      boot.werk(boot, G.tijd, 1 / 30); // dat doet normaal de tekenlus
+      s.sim(1 / 30);
+      ver = Math.max(ver, sp().pos.distanceTo(x0));
+      nat ||= sp().pos.y < v.y - 1;
+    }
+    ex.sluitExpeditie();
+    S().run = null;
+    leeg();
+    sp().onkwetsbaar = 0;
+    return alles(
+      ['er zakken er weg (' + laagst + ' van ' + tot + ' over)', laagst < tot && laagst >= tot / 2 - 1],
+      ['na het gevecht liggen ze er weer', terug],
+      ['de boot vaart ' + ver.toFixed(1) + ' meter en je blijft staan', ver > 6 && !nat],
+    );
+  });
+  await T('verhaal: het laatste gevecht komt na de vijf platen, lawaai maakt hem kwetsbaar, en daarna is er feest', async () => {
+    const vl = { ...S().vlaggen };
+    S().vrij = { 0: 4, 1: 4, 2: 4, 3: 4, 4: 4 };
+    S().vlaggen.einde = false;
+    S().vlaggen.baasweg_4 = true;
+    S().scherven = 4;
+    const vroeg = ex.maakMissies()[0].doel;
+    S().scherven = 5;
+    const mis = ex.maakMissies()[0];
+    ex.startExpeditie(mis);
+    const E = ex.expeditie(),
+      k = E.kamers.at(-1);
+    sp().onkwetsbaar = 1e9;
+    s.naar(k.begin[0], k.begin[1], k.y + 0.2);
+    s.sim(2.5);
+    const v = G.vijanden.find(x => x.soort === 'brombeerWakker'),
+      klap = () => {
+        const a = v.hp;
+        sp_.schadeVijand(v, 100, { vast: true });
+        return a - v.hp;
+      },
+      stil = klap(),
+      trom = E.dingen.find(d => typeof d.tekst === 'function' && /trom/.test(d.tekst()));
+    trom.doe();
+    const hard = klap();
+    for (let t = 0; t < 30 && !E.klaar; t++) {
+      for (const x of [...G.vijanden]) if (!x.dood) sp_.schadeVijand(x, 1e9, { vast: true });
+      s.sim(0.5);
+    }
+    const klaar = E.klaar;
+    ex.eindeExpeditie('klaar');
+    leeg();
+    const na = ex.maakMissies()[0].doel,
+      einde = S().vlaggen.einde;
+    S().vlaggen = vl;
+    sp().onkwetsbaar = 0;
+    return alles(
+      ['pas na vijf platen', vroeg !== 'slot' && mis.doel === 'slot'],
+      ['stil ' + stil + ', met lawaai ' + hard, stil === 15 && hard === 100],
+      ['te winnen', klaar && einde],
+      ['maar één keer', na !== 'slot'],
+    );
+  });
+  await T('stad: luchtschip in vijf stappen met de verre reis, en het erfstuk groeit mee', async () => {
+    const sc = await import('../../js/schip.js'),
+      er = await import('../../js/erfstuk.js');
+    rijk();
+    S().stad.schip = 0;
+    const flessen = st_.som('flessen'),
+      zonder = ex.maakMissies().some(m => m.verre);
+    sc.bouwSchip();
+    const extra = st_.som('flessen') - flessen;
+    for (let i = 0; i < 4; i++) sc.bouwSchip();
+    const zes = sc.bouwSchip(),
+      reis = ex.maakMissies().find(m => m.verre);
+    ex.startExpeditie(reis);
+    const kan = ex.expeditie().kamers.length > 8;
+    ex.sluitExpeditie();
+    S().run = null;
+    S().stad.gebouwen.smederij = 2;
+    S().erfstuk = 0;
+    er.smeedErfstuk();
+    const it = () => [...S().tas, ...Object.values(S().aan)].filter(x => x?.erfstuk),
+      a1 = it()[0].st.aanval;
+    er.smeedErfstuk();
+    const a2 = it()[0].st.aanval;
+    s.level(S().level + 5);
+    b.stuur('level', S().level);
+    const a3 = it()[0].st.aanval,
+      een = it().length === 1;
+    leeg();
+    S().stad.schip = 0;
+    return alles(
+      ['vijf stappen, niet meer', !zes && !zonder],
+      ['verre reis hangt er en werkt', !!reis && kan],
+      ['de kiel geeft een veldfles', extra === 1],
+      ['erfstuk ' + [a1, a2, a3], a1 < a2 && a2 < a3 && een],
+    );
+  });
+  await T('uitrusting: genoeg verschillende vormen en kleuren, en allemaal te tekenen', async () => {
+    const { tekenMens } = await import('../../js/poppetjes/mens.js'),
+      { WAPENS } = await import('../../js/inhoud/wapens.js'),
+      { VORMEN } = await import('../../js/inhoud/vormen/index.js'),
+      { SCHILDEN } = await import('../../js/inhoud/vormen/kleding.js'),
+      { uiterlijk } = sp_,
+      vormen = new Set(),
+      kleuren = new Set(),
+      cv = document.createElement('canvas');
+    cv.width = cv.height = 400;
+    const g = cv.getContext('2d'),
+      klasse = S().klasse,
+      aan = { ...S().aan };
+    let grap = 0,
+      n = 0;
+    for (const kl of ['jager', 'krijger', 'magier']) {
+      S().klasse = kl;
+      for (let i = 0; i < 700; i++)
+        for (const slot of ['wapen', 'hoofd', 'schouders', 'borst', 'handen', 'benen', 'voeten']) {
+          const it = d.maakItem(slot, 10, i % 5, kl);
+          n++;
+          if (it.grap) grap++;
+          vormen.add(slot + (it.vorm || it.stijl || '') + (slot === 'wapen' ? kl : ''));
+          kleuren.add(it.kl + it.kl2);
+          S().aan[slot] = it;
+          if (i < 60 && slot === 'voeten')
+            for (const rug of [false, true]) tekenMens(g, uiterlijk(), { loop: 0.3, adem: 0.2, rug });
+        }
+    }
+    S().klasse = klasse;
+    S().aan = aan;
+    b.stuur('uiterlijk');
+    return alles(
+      [vormen.size + ' vormen', vormen.size >= 400],
+      ...['zwaard', 'boog', 'staf'].map(x => ['vijftig vormen voor ' + x, Object.keys(WAPENS[x].vormen).length >= 50]),
+      ...Object.entries({ ...VORMEN, schild: SCHILDEN }).map(([x, l]) => [
+        'vijftig vormen voor ' + x,
+        Object.values(l).filter(v => v.naam).length >= 50,
+      ]),
+      [kleuren.size + ' kleurstellingen', kleuren.size >= 20],
+      ['grappen ' + Math.round((100 * grap) / n) + '%', grap / n > 0.08 && grap / n < 0.25],
     );
   });
   await T('monsters: ze reageren op hoe je vecht', async () => {
@@ -1751,6 +1979,8 @@ window.testAlles = async function (alleen) {
       for (const sc of [
         'bouwScherm',
         'pronkScherm',
+        'schipScherm',
+        'erfstukScherm',
         'smeedScherm',
         'marktScherm',
         'keukenScherm',
@@ -1801,6 +2031,8 @@ window.testAlles = async function (alleen) {
       'missiebord',
       'bouwScherm',
       'pronkScherm',
+      'schipScherm',
+      'erfstukScherm',
       'keukenScherm',
       'smeedScherm',
       'marktScherm',

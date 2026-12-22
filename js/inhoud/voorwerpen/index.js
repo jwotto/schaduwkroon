@@ -11,9 +11,11 @@ import { DOORGANGEN } from './doorgangen.js';
 import { AANBOD } from './aanbod.js';
 import { BUIT } from './buit.js';
 import { DOELDINGEN } from './doeldingen.js';
+import { SCHOLLEN } from './schollen.js';
+import { SLOTGEVECHT } from './slotgevecht.js';
 import { KAMERDELEN } from './kamerdelen.js';
 
-export const VOORWERPEN = { ...DOORGANGEN, ...AANBOD, ...BUIT, ...DOELDINGEN, ...KAMERDELEN };
+export const VOORWERPEN = { ...DOORGANGEN, ...AANBOD, ...BUIT, ...DOELDINGEN, ...KAMERDELEN, ...SCHOLLEN, ...SLOTGEVECHT };
 for (const { plaatjes } of Object.values(VOORWERPEN)) if (plaatjes) tekenErbij(plaatjes);
 // k.pot(...), k.kist(...) enzovoort voor een kamer in aanbouw
 export function zettersVoor(kamer) {

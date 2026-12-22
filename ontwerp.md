@@ -596,3 +596,12 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   Elke klapper heeft een eigen geluid en een eigen groot effect. De klassen zijn gelijk getrokken: de zwaardvechter houdt minder uit en slaat
   gewoon wat zachter, maar op tijd blokken geeft 30 Woede en vier tellen lang 40% hardere klappen.
 - **22 dec 2026, hersteld.** Een gravend monster dat verdoofd raakte liet het spel vastlopen.
+- **22 dec 2026, de hekjes zijn plat getekend (wens van Jan)**, net als alles in de wereld. Ook het poortje.
+- **22 dec 2026, de buurman heet Koning Brombeer (naam van Jan).** Hij is een echte beer: hij wilde een winterslaap, de stad had elke vrijdag
+  een fanfare. In de Schaduwlanden vecht hij in zijn pyjama. Morvath bestaat niet meer.
+- **22 dec 2026, vijf nieuwe dingen (gekozen door Jan).** Een levende lucht per wereld. Schotsen, een veer en brekende baasvloeren. Kruispunten met
+  vijf soorten eilanden. Een luchtschip en een erfstuk om voor te sparen. En het laatste gevecht op de rug van Dobber: hij is alleen kwetsbaar als
+  het lawaai is, dus je bespeelt instrumenten terwijl de bewoners om de beurt helpen.
+- **22 dec 2026, minstens vijftig vormen per soort (wens van Jan).** Zwaarden, bogen, staven, harnassen, helmen, schouders, handschoenen, broeken,
+  schoenen en schilden, veel met een knipoog, in twintig kleurstellingen. Een eigen kleur gaat voor de kleur van je speelstijl.
+- **22 dec 2026, schermen in het midden (wens van Jan).** Ook het verhaal aan het begin en het einde. Vervangt de kaart onderin van 21 december.

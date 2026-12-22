@@ -39,6 +39,9 @@ import { ontwerpScherm } from './ui/schermen/poppetje.js';
 import { stadVoor, richtStadIn } from './stad.js';
 import { richtBouwIn } from './stadbouw.js';
 import { richtPronkIn } from './pronk.js';
+import { richtSchipIn } from './schip.js';
+import './erfstuk.js';
+import './feest.js';
 import { zetSchildpad, werkSchildpad, stadKleur, zetVlotten, toonSchildpadVast } from './schildpad.js';
 import { wolkStart, wolkStatus, nuOpsturen } from './wolk.js';
 import { slot } from './staat.js';
@@ -132,6 +135,7 @@ function begin(nieuw) {
   richtStadIn();
   richtBouwIn();
   richtPronkIn();
+  richtSchipIn();
   zetPlekkenStand(S.terug);
   zetVoorBewaar(() => {
     S.terug = plekkenStand();

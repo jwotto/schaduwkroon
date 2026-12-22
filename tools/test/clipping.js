@@ -159,7 +159,8 @@ window.clipTest = async function (aantal = 60, opties = {}) {
       vast = [];
     s.scene.updateMatrixWorld(true);
     s.scene.traverse(o => {
-      if (!o.isMesh || !o.material?.vertexColors || losse.has(o) || o.geometry.attributes.position.count > 4e6) return;
+      if (!o.isMesh || !o.material?.vertexColors || losse.has(o) || o.userData.lok || o.geometry.attributes.position.count > 4e6)
+        return;
       const e = o.matrixWorld.elements;
       if (Math.abs(e[0] - 1) > 1e-3 || Math.abs(e[5] - 1) > 1e-3 || Math.abs(e[10] - 1) > 1e-3) return;
       for (const d of dozenVan(o)) {

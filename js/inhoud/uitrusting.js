@@ -1,6 +1,8 @@
 // Uitrusting: gewone stukken, unieke stukken, sets, gewicht, vloeken, mantels en amuletten.
 
-import { WAPENS, wapenVormen } from './wapens.js';
+import { WAPENS } from './wapens.js';
+import { vormenVoor, KLEURSTELLINGEN } from './vormen/index.js';
+import { SCHILDEN } from './vormen/kleding.js';
 import { rndInt, kies, klem } from '../basis.js';
 import { KLASSEN } from './klassen/index.js';
 import { SETS, GEWICHT, VLOEK } from './sets.js';
@@ -36,26 +38,17 @@ const STOF = [
   ['Zonnegouden', '#e8b84a', '#ff5757'],
   ['Schaduwstalen', '#5b3797', '#f9b3d5'],
 ];
-// Grappen bij hoofddeksels en kleding (die van wapens staan in js/inhoud/wapens.js)
-const HOEDGRAP = [
-  ['emmer', 'Emmer'],
-  ['pan', 'Steelpan'],
-  ['theemuts', 'Theemuts'],
-  ['vergiet', 'Vergiet'],
-];
-const KLEDINGGRAP = {
-  borst: ['Kamerjas', 'Kersttrui', 'Regenton'],
-  handen: ['Ovenwanten', 'Afwashandschoenen'],
-  benen: ['Pyjamabroek', 'Zwembroek'],
-  voeten: ['Badslippers', 'Klompen', 'Geitenwollen sokken'],
-  schouders: ['Sierkussens', 'Epauletten van opa'],
-};
 const GRAPTEKST = [
   'Het werkt. Niemand weet waarom.',
   'Gevonden, dus van jou.',
   'Botto vindt dit een prima keuze.',
   'Iemand mist dit vast.',
   'Ruikt een beetje vreemd.',
+  'De vorige eigenaar rende heel hard weg. Zonder.',
+  'Handgemaakt. Je ziet welke hand.',
+  'Volgens de verkoper was dit ooit van een koning. Of van Koning, zijn hond.',
+  'Niet wassen boven de dertig graden.',
+  'Beschermt tegen monsters en tegen complimenten.',
 ];
 const ACHTER = [
   ['van de Beer', 'leven'],
@@ -92,6 +85,26 @@ let itemNr = 1;
 export const zetItemNr = n => {
   itemNr = Math.max(itemNr, n);
 };
+// kiest een vorm en een kleurstelling (vormen/index.js). Een beginner krijgt een gewoon zwaard
+const GRAPKANS = 0.16,
+  VORMKANS = 0.62,
+  KLEURKANS = 0.6;
+function geefVorm(it, slot, klasse) {
+  if (slot === 'wapen' && KLASSEN[klasse].wapenVormen === false) return;
+  const grap = Math.random() < GRAPKANS,
+    lijst = vormenVoor(slot, KLASSEN[klasse].wapen, grap);
+  if (lijst.length && (slot === 'wapen' || grap || Math.random() < VORMKANS)) {
+    const [vorm, naam] = kies(lijst);
+    it[slot === 'hoofd' || slot === 'schouders' ? 'stijl' : 'vorm'] = vorm;
+    if (naam) it.naam = naam;
+    if (grap) it.grap = kies(GRAPTEKST);
+  }
+  if (slot === 'borst' && KLASSEN[klasse].schild) it.schild = kies(Object.keys(SCHILDEN)); // het schild hoort bij je harnas
+  if (Math.random() < KLEURKANS) {
+    [it.kl, it.kl2] = kies(KLEURSTELLINGEN);
+    it.tint = true; // een eigen kleur gaat voor de kleur van je speelstijl
+  }
+}
 export function maakItem(slot, ilvl, zeldzaam, klasse, o = {}) {
   if (slot === 'mantel' || slot === 'amulet') slot = 'ring'; // mantels en amuletten zijn eigen stukken (maakRelikwie), geen gewone buit
   const r = ZELDZAAM[zeldzaam].f,
@@ -110,28 +123,8 @@ export function maakItem(slot, ilvl, zeldzaam, klasse, o = {}) {
       ' ' +
       (slot === 'ring' ? 'ring' : KLASSEN[klasse].kleding[slot].toLowerCase());
   }
-  // de vorm: wapens wisselen van vorm, en soms valt er iets wat eigenlijk geen wapen of harnas is
-  if (!o.naam && !o.stijl && slot !== 'ring') {
-    const gr = Math.random() < 0.07;
-    if (slot === 'wapen') {
-      if (KLASSEN[klasse].wapenVormen !== false) {
-        const [vorm, naam] = kies(wapenVormen(KLASSEN[klasse].wapen, gr));
-        it.vorm = vorm;
-        if (naam) {
-          it.naam = naam;
-          it.grap = kies(GRAPTEKST);
-        }
-      }
-    } else if (slot === 'hoofd' && gr) {
-      const [stijl, naam] = kies(HOEDGRAP);
-      it.stijl = stijl;
-      it.naam = naam;
-      it.grap = kies(GRAPTEKST);
-    } else if (gr && KLEDINGGRAP[slot]) {
-      it.naam = kies(KLEDINGGRAP[slot]);
-      it.grap = kies(GRAPTEKST);
-    }
-  }
+  // de vorm en de kleur: bijna elk stuk ziet er anders uit, en soms valt er iets wat eigenlijk geen wapen of harnas is
+  if (!o.naam && !o.stijl && slot !== 'ring') geefVorm(it, slot, klasse);
   // bijzonder of beter: een bonus
   if (zeldzaam >= 1 || slot === 'ring') {
     const [achter, stat] = o.bonus ? ACHTER.find(a => a[1] === o.bonus) : kies(ACHTER);
@@ -287,6 +280,7 @@ export function verrijk(it, wereldId, o = {}) {
     const L = SETS[wereldId];
     it.kl = L.kl;
     it.kl2 = L.kl2;
+    it.tint = true;
     if (it.slot === 'hoofd') it.stijl = L.helm;
     if (it.slot === 'schouders') it.stijl = L.schouders;
   } // de set staat in de uitleg van het stuk, niet in de naam

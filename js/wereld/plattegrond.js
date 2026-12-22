@@ -97,11 +97,20 @@ export function bouwKerker(def) {
       ),
     );
   }
-  if (eiland) delen.push(...bouwHek({ kaart: rijen, x: ox, z: oz, y: oy, T, kl, half, dicht: eiland.dicht }));
+  let hek = null;
+  if (eiland) {
+    const e = bouwHek({ kaart: rijen, x: ox, z: oz, y: oy, T, kl, half, dicht: eiland.dicht });
+    delen.push(...e.vast);
+    hek = e.hek;
+  }
   const mesh = new THREE.Mesh(samen(delen), MAT);
   mesh.matrixAutoUpdate = false;
   mesh.frustumCulled = false;
   scene.add(mesh);
+  if (hek) {
+    scene.add(hek);
+    vanger?.push(hek);
+  }
   const gebied = {
     exp: !!vanger,
     minX: ox - 20,

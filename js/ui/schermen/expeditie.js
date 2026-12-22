@@ -43,11 +43,13 @@ op('missiebord', () => {
     const verhaal = DOELEN[m.doel].verhaal?.();
     return verhaal
       ? ['verhaal', 'BELANGRIJK', verhaal]
-      : m.dag
-        ? ['extra', 'KERKER VAN DE DAG', 'Elke dag een andere. Voor het record en dubbel goud.']
-        : m.gevaar >= (S.vrij[m.wereld] || 1) && m.gevaar < 9
-          ? ['stap', 'VOORUITGANG', `Haal je deze, dan kom je dichter bij gevaar ${m.gevaar + 1} in deze wereld.`]
-          : ['gewoon', 'GEWONE MISSIE', 'Voor goud, grondstoffen en ervaring.'];
+      : m.verre
+        ? ['extra', 'VERRE REIS', 'Met het luchtschip, naar waar niemand komt. Heel zwaar, en veel meer buit.']
+        : m.dag
+          ? ['extra', 'KERKER VAN DE DAG', 'Elke dag een andere. Voor het record en dubbel goud.']
+          : m.gevaar >= (S.vrij[m.wereld] || 1) && m.gevaar < 9
+            ? ['stap', 'VOORUITGANG', `Haal je deze, dan kom je dichter bij gevaar ${m.gevaar + 1} in deze wereld.`]
+            : ['gewoon', 'GEWONE MISSIE', 'Voor goud, grondstoffen en ervaring.'];
   };
   ms.forEach((m, i) => {
     const W = WERELDEN[m.wereld],
@@ -170,6 +172,7 @@ op('expeditieEinde', u => {
       toon('expeinde', k, { vast: true });
       k.querySelector('.knop').onclick = () => {
         sluit();
+        if (u.m.doel === 'slot' && u.soort === 'klaar') return stuur('eindeVerhaal');
         if (!heeftTouch) vraagVast();
       };
     },

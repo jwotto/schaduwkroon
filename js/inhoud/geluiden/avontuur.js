@@ -1,7 +1,88 @@
 // Korte blokgolven, toonladdertjes en ruisklapjes voor bewegingen, kerkers en de stad. Uitleg over een blok staat in index.js.
-import { mf, toon, ruis, arp, bel } from '../../geluid/klank.js';
+import { mf, toon, ruis, arp, bel, klikje, fan, akkoord } from '../../geluid/klank.js';
 
 export const AVONTUUR = {
+  // --- het laatste gevecht en het feest erna
+  instTrom: [
+    0.7,
+    '',
+    () => {
+      for (const d of [0, 0.16, 0.24]) {
+        toon(d, 'sine', 150, 48, 0.3, 0.7);
+        ruis(d, 'lowpass', 900, 200, 0.8, 0.1, 0.4);
+      }
+    },
+  ],
+  instBel: [
+    1.4,
+    'e',
+    () => {
+      for (const d of [0, 0.28]) {
+        bel(d, mf(79), 0.34, 1);
+        bel(d, mf(86), 0.14, 0.7);
+      }
+    },
+  ],
+  instTuba: [
+    0.9,
+    '',
+    () => {
+      for (const [d, n, l] of [
+        [0, 43, 0.18],
+        [0.2, 43, 0.12],
+        [0.34, 48, 0.45],
+      ])
+        toon(d, 'sawtooth', mf(n), mf(n) * 0.98, l, 0.34, { lp: 900, houd: true });
+    },
+  ],
+  instPannen: [
+    0.6,
+    'v',
+    () => {
+      for (const [i, n] of [88, 95, 83, 98].entries()) {
+        bel(i * 0.07, mf(n), 0.2, 0.25);
+        klikje(i * 0.07, 0.3);
+      }
+    },
+  ],
+  vuurwerk: [
+    0.8,
+    've',
+    () => {
+      toon(0, 'sine', 500, 1500, 0.22, 0.08);
+      ruis(0.24, 'bandpass', 1800, 500, 0.7, 0.4, 0.5, 0.003);
+    },
+  ],
+  fanfareGroot: [
+    4.2,
+    'e',
+    () => {
+      const wijs = [
+        [0, 67],
+        [0.18, 67],
+        [0.36, 67],
+        [0.54, 72, 0.4],
+        [1, 67],
+        [1.18, 72],
+        [1.36, 76, 0.55],
+        [2, 76],
+        [2.18, 77],
+        [2.36, 79, 0.4],
+        [2.8, 76],
+        [2.98, 74],
+        [3.16, 72, 0.9],
+      ];
+      for (const [d, n, l = 0.15] of wijs) {
+        fan(d, n, l, 0.08);
+        fan(d, n - 12, l, 0.05);
+      }
+      for (const d of [0, 0.54, 1.08, 1.62, 2.16, 2.7, 3.16]) {
+        toon(d, 'sine', 120, 50, 0.18, 0.35);
+        ruis(d + 0.27, 'highpass', 5000, 0, 0.7, 0.05, 0.12);
+      }
+      akkoord(3.16, [48, 60, 64, 67], 0.9, 0.05);
+    },
+  ],
   // --- Super Nintendo-stijl: korte blokgolven, snelle toonladdertjes (arp) en ruisklapjes. Voor alle bewegingen, de kerkers en de stad
   muursprong: [
     0.2,

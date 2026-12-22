@@ -23,6 +23,7 @@ export const BEWONERS = {
     gesprek: [
       { t: 'Bouwen', stuur: 'bouwScherm' },
       { t: 'Pronkstukken', stuur: 'pronkScherm' },
+      { t: 'Het luchtschip', stuur: 'schipScherm' },
     ],
     look: { ...JAIMY, schort: '#3a3550', ding: 'hamer', breed: 1.12, wangen: true },
     praat: [
@@ -148,7 +149,10 @@ export const BEWONERS = {
     plek: bij(14.5, 10.5),
     vrij: 'De smederij gaat open: uitrusting kopen en verkopen.',
     handel: 'uitrusting',
-    gesprek: [{ t: 'Versterken', stuur: 'smeedScherm' }],
+    gesprek: [
+      { t: 'Versterken', stuur: 'smeedScherm' },
+      { t: 'Het erfstuk', stuur: 'erfstukScherm' },
+    ],
     look: {
       huid: HUID.tint,
       haarStijl: 'kaal',
@@ -524,7 +528,7 @@ export const BEWONERS = {
     },
     praat: [
       'Ik bid voor jullie. En ik duim. Je weet maar nooit.',
-      'Stilte is goud. Zeg dat alleen niet tegen Morvath, die neemt het letterlijk.',
+      'Stilte is goud. Zeg dat alleen niet tegen Koning Brombeer, die neemt het letterlijk.',
       'Ik zit hier al sinds vanochtend na te denken. Ik ben er bijna uit waarover.',
     ],
   },
@@ -554,7 +558,7 @@ export const BEWONERS = {
     praat: [
       'Ik schrijf een lied over jullie. Het rijmt nog niet.',
       'Er was eens een held op een schildpad, la la... en dan weet ik het niet meer.',
-      'Morvath hield niet van mijn muziek. Ik begin hem een beetje te snappen.',
+      'Koning Brombeer hield niet van mijn muziek. Ik begin hem een beetje te snappen.',
     ],
   },
   brom: {

@@ -19,6 +19,7 @@ import { WOESTIJN } from './woestijn.js';
 import { SCHADUW } from './schaduw.js';
 import { DWARSLIGGERS } from './dwarsliggers.js';
 import { HANDLANGERS } from './handlangers.js';
+import { BROMBEER } from './brombeer.js';
 import { OVERIG } from './overig.js';
 
 export const MONSTERS = {
@@ -32,6 +33,7 @@ export const MONSTERS = {
   ...SCHADUW,
   ...DWARSLIGGERS,
   ...HANDLANGERS,
+  ...BROMBEER,
   ...OVERIG,
 };
 

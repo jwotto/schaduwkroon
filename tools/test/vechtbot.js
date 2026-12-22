@@ -41,6 +41,8 @@ window.vechtBot = async function (o) {
     s.S.vlaggen['baasweg_' + w] = doel !== 'baas' && doel !== 'handlanger';
     s.S.vlaggen['handlanger_' + w] = doel !== 'handlanger';
   }
+  s.S.scherven = doel === 'slot' ? 5 : 0;
+  s.S.vlaggen.einde = false;
   let m = null;
   for (let z = 1; z < 60 && !m; z++) {
     s.S.missieZaad = z + (o.zaad || 0);
@@ -73,7 +75,7 @@ window.vechtBot = async function (o) {
     const hp0 = sp.hp;
     let t = 0;
     while (
-      t < 100 &&
+      t < (doel === 'slot' ? 240 : 100) &&
       !sp.dood &&
       !(k.schoon && !G.vijanden.some(v => !v.dood && !v.weg) && !(k.soort === 'eind' && m.doel === 'sleutel' && !E.klaar))
     ) {
@@ -98,6 +100,14 @@ window.vechtBot = async function (o) {
         s.sim(0.2, dt);
         t += 0.2;
         continue;
+      }
+      // het laatste gevecht: is hij doof, dan loopt een speler naar een instrument. De bot is daar na een paar tellen
+      if (doel === 'slot' && !(v.openT > G.tijd) && t > (uit.instT || 3)) {
+        const inst = E.dingen.find(
+          d => typeof d.tekst === 'function' && d.plaatje?.startsWith('inst_') && !/wachten/.test(d.tekst()),
+        );
+        inst?.doe();
+        uit.instT = t + 4;
       }
       const dx = v.pos.x - sp.pos.x,
         dz = v.pos.z - sp.pos.z,
@@ -172,7 +182,7 @@ window.vechtBot = async function (o) {
       uit.dood = k.type + ' (kamer ' + k.nr + ' van ' + (E.kamers.length - 1) + ')';
       break;
     }
-    if (t >= 100) {
+    if (t >= (doel === 'slot' ? 240 : 100)) {
       uit.tijdOp = k.type;
       break;
     }

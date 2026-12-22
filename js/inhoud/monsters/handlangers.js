@@ -1,4 +1,4 @@
-// De handlangers van Morvath: in elke wereld één, met een plan dat je moet dwarsbomen (doel 'handlanger' in js/inhoud/doelen.js, plan in werelden.js).
+// De handlangers van Koning Brombeer: in elke wereld één, met een plan dat je moet dwarsbomen (doel 'handlanger' in js/inhoud/doelen.js, plan in werelden.js).
 // Elk monster is één blok onderaan: wat hij kan, hoe hij klinkt en welke tekenfunctie erbij hoort. Zie "Zo voeg je iets toe" in de README.
 
 import { mep, sprong, storm, schot, bom, cirkel, golf, kegel, roep } from './aanvallen.js';

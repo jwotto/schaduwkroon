@@ -11,6 +11,7 @@ const KLEUR = {
   keuze: '#f9b3d5',
   eind: '#0061e0',
   gang: '#c9d2e3',
+  kruispunt: '#ff9a3c',
 };
 export function tekenKaart(g, sp_, sch) {
   for (const k of E.kamers) {

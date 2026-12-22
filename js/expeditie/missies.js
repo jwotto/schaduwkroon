@@ -1,10 +1,11 @@
 // Het missiebord: welke missies er hangen, hoe zwaar ze zijn en wanneer een wereld verder opengaat.
 
-import { DOELEN, handlangerWeg } from '../inhoud/doelen.js';
+import { DOELEN, handlangerWeg, slotOpen } from '../inhoud/doelen.js';
 import { volgendeBewoner } from '../inhoud/bewoners.js';
 import { zaad } from '../basis.js';
 import { S } from '../staat.js';
 import { WERELDEN } from '../inhoud/werelden.js';
+import { SCHIP } from '../inhoud/luchtschip.js';
 import { EIGEN } from '../inhoud/eigenaardigheden.js';
 
 // ------------------------------------------------------------------ missies
@@ -39,6 +40,7 @@ const VAN = [
   'met de Rare Lucht',
   'onder de Wasmand',
 ];
+const schipKlaar = () => (S.stad?.schip || 0) >= SCHIP.length;
 export const BAAS_GEVAAR = 4;
 const HANDLANGER_GEVAAR = 2;
 // hoe vaak moet je een gevaar halen voor het volgende opengaat
@@ -80,6 +82,7 @@ export function maakMissies() {
     if (!handlangerWeg(wereld) && (i === 0 ? top >= HANDLANGER_GEVAAR && !baasWeg : i === 2 && baasWeg && r() < 0.6))
       doel = 'handlanger';
     if (bevrijd) doel = 'red';
+    if (i === 0 && slotOpen()) doel = 'slot';
     const m = {
       wereld,
       gevaar,
@@ -96,10 +99,12 @@ export function maakMissies() {
       while (e2 === m.eigen);
       m.eigen2 = e2;
     }
-    m.naam = `De ${rk(BIJV)} ${W.themas[m.thema].naam} ${rk(VAN)}`;
+    if (DOELEN[doel].rij) m.eigen = m.eigen2 = undefined; // het laatste gevecht heeft geen rare regels nodig
+    m.naam = DOELEN[doel].rij ? DOELEN[doel].thema.naam : `De ${rk(BIJV)} ${W.themas[m.thema].naam} ${rk(VAN)}`;
     m.lvl = levelVan(wereld, gevaar);
     // een belangrijke missie (een bewoner of een schildplaat) groeit met je mee: nooit meer dan één level onder jou. Gewone missies blijven op hun eigen level.
-    if (doel === 'baas' || doel === 'handlanger' || (doel === 'red' && bevrijd)) m.lvl = Math.max(m.lvl, (S.level || 1) - 1);
+    if (doel === 'baas' || doel === 'handlanger' || doel === 'slot' || (doel === 'red' && bevrijd))
+      m.lvl = Math.max(m.lvl, (S.level || 1) - 1);
     const ef = 1 + (m.eigen ? 0.5 : 0) + (m.eigen2 ? 0.5 : 0);
     m.goud = Math.round((30 + 22 * m.lvl) * (1 + 0.25 * gevaar) * (DOELEN[doel].goud || 1) * ef);
     m.stof = Math.round((6 + gevaar * 4) * ef);
@@ -127,6 +132,28 @@ export function maakMissies() {
     m.lvl = W.lvl + (m.gevaar - 1) * 2 + Math.max(0, m.gevaar - 5);
     m.goud = Math.round((30 + 22 * m.lvl) * (1 + 0.25 * m.gevaar) * (S.dagKlaar === dag ? 1 : 2));
     m.stof = 8 + m.gevaar * 4;
+    uit.push(m);
+  }
+  // de verre reis: pas met een luchtschip dat af is. De eilanden van de ene wereld, de monsters van een andere, en alles veel zwaarder
+  if (schipKlaar()) {
+    const wereld = rk(open),
+      W = WERELDEN[wereld],
+      gevaar = Math.max(...Object.values(S.vrij)) + 1,
+      m = {
+        verre: true,
+        wereld,
+        monsters: rk(open.filter(w => w !== wereld).concat(open.length > 1 ? [] : wereld)),
+        gevaar,
+        doel: rk(DAGDOELEN),
+        zaad: S.missieZaad * 53 + 11,
+        thema: ri(0, W.themas.length - 1),
+        kamers: 11,
+        lvl: Math.max(S.level || 1, levelVan(open.at(-1), S.vrij[open.at(-1)])) + 1,
+      };
+    DOELEN[m.doel].maak?.(m, { rk, zwak: WERELDEN[m.monsters].zwak });
+    m.naam = 'De Verre Reis';
+    m.goud = Math.round((30 + 22 * m.lvl) * (1 + 0.25 * gevaar) * 2.5);
+    m.stof = Math.round((6 + gevaar * 4) * 3);
     uit.push(m);
   }
   return uit;

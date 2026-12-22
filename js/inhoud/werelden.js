@@ -10,13 +10,14 @@ import { K } from '../basis.js';
 export const WERELDEN = [
   {
     id: 'marken',
+    hemel: 0x4f8fb0, // de lucht bij de binnenthema's
     kleur: K.MINT,
     naam: 'De Groene Marken',
     lvl: 1,
     stof: 'hout',
     baas: 'goblinbaas',
     handlanger: 'kaalslag',
-    plan: 'Karel zaagt het hele bos om voor de kachel van Morvath.',
+    plan: 'Karel zaagt het hele bos om voor de kachel van Koning Brombeer.',
     baasbuit: 'snaggaboog',
     zwak: ['goblin', 'wolf', 'everzwijn'],
     schut: ['goblinboog'],
@@ -110,6 +111,7 @@ export const WERELDEN = [
   },
   {
     id: 'woud',
+    hemel: 0x5a4a9a, // de lucht bij de binnenthema's
     kleur: K.BUBBLEGUM,
     naam: 'Het Schemerwoud',
     lvl: 7,
@@ -213,6 +215,7 @@ export const WERELDEN = [
   },
   {
     id: 'berg',
+    hemel: 0x4a74ad, // de lucht bij de binnenthema's
     kleur: K.BLAUW,
     naam: 'De Donderbergen',
     lvl: 13,
@@ -315,6 +318,7 @@ export const WERELDEN = [
   },
   {
     id: 'zand',
+    hemel: 0xe09a68, // de lucht bij de binnenthema's
     kleur: K.ZON,
     naam: 'De Gloeiende Zanden',
     lvl: 19,
@@ -414,13 +418,14 @@ export const WERELDEN = [
   },
   {
     id: 'schaduw',
+    hemel: 0x5c4488, // de lucht bij de binnenthema's
     kleur: K.KORAAL,
     naam: 'De Schaduwlanden',
     lvl: 25,
     stof: 'schaduwsteen',
-    baas: 'lich',
+    baas: 'brombeer',
     handlanger: 'notaris',
-    plan: 'Notaris Nacht heeft een contract waarin staat dat Dobber van Morvath is. Alleen de handtekening ontbreekt nog.',
+    plan: 'Notaris Nacht heeft een contract waarin staat dat Dobber van Koning Brombeer is. Alleen de handtekening ontbreekt nog.',
     zwak: ['doodsridder', 'imp', 'skelet'],
     schut: ['botmagier', 'imp'],
     sterk: ['schim'],

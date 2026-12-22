@@ -1,5 +1,6 @@
 // Het einde van een expeditie: beloning, records en opruimen.
 
+import { ruimLuchtspul } from './luchtspul.js';
 import { ruimOpkomst } from './opkomst.js';
 import { DOELEN } from '../inhoud/doelen.js';
 import { scene } from '../render.js';
@@ -75,14 +76,14 @@ export function eindeExpeditie(soort) {
     uit.sec = Math.round(S.speeltijd - run.begon);
     S.records ||= {};
     {
-      const sl = m.dag ? 'dag_' + m.dag : m.wereld + '_' + m.gevaar + '_' + m.doel;
+      const sl = m.dag ? 'dag_' + m.dag : m.verre ? 'verre' : m.wereld + '_' + m.gevaar + '_' + m.doel;
       if (!S.records[sl] || uit.sec < S.records[sl]) {
         uit.record = S.records[sl] ? 'Nieuw record! Was ' + tijd(S.records[sl]) : 'Eerste tijd op dit bord';
         S.records[sl] = uit.sec;
       } else uit.record = 'Jouw record: ' + tijd(S.records[sl]);
     }
     if (m.dag) S.dagKlaar = m.dag;
-    if (!m.dag && m.gevaar >= (S.vrij[m.wereld] || 1)) {
+    if (!m.dag && !m.verre && m.gevaar >= (S.vrij[m.wereld] || 1)) {
       S.winst ||= {};
       const sl = m.wereld + '_' + m.gevaar,
         n = (S.winst[sl] = (S.winst[sl] || 0) + 1),
@@ -137,6 +138,7 @@ export function sluitExpeditie() {
   for (const r of E.rapers) scene.remove(r.mesh);
   G.speler.draagt = null;
   ruimOpkomst();
+  ruimLuchtspul();
   ruimExpeditie(E.meshes.filter(m => m.eigenGeo !== false));
   for (const m of E.meshes) if (m.eigenGeo === false) scene.remove(m);
   zetE(null);

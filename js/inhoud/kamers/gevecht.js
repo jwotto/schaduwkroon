@@ -30,6 +30,27 @@ const VORMEN = {
         ((j <= 2 || j >= 8) && i >= 5 && i <= 7 && j >= 1 && j <= 9)
       ),
   }),
+  // een vast midden met losse schotsen eromheen, die tijdens het gevecht wegzakken en weer bovenkomen
+  schotsen: c => ({
+    w: 13,
+    h: 11,
+    open: true,
+    hoek: 0,
+    schollen: [
+      [3, 1, 2, 2],
+      [5, 1, 3, 2],
+      [8, 1, 2, 2],
+      [3, 8, 2, 2],
+      [5, 8, 3, 2],
+      [8, 8, 2, 2],
+      [2, 3, 2, 1],
+      [2, 7, 2, 1],
+      [9, 3, 2, 1],
+      [9, 7, 2, 1],
+    ],
+    gat: (i, j) =>
+      !(j === 5 || (i >= 4 && i <= 8 && j >= 3 && j <= 7) || ((i <= 3 || i >= 9) && j >= 4 && j <= 6 && i > 0 && i < 12)),
+  }),
   // geen muren: een plateau boven de afgrond
   plateau: c => ({
     w: 11,
@@ -47,7 +68,7 @@ export const GEVECHT = {
   arena: {
     maak(c) {
       const vormen = ['recht', 'achthoek', 'rond', 'lang', 'kruis', 'zandloper', 'podium', 'terras'];
-      if (c.gevaar >= 2) vormen.push('plateau', 'eilandjes');
+      if (c.gevaar >= 2) vormen.push('plateau', 'eilandjes', 'schotsen', 'schotsen');
       const naam = c.rk(vormen),
         V = VORMEN[naam](c),
         { w, h } = V,
@@ -104,6 +125,8 @@ export const GEVECHT = {
         open: V.open,
         teken: (i, j) => (V.muur?.(i, j) ? '#' : V.gat?.(i, j) || gat.has(i + ',' + j) ? ' ' : '.'),
         bouw(k) {
+          for (const [i, j, bi, bj] of V.schollen || []) k.schol(i, j, { bi, bj });
+          if (V.schollen) k.schotsen();
           for (const s_ of zuil) {
             const [i, j] = s_.split(',').map(Number);
             k.zuil(i, j);

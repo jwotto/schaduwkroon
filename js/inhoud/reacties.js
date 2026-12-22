@@ -66,6 +66,15 @@ export const REACTIES = {
       sfx('spiegel', { vol: 0.5 });
     },
   },
+  stilte: {
+    groot: 'HIJ HOORT JE NIET',
+    klein: 'Met zijn oordoppen in voelt hij bijna niets. Maak lawaai met de instrumenten, dan is hij even kwetsbaar.',
+    raak(k) {
+      if (k.v.openT > k.tijd) return;
+      k.d *= 0.15;
+      if (!k.o.dot) k.zeg('sssst');
+    },
+  },
   vuur: {
     groot: 'HIJ EET VUUR',
     klein: 'Vuur maakt hem sneller. IJs doet hem extra pijn, en bevroren is hij gedoofd.',

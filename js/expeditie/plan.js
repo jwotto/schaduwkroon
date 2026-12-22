@@ -5,38 +5,49 @@ import { DOELEN } from '../inhoud/doelen.js';
 import { zaad, meng } from '../basis.js';
 import { KAMERS, GANGEN } from '../inhoud/kamers/index.js';
 import { zetNeer } from './tegels.js';
+import { KEUZES } from '../inhoud/keuzes.js';
 import { WERELDEN } from '../inhoud/werelden.js';
 
 export const OX = 3000,
   OZ = 0,
   OY = 20;
 
+// alleen de monsterlijsten van een thema, voor zover hij ze heeft
+const pak = th => Object.fromEntries(['zwak', 'schut', 'sterk', 'vlieg'].filter(n => th[n]).map(n => [n, th[n]]));
 export function maakContext(m) {
   const r = zaad(m.zaad),
+    rk = l => l[Math.floor(r() * l.length)],
     W0 = WERELDEN[m.wereld],
-    th_ = W0.themas[m.thema] || {},
+    th_ = DOELEN[m.doel].thema || W0.themas[m.thema] || {},
+    // op een verre reis komen de monsters uit een andere wereld
+    M = m.monsters === undefined ? { ...W0, ...pak(th_) } : WERELDEN[m.monsters],
     W = {
       ...W0,
-      zwak: th_.zwak || W0.zwak,
-      schut: th_.schut || W0.schut,
-      sterk: th_.sterk || W0.sterk,
-      vlieg: th_.vlieg || W0.vlieg,
+      zwak: M.zwak,
+      schut: M.schut,
+      sterk: M.sterk,
+      vlieg: M.vlieg,
     }; // elk thema heeft zijn eigen monsters, zodat kerkers in dezelfde wereld echt verschillen
   return {
     m,
     r,
     W,
     // de lucht om de eilanden heen: van een binnenthema een stuk lichter, zodat het ruim voelt
-    kl: { ...th_, lucht: th_.buiten ? th_.lucht : meng(th_.lucht, th_.rand, 0.42) },
+    kl: { ...th_, lucht: th_.buiten ? th_.lucht : meng(th_.lucht, W0.hemel, 0.72) },
     gevaar: m.gevaar,
     // een regel van de eigenaardigheden van deze missie, zoals 'extraVijanden' (of niets)
     regel: r => EIGEN[m.eigen]?.[r] ?? EIGEN[m.eigen2]?.[r],
     jacht: m.soort || null, // op dit monster wordt gejaagd: het komt vaker voor,
     ri: (a, b) => a + Math.floor(r() * (b - a + 1)),
     rr: (a, b) => a + r() * (b - a),
-    rk: l => l[Math.floor(r() * l.length)],
+    rk,
+    keuzes: tweeUit(Object.keys(KEUZES), zaad(m.zaad + 5)), // waar je op het kruispunt uit kiest
   };
 }
+const tweeUit = (l, r) => {
+  const a = l.splice(Math.floor(r() * l.length), 1)[0];
+  return [a, l[Math.floor(r() * l.length)]];
+};
 // elke kamer of gang zit zo vaak in de lijst als zijn kans
 const trekking = (kamers, m) =>
   Object.keys(kamers).flatMap(naam => {
@@ -45,6 +56,7 @@ const trekking = (kamers, m) =>
   });
 // welke kamers, in welke volgorde: vechten en platformstukken wisselen elkaar af maar niet meer strikt om en om, met halverwege een rustplek en ergens een schatkamer
 export function kiesRij(c, m) {
+  if (DOELEN[m.doel].rij) return [...DOELEN[m.doel].rij];
   const platforms = trekking(KAMERS, m);
   const rij = ['start'],
     n = m.kamers,
@@ -58,9 +70,12 @@ export function kiesRij(c, m) {
       continue;
     }
     if (i === schatOp && i !== n - 1) {
-      rij.push((m.naam.length * 7 + m.kamers * 3 + m.gevaar) % 3 === 0 ? 'splitsing' : 'schat');
+      // op de helft van de missies een kruispunt waar je zelf kiest, anders een schatkamer of een splitsing met twee deuren
+      const x = (m.naam.length * 7 + m.kamers * 3 + m.gevaar + (m.zaad % 5)) % 6;
+      if (x < 3) rij.push('kruispunt', 'keuze');
+      else rij.push(x === 3 ? 'splitsing' : 'schat');
       continue;
-    } // één op de drie missies heeft een splitsing in plaats van een schatkamer
+    }
     const wasGevecht = vorige === 'arena',
       gevecht = i === 1 ? c.r() < 0.5 : reeks >= 2 ? !wasGevecht : c.r() < (wasGevecht ? 0.3 : 0.7); // nooit meer dan twee van hetzelfde achter elkaar
     let soort;

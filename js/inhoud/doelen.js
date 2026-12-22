@@ -6,6 +6,8 @@
 //   verhaal()           mag: de missie is belangrijk; geeft de regel voor op het bord (of niets als het nu geen verhaalmissie is)
 //   goud                mag: zoveel keer de gewone beloning
 //   arena(W)            mag: de laatste kamer is de arena van dit monster (BAASARENA in baasarenas.js). W is de wereld
+//   rij                 mag: precies deze kamers in deze volgorde, in plaats van een gewone kerker
+//   thema               mag: eigen kleuren in plaats van die van een wereld (zelfde velden als een thema in werelden.js; spul: de lijst uit luchten.js)
 //   vuur                true: het kampvuur staat vlak voor de laatste kamer
 //   verstop(m, plan, c) mag: in welke kamers (nummers) een kristal ligt
 //   bouw(k, o)          richt de laatste kamer in. o = { c, m, W, w, h, mid, ci, helpers, lf, arena }: helpers is hoeveel vijanden je er los bij zet
@@ -39,10 +41,52 @@ const vaten = (k, h) => {
   k.pot(5, h - 3, true);
 };
 
-// de handlanger van Morvath in deze wereld is verslagen
+// de handlanger van Koning Brombeer in deze wereld is verslagen
 export const handlangerWeg = wereld => !!S.vlaggen['handlanger_' + wereld];
 
+// de vijf schildplaten zijn binnen, maar het echte laatste gevecht nog niet
+export const slotOpen = () => !!S.vlaggen.baasweg_4 && S.scherven >= 5 && !S.vlaggen.einde;
+
 export const DOELEN = {
+  // het einde van het verhaal: één keer, op de rug van Dobber
+  slot: {
+    naam: 'De laatste vrijdag',
+    tekst: () =>
+      'Koning Brombeer staat op de rug van Dobber en wil de hele zee stil maken. Iedereen die je hebt gered vecht mee. Maak zoveel mogelijk lawaai.',
+    verhaal: () => 'Het laatste gevecht. Hierna is het verhaal uit. Bijna dan.',
+    goud: 4,
+    arena: () => 'brombeerWakker',
+    rij: ['start', 'rust', 'eind'],
+    thema: {
+      naam: 'Rug van Dobber',
+      buiten: true,
+      spul: 'zee',
+      decor: [
+        ['groen_struik', 2.2, 0, 0x4fae5a],
+        ['groen_bloem', 1.4, 0, 0xf9b3d5],
+        ['decor_fakkel', 2.2, 0],
+      ],
+      platstijl: 'stam',
+      mech: [],
+      patroon: 'ruit',
+      lucht: 0x3d6fd1,
+      vloer: [0x9c7d54, 0x8a6f4d],
+      muur: 0x2f7a58,
+      rand: 0xb8935f,
+      plat: 0xb8935f,
+      beweeg: 0xf2c14e,
+    },
+    bouw(k, { c, m, w, h, mid, ci, arena }) {
+      k.vijand('brombeerWakker', ci - 1, mid, { eind: true, hpF: 1 + 0.05 * Math.min(8, m.gevaar), baasLvl: 2 });
+      arena.bouw(k, c, w, h, mid);
+    },
+    stand: () => 'Maak lawaai en versla Koning Brombeer',
+    eindDood: klaarDoel,
+    beloon(m, uit) {
+      S.vlaggen.einde = true;
+      uit.vrij = 'De fanfare speelt weer. Bottopia is helemaal terug';
+    },
+  },
   kristal: {
     naam: 'Zoek de kristallen',
     tekst: m => `Er liggen ${m.n} kristallen verstopt, meestal op vervelende plekken. Vind ze allemaal en ga naar de uitgang.`,
@@ -216,7 +260,8 @@ export const DOELEN = {
   handlanger: {
     naam: 'Dwarsboom het plan',
     tekst: m => `${WERELDEN[m.wereld].plan} Versla ${handlangerVan(m).naam}.`,
-    verhaal: () => 'Een handlanger van Morvath. Er gaat meteen een hoger gevaar open en de baas van deze wereld wordt zwakker.',
+    verhaal: () =>
+      'Een handlanger van Koning Brombeer. Er gaat meteen een hoger gevaar open en de baas van deze wereld wordt zwakker.',
     goud: 1.6,
     arena: W => W.handlanger,
     vuur: true,

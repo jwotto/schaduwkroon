@@ -1,96 +1,172 @@
-// De hekjes langs de eilanden van een kerker. Elke platstijl van een thema (werelden.js) heeft zijn eigen soort. Eén blok per soort:
-//   rand            kleur van de stenen of houten rand waar het hek op staat, uitgerekend uit de kleuren van het thema (kl)
-//   paal(kl)        een paal op elke hoek en om de vier meter, om (0, 0) heen. Lijst van [vorm, kleur, dikte van de inktrand]
-//   stuk(kl, lang)  het stuk tussen twee palen, langs de x-as en met het midden op 0
-// Houd het onder 1,3 meter: de camera kijkt eroverheen. Dat je er niet overheen valt regelt wereld/hekbouw.js.
-import { doos, cil, kegel, bol } from '../render.js';
-import { K, tint } from '../basis.js';
+// De hekjes langs de eilanden van een kerker: platte tekeningen met een inktrand, net als alles in de wereld.
+// Elke platstijl van een thema (werelden.js) heeft zijn eigen soort. Eén blok per soort:
+//   rand(kl)     kleur van de stenen of houten rand waar het hek op staat, uit de kleuren van het thema
+//   paal(t, kl)  een paal op een vlak van 128 bij 128, met de voet op y = 124 en het midden op x = 64
+//   stuk(t, kl)  het stuk tussen twee palen, op een vlak van 384 bij 128. Laat het links en rechts doorlopen tot de rand
+// t = { g, vorm(pad, kleur, dikte), lijn(punten, kleur, dikte), veel(punten) }. kl = de kleuren van het thema, als '#rrggbb'.
+// Neerzetten en de onzichtbare rand erboven doet wereld/hekbouw.js.
+import { TAU, HEX } from '../basis.js';
 
-const HOUT = 0x8a5a3c,
-  HOUT_L = 0xb07a48,
-  BOT = 0xf1ead6;
-const latten = (lang, hoogtes, dik, kleur) => hoogtes.map(y => [doos(lang, dik, dik * 0.7, 0, y, 0), kleur, 1.4]);
+const HOUT = '#8a5a3c',
+  HOUT_L = '#b07a48',
+  BOT = '#f1ead6',
+  LIAAN = '#3f8a55';
+const touw = (t, y, zak, kleur, dik) =>
+  t.lijn(
+    Array.from({ length: 13 }, (_, i) => [i * 32, y + zak * Math.sin((i / 12) * Math.PI)]),
+    kleur,
+    dik,
+  );
 
 export const HEKKEN = {
-  // boomstammen met twee latten
+  // twee planken en een puntige paal
   stam: {
     rand: kl => kl.rand,
-    paal: () => [
-      [cil(0.2, 0.23, 1.25, 6), HOUT],
-      [kegel(0.23, 0.25, 6, 0, 1.25, 0), HOUT_L, 1.4],
-    ],
-    stuk: (kl, lang) => latten(lang, [0.42, 0.88], 0.16, HOUT_L),
+    paal(t) {
+      t.vorm(
+        t.veel([
+          [48, 124],
+          [48, 26],
+          [64, 8],
+          [80, 26],
+          [80, 124],
+        ]),
+        HOUT,
+      );
+      t.lijn(
+        [
+          [58, 44],
+          [58, 74],
+        ],
+        '#5e3d2a',
+        3,
+        0,
+      );
+    },
+    stuk(t) {
+      for (const y of [40, 82]) t.vorm(() => t.g.roundRect(-20, y, 424, 17, 3), HOUT_L);
+    },
   },
-  // een muurtje met stenen potten erop
+  // een stenen balustrade
   tegel: {
     rand: kl => kl.rand,
-    paal: kl => [
-      [doos(0.5, 1.05, 0.5), kl.rand],
-      [doos(0.66, 0.18, 0.66, 0, 1.05, 0), tint(kl.rand, 1.15), 1.4],
-    ],
-    stuk: (kl, lang) => [
-      ...[-0.32, -0.11, 0.11, 0.32].map(f => [cil(0.11, 0.16, 0.62, 6, lang * f, 0.12, 0), tint(kl.rand, 1.1), 1.2]),
-      [doos(lang, 0.16, 0.34, 0, 0.74, 0), kl.rand, 1.6],
-    ],
+    paal(t, kl) {
+      t.vorm(() => t.g.roundRect(42, 34, 44, 90, 3), kl.rand);
+      t.vorm(() => t.g.roundRect(34, 20, 60, 18, 4), kl.licht);
+      t.vorm(() => t.g.arc(64, 14, 9, 0, TAU), kl.licht);
+    },
+    stuk(t, kl) {
+      for (const x of [48, 120, 192, 264, 336])
+        t.vorm(() => {
+          t.g.moveTo(x - 9, 60);
+          t.g.quadraticCurveTo(x - 20, 100, x - 9, 118);
+          t.g.lineTo(x + 9, 118);
+          t.g.quadraticCurveTo(x + 20, 100, x + 9, 60);
+          t.g.closePath();
+        }, kl.licht);
+      t.vorm(() => t.g.roundRect(-20, 44, 424, 18, 3), kl.rand);
+    },
   },
   // ijspegels die uit de grond groeien
   ijs: {
-    rand: () => K.CREAM,
-    paal: () => [
-      [kegel(0.3, 1.35, 5), 0xbfe0ff],
-      [kegel(0.17, 0.75, 5, 0.28, 0, 0.1), K.CREAM, 1.2],
-    ],
-    stuk: (kl, lang) =>
-      [
-        [-0.3, 0.6],
-        [-0.12, 0.9],
-        [0.08, 0.55],
-        [0.27, 0.8],
-      ].map(([f, h], i) => [kegel(0.2, h, 5, lang * f, 0, 0), i % 2 ? 0xdff0ff : 0xbfe0ff, 1.3]),
+    rand: () => 0xfffefb,
+    paal(t) {
+      t.vorm(
+        t.veel([
+          [36, 124],
+          [58, 10],
+          [88, 124],
+        ]),
+        '#bfe0ff',
+      );
+      t.vorm(
+        t.veel([
+          [70, 124],
+          [88, 58],
+          [102, 124],
+        ]),
+        '#fffefb',
+      );
+    },
+    stuk(t) {
+      [60, 38, 74, 46, 66, 34, 70].forEach((y, i) => {
+        const x = 26 + i * 55;
+        t.vorm(
+          t.veel([
+            [x - 24, 126],
+            [x, y],
+            [x + 24, 126],
+          ]),
+          i % 2 ? '#dff0ff' : '#bfe0ff',
+        );
+      });
+    },
   },
-  // ijzeren stangen
+  // ijzeren stangen met een gouden knop
   rails: {
     rand: kl => kl.muur,
-    paal: () => [
-      [cil(0.11, 0.11, 1.15, 6), 0x5d6b7a],
-      [bol(0.18, 1, 0, 1.2, 0), 0xf2c14e, 1.4],
-    ],
-    stuk: (kl, lang) => latten(lang, [0.5, 0.95], 0.11, 0x8d93a6),
+    paal(t) {
+      t.vorm(() => t.g.roundRect(54, 28, 20, 96, 4), '#5d6b7a');
+      t.vorm(() => t.g.arc(64, 22, 14, 0, TAU), '#f2c14e');
+    },
+    stuk(t) {
+      for (const y of [48, 86]) t.vorm(() => t.g.roundRect(-20, y, 424, 11, 2), '#8d93a6');
+    },
   },
   // paddenstoelen met een liaan ertussen
   stip: {
     rand: kl => kl.rand,
-    paal: kl => [
-      [cil(0.14, 0.2, 0.85, 6), K.CREAM],
-      [kegel(0.46, 0.45, 8, 0, 0.8, 0), kl.beweeg],
-    ],
-    stuk: (kl, lang) => [
-      [doos(lang * 0.36, 0.11, 0.11, -lang * 0.32, 0.56, 0), 0x3f8a55, 1.2],
-      [doos(lang * 0.32, 0.11, 0.11, 0, 0.44, 0), 0x3f8a55, 1.2],
-      [doos(lang * 0.36, 0.11, 0.11, lang * 0.32, 0.56, 0), 0x3f8a55, 1.2],
-    ],
+    paal(t, kl) {
+      t.vorm(() => t.g.roundRect(52, 56, 24, 68, 8), HEX.CREAM);
+      t.vorm(() => {
+        t.g.moveTo(24, 62);
+        t.g.quadraticCurveTo(28, 14, 64, 12);
+        t.g.quadraticCurveTo(100, 14, 104, 62);
+        t.g.closePath();
+      }, kl.beweeg);
+      for (const [x, y, r] of [
+        [48, 42, 7],
+        [70, 30, 5],
+        [84, 48, 6],
+      ])
+        t.vorm(() => t.g.arc(x, y, r, 0, TAU), HEX.CREAM, 0);
+    },
+    stuk(t) {
+      touw(t, 62, 26, LIAAN, 9);
+      for (const [x, y] of [
+        [90, 80],
+        [190, 88],
+        [290, 80],
+      ])
+        t.vorm(() => t.g.ellipse(x, y + 12, 7, 13, 0.3, 0, TAU), '#6fd13f', 5);
+    },
   },
   // grote botten
   bot: {
     rand: kl => kl.rand,
-    paal: () => [
-      [cil(0.13, 0.13, 1.05, 6), BOT],
-      [bol(0.2, 1, -0.13, 1.12, 0), BOT, 1.4],
-      [bol(0.2, 1, 0.13, 1.12, 0), BOT, 1.4],
-    ],
-    stuk: (kl, lang) => latten(lang, [0.6], 0.17, BOT),
+    paal(t) {
+      t.vorm(() => t.g.roundRect(54, 30, 20, 94, 5), BOT);
+      for (const x of [51, 77]) t.vorm(() => t.g.arc(x, 24, 14, 0, TAU), BOT);
+      t.vorm(() => t.g.rect(56, 24, 16, 24), BOT, 0);
+    },
+    stuk(t) {
+      t.vorm(() => t.g.roundRect(-20, 56, 424, 17, 4), BOT);
+    },
   },
   // zandstenen paaltjes met touw
   zand: {
     rand: kl => kl.rand,
-    paal: kl => [
-      [doos(0.42, 0.95, 0.42), kl.muur],
-      [kegel(0.36, 0.34, 4, 0, 0.95, 0).rotateY(Math.PI / 4), kl.rand, 1.4],
-    ],
-    stuk: (kl, lang) => [
-      [doos(lang * 0.36, 0.09, 0.09, -lang * 0.32, 0.7, 0), HOUT_L, 1.2],
-      [doos(lang * 0.32, 0.09, 0.09, 0, 0.58, 0), HOUT_L, 1.2],
-      [doos(lang * 0.36, 0.09, 0.09, lang * 0.32, 0.7, 0), HOUT_L, 1.2],
-    ],
+    paal(t, kl) {
+      t.vorm(() => t.g.roundRect(44, 44, 40, 80, 3), kl.muur);
+      t.vorm(
+        t.veel([
+          [38, 48],
+          [64, 14],
+          [90, 48],
+        ]),
+        kl.rand,
+      );
+    },
+    stuk: t => touw(t, 56, 30, HOUT_L, 10),
   },
 };

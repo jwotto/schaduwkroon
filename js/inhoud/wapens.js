@@ -3,11 +3,18 @@
 //   icoon    plaatje in de tas (ICOON in js/ui/iconen.js)
 //   staal    true: de kleur is staal, false: de kleur van het materiaal
 //   namen    vijf namen, van het eerste tot het laatste gebied
-//   vormen   { teken, naam }. Zonder naam is het een gewone vorm, mét naam een grap die af en toe valt
+//   vormen   { teken, naam, grap }. Zonder naam heet het wapen gewoon naar zijn soort, met grap: true is het een grap die minder vaak valt.
+//            De eerste paar staan hier, de rest in js/inhoud/vormen/
 //   opRug    tekent het wapen op de rug (alleen van achteren te zien, als het niet gebruikt wordt)
 //   vast     zet de handen goed (d.handen) en geeft een functie terug die het wapen tekent, nadat het lijf er staat
 // d = { g, o (uiterlijk), p (houding), vul, ovaal, lw, rug, romp, sch (schouders), breed, handen, span (boog gespannen), zwaai (slag) }
 import { HEX, TAU } from '../basis.js';
+import { ZWAARDEN } from './vormen/zwaarden.js';
+import { MEER_ZWAARDEN } from './vormen/zwaarden-meer.js';
+import { BOGEN } from './vormen/bogen.js';
+import { MEER_BOGEN } from './vormen/bogen-meer.js';
+import { STAVEN } from './vormen/staven.js';
+import { MEER_STAVEN } from './vormen/staven-meer.js';
 
 const vormVan = (wapen, o) => wapen.vormen[o.wapenVorm] || Object.values(wapen.vormen)[0];
 
@@ -53,6 +60,7 @@ const zwaard = {
     },
     stokbrood: {
       naam: 'Stokbrood van gisteren',
+      grap: true,
       teken({ g, vul }, L) {
         vul(() => g.roundRect(-10, -L - 4, 20, L + 14, 10), '#e0b06a');
         g.strokeStyle = '#a8763a';
@@ -67,6 +75,7 @@ const zwaard = {
     },
     makreel: {
       naam: 'Bevroren makreel',
+      grap: true,
       teken({ g, vul, ovaal }, L) {
         vul(() => veelhoek(g, [0, -10], [-13, 8], [13, 8]), '#7f95ad');
         vul(() => {
@@ -85,6 +94,7 @@ const zwaard = {
     },
     koekenpan: {
       naam: 'Koekenpan van oma',
+      grap: true,
       teken({ g, vul, ovaal }, L) {
         vul(() => g.roundRect(-4, -L + 40, 8, L - 26, 3), '#3a3f4b');
         vul(ovaal(0, -L + 22, 24, 24), '#3a3f4b');
@@ -93,12 +103,15 @@ const zwaard = {
     },
     pollepel: {
       naam: 'Pollepel',
+      grap: true,
       teken({ g, vul, ovaal }, L) {
         vul(() => g.roundRect(-4, -L + 26, 8, L - 12, 3), '#b98a55');
         vul(ovaal(0, -L + 12, 13, 17), '#b98a55');
         vul(ovaal(0, -L + 12, 7, 10), '#8a6238', 3);
       },
     },
+    ...ZWAARDEN,
+    ...MEER_ZWAARDEN,
   },
   opRug({ g, o, vul, romp, zwaai }) {
     if (zwaai > 0) return;
@@ -112,7 +125,7 @@ const zwaard = {
   vast(d) {
     const { g, o, p, lw, rug, romp, sch, zwaai } = d;
     if (rug && !(zwaai > 0)) return null;
-    const a = zwaai > 0 ? -2.3 + zwaai * 3.4 : -0.5; // zwaai van rechtsboven naar linksonder
+    const a = zwaai > 0 ? -2.3 + zwaai * 3.4 : 0.42; // zwaai van rechtsboven naar linksonder; in rust wijst hij naar buiten, zodat je de vorm ziet
     const hx = sch[1][0] + 26 * Math.cos(a * 0.6 - 0.3) + (zwaai > 0 ? 10 : 6),
       hy = sch[1][1] + 30 + 34 * Math.sin(a * 0.7);
     d.handen[1] = [hx, hy];
@@ -194,6 +207,7 @@ const staf = {
     },
     bezem: {
       naam: 'Bezem',
+      grap: true,
       teken({ g, vul }) {
         vul(() => veelhoek(g, [-7, KOP + 14], [-20, KOP - 26], [20, KOP - 26], [7, KOP + 14]), '#e8c15a');
         g.strokeStyle = HEX.INK;
@@ -209,6 +223,7 @@ const staf = {
     },
     ontstopper: {
       naam: 'Ontstopper',
+      grap: true,
       teken({ g, vul }) {
         vul(() => {
           g.moveTo(-20, KOP + 6);
@@ -220,6 +235,7 @@ const staf = {
     },
     lolly: {
       naam: 'Reuzenlolly',
+      grap: true,
       teken({ g, vul, ovaal }) {
         vul(ovaal(0, KOP, 20, 20), HEX.CREAM);
         g.strokeStyle = HEX.BUBBLEGUM;
@@ -234,11 +250,14 @@ const staf = {
     },
     vork: {
       naam: 'Hooivork',
+      grap: true,
       teken({ g, vul }) {
         for (const x of [-12, 0, 12]) vul(() => g.roundRect(x - 3, KOP - 26, 6, 34, 2), '#c9d2e3', 3);
         vul(() => g.roundRect(-16, KOP + 4, 32, 7, 3), '#c9d2e3', 3);
       },
     },
+    ...STAVEN,
+    ...MEER_STAVEN,
   },
   vast(d) {
     const { g, o, vul, sch, zwaai } = d,
@@ -287,6 +306,7 @@ const boog = {
     lang: { dik: 7, groot: 1.18 },
     kleerhanger: {
       naam: 'Kleerhanger met elastiek',
+      grap: true,
       kleur: '#c9d2e3',
       dik: 5,
       lijf(g, x, y, r) {
@@ -299,6 +319,7 @@ const boog = {
     },
     banaan: {
       naam: 'Banaan met een touwtje',
+      grap: true,
       kleur: '#ffd84a',
       dik: 17,
       teken(g, x, y, r) {
@@ -312,6 +333,7 @@ const boog = {
     },
     harp: {
       naam: 'Valse harp',
+      grap: true,
       teken(g, x, y, r, o) {
         g.strokeStyle = o.wapenKleur2 || HEX.CREAM;
         g.lineWidth = 2;
@@ -323,6 +345,8 @@ const boog = {
         }
       },
     },
+    ...BOGEN,
+    ...MEER_BOGEN,
   },
   opRug({ g, o, p, romp, lw }) {
     if (p.span > 0 || p.boogKlaar) return;
@@ -458,8 +482,3 @@ function tekenBoog(g, x, y, r, trek, o, lw, pijl) {
 }
 
 export const WAPENS = { zwaard, boog, staf };
-// de vormen van een wapen waar buit uit kiest: grap = alleen de rare
-export const wapenVormen = (soort, grap) =>
-  Object.entries(WAPENS[soort].vormen)
-    .filter(([, v]) => !!v.naam === grap)
-    .map(([id, v]) => [id, v.naam]);

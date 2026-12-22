@@ -49,7 +49,7 @@ function themaDecor(E, k, c) {
       zitVast(x, z, k.y, 0.25) ||
       Math.abs(grond(x, z, k.y + 1, 1.5).y - k.y) > 0.3 ||
       staat.some(p => Math.hypot(p[0] - x, p[1] - z) < 4) ||
-      Math.hypot(x - k.begin[0], z - k.begin[1]) < 4
+      Math.hypot(x - k.begin[0], z - k.begin[1]) < 6
     )
       continue; // tegen de muur, op de vloer, niet voor de deur
     staat.push([x, z]);
@@ -79,6 +79,7 @@ export function themaBouw(E, k, c) {
       [x, z] = k.p(i, j);
     if (
       !k.vloer(i, j) ||
+      grond(x, z, k.y + 1, 1.5).doos?.los || // niet op iets wat beweegt
       Math.abs(grond(x, z, k.y + 1, 1.5).y - k.y) > 0.3 ||
       bezet.some(b => Math.hypot(b[0] - x, b[1] - z) < 7) ||
       Math.hypot(x - k.begin[0], z - k.begin[1]) < 5

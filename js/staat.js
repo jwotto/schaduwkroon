@@ -148,6 +148,10 @@ export function laad() {
       S.boomV3 = true;
       S.kaartMelding = true;
     }
+    // de baas van de Schaduwlanden heet sinds 22 december 2026 Koning Brombeer: wat je over hem had blijft staan
+    if (S.boek.lich) S.boek.brombeer = (S.boek.brombeer || 0) + S.boek.lich;
+    delete S.boek.lich;
+    if (S.stad.pronk?.beeld_lich) S.stad.pronk.beeld_brombeer = true;
     let hoogste = 0;
     for (const it of [...S.tas, ...Object.values(S.aan)]) if (it && it.id) hoogste = Math.max(hoogste, it.id);
     zetItemNr(hoogste + 1);
@@ -408,10 +412,16 @@ export function trekAan(it) {
   if (!it.relikwie && it.slot !== 'ring' && it.slot !== 'wapen') {
     S.kast ||= {};
     const l = (S.kast[it.slot] ||= []),
-      sl = it.kl + (it.stijl || '') + (it.kl2 || '');
+      sl = [it.kl, it.stijl, it.kl2, it.vorm, it.schild].join('');
     if (!l.some(x => x.sl === sl)) {
-      l.push({ sl, naam: it.naam, kl: it.kl, kl2: it.kl2, stijl: it.stijl, z: it.z });
-      if (l.length > 24) l.shift();
+      const { naam, kl, kl2, stijl, vorm, schild, z } = it;
+      l.push({ sl, naam, kl, kl2, stijl, vorm, schild, tint: true, z });
+      if (l.length > 40) {
+        // het oudste eruit: wat je in de kleedkamer had gekozen schuift mee
+        l.shift();
+        if (S.mom?.[it.slot] > 0) S.mom[it.slot]--;
+        else if (S.mom) delete S.mom[it.slot];
+      }
     }
   }
   if (oud) S.tas[i] = oud;

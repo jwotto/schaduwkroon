@@ -49,14 +49,14 @@ export const GEHEUGEN = [
   'Ik herinner me een hamer. En een stad die nog nergens stond. Ik dacht: hier komt het.',
   'De eerste bewoner was een kip. Daarna Jaimy. Jaimy zegt dat de volgorde andersom was.',
   'Bottopia heette eerst "Botto zijn Plek". Berta vond dat geen naam voor op een bord.',
-  'Er was iemand die altijd klaagde over het lawaai. Lange mantel, zure blik. Hij heette Morvath en hij woonde boven de bakker.',
-  'Morvath wilde stilte. Wij hadden elke vrijdag een fanfare. Dat ging dus niet samen.',
+  'Er was iemand die altijd klaagde over het lawaai. Grote poten, slaapmuts, zure blik. Hij heette Koning Brombeer en hij woonde boven de bakker.',
+  'Koning Brombeer wilde een winterslaap. Wij hadden elke vrijdag een fanfare. Dat ging dus niet samen.',
   'Onze schildpad heet Dobber. Hij slaapt het liefst. Zijn schild kraakt als hij droomt en niemand wist dat die platen zo belangrijk waren.',
-  'Op een vrijdag brak Morvath vijf platen uit het schild. Met elke plaat viel er een stuk stad in zee. Toen werd het overal grijs en heel erg stil.',
+  'Op een vrijdag brak Koning Brombeer vijf platen uit het schild. Met elke plaat viel er een stuk stad in zee. Toen werd het overal grijs en heel erg stil.',
   'Ik heb mijn geheugen zelf uit mijn hoofd gehaald en verstopt. Zodat hij het niet kon vinden. Slim. En ook erg onhandig.',
   'Jij viel uit de lucht omdat ik je heb besteld. Er stond "held, licht gebruikt". Ik had haast.',
   'De monsters zijn niet boos. Ze zijn bewoners die te lang in het grijs hebben gezeten. Behalve de goblins, die waren altijd al zo.',
-  'Als het schild weer heel is, komt het lawaai terug. De fanfare. De kermis. Morvath gaat het verschrikkelijk vinden.',
+  'Als het schild weer heel is, komt het lawaai terug. De fanfare. De kermis. Koning Brombeer gaat het verschrikkelijk vinden.',
   'Laatste kaart. Er staat alleen: "Vergeet niet de kip te voeren." Dat was dus het belangrijkste.',
 ];
 // ------------------------------------------------------------------ logboek: Botto schrijft elke expeditie op
