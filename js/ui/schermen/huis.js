@@ -7,7 +7,7 @@ import { el, toon, kaartEl } from '../scherm.js';
 import { svg } from '../iconen.js';
 import { banier } from '../meldingen.js';
 import { kanBetalen, betaal } from '../../stad.js';
-import { MEUBELS } from '../../data.js';
+import { MEUBELS } from '../../inhoud/meubels.js';
 import { WERELDEN } from '../../inhoud/werelden.js';
 import { sfx } from '../../geluid.js';
 import { voorraadRij, prijs } from './onderdelen.js';

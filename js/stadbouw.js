@@ -2,14 +2,15 @@
 import { THREE, scene, vorm, doos, kegel } from './render.js';
 import { K, rnd, stuur, op, kies } from './basis.js';
 import { P } from './plekken.js';
-import { hoogte } from './wereld.js';
+import { hoogte } from './wereld/land.js';
 import { G, S, bewaar, stof, krijgStof, geb, krijgItem } from './staat.js';
 import { vlotPlek } from './schildpad.js';
 import { ding } from './dingen.js';
 import { stadPlaatje } from './stadplaatjes.js';
 import { stoot, v3, getal } from './spel/effecten.js';
 import { sfx } from './geluid.js';
-import { willekeurigRelikwie, RUNEN } from './data.js';
+import { willekeurigRelikwie } from './inhoud/uitrusting.js';
+import { RUNEN } from './inhoud/runen.js';
 import { inTas } from './staat.js';
 
 const D = P.dorp,

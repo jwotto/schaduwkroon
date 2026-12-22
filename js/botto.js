@@ -1,7 +1,7 @@
 // Botto: je robotmaat. Hij loopt mee, schiet lichtflitsen, geneest, geeft een schild, en je kunt met hem praten.
 import { THREE, scene, camera, maakPlaatje, schaduwGeo, schaduwMat } from './render.js';
 import { K, TAU, lerp, rnd, kies, hoekVerschil, naarHoek, stuur, op } from './basis.js';
-import { grond, botstMuur } from './wereld.js';
+import { grond, botstMuur } from './wereld/botsing.js';
 import { G, S, T, uitTas, instel } from './staat.js';
 import { B, deel, bottoSchade } from './maat.js';
 import { projectiel } from './spel/projectielen.js';

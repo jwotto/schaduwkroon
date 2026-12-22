@@ -1,13 +1,13 @@
 // Trekjes: wat een soort monster extra doet, los van zijn aanvallen. Ook de eigenschappen van kampioenen.
 // vijanden.js roept trekje(v, dt) elke tel aan voor een levend monster en trekjeDood(v) als het sterft.
 import { K, rnd, kies } from './basis.js';
-import { botst, zichtlijn } from './wereld.js';
+import { botst, zichtlijn } from './wereld/botsing.js';
 import { G, S } from './staat.js';
 import { gevaar, inGevaar } from './spel/gevaar.js';
 import { schadeSpeler } from './spel/schade.js';
 import { stoot, getal, v3, ring } from './spel/effecten.js';
 import { maakVijand } from './vijanden/maken.js';
-import { vijandSchade } from './data.js';
+import { vijandSchade } from './inhoud/niveaus.js';
 import { heeftTrekje } from './inhoud/monsters/index.js';
 import { sfx } from './geluid.js';
 

@@ -18,7 +18,7 @@ import { EIGEN } from '../../inhoud/eigenaardigheden.js';
 import { WERELDEN, STOF } from '../../inhoud/werelden.js';
 import { ZEGENS } from '../../inhoud/zegens.js';
 import { DOELEN } from '../../inhoud/doelen.js';
-import { ZELDZAAM } from '../../data.js';
+import { ZELDZAAM } from '../../inhoud/uitrusting.js';
 import { sfx } from '../../geluid.js';
 import { vraagVast, heeftTouch } from '../../invoer.js';
 import { kop, schedels, stofRij, voorraadRij } from './onderdelen.js';

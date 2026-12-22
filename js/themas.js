@@ -12,7 +12,7 @@
 import { THREE, scene } from './render.js';
 import { K, zaad } from './basis.js';
 import { G } from './staat.js';
-import { grond, zitVast } from './wereld.js';
+import { grond, zitVast } from './wereld/botsing.js';
 import { stoot, ring, getal, v3 } from './spel/effecten.js';
 import { schadeSpeler, duw } from './spel/schade.js';
 import { projectielen } from './spel/projectielen.js';

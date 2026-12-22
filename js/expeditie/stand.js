@@ -2,7 +2,7 @@
 
 import { THREE, scene, MAT } from '../render.js';
 import { K, klem, stuur } from '../basis.js';
-import { botst } from '../wereld.js';
+import { botst } from '../wereld/botsing.js';
 import { G, S, T, krijgStof, Z } from '../staat.js';
 import { maakVijand } from '../vijanden/maken.js';
 import { monsterStem } from '../vijanden/stem.js';

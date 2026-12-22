@@ -1,5 +1,9 @@
 // De spelstand: wat bewaard wordt (S) en wat er nu in de wereld gebeurt (G).
-import { KLASSEN, BOOM, SLOTS, xpNodig, zetItemNr, maakItem, MAX_LEVEL, RUNEN } from './data.js';
+import { KLASSEN } from './inhoud/klassen.js';
+import { BOOM } from './inhoud/talenten.js';
+import { SLOTS, zetItemNr, maakItem } from './inhoud/uitrusting.js';
+import { xpNodig, MAX_LEVEL } from './inhoud/niveaus.js';
+import { RUNEN } from './inhoud/runen.js';
 import { stuur } from './basis.js';
 
 // meerdere spelstanden: elke stand heeft een eigen naam (slot) en een eigen plek in de browser

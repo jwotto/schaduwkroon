@@ -21,7 +21,8 @@
 import { scene } from '../render.js';
 import { stuur } from '../basis.js';
 import { G, S, krijgItem } from '../staat.js';
-import { KLASSEN, maakUniek, willekeurigRelikwie } from '../data.js';
+import { KLASSEN } from './klassen.js';
+import { maakUniek, willekeurigRelikwie } from './uitrusting.js';
 import { E, klaarDoel } from '../expeditie/stand.js';
 import { BEWONERS, volgendeBewoner } from './bewoners.js';
 import { MONSTERS } from './monsters/index.js';

@@ -1,6 +1,9 @@
 // Eén kamer neerzetten: vloer en muren, de hulpjes waarmee een kamer zichzelf inricht (k.plat, k.blok, k.pot, ...), de deuren en wat er los bij komt.
 import { THREE, vorm } from '../render.js';
-import { platform, bouw, bouwKerker, losBlok, blok, grond, vrijePlek } from '../wereld.js';
+import { platform, blok, losBlok } from '../wereld/bouwen.js';
+import { bouw } from '../wereld/stukken.js';
+import { bouwKerker } from '../wereld/plattegrond.js';
+import { grond, vrijePlek } from '../wereld/botsing.js';
 import { S } from '../staat.js';
 import { TG, U, plattegrond, draaiKaart, schuineTegels, draai } from './tegels.js';
 import { sfx } from '../geluid.js';

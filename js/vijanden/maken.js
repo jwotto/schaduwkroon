@@ -2,9 +2,11 @@
 
 import { THREE, scene, schaduwGeo, schaduwMat } from '../render.js';
 import { TAU, rnd, kies, zaad } from '../basis.js';
-import { hoogte, grond, steilheid, vrijePlek } from '../wereld.js';
+import { hoogte, steilheid } from '../wereld/land.js';
+import { grond, vrijePlek } from '../wereld/botsing.js';
 import { G, S } from '../staat.js';
-import { KAMPEN, vijandLeven } from '../data.js';
+import { KAMPEN } from '../inhoud/monsters/kampen.js';
+import { vijandLeven } from '../inhoud/niveaus.js';
 import { MONSTERS } from '../inhoud/monsters/index.js';
 import { v3 } from '../spel/effecten.js';
 import { beeld, zichtHoogte } from './beeld.js';

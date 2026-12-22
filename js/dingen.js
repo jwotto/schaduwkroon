@@ -2,9 +2,10 @@
 import { THREE, scene, MAT, vorm, doos, cil, kegel, bol } from './render.js';
 import { plaatjeIn, buitPlaatje } from './buitplaatjes.js';
 import { K, klem, rnd, stuur } from './basis.js';
-import { hoogte, rondToe } from './wereld.js';
+import { hoogte } from './wereld/land.js';
+import { rondToe } from './wereld/botsing.js';
 import { G, S } from './staat.js';
-import { maakItem } from './data.js';
+import { maakItem } from './inhoud/uitrusting.js';
 import { laatVallen } from './vijanden/buit.js';
 import { stoot, v3 } from './spel/effecten.js';
 import { sfx } from './geluid.js';

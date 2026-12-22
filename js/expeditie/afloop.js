@@ -3,9 +3,10 @@
 import { DOELEN } from '../inhoud/doelen.js';
 import { scene } from '../render.js';
 import { klem, stuur } from '../basis.js';
-import { ruimExpeditie } from '../wereld.js';
+import { ruimExpeditie } from '../wereld/botsing.js';
 import { G, S, T, bewaar, krijgStof, krijgXp, geb, krijgItem } from '../staat.js';
-import { maakItem, xpQuest, verrijk } from '../data.js';
+import { maakItem, verrijk } from '../inhoud/uitrusting.js';
+import { xpQuest } from '../inhoud/niveaus.js';
 import { wisVijanden } from '../vijanden/maken.js';
 import { zetSpeler, herreken } from '../spel/held.js';
 import { wisGevaren } from '../spel/gevaar.js';

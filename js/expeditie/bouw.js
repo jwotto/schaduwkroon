@@ -1,7 +1,8 @@
 // Een expeditie beginnen: de hele kerker neerzetten volgens de plattegrond.
 
 import { stuur } from '../basis.js';
-import { bouwLos, zetVanger } from '../wereld.js';
+import { bouwLos } from '../wereld/stukken.js';
+import { zetVanger } from '../wereld/botsing.js';
 import { G, S, T, bewaar, geb } from '../staat.js';
 import { wisVijanden } from '../vijanden/maken.js';
 import { zetSpeler, herreken } from '../spel/held.js';

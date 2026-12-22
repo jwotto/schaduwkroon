@@ -2,7 +2,7 @@
 
 import { K, stuur, op } from '../basis.js';
 import { G } from '../staat.js';
-import { KAMPEN } from '../data.js';
+import { KAMPEN } from '../inhoud/monsters/kampen.js';
 import { stoot, v3, ring } from '../spel/effecten.js';
 import { sfx } from '../geluid.js';
 

@@ -1,7 +1,8 @@
 // Vaste delen van een kamer: vallen, zuilen, gebarsten muren en de plek waar Botto kan staan.
+import { losBlok } from '../../wereld/bouwen.js';
 import { THREE, scene, vorm, doos, cil, kegel } from '../../render.js';
 import { K, TAU, stuur, tint } from '../../basis.js';
-import { bouw, losBlok } from '../../wereld.js';
+import { bouw } from '../../wereld/stukken.js';
 import { TG, draai } from '../../expeditie/tegels.js';
 import { G, S } from '../../staat.js';
 import { getal, stoot, v3 } from '../../spel/effecten.js';

@@ -2,7 +2,7 @@
 
 import { camera } from '../render.js';
 import { lerp, rnd, op, richt } from '../basis.js';
-import { puntVast } from '../wereld.js';
+import { puntVast } from '../wereld/botsing.js';
 import { G } from '../staat.js';
 import { v3 } from './effecten.js';
 import { tmp } from './richten.js';

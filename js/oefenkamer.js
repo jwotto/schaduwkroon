@@ -1,6 +1,9 @@
 // De oefenkamer: alle bewegingen op een rij, met aan het eind een gevecht. Plus het in- en uitgaan van een kerker.
 import { stuur } from './basis.js';
-import { hoogte, platform, bouw, bouwKerker } from './wereld.js';
+import { hoogte } from './wereld/land.js';
+import { platform } from './wereld/bouwen.js';
+import { bouw } from './wereld/stukken.js';
+import { bouwKerker } from './wereld/plattegrond.js';
 import { P } from './plekken.js';
 import { G, S } from './staat.js';
 import { plek, herstelKerker } from './vijanden/maken.js';

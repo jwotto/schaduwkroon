@@ -5,7 +5,7 @@ import { stuur, op } from '../../basis.js';
 import { el, toon, kaartEl, sluit } from '../scherm.js';
 import { tekenPop } from '../tas.js';
 import { HUID, HAAR, JAN } from '../../inhoud/uiterlijk/kleuren.js';
-import { SLOT_NAAM } from '../../data.js';
+import { SLOT_NAAM } from '../../inhoud/uitrusting.js';
 import { uiterlijk } from '../../spel/held.js';
 import { sfx } from '../../geluid.js';
 

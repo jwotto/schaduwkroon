@@ -1,7 +1,7 @@
 // Portalen en deuren.
 import { K, TAU, kies, rnd, stuur } from '../../basis.js';
 import { G, S } from '../../staat.js';
-import { maakItem, verrijk } from '../../data.js';
+import { maakItem, verrijk } from '../uitrusting.js';
 import { laatVallen } from '../../vijanden/buit.js';
 import { genees } from '../../spel/schade.js';
 import { stoot, v3 } from '../../spel/effecten.js';

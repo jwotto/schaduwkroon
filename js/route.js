@@ -2,7 +2,7 @@
 // Een monster dat niet recht op je af kan (een muur, een zuil, een gat, lava, een bocht in de gang) vraagt hier de volgende stap en loopt er zo omheen.
 // De kaart wordt alleen bijgewerkt als een monster erom vraagt, hooguit een paar keer per tel.
 import { G } from './staat.js';
-import { grond, botstMuur } from './wereld.js';
+import { grond, botstMuur } from './wereld/botsing.js';
 
 const R = 32,
   N = 2 * R + 1,

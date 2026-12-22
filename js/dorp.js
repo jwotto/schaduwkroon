@@ -1,7 +1,10 @@
 // Het dorp op het eiland: een plein met de put en het kampvuur, huizen in een kring eromheen, kramen, en een weitje voor de dieren.
 import { THREE, vorm, doos, cil, kegel } from './render.js';
 import { K, TAU, zaad, stuur } from './basis.js';
-import { hoogte, zet, rondToe, leegtes, plantPlat } from './wereld.js';
+import { hoogte } from './wereld/land.js';
+import { zet } from './wereld/bouwen.js';
+import { rondToe } from './wereld/botsing.js';
+import { leegtes, plantPlat } from './wereld/begroeiing.js';
 import { P } from './plekken.js';
 import { ding } from './dingen.js';
 import { stadPlaatje } from './stadplaatjes.js';

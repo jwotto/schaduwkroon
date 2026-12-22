@@ -1,9 +1,13 @@
 // Bottopia ligt op de rug van de reuzenschildpad Dobber. Het eiland groeit met elke bewoner, elk niveau van het stadhuis en elke schildplaat die terugkomt.
 // De boerderij en de vissteiger drijven op vlotten ernaast, met een loopplank naar het schild.
+import { herbouwStukken } from './wereld/stukken.js';
 import { THREE, scene, MAT, vorm, doos, kegel, bol } from './render.js';
 import { K, TAU, klem, stuur, kies } from './basis.js';
 import { P } from './plekken.js';
-import { vormEiland, grijs, platform, bewegers, zetExtraGrond } from './wereld.js';
+import { vormEiland, zetExtraGrond } from './wereld/land.js';
+import { grijs } from './wereld/lucht.js';
+import { platform } from './wereld/bouwen.js';
+import { bewegers } from './wereld/botsing.js';
 import { S, geb } from './staat.js';
 import { sfx } from './geluid.js';
 
@@ -219,6 +223,7 @@ function bouwSchildpad(R) {
 export function toonSchildpadVast() {
   if (delen.length) return;
   vormEiland(cirkels(0));
+  herbouwStukken();
   bouwSchildpad(straal(0));
   groeiNu = -1;
 }
@@ -229,6 +234,7 @@ export function zetSchildpad(meld) {
   if (g === groeiNu) return false;
   groeiNu = g;
   vormEiland(cirkels(g));
+  herbouwStukken();
   bouwSchildpad(straal(g));
   zetVlotten(straal(g));
   stuur('eilandGroeit');

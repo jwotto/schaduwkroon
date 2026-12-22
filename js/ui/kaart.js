@@ -1,7 +1,7 @@
 // De kaart.
 
 import { HEX, TAU, klem } from '../basis.js';
-import { hoogte } from '../wereld.js';
+import { hoogte } from '../wereld/land.js';
 import { LAND, WERELD, P, WEGEN } from '../plekken.js';
 import { G } from '../staat.js';
 import { groei, vlotPlek, opSchild } from '../schildpad.js';

@@ -1,7 +1,8 @@
 // Botto groeit mee: eigen level, een klasse, onderdelen, gedrag dat je instelt, jullie band, zijn wensen, zijn geheugen en zijn logboek.
 import { stuur, op, kies } from './basis.js';
 import { G, S, bewaar, geb, Z, krijgStof, kanTalent, kiesTalent } from './staat.js';
-import { xpVijand, BOOM } from './data.js';
+import { xpVijand } from './inhoud/niveaus.js';
+import { BOOM } from './inhoud/talenten.js';
 import { sfx } from './geluid.js';
 
 export const BOTTO_KLASSEN = {

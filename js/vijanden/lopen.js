@@ -1,7 +1,7 @@
 // Lopen, omlopen, op en af stappen en vallen.
 
 import { K, lerp, naarHoek, stuur } from '../basis.js';
-import { grond, botstMuur } from '../wereld.js';
+import { grond, botstMuur } from '../wereld/botsing.js';
 import { G } from '../staat.js';
 import { schadeVijand } from '../spel/schade.js';
 import { stoot, getal, v3 } from '../spel/effecten.js';

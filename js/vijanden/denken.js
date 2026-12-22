@@ -1,9 +1,9 @@
 // Hoe slim een monster is: op wie het let, wanneer het ontwijkt, en waar jij straks staat.
 
 import { K, klem, lerp, hoekVerschil, stuur } from '../basis.js';
-import { zichtlijn } from '../wereld.js';
+import { zichtlijn } from '../wereld/botsing.js';
 import { G, S } from '../staat.js';
-import { vijandSchade } from '../data.js';
+import { vijandSchade } from '../inhoud/niveaus.js';
 import { projectielen } from '../spel/projectielen.js';
 import { inGevaar } from '../spel/gevaar.js';
 import { schadeSpeler } from '../spel/schade.js';

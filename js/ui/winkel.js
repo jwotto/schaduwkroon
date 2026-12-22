@@ -2,7 +2,8 @@
 
 import { stuur, op } from '../basis.js';
 import { S, uitTas, inTas } from '../staat.js';
-import { SPUL, maakItem } from '../data.js';
+import { SPUL } from '../inhoud/spullen.js';
+import { maakItem } from '../inhoud/uitrusting.js';
 import { sfx } from '../geluid.js';
 import { el, toon, kaartEl } from './scherm.js';
 import { dingKnop, itemInfo } from './tas.js';

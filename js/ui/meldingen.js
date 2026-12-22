@@ -2,7 +2,10 @@
 
 import { stuur, op } from '../basis.js';
 import { krijgItem, G, S, isBeter, vLevel } from '../staat.js';
-import { KLASSEN, VAARDIG, SLOTS, SPUL, maakItem } from '../data.js';
+import { KLASSEN } from '../inhoud/klassen.js';
+import { VAARDIG } from '../inhoud/vaardigheden.js';
+import { SLOTS, maakItem } from '../inhoud/uitrusting.js';
+import { SPUL } from '../inhoud/spullen.js';
 import { laatLos, vraagVast, heeftTouch, knopNaam } from '../invoer.js';
 import { praat } from '../botto.js';
 import { sfx } from '../geluid.js';

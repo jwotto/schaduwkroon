@@ -1,8 +1,8 @@
 // Dingen die bij een missiedoel horen (inhoud/doelen.js): de kooi, het zegel, de sleutel, het beeld, de kluis en de lift.
 import { K, TAU, kies, rnd, stuur } from '../../basis.js';
-import { botst } from '../../wereld.js';
+import { botst } from '../../wereld/botsing.js';
 import { G, S } from '../../staat.js';
-import { maakItem, verrijk } from '../../data.js';
+import { maakItem, verrijk } from '../uitrusting.js';
 import { laatVallen } from '../../vijanden/buit.js';
 import { schadeVijand } from '../../spel/schade.js';
 import { stoot, v3 } from '../../spel/effecten.js';

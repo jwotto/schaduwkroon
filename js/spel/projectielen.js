@@ -2,7 +2,7 @@
 
 import { THREE, scene, MAT, vorm, doos, kegel } from '../render.js';
 import { K } from '../basis.js';
-import { puntVast } from '../wereld.js';
+import { puntVast } from '../wereld/botsing.js';
 import { G, T } from '../staat.js';
 import { sfx } from '../geluid.js';
 import { v3, stoot } from './effecten.js';

@@ -1,5 +1,5 @@
 // Als een kamer staat: alles wat je kunt pakken of gebruiken moet vrij liggen, niet in een muur, blok of afgrond.
-import { grond, puntVast, vrijePlek, zitVast } from '../wereld.js';
+import { grond, puntVast, vrijePlek, zitVast } from '../wereld/botsing.js';
 import { E } from './stand.js';
 
 // zit dit punt in een blok of platform? (ronde botsvormen tellen niet mee: een kist heeft er zelf een)

@@ -1,7 +1,7 @@
 // De schatgoblin die af en toe langsrent.
 
 import { K, rnd, stuur } from '../basis.js';
-import { hoogte, steilheid } from '../wereld.js';
+import { hoogte, steilheid } from '../wereld/land.js';
 import { G, S } from '../staat.js';
 import { stoot, v3 } from '../spel/effecten.js';
 import { sfx } from '../geluid.js';

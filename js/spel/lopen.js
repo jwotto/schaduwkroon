@@ -3,9 +3,12 @@
 import { hangAanRand, springEnVal } from './springen.js';
 import { STIJLEN } from '../inhoud/wapenstijlen.js';
 import { K, klem, lerp, naarHoek, stuur, richt } from '../basis.js';
-import { hoogte, grond, botst, kust, steilheid, kerkerGebieden } from '../wereld.js';
+import { hoogte, kust, steilheid, kerkerGebieden } from '../wereld/land.js';
+import { grond, botst } from '../wereld/botsing.js';
 import { geb, G, S, T, Z, telSpul, uitTas, vLevel } from '../staat.js';
-import { KLASSEN, VAARDIG, SPUL } from '../data.js';
+import { KLASSEN } from '../inhoud/klassen.js';
+import { VAARDIG } from '../inhoud/vaardigheden.js';
+import { SPUL } from '../inhoud/spullen.js';
 import { I, nam } from '../invoer.js';
 import { sfx } from '../geluid.js';
 import { stoot } from './effecten.js';

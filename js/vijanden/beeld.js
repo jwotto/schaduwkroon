@@ -2,7 +2,7 @@
 
 import { THREE } from '../render.js';
 import { TAU, hoekVerschil, HEX } from '../basis.js';
-import { grond } from '../wereld.js';
+import { grond } from '../wereld/botsing.js';
 import { G } from '../staat.js';
 import { MONSTERS } from '../inhoud/monsters/index.js';
 

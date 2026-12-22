@@ -2,7 +2,8 @@
 
 import { THREE, scene, ditherMat } from '../render.js';
 import { K, hoekVerschil, richt } from '../basis.js';
-import { hoogte, grond } from '../wereld.js';
+import { hoogte } from '../wereld/land.js';
+import { grond } from '../wereld/botsing.js';
 import { sfx } from '../geluid.js';
 
 // ------------------------------------------------------------------ gevaar op de grond (waarschuwing, daarna de klap)

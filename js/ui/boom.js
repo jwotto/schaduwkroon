@@ -2,7 +2,8 @@
 
 import { HEX } from '../basis.js';
 import { talentBereikbaar, S, T, bewaar, kanTalent, kiesTalent } from '../staat.js';
-import { ALGEMEEN_TAKKEN, KLASSEN, BOOM } from '../data.js';
+import { ALGEMEEN_TAKKEN, BOOM } from '../inhoud/talenten.js';
+import { KLASSEN } from '../inhoud/klassen.js';
 import { I } from '../invoer.js';
 import { uiterlijk } from '../spel/held.js';
 import { sfx } from '../geluid.js';

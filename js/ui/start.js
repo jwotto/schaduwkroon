@@ -2,7 +2,8 @@
 
 import { stuur, op } from '../basis.js';
 import { heeftVorige, haalVorigeTerug, G, S, bewaar, wisAndereKlasse } from '../staat.js';
-import { KLASSEN, maakItem } from '../data.js';
+import { KLASSEN } from '../inhoud/klassen.js';
+import { maakItem } from '../inhoud/uitrusting.js';
 import { I, vraagVast, heeftTouch } from '../invoer.js';
 import { tekenBotto } from '../poppetjes/botto.js';
 import { JAN } from '../inhoud/uiterlijk/kleuren.js';

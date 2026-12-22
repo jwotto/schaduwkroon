@@ -2,7 +2,7 @@
 
 import { THREE, scene } from '../render.js';
 import { K, TAU, klem, rnd, stuur, richt } from '../basis.js';
-import { grond, botst } from '../wereld.js';
+import { grond, botst } from '../wereld/botsing.js';
 import { G, T } from '../staat.js';
 import { I } from '../invoer.js';
 import { sfx } from '../geluid.js';

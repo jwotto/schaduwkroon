@@ -2,7 +2,7 @@
 
 import { heeftTrekje } from '../inhoud/monsters/index.js';
 import { K, rnd, stuur, op } from '../basis.js';
-import { botst, grond } from '../wereld.js';
+import { botst, grond } from '../wereld/botsing.js';
 import { G, Z } from '../staat.js';
 import { laatVallen } from '../vijanden/buit.js';
 import { monsterStem } from '../vijanden/stem.js';

@@ -2,7 +2,7 @@
 
 import { THREE, scene, camera, kegel } from '../render.js';
 import { K, hoekVerschil, richt } from '../basis.js';
-import { puntVast } from '../wereld.js';
+import { puntVast } from '../wereld/botsing.js';
 import { G } from '../staat.js';
 import { I } from '../invoer.js';
 import { v3 } from './effecten.js';

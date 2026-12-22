@@ -4,7 +4,7 @@ import { gevaar } from './gevaar.js';
 import { schadeSpeler, alleVijandenBij, schadeVijand, duw } from './schade.js';
 import { I } from '../invoer.js';
 import { tmp } from './richten.js';
-import { botst, plafond, grond } from '../wereld.js';
+import { botst, plafond, grond } from '../wereld/botsing.js';
 import { kan } from './held.js';
 import { K, stuur } from '../basis.js';
 import { stoot, ring } from './effecten.js';

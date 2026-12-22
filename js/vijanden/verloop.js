@@ -1,8 +1,9 @@
 // Eén beeldje van alle monsters.
 
+import { werkBommen } from './bommen.js';
 import { K, TAU, klem, rnd, naarHoek, stuur } from '../basis.js';
 import { loopVrij, routeStap } from '../route.js';
-import { zichtlijn } from '../wereld.js';
+import { zichtlijn } from '../wereld/botsing.js';
 import { G, S } from '../staat.js';
 import { heeftTrekje } from '../inhoud/monsters/index.js';
 import { golf } from '../spel/gevaar.js';
@@ -13,7 +14,7 @@ import { trekje } from '../trekjes.js';
 import { haalWeg, werkPlekken } from './maken.js';
 import { stap, zetVrij, bonk, omweg, zetOp, BESPRING, werkHoogte } from './lopen.js';
 import { ROND, BAASSPRONG, WANHOOP, ontwijk, BLIND, doelVan, naarDoel, slimheidVan, meetVaart } from './denken.js';
-import { begin, werkAanval, werkBommen } from './aanvallen.js';
+import { begin, werkAanval } from './aanvallen.js';
 import { weiVan, dierSchrik, monsterStem, waak, brul } from './stem.js';
 import { tekenVijand } from './beeld.js';
 import { werkBuit } from './buit.js';

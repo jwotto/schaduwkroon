@@ -3,9 +3,10 @@
 import { WAPENS } from '../inhoud/wapens.js';
 import { THREE, scene, camera, schaduwGeo, schaduwMat } from '../render.js';
 import { K, HEX, TAU, klem, hoekVerschil, stuur, op, richt } from '../basis.js';
-import { grond } from '../wereld.js';
+import { grond } from '../wereld/botsing.js';
 import { G, S, stats } from '../staat.js';
-import { KLASSEN, SETLOOK } from '../data.js';
+import { KLASSEN } from '../inhoud/klassen.js';
+import { SETLOOK } from '../inhoud/uitrusting.js';
 import { tekenMens } from '../poppetjes/mens.js';
 import { JAN } from '../inhoud/uiterlijk/kleuren.js';
 import { v3, stoot, ring, flits, PM, plaatje } from './effecten.js';

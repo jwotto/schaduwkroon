@@ -3,7 +3,8 @@
 import { MONSTERS } from '../inhoud/monsters/index.js';
 import { stuur } from '../basis.js';
 import { boekRang, BOEK_TRAP, KOP_TRAP, kopRang, G, S, stats, trekAan, uitTas, isBeter, score, TAS_MAX } from '../staat.js';
-import { SETS, GEWICHT, SLOTS, SLOT_NAAM, ZELDZAAM, SPUL } from '../data.js';
+import { SETS, GEWICHT, SLOTS, SLOT_NAAM, ZELDZAAM } from '../inhoud/uitrusting.js';
+import { SPUL } from '../inhoud/spullen.js';
 import { tekenMens } from '../poppetjes/mens.js';
 import { tekenBotto } from '../poppetjes/botto.js';
 import { uiterlijk, buff } from '../spel/held.js';

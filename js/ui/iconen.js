@@ -3,7 +3,8 @@
 import { WAPENS } from '../inhoud/wapens.js';
 import { HEX } from '../basis.js';
 import { S } from '../staat.js';
-import { KLASSEN, SPUL } from '../data.js';
+import { KLASSEN } from '../inhoud/klassen.js';
+import { SPUL } from '../inhoud/spullen.js';
 
 // icoontjes (24 x 24): L is een lijntekening, V een dichte vorm
 export const L = d =>

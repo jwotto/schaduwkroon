@@ -20,7 +20,8 @@ import {
   aasMax,
   versterkMax,
 } from '../../stadbouw.js';
-import { SLOTS, RUNEN, runeVakken, ZELDZAAM } from '../../data.js';
+import { SLOTS, ZELDZAAM } from '../../inhoud/uitrusting.js';
+import { RUNEN, runeVakken } from '../../inhoud/runen.js';
 import { STOF } from '../../inhoud/werelden.js';
 import { ZEGENS } from '../../inhoud/zegens.js';
 import { sfx } from '../../geluid.js';

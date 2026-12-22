@@ -1,7 +1,7 @@
 // Dingen waar je iets kunt krijgen of ruilen: het vuur, het altaar, de koopman en de gokkist.
 import { K, TAU, kies, stuur } from '../../basis.js';
 import { G, S } from '../../staat.js';
-import { maakItem } from '../../data.js';
+import { maakItem } from '../uitrusting.js';
 import { laatVallen } from '../../vijanden/buit.js';
 import { getal, stoot, v3 } from '../../spel/effecten.js';
 import { schadeSpeler } from '../../spel/schade.js';

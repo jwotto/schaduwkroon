@@ -8,7 +8,7 @@ import { banier } from '../meldingen.js';
 import { tekenKop } from '../tas.js';
 import { kanBetalen, betaal } from '../../stad.js';
 import { B, BOTTO_KLASSEN, DELEN, GEDRAG, GEHEUGEN, bottoGrens, bottoXpNodig, deel, deelKost, bottoKiest } from '../../maat.js';
-import { BOOM } from '../../data.js';
+import { BOOM } from '../../inhoud/talenten.js';
 import { praat } from '../../botto.js';
 import { sfx } from '../../geluid.js';
 import { voorraadRij, prijs } from './onderdelen.js';
