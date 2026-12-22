@@ -159,6 +159,8 @@ Wat eruit kwam en wat eraan gedaan is:
 - **Het bottenkruis** op platforms in de Beenderkelder was wit op wit en is nu donker.
 - Geen fout, wel uitgezocht. Schutters stonden volgens de eerste meting in een muur, maar ze stonden er alleen dicht tegenaan in achthoekige kamers. De ringen die na een expeditie achterbleven verdwijnen vanzelf binnen drie tellen. De menutest meldt een fout bij de expeditie-uitslag omdat hij dat scherm opent zonder expeditie.
 
+- **22 dec 2026, niets flikkert of steekt meer door elkaar.** Jan zag platforms door elkaar heen glitchen en voorwerpen met dubbele buitenkanten. Versiering ligt nu in lagen, zuilen zijn opnieuw opgebouwd, bewegende eilanden rekenen hun ruimte uit, de rit, de draaiende toren, de schakelbrug, de vallende brug, het terras en de afdaling stoppen precies bij de rand, het rotsblok kantelt om zijn midden en de schildplaten van Dobber sluiten op elkaar aan. Regels en controle staan in de README.
+- **Portretten.** Bij een gesprek staat elk gezicht in het midden, met de hoed er helemaal op. Alleen Mees piept met opzet net over de rand.
 
 Wat nog kan, maar niet meer op de lijst van Jan staat: de themadingen ook in platformkamers leggen, en de vaardigheden voor lopen en leven (nog steeds procenten) een eigen trekje geven.
 

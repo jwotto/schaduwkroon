@@ -137,6 +137,27 @@ Geen bouwstap: `index.html` laadt de modules uit `js/` rechtstreeks (three.js 0.
 De open wereld van de oude game (vijf gebieden, 47 quests, vier vaste kerkers) is helemaal weggehaald, ook uit de
 code. Buiten het eiland is alles zee. Het eiland wordt gesneden uit één stuk land (`LAND` in `plekken.js`).
 
+## Niets flikkert en niets steekt door elkaar
+
+Twee vlakken op precies dezelfde plek flikkeren: de videokaart kiest elk beeldje een andere. En een bewegend platform dat
+geen ruimte heeft, schuift door zijn buurman. Dat gebeurde op veel plekken (22 december 2026 opgelost). Vaste regels:
+
+1. **Nooit twee vlakken op dezelfde hoogte over elkaar.** Versiering op een platform gaat met `plak(..., laag)` in
+   `wereld.js`: elke laag (1, 2, 3) ligt een stukje hoger. Een plakje krijgt geen inktrand maar een inktvlak eronder.
+2. **Een model bestaat uit delen die op elkaar staan, niet in elkaar met dezelfde boven- of zijkant.** Een zuil is voet,
+   schacht en kop op elkaar, niet een schacht die door de kop heen steekt.
+3. **Een platform blijft binnen zijn maat.** De lichte bies zit binnen `w` bij `d`, dus tegen een muur of vloer aan zetten mag.
+4. **Een blok stopt bij de rand van een ander.** De vloer aan de overkant begint op `(w - 3) * TG`, de muur op `(w - 1) * TG` en
+   in de deuropening ligt al een drempel (als `uitY` boven nul is). Reken de lengte uit, schat hem niet.
+5. **Wat beweegt krijgt zijn ruimte uitgerekend**, met de halve breedte van het blok en van de buren erbij. Eilanden doen dat
+   vanzelf (`zetEilanden` in `kamers.js`). Iets dat draait, draait om zijn eigen midden en komt omhoog als het op zijn punt staat.
+6. **Platen in een kring** (het schild) lopen als taartpunten naar elkaar toe en overlappen niet.
+
+**De controle:** `tools/test/clipping.js` bouwt kerkers, volgt alle bewegende blokken en zoekt vlakken die op elkaar liggen en
+blokken die door elkaar gaan. `await clipTest(60, { muren: true })` hoort nul fouten te geven. Hij zit ook in de testreeks
+(`testAlles`), dus een nieuwe kamer of een nieuw platform met deze fout valt meteen door de mand. Scheve en ronde vormen meet
+hij niet: maak daar een foto van.
+
 ## Verversen bij een update
 
 `versie.txt` krijgt bij elke commit een nieuw nummer (een `pre-commit`-haakje in `.git/hooks`, dat staat niet in de repo:
@@ -156,7 +177,7 @@ git add versie.txt
 missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules zelf laad je in de testbrowser met
 `import('./js/expeditie.js')` en dergelijke.
 
-- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 53 tests): bewegen, vechten, klassen,
+- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 55 tests): bewegen, vechten, klassen,
   knoppen, expedities en alle vijf de doelen, kerkers, de stad, ambachten, Botto, uitrusting, huis, opslaan, geluid en
   alle schermen. Elke test zegt wat er mis is. Draai hem na elke wijziging; alles moet slagen.
 - **`tools/test/voortgang.js` meet of het interessant blijft** (`await voortgangTest(80)`): een bot speelt tachtig expedities
@@ -166,6 +187,7 @@ missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules 
 - `tools/test/syntax.sh` kijkt elk js-bestand na op schrijffouten (`sh tools/test/syntax.sh`). Draai hem na elke wijziging.
 - `tools/test/speel.py` start het spel in de testbrowser en voert stappen uit (klikken, JavaScript, schermafbeelding).
 - `tools/test/klimbot.js` beklimt platformkamers echt (`klimBot(kamer)`): klimkamer, toren en schacht moeten altijd te halen zijn met de bewegingen die de speler heeft. `knipperBot(kamer)` steekt een knipperkamer over.
+- `tools/test/clipping.js` zoekt flikkerende vlakken en blokken die door elkaar gaan (`await clipTest(60, { muren: true })`, nul fouten is goed). Zie hierboven.
 - `tools/test/vechtbot.js` is een testbot die hele expedities vecht (`vechtBot({ wereld, gevaar, level, klasse, zeldzaam, vaardig })`), om de moeilijkheid af te stellen. Richtlijn: een bot die de helft ontwijkt haalt gevaar 1 tot 3 met twee of drie drankjes en gaat op baasmissies meestal neer zonder zegens en talenten.
 
 Voor een wijziging klaar is:
@@ -180,3 +202,4 @@ Voor een wijziging klaar is:
 7. De drie klassen (en een oude spelstand als avonturier) laten aanvallen en verdedigen, en de klassen van Botto een gevecht laten doen.
 8. Het scherm bekijken op laptopformaat. De game moet goed spelen met een controller op de pc en de iPad; de telefoon
    en de aanraakknoppen worden niet nagekeken.
+9. Bij elke nieuwe kamer, elk nieuw platform of model: `clipTest` draaien en een foto van dichtbij bekijken.

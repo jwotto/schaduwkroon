@@ -18,7 +18,7 @@ const VLOT_Y = 2.0, HOUT = 0xb8935f, HOUT2 = 0x8a6f4d, vlotten = {};
 // het boerderijvlot groeit mee met de boerderij: je koopt land bij als je meer akkers wilt
 const vlotMaat = R => { const rijen = Math.ceil((2 + 2 * geb('boerderij')) / 4), bd = 9 + rijen * 3.2, bw = 16;
   // elk vlot ligt aan het eind van een weg: het visvlot in het oosten, het boerderijvlot in het zuidwesten
-  return { boerderij: [D[0] - 20, D[1] + R + 7.5 + bd / 2, bw, bd], steiger: [D[0] + R + 14, D[1] + 11, 10, 10], plankW: [D[0] - 14.6, D[1] + R + 1.5, 3.4, 14], plankO: [D[0] + R + 2, D[1] + 11, 14, 3.4] }; };
+  return { boerderij: [D[0] - 20, D[1] + R + 7.5 + bd / 2, bw, bd], steiger: [D[0] + R + 14, D[1] + 11, 10, 10], plankW: [D[0] - 14.6, D[1] + R + 0.5, 3.4, 14], plankO: [D[0] + R + 2, D[1] + 11, 14, 3.4] }; };
 export const vlotPlek = naam => { const v = vlotMaat(kernR || 42)[naam]; return { x: v[0], z: v[1], y: VLOT_Y, w: v[2], d: v[3] }; };
 let vlotSleutel = '';
 export function zetVlotten(R = kernR || 42) {
@@ -45,9 +45,10 @@ function bouwSchildpad(R) {
   for (const m of delen) { scene.remove(m); m.traverse(k => k.geometry && k.geometry.dispose()); } delen = []; kernR = R;
   const maak = (geo, x, y, z, o = {}) => { const m = new THREE.Mesh(geo, MAT); m.position.set(D[0] + x, y, D[1] + z); Object.assign(m, o); scene.add(m); delen.push(m); return m; };
   // de rand van het schild: brede platen die strak tegen het land aan liggen (geen water ertussen) en schuin de zee in lopen, om en om van kleur
-  const platen = [], n = 24;
+  // elke plaat is een taartpunt: de zijkanten lopen precies op de naad met de buurplaat, zodat ze nergens door elkaar heen steken
+  const platen = [], n = 24, punt = g => { const p = g.attributes.position; for (let v = 0; v < p.count; v++) p.setX(v, Math.sign(p.getX(v)) * p.getZ(v) * Math.tan(Math.PI / n)); return g; };
   for (let i = 0; i < n; i++) { const a = i / n * TAU, b = (R + 2) * TAU / n * 1.06, kl = i % 2 ? SCHILD : SCHILD2, kl2 = i % 2 ? SCHILD2 : SCHILD;
-    platen.push([doos(b, 7, 11).rotateX(0.2).translate(0, -5.1, R + 0.5).rotateY(a), kl]);        // de plaat zelf: van 5 meter binnen de rand tot 6 meter erbuiten
+    platen.push([punt(doos(b, 7, 11).rotateX(0.2).translate(0, -5.1, R + 0.5)).rotateY(a), kl]);        // de plaat zelf: van 5 meter binnen de rand tot 6 meter erbuiten
     platen.push([doos(b * 0.55, 0.7, 4.5).rotateX(0.2).translate(0, 1.55, R + 1.5).rotateY(a), kl2]); }   // een ribbel erop
   maak(vorm(platen), 0, 0, 0);
   // kop met nek, vooraan (naar het noorden): hoekig hoofd met wangen, grote ogen, neusgaten en een glimlach

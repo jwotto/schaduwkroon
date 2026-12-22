@@ -196,7 +196,7 @@ export function startExpeditie(m) {
     const { w, h } = def, Y0 = yIn + (def.inY || 0), MH = (c.kl.buiten && def.soort !== 'platform' ? 2.4 : (def.muurHoog || 7) - (def.inY || 0)),   /* een buitenthema heeft lage muren: je kijkt over de rand de kerker in */ q = fr.q, U = i => i * TG + TG / 2;
     bouwKerker({ x: fr.minX, z: fr.minZ, y: Y0, kaart: draaiKaart(plattegrond(def), q), kleuren: c.kl, lucht: c.kl.lucht, naam: m.naam, muurHoog: MH });
     const schuin = new Set(schuineTegels(def).map(([i, j]) => i + ',' + j));
-    const k = { nr, soort: def.soort, type: soort, def, fr, q, y: Y0, w, h, vijanden: [], wacht: [], actief: false, schoon: !def.slot, deuren: [], minX: fr.minX, maxX: fr.maxX, minZ: fr.minZ, maxZ: fr.maxZ,
+    const k = { nr, kl: c.kl, soort: def.soort, type: soort, def, fr, q, y: Y0, w, h, vijanden: [], wacht: [], actief: false, schoon: !def.slot, deuren: [], minX: fr.minX, maxX: fr.maxX, minZ: fr.minZ, maxZ: fr.maxZ,
       // van de maten van de kamer naar de wereld: m(u, w) in meters, p(i, j) het midden van een tegel
       m: fr.m, p: (i, j) => fr.m(U(i), U(j)),
       // sta je (met je hele lijf) in deze kamer? De deurtegels horen er niet bij
@@ -255,8 +255,8 @@ export function startExpeditie(m) {
         p.ding = voegDing({ x, z, y: Y0 + hh, plaatje: knal ? 'vat' : 'kruik', maat: knal ? 1.9 : 1.6, scherp: 2, tekst: knal ? 'Til het vat op' : 'Til de pot op', r: 1.9, als: () => !p.lont && !p.vlucht && !p.rol && !G.speler.draagt, doe: () => { G.speler.draagt = p; sfx('pak'); } }); p.mesh = p.ding.mesh; p.maat = knal ? 1.9 : 1.6; E.potten.push(p); },
       // een losse zuil: dekking tegen schutters, en hij gaat kapot. Wie eronder staat als hij valt, heeft pech
       // een gebarsten stuk muur: sla of schiet erop en het stort in. Erachter ligt iets
-      barst(i, j) { const [x, z] = k.p(i, j), b = losBlok(x, Y0, z, TG + 0.1, MH, TG + 0.1, tint(c.kl.muur, 1.18), { muur: true }); b.mesh.rotation.z = 0.035; b.mesh.rotation.y = 0.03; E.zuilen.push({ b, x, z, y: Y0, hp: 2, k, barst: true }); },
-      zuil(i, j) { const [x, z] = k.p(i, j), b = losBlok(x, Y0, z, 2.7, MH - 0.4, 2.7, c.kl.muur, { muur: true }); b.mesh.geometry.dispose(); b.mesh.geometry = (c.zuilGeo ||= {})[MH] ||= vorm([[doos(2.3, MH - 0.4, 2.3), c.kl.muur], [doos(3, 0.6, 3), c.kl.rand], [doos(3, 0.6, 3, 0, MH - 1, 0), c.kl.rand]]); E.zuilen.push({ b, x, z, y: Y0, hp: 3, k }); },
+      barst(i, j) { const [x, z] = k.p(i, j), lang = q % 2 === 0, b = losBlok(x, Y0, z, lang ? TG : TG + 0.16, MH - 0.12, lang ? TG + 0.16 : TG, tint(c.kl.muur, 1.18), { muur: true });   /* steekt een handbreed uit de muur, maar zit er niet doorheen */ E.zuilen.push({ b, x, z, y: Y0, hp: 2, k, barst: true }); },
+      zuil(i, j) { const [x, z] = k.p(i, j), b = losBlok(x, Y0, z, 2.7, MH - 0.4, 2.7, c.kl.muur, { muur: true }); b.mesh.geometry.dispose(); b.mesh.geometry = (c.zuilGeo ||= {})[MH] ||= vorm([[doos(2.3, MH - 1.6, 2.3, 0, 0.6, 0), c.kl.muur], [doos(3, 0.6, 3), c.kl.rand], [doos(3, 0.6, 3, 0, MH - 1, 0), c.kl.rand]]); E.zuilen.push({ b, x, z, y: Y0, hp: 3, k }); },
       // een zaagblad dat dwars op de looprichting heen en weer gaat
       zaag(i, j, snel, fase) { const [x, z] = k.p(i, j), [dx, dz] = draai(q, 0, 1); E.zagen.push({ x, z, dx, dz, y: Y0 + 1.35, snel, fase, amp: 4.3, mesh: zetMesh(M_ZAAG, x, Y0 + 1.35, z) }); },
       kooi(i, j) { const [x, z] = k.p(i, j); const d = voegDing({ x, z, y: Y0, plaatje: 'kooi', maat: 3.6, scherp: 2, tekst: 'Maak de kooi open', r: 3.2, als: () => !d.op && k.schoon, doe: () => { d.op = true; d.mesh.visible = false; sfx('ontgrendel'); stoot(v3(x, Y0 + 1.5, z), 30, [K.ZON, K.CREAM, K.MINT], 6, 8); stuur('bewonerVrij', m); klaarDoel(); } }); },
@@ -447,7 +447,7 @@ function werkPot(p, i, dt, t) {
 function beuk(x, z, r, kracht = 1) {
   if (!E) return;
   for (const q of E.zuilen) { if (q.weg || Math.hypot(q.x - x, q.z - z) > r + 1.6 || G.tijd < (q.raakT || 0)) continue; q.raakT = G.tijd + 0.35; q.hp -= kracht;
-    if (q.hp > 0) { sfx('barst'); stoot(v3(q.x, q.y + 2.5, q.z), 8, [E.c.kl.muur, K.CREAM], 4, 4); q.b.mesh.rotation.z = (q.hp === 1 ? 0.05 : 0.02) * (Math.random() < 0.5 ? 1 : -1); continue; }
+    if (q.hp > 0) { sfx('barst'); stoot(v3(q.x, q.y + 2.5, q.z), 8, [E.c.kl.muur, K.CREAM], 4, 4); if (!q.barst) q.b.mesh.rotation.z = (q.hp === 1 ? 0.05 : 0.02) * (Math.random() < 0.5 ? 1 : -1); continue; }   // een gebarsten muur zit vast tussen andere muren en kan niet scheef staan
     q.weg = true; q.b.zet(false); sfx('puin'); stuur('schud', 0.3); stoot(v3(q.x, q.y + 2, q.z), 30, [E.c.kl.muur, E.c.kl.rand, K.CREAM], 8, 8, 1.3); ring(v3(q.x, q.y, q.z), 3.4, K.CREAM, 0.4);
     let n = 0; for (const v of G.vijanden) if (!v.dood && !v.weg && Math.hypot(v.pos.x - q.x, v.pos.z - q.z) < 3.4 + v.def.r && Math.abs(v.pos.y - q.y) < 4) { schadeVijand(v, Math.max(G.speler.stats.aanval * 3, v.maxHp * (v.def.baas ? 0.05 : 0.3)), { vast: true }); if (!v.def.baas) v.verdoofd = Math.max(v.verdoofd || 0, 1.2); n++; }
     if (n >= 2) getal(v3(q.x, q.y + 3, q.z), 'PUIN! ' + n + ' eronder', 'krit');
