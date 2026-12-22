@@ -2,9 +2,9 @@
 //   naam, titel (bazen)      hoe hij heet
 //   hp, dmg, snel, r, hoog   leven en schade (keer de gewone waarde), loopsnelheid, straal en hoogte in meters
 //   vlieg, afstand           hoe hoog hij zweeft, en op welke afstand een schutter blijft staan
-//   aanval                   lijst uit aanvallen.js
-//   buit                     soort rommel die hij laat vallen (ROMMEL in js/data.js)
-//   stem                     geluid uit js/geluid.js (mGrom, mPiep, mBrul ...)
+//   aanval                   lijst van aanvallen, zie AANVALLEN in js/inhoud/aanvallen.js
+//   buit                     soort rommel die hij laat vallen (ROMMEL in js/inhoud/spullen.js)
+//   stem                     geluid uit js/inhoud/geluiden/stemmen.js (mGrom, mPiep, mBrul ...)
 //   trekjes                  wat hij extra doet, zie TREKJES hieronder
 //   tekening                 maak(breed, hoog, tekenfunctie, schaal); of plaatje: 'slijm' om de tekening van een ander te lenen
 //   baas, elite, dier, pop   wat voor soort vijand het is
@@ -32,8 +32,8 @@ export const MONSTERS = {
 
 // wat een trekje doet; de code staat in het bestand erachter
 export const TREKJES = {
-  springt: 'springt af en toe boven op je (vijanden.js)',
-  schopt: 'schopt een rood vat jouw kant op (expeditie)',
+  springt: 'springt af en toe boven op je (vijanden/verloop.js)',
+  schopt: 'schopt een rood vat jouw kant op (expeditie/puin.js)',
   staatOp: 'staat in een kerker soms één keer weer op (trekjes.js)',
   zakt: 'komt in een kerker aan een draad van het plafond (trekjes.js)',
   hangt: 'slaapt in een kerker aan het plafond (trekjes.js)',

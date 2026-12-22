@@ -2,7 +2,7 @@
 // de server is de gedeelde kopie. De nieuwste stand wint (S.bewaard is het moment van bewaren).
 import { stuur } from './basis.js';
 import { slot, lokaleStand, zetLokaleStand, lokaleSlots, zetNaBewaar } from './staat.js';
-import { serverAdres, zoekServer, heeftServer } from './botto.js';
+import { serverAdres, zoekServer, heeftServer } from './botto/praten.js';
 
 let laatst = 0,
   wacht = null,

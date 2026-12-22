@@ -11,7 +11,7 @@ import { I, tik, padKnoppen, knopNaam } from '../invoer.js';
 import { uiterlijk } from '../spel/held.js';
 import { vaardigheidKlaar } from '../spel/lopen.js';
 import { kerkers } from '../oefenkamer.js';
-import { wisselStand } from '../botto.js';
+import { wisselStand } from '../botto/praten.js';
 import { $, el, open, sluit } from './scherm.js';
 import { svg } from './iconen.js';
 import { toonBezit, tekenKop, tasScherm, questScherm } from './tas.js';

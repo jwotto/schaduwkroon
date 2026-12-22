@@ -6,7 +6,7 @@ import { svg } from '../iconen.js';
 import { startScherm } from '../start.js';
 import { alleStanden, haalNieuwste, wisOpServer } from '../../wolk.js';
 import { kiesSlot, heeftSpel, slot as huidigSlot, lokaleSlots } from '../../staat.js';
-import { heeftServer } from '../../botto.js';
+import { heeftServer } from '../../botto/praten.js';
 import { KLASSEN } from '../../inhoud/klassen.js';
 
 // ------------------------------------------------------------------ spelstanden: meerdere, en via de server op elk apparaat dezelfde

@@ -8,9 +8,11 @@ import { svg } from '../iconen.js';
 import { banier } from '../meldingen.js';
 import { tekenKop } from '../tas.js';
 import { kanBetalen, betaal } from '../../stad.js';
-import { B, DELEN, GEDRAG, GEHEUGEN, bottoGrens, bottoXpNodig, deel, deelKost, bottoKiest } from '../../maat.js';
+import { B, bottoGrens, bottoXpNodig, deel, deelKost, bottoKiest } from '../../maat.js';
+import { DELEN, GEDRAG } from '../../inhoud/bottodelen.js';
+import { GEHEUGEN } from '../../inhoud/bottozinnen.js';
 import { BOOM } from '../../inhoud/talenten.js';
-import { praat } from '../../botto.js';
+import { praat } from '../../botto/praten.js';
 import { sfx } from '../../geluid.js';
 import { voorraadRij, prijs } from './onderdelen.js';
 

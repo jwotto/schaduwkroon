@@ -6,22 +6,24 @@ window.testAlles = async function (alleen) {
   // een onderdeel dat uit meer bestanden bestaat, als één geheel
   const samen = async (...namen) => Object.assign({}, ...(await Promise.all(namen.map(m))));
   const { ZEGENS } = await m('inhoud/zegens');
-  const [ex, sb, sd, mt, st_, b, d, inv, sch, w, gel, wolk] = await Promise.all(
-    [
-      'expeditie/index',
-      'stadbouw',
-      'stad',
-      'maat',
-      'staat',
-      'basis',
-      'data',
-      'invoer',
-      'schildpad',
-      'wereld',
-      'geluid',
-      'wolk',
-    ].map(m),
+  const [ex, st_, b, inv, sch, gel, wolk] = await Promise.all(
+    ['expeditie/index', 'staat', 'basis', 'invoer', 'schildpad', 'geluid', 'wolk'].map(m),
   );
+  const d = await samen(
+      'inhoud/uitrusting',
+      'inhoud/klassen',
+      'inhoud/vaardigheden',
+      'inhoud/talenten',
+      'inhoud/niveaus',
+      'inhoud/spullen',
+      'inhoud/runen',
+      'inhoud/meubels',
+      'inhoud/monsters/kampen',
+    ),
+    sb = await samen('stadbouw', 'ambachten', 'inhoud/gebouwen', 'inhoud/ambachten'),
+    sd = await samen('stad', 'inhoud/bewegingen'),
+    mt = await samen('maat', 'inhoud/bottodelen', 'inhoud/bottozinnen', 'inhoud/bottoklassen', 'inhoud/bottowensen'),
+    w = await samen('wereld/land', 'wereld/botsing', 'wereld/bouwen');
   const sp_ = await samen('spel/held', 'spel/schade', 'spel/projectielen', 'spel/effecten'),
     vij = await samen('vijanden/maken', 'vijanden/buit');
   const mon = await m('inhoud/monsters/index'),
@@ -1477,7 +1479,7 @@ window.testAlles = async function (alleen) {
   });
   await T('poppetjes: geen dorpeling wordt afgeknipt (hoed, vlag of hooivork past altijd op het plaatje)', async () => {
     const dp = await m('dorpelingen'),
-      pp = await m('poppetjes'),
+      pp = await m('poppetjes/mens'),
       { MX, MT, MO } = dp.NPC_MARGE,
       W = 256 + 2 * MX,
       H = 320 + MT + MO,
@@ -1736,6 +1738,14 @@ window.testAlles = async function (alleen) {
     r.push(['afloop', /THUIS/.test(document.querySelector('#schermen h1')?.textContent || '')]);
     leeg();
     return alles(...r);
+  });
+  await T('inhoud: elk blok is compleet (inhoud.js zegt wat er mist)', async () => {
+    const fouten = await inhoudTest();
+    return [fouten.length === 0, fouten.join(' | ') || 'alles compleet'];
+  });
+  await T('code: geen bestanden die in een kring van elkaar afhangen', async () => {
+    const kringen = await codeTest();
+    return [kringen.length === 0, kringen.join(' | ') || 'geen kringen'];
   });
   thuis();
   return uit;

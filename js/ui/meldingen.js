@@ -7,7 +7,7 @@ import { VAARDIG } from '../inhoud/vaardigheden.js';
 import { SLOTS, maakItem } from '../inhoud/uitrusting.js';
 import { SPUL } from '../inhoud/spullen.js';
 import { laatLos, vraagVast, heeftTouch, knopNaam } from '../invoer.js';
-import { praat } from '../botto.js';
+import { praat } from '../botto/praten.js';
 import { sfx } from '../geluid.js';
 import { $, el, open } from './scherm.js';
 

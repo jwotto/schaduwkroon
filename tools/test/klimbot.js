@@ -64,7 +64,7 @@ window.klimBot = function (k, maxSec = 45) {
 };
 // Knipperplatforms: de bot wacht tot het volgende platform er net staat en springt dan. De platforms draaien hier mee op de speltijd.
 window.knipperBot = async function (k, maxSec = 60) {
-  const w = await import('../../js/wereld.js'),
+  const w = await import('../../js/wereld/botsing.js'),
     s = __spel,
     G = s.G,
     I = s.I,

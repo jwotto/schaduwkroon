@@ -5,20 +5,11 @@ import { stuur, op } from '../../basis.js';
 import { el, toon, kaartEl, sluit } from '../scherm.js';
 import { svg } from '../iconen.js';
 import { banier } from '../meldingen.js';
-import { MOVES, kanBetalen, betaal, aantalBewoners } from '../../stad.js';
-import {
-  gunst,
-  offerKost,
-  offer,
-  GEBOUWEN,
-  MAX_GEBOUW,
-  magBouwen,
-  bouwKost,
-  bouwGrens,
-  bouw,
-  AMBACHT,
-  PERKS,
-} from '../../stadbouw.js';
+import { MOVES } from '../../inhoud/bewegingen.js';
+import { kanBetalen, betaal, aantalBewoners } from '../../stad.js';
+import { gunst, offerKost, offer, magBouwen, bouwKost, bouwGrens, bouw } from '../../stadbouw.js';
+import { GEBOUWEN, MAX_GEBOUW } from '../../inhoud/gebouwen.js';
+import { AMBACHT, PERKS } from '../../inhoud/ambachten.js';
 import { BEWONERS, VERMIST, volgendeBewoner } from '../../inhoud/bewoners.js';
 import { sfx } from '../../geluid.js';
 import { kop, voorraadRij, prijs } from './onderdelen.js';

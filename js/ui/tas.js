@@ -9,7 +9,7 @@ import { tekenMens } from '../poppetjes/mens.js';
 import { tekenBotto } from '../poppetjes/botto.js';
 import { uiterlijk, buff } from '../spel/held.js';
 import { genees } from '../spel/schade.js';
-import { geefBanaan } from '../botto.js';
+import { geefBanaan } from '../botto/praten.js';
 import { sfx } from '../geluid.js';
 import { $, el, toon, kaartEl, meldScherm } from './scherm.js';
 import { ICOON, svg, itemIcoon, itemKleur } from './iconen.js';

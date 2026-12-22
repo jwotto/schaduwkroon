@@ -1,0 +1,205 @@
+// Controleert of elk blok in js/inhoud/ compleet is, en of bestanden niet in een kring van elkaar afhangen.
+//   await inhoudTest()   lijst met wat er mist, bijvoorbeeld "bewoner stina: hoed 'bolhoed' bestaat niet (HOEDEN in uiterlijk/hoofddeksels.js)"
+//   await codeTest()     lijst met kringen
+// Voeg je een nieuw soort blok toe aan js/inhoud/, zet dan hier ook neer waaraan het moet voldoen.
+window.inhoudTest = async function () {
+  const m = n => import('../../js/' + n + '.js');
+  const fouten = [],
+    mis = (wie, wat) => fouten.push(wie + ': ' + wat);
+  // staat naam in lijst? waar is de plek waar hij hoort
+  const in_ = (lijst, naam, wie, veld, waar) => {
+    if (naam !== undefined && naam !== null && !(naam in lijst)) mis(wie, `${veld} '${naam}' bestaat niet (${waar})`);
+  };
+  const velden = (blok, wie, ...namen) => {
+    for (const n of namen) if (blok[n] === undefined) mis(wie, n + ' ontbreekt');
+  };
+  const { BEWONERS } = await m('inhoud/bewoners'),
+    { HAARSTIJLEN } = await m('inhoud/uiterlijk/haar'),
+    { HELMEN, HOEDEN } = await m('inhoud/uiterlijk/hoofddeksels'),
+    { DINGEN } = await m('inhoud/uiterlijk/dingen'),
+    { SCHOUDERS } = await m('inhoud/uiterlijk/schouders'),
+    { WAPENS } = await m('inhoud/wapens'),
+    { STIJLEN } = await m('inhoud/wapenstijlen'),
+    { KLASSEN } = await m('inhoud/klassen'),
+    { VAARDIG } = await m('inhoud/vaardigheden'),
+    { KRACHT } = await m('inhoud/krachten'),
+    { MONSTERS, TREKJES } = await m('inhoud/monsters/index'),
+    { AANVALLEN } = await m('inhoud/aanvallen'),
+    { ROMMEL, SPUL } = await m('inhoud/spullen'),
+    { UNIEK, SETS, SETLOOK, RELIKWIE } = await m('inhoud/uitrusting'),
+    { WERELDEN, STOF } = await m('inhoud/werelden'),
+    { VLOERDINGEN, VLOERGEDRAG } = await m('inhoud/vloerdingen'),
+    { BAASARENA } = await m('inhoud/baasarenas'),
+    { VOORWERPEN } = await m('inhoud/voorwerpen/index'),
+    { RAPERS } = await m('inhoud/rapers'),
+    { DOELEN } = await m('inhoud/doelen'),
+    { KAMERS, GANGEN } = await m('inhoud/kamers/index'),
+    { ZEGENS } = await m('inhoud/zegens'),
+    { BOTTO_KLASSEN } = await m('inhoud/bottoklassen'),
+    { GEBOUWEN } = await m('inhoud/gebouwen'),
+    { RECEPTEN, VOEDSEL, AMBACHT, PERKS } = await m('inhoud/ambachten'),
+    { MEUBELS } = await m('inhoud/meubels'),
+    { RUNEN } = await m('inhoud/runen'),
+    { SFX } = await m('inhoud/geluiden/index'),
+    { ICOON } = await m('ui/iconen'),
+    { PLATSTIJL } = await m('wereld/bouwen'),
+    { buitSoorten } = await m('buitplaatjes');
+  const plaatjes = Object.fromEntries(buitSoorten().map(n => [n, 1]));
+  const bron = await alleCode();
+  const alles = Object.values(bron).join('\n');
+  const luistert = naam => new RegExp(`op\\(\\s*'${naam}'|meldScherm\\(\\s*'${naam}'`).test(alles);
+
+  // ---- mensen
+  for (const [id, b] of Object.entries(BEWONERS)) {
+    const wie = 'bewoner ' + id,
+      l = b.look || {};
+    velden(b, wie, 'naam', 'titel', 'look');
+    if (!b.plek && !b.vlot) mis(wie, 'plek of vlot ontbreekt');
+    if (!b.praat?.length && !b.uitleg) mis(wie, 'praat of uitleg ontbreekt');
+    in_(HAARSTIJLEN, l.haarStijl, wie, 'haarStijl', 'HAARSTIJLEN in uiterlijk/haar.js');
+    in_(HELMEN, l.helm, wie, 'helm', 'HELMEN in uiterlijk/hoofddeksels.js');
+    in_(HOEDEN, l.hoed, wie, 'hoed', 'HOEDEN in uiterlijk/hoofddeksels.js');
+    in_(DINGEN, l.ding, wie, 'ding', 'DINGEN in uiterlijk/dingen.js');
+    in_(WAPENS, l.wapen, wie, 'wapen', 'WAPENS in wapens.js');
+    if (b.handel && !['uitrusting', 'drank', 'curiosa'].includes(b.handel)) mis(wie, `handel '${b.handel}' bestaat niet`);
+    for (const g of b.gesprek || [])
+      if (!luistert(g.stuur)) mis(wie, `niets luistert naar het bericht '${g.stuur}' van de knop ${g.t}`);
+  }
+  // ---- klassen, krachten en wapens
+  for (const [id, k] of Object.entries(KLASSEN)) {
+    const wie = 'klasse ' + id;
+    velden(k, wie, 'naam', 'kort', 'bron', 'bronKleur', 'bronHerstel', 'levenF', 'pantserF', 'takken');
+    in_(WAPENS, k.wapen, wie, 'wapen', 'WAPENS in wapens.js');
+    in_(STIJLEN, k.stijl || id, wie, 'stijl', 'STIJLEN in wapenstijlen.js');
+    for (const v of [k.basis, k.tweede, k.speciaal, ...k.v, k.ult]) in_(VAARDIG, v, wie, 'kracht', 'VAARDIG in vaardigheden.js');
+    for (const v of k.v) in_(KRACHT, v, wie, 'kracht', 'KRACHT in krachten.js');
+  }
+  for (const [id, v] of Object.entries(VAARDIG)) {
+    velden(v, 'kracht ' + id, 'naam', 'icoon', 'tekst');
+    in_(ICOON, v.icoon, 'kracht ' + id, 'icoon', 'ICOON in js/ui/iconen.js');
+  }
+  for (const id in KRACHT) in_(VAARDIG, id, 'kracht ' + id, 'uitleg', 'VAARDIG in vaardigheden.js');
+  for (const [id, s] of Object.entries(STIJLEN)) velden(s, 'wapenstijl ' + id, 'zwaai', 'val');
+  // ---- monsters
+  for (const [id, d] of Object.entries(MONSTERS)) {
+    const wie = 'monster ' + id;
+    velden(d, wie, 'naam', 'hp', 'r', 'hoog');
+    if (!d.tekening && !d.plaatje) mis(wie, 'tekening of plaatje ontbreekt');
+    in_(MONSTERS, d.plaatje, wie, 'plaatje', 'een ander monster');
+    if (!d.pop) in_(SFX, d.stem, wie, 'stem', 'geluiden/stemmen.js');
+    if (d.buit !== 'niets') in_(ROMMEL, d.buit, wie, 'buit', 'ROMMEL in spullen.js');
+    for (const t of d.trekjes || []) in_(TREKJES, t, wie, 'trekje', 'TREKJES in monsters/index.js');
+    for (const a of d.aanval || []) {
+      in_(AANVALLEN, a.t, wie, 'aanval', 'AANVALLEN in aanvallen.js');
+      velden(a, `${wie}, aanval ${a.naam || a.t}`, 'cd', 'bereik', 'wind');
+      in_(MONSTERS, a.wat, wie, 'hulp', 'MONSTERS');
+    }
+  }
+  for (const [id, a] of Object.entries(AANVALLEN)) velden(a, 'aanval ' + id, 'begin');
+  // ---- werelden en kerkers
+  for (const w of WERELDEN) {
+    const wie = 'wereld ' + w.id;
+    velden(w, wie, 'naam', 'lvl', 'kleur', 'themas', 'zwak', 'schut', 'sterk', 'vlieg');
+    in_(STOF, w.stof, wie, 'stof', 'STOF in werelden.js');
+    in_(UNIEK, w.baasbuit, wie, 'baasbuit', 'UNIEK in uitrusting.js');
+    in_(BAASARENA, w.baas, wie, 'arena van de baas', 'BAASARENA in baasarenas.js');
+    in_(SETS, w.id, wie, 'set', 'SETS in uitrusting.js');
+    for (const x of [w.baas, w.elite]) in_(MONSTERS, x, wie, 'monster', 'MONSTERS');
+    for (const t of [w, ...w.themas]) {
+      const wt = t === w ? wie : `thema ${t.naam}`;
+      for (const g of ['zwak', 'schut', 'sterk', 'vlieg'])
+        for (const x of t[g] || []) in_(MONSTERS, x, wt, 'monster', 'MONSTERS');
+      if (t === w) continue;
+      velden(t, wt, 'naam', 'decor', 'mech', 'patroon');
+      in_(PLATSTIJL, t.platstijl, wt, 'platstijl', 'PLATSTIJL in js/wereld/bouwen.js');
+      for (const x of t.mech || []) if (x !== 'glad') in_(VLOERDINGEN, x, wt, 'mech', 'VLOERDINGEN in vloerdingen.js');
+      for (const x of t.decor || []) in_(plaatjes, x[0], wt, 'decor', 'buitplaatjes.js');
+    }
+  }
+  for (const [id, v] of Object.entries(VLOERDINGEN)) {
+    in_(VLOERGEDRAG, v.kind, 'vloerding ' + id, 'kind', 'VLOERGEDRAG in vloerdingen.js');
+    in_(plaatjes, v.plaatje, 'vloerding ' + id, 'plaatje', 'buitplaatjes.js');
+  }
+  for (const [id, a] of Object.entries(BAASARENA)) {
+    in_(MONSTERS, id, 'baasarena ' + id, 'baas', 'MONSTERS');
+    for (const x of a.dingen?.(17, 17, 8) || [])
+      in_(VLOERDINGEN, x[0], 'baasarena ' + id, 'ding', 'VLOERDINGEN in vloerdingen.js');
+  }
+  for (const [id, v] of Object.entries(VOORWERPEN)) velden(v, 'voorwerp ' + id, 'zet');
+  for (const [id, r] of Object.entries(RAPERS)) {
+    velden(r, 'raper ' + id, 'pak');
+    in_(plaatjes, r.plaatje, 'raper ' + id, 'plaatje', 'buitplaatjes.js');
+  }
+  for (const [id, d] of Object.entries(DOELEN)) velden(d, 'doel ' + id, 'naam', 'tekst', 'bouw', 'stand');
+  for (const [id, k] of Object.entries({ ...KAMERS, ...GANGEN })) velden(k, 'kamer ' + id, 'maak');
+  // elk plaatje dat bij naam in een blok staat (plaatje: 'kist') moet getekend kunnen worden
+  for (const [pad, t] of Object.entries(bron))
+    if (/inhoud\/(voorwerpen\/(?!index)|rapers|doelen)/.test(pad))
+      for (const x of t.matchAll(/plaatje: '(\w+)'/g))
+        in_(plaatjes, x[1], pad, 'plaatje', 'buitplaatjes.js, of plaatjes bij het voorwerp');
+  // ---- uitrusting, stad en Botto
+  for (const [id, l] of Object.entries(SETLOOK)) {
+    in_(SETS, id, 'setuiterlijk ' + id, 'set', 'SETS');
+    in_(HELMEN, l[2], 'set ' + id, 'helm', 'HELMEN in uiterlijk/hoofddeksels.js');
+    in_(SCHOUDERS, l[3], 'set ' + id, 'schouders', 'SCHOUDERS in uiterlijk/schouders.js');
+  }
+  for (const id in SETS) in_(SETLOOK, id, 'set ' + id, 'uiterlijk', 'SETLOOK in uitrusting.js');
+  for (const [id, r] of Object.entries(RELIKWIE))
+    if (r.length < 4 || !['mantel', 'amulet'].includes(r[0]))
+      mis('relikwie ' + id, 'is niet [mantel of amulet, naam, kleur, uitleg]');
+  for (const [id, r] of Object.entries(RUNEN)) if (r.length < 2) mis('rune ' + id, 'naam of uitleg ontbreekt');
+  for (const [id, s] of Object.entries(SPUL)) velden(s, 'spul ' + id, 'naam', 'tekst', 'prijs', 'icoon', 'kl');
+  for (const [id, z] of Object.entries(ZEGENS)) in_(ICOON, z[2], 'zegen ' + id, 'icoon', 'ICOON in js/ui/iconen.js');
+  for (const [id, g] of Object.entries(GEBOUWEN)) {
+    in_(BEWONERS, g[1], 'gebouw ' + id, 'bewoner', 'BEWONERS');
+    for (const s of g[5]) in_(STOF, s, 'gebouw ' + id, 'grondstof', 'STOF in werelden.js');
+  }
+  for (const [id, r] of Object.entries(RECEPTEN)) {
+    for (const x in r[1]) in_(VOEDSEL, x, 'recept ' + id, 'eten', 'VOEDSEL in ambachten.js');
+    for (const x in r[2]) in_(ZEGENS, x, 'recept ' + id, 'zegen', 'ZEGENS in zegens.js');
+  }
+  for (const a in AMBACHT) in_(PERKS, a, 'ambacht ' + a, 'extra', 'PERKS in ambachten.js');
+  for (const [id, x] of Object.entries(MEUBELS))
+    for (const s in x[3]) if (s !== 'goud') in_(STOF, s, 'meubel ' + id, 'grondstof', 'STOF in werelden.js');
+  for (const [id, k] of Object.entries(BOTTO_KLASSEN)) {
+    velden(k, 'klasse van Botto ' + id, 'naam', 'tekst', 'icoon', 'teken');
+    in_(ICOON, k.icoon, 'klasse van Botto ' + id, 'icoon', 'ICOON in js/ui/iconen.js');
+  }
+  return fouten;
+};
+
+// de tekst van elk bestand dat het spel laadt, vanaf main.js: { 'js/main.js': '...' }
+async function alleCode() {
+  const uit = {},
+    rij = ['js/main.js'];
+  while (rij.length) {
+    const pad = rij.pop();
+    if (pad in uit) continue;
+    uit[pad] = await (await fetch(pad)).text();
+    for (const p of haalt(pad, uit[pad])) rij.push(p);
+  }
+  return uit;
+}
+// welke eigen bestanden een bestand binnenhaalt
+const haalt = (pad, t) =>
+  [...t.matchAll(/^(?:import|export)[^;'"]*?(?:from )?'(\.[^']+)'/gm)].map(x =>
+    new URL(x[1], 'http://x/' + pad).pathname.slice(1),
+  );
+
+window.codeTest = async function () {
+  const bron = await alleCode(),
+    stand = {},
+    pad = [],
+    kringen = [];
+  const loop = f => {
+    if (stand[f] === 2) return;
+    if (stand[f] === 1) return kringen.push([...pad.slice(pad.indexOf(f)), f].join(' > '));
+    stand[f] = 1;
+    pad.push(f);
+    for (const g of haalt(f, bron[f])) loop(g);
+    pad.pop();
+    stand[f] = 2;
+  };
+  loop('js/main.js');
+  return kringen;
+};

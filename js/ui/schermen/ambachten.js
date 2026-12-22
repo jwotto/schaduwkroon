@@ -6,20 +6,8 @@ import { el, toon, kaartEl, sluit } from '../scherm.js';
 import { svg } from '../iconen.js';
 import { banier } from '../meldingen.js';
 import { kanBetalen, betaal } from '../../stad.js';
-import {
-  ambLvl,
-  VOEDSEL,
-  eten,
-  zaai,
-  visVangst,
-  RECEPTEN,
-  kook,
-  versterkKost,
-  versterk,
-  aas,
-  aasMax,
-  versterkMax,
-} from '../../stadbouw.js';
+import { ambLvl, eten, zaai, visVangst, kook, versterkKost, versterk, aas, aasMax, versterkMax } from '../../ambachten.js';
+import { VOEDSEL, RECEPTEN } from '../../inhoud/ambachten.js';
 import { SLOTS, ZELDZAAM } from '../../inhoud/uitrusting.js';
 import { RUNEN, runeVakken } from '../../inhoud/runen.js';
 import { STOF } from '../../inhoud/werelden.js';

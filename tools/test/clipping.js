@@ -6,7 +6,7 @@
 //   steekt     twee stilstaande platforms steken door elkaar heen
 window.clipTest = async function (aantal = 60, opties = {}) {
   const ex = await import('../../js/expeditie/index.js'),
-    w = await import('../../js/wereld.js'),
+    w = await import('../../js/wereld/botsing.js'),
     dg = await import('../../js/dingen.js'),
     s = __spel,
     G = s.G,

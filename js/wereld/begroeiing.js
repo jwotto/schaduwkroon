@@ -1,7 +1,7 @@
 // Bomen, struiken, bloemen en rotsen.
 
-import { THREE, scene, verf, samen, vorm, cil, bol } from '../render.js';
-import { K, klem, ruis, hash2, zaad } from '../basis.js';
+import { THREE, scene } from '../render.js';
+import { K, klem, ruis, hash2 } from '../basis.js';
 import { WERELD } from '../plekken.js';
 import { buitPlaatje } from '../buitplaatjes.js';
 import { CEL, N, STUK, H, idx, naarRooster, eiland, hoogte, masker, steilheid } from './land.js';
@@ -31,49 +31,6 @@ export function plantPlat(groep, soort, v, x, y, z, sch = 1) {
   return sp;
 }
 
-const BRUIN = 0x8a5a3c;
-const sjablonen = {};
-function sjabloon(naam, variant, maak) {
-  const k = naam + variant;
-  return (sjablonen[k] ||= maak(zaad(k.length * 131 + variant * 17 + naam.charCodeAt(0))));
-}
-export const SPUL = {
-  boom: v =>
-    sjabloon('boom', v, r =>
-      vorm([
-        [cil(0.32, 0.45, 2.4, 6), BRUIN],
-        [bol(1.7 + r() * 0.5, 1, 0, 3.6, 0).scale(1, 0.9, 1), [0x2fae72, 0x38c789, 0x49cf93][v % 3]],
-        [bol(1.0, 0, 0.9, 4.6, 0.3), [0x38c789, 0x49cf93, 0x2fae72][v % 3]],
-      ]),
-    ),
-  bloesem: v =>
-    sjabloon('bloesem', v, () =>
-      vorm([
-        [cil(0.3, 0.42, 2.2, 6), BRUIN],
-        [bol(1.8, 1, 0, 3.5, 0).scale(1, 0.85, 1), [K.BUBBLEGUM, 0xffd0e6, K.ZON][v % 3]],
-      ]),
-    ),
-  struik: v =>
-    sjabloon('struik', v, () => vorm([[bol(0.95, 0, 0, 0.55, 0).scale(1.2, 0.8, 1.1), [0x2fae72, 0x279a64, 0x49cf93][v % 3]]])),
-  bloem: v =>
-    sjabloon('bloem', v, () =>
-      samen([
-        verf(cil(0.05, 0.05, 0.5, 4), 0x279a64),
-        verf(bol(0.2, 0, 0, 0.6, 0), [K.KORAAL, K.ZON, K.CREAM, K.BUBBLEGUM][v % 4]),
-      ]),
-    ),
-  rots: v =>
-    sjabloon('rots', v, r =>
-      vorm([
-        [
-          bol(1, 0, 0, 0.45, 0)
-            .scale(1 + r() * 0.6, 0.7 + r() * 0.5, 1 + r() * 0.5)
-            .rotateY(r() * 6),
-          0x8f8a7a,
-        ],
-      ]),
-    ),
-};
 const BOTS = { boom: 0.5, bloesem: 0.5, rots: 0.9 };
 // wat er groeit: [soort, kans]; stap = afstand tussen kandidaten
 const BEGROEIING = {

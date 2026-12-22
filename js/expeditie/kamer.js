@@ -7,7 +7,7 @@ import { grond, vrijePlek } from '../wereld/botsing.js';
 import { S } from '../staat.js';
 import { TG, U, plattegrond, draaiKaart, schuineTegels, draai } from './tegels.js';
 import { sfx } from '../geluid.js';
-import { themaBouw } from '../themas.js';
+import { themaBouw } from './thema.js';
 import { maakMaatje, maatjeSoort, laatVrij } from '../maatje.js';
 import { zettersVoor } from '../inhoud/voorwerpen/index.js';
 import { legRaper } from './rapen.js';

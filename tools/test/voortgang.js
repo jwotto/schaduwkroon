@@ -3,15 +3,16 @@
 // geen grondstof die het bouwen blokkeert, geen goud dat zich opstapelt.
 window.voortgangTest = async function (aantal = 80, o = {}) {
   const m = n => import('../../js/' + n + '.js');
+  const samen = async (...namen) => Object.assign({}, ...(await Promise.all(namen.map(m))));
   const { WERELDEN } = await m('inhoud/werelden');
   const ex = await m('expeditie/index'),
-    sb = await m('stadbouw'),
-    sd = await m('stad'),
+    sb = await samen('stadbouw', 'ambachten', 'inhoud/gebouwen', 'inhoud/ambachten'),
+    sd = await samen('stad', 'inhoud/bewegingen'),
     sp_ = await m('spel/schade'),
-    mt = await m('maat'),
+    mt = await samen('maat', 'inhoud/bottodelen', 'inhoud/bottozinnen', 'inhoud/bottoklassen'),
     st_ = await m('staat'),
     b = await m('basis'),
-    d = await m('data');
+    d = await samen('inhoud/talenten', 'inhoud/meubels');
   const s = __spel,
     G = s.G,
     kans = o.winkans ?? 0.72,

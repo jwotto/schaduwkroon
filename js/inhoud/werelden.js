@@ -3,6 +3,8 @@
 import { K } from '../basis.js';
 
 // ------------------------------------------------------------------ werelden en hun thema's
+// decor: platte plaatjes langs de muur, [plaatje, maat, hoogte boven de vloer, kleur, tweede kleur]. Ze doen niets, maar maken elke kerker van zijn eigen thema
+// mech: de dingen op de vloer (inhoud/vloerdingen.js), of 'glad' voor een gladde vloer
 // elk thema: eigen monsters (zwak, schut, sterk, vlieg) en kleuren van vloer, muur en platforms. Per expeditie wordt er één gekozen, zodat dezelfde wereld er steeds anders uitziet
 export const WERELDEN = [
   {
@@ -21,6 +23,11 @@ export const WERELDEN = [
     themas: [
       {
         naam: 'Mosgroeve',
+        decor: [
+          ['groen_struik', 2.4, 0, 0x3f8a55],
+          ['groen_bloem', 1.4, 0, 0xfff069],
+          ['groen_rots', 2, 0, 0x6d8a78],
+        ],
         platstijl: 'stam',
         mech: ['paddenstoel'],
         patroon: 'keien',
@@ -37,6 +44,11 @@ export const WERELDEN = [
       },
       {
         naam: 'Rovershol',
+        decor: [
+          ['decor_kratten', 2.6, 0],
+          ['decor_fakkel', 2.2, 1.6],
+          ['ton', 2, 0],
+        ],
         platstijl: 'stam',
         mech: ['struikeldraad', 'wijnvat'],
         patroon: 'planken',
@@ -53,6 +65,12 @@ export const WERELDEN = [
       },
       {
         naam: 'Oude Kelder',
+        decor: [
+          ['decor_fakkel', 2.2, 1.6],
+          ['decor_web', 2.6, 3.2],
+          ['decor_kratten', 2.4, 0],
+          ['ton', 2, 0],
+        ],
         mech: ['wijnvat', 'drukplaat'],
         patroon: 'ruit',
         zwak: ['rat', 'spin', 'rat'],
@@ -68,6 +86,11 @@ export const WERELDEN = [
       },
       {
         naam: 'Boomtoppen',
+        decor: [
+          ['groen_struik', 2.4, 0, 0x6fd13f],
+          ['groen_bloem', 1.4, 0, 0xf9b3d5],
+          ['groen_boom', 5, 0, 0x4fae5a],
+        ],
         platstijl: 'stam',
         buiten: true,
         mech: ['paddenstoel', 'windvlaag'],
@@ -97,6 +120,11 @@ export const WERELDEN = [
     themas: [
       {
         naam: 'Spinnengrot',
+        decor: [
+          ['decor_web', 3, 3],
+          ['decor_web', 2.4, 2.2],
+          ['groen_rots', 2, 0, 0x3a6a7a],
+        ],
         platstijl: 'stip',
         mech: ['web'],
         patroon: 'keien',
@@ -114,6 +142,11 @@ export const WERELDEN = [
       },
       {
         naam: 'Zwammenkelder',
+        decor: [
+          ['stuiterzwam', 1.8, 0, 0x9a6bff, 0xf9b3d5],
+          ['stuiterzwam', 1.2, 0, 0x6fd13f, 0xfffefb],
+          ['decor_web', 2.4, 3],
+        ],
         platstijl: 'stip',
         mech: ['sporen', 'zwam'],
         patroon: 'effen',
@@ -131,6 +164,11 @@ export const WERELDEN = [
       },
       {
         naam: 'Wortelgangen',
+        decor: [
+          ['decor_wortel', 3.4, 2.2],
+          ['groen_struik', 2, 0, 0x55603a],
+          ['groen_rots', 2, 0, 0x6b5a3a],
+        ],
         platstijl: 'stam',
         mech: ['wortel', 'modder'],
         patroon: 'banen',
@@ -147,6 +185,11 @@ export const WERELDEN = [
       },
       {
         naam: 'Moeras',
+        decor: [
+          ['decor_riet', 2.6, 0],
+          ['decor_riet', 2, 0],
+          ['groen_struik', 2.2, 0, 0x5f7a4a],
+        ],
         platstijl: 'stam',
         buiten: true,
         mech: ['modder', 'sporen'],
@@ -177,6 +220,12 @@ export const WERELDEN = [
     themas: [
       {
         naam: 'Orkenmijn',
+        decor: [
+          ['decor_kratten', 2.6, 0],
+          ['decor_fakkel', 2.2, 1.6],
+          ['decor_ketting', 2.6, 3],
+          ['groen_rots', 2.2, 0, 0x8a7468],
+        ],
         platstijl: 'rails',
         mech: ['mijnkar', 'geiser'],
         patroon: 'planken',
@@ -194,6 +243,11 @@ export const WERELDEN = [
       },
       {
         naam: 'IJsgrot',
+        decor: [
+          ['decor_pegel', 2.6, 3.4, 0xbfe0ff],
+          ['decor_pegel', 2, 3.8, 0xd6ecff],
+          ['groen_rots', 2.2, 0, 0xbfe0ff],
+        ],
         platstijl: 'ijs',
         mech: ['glad', 'ijspegel'],
         patroon: 'effen',
@@ -210,6 +264,11 @@ export const WERELDEN = [
       },
       {
         naam: 'Dwergenhal',
+        decor: [
+          ['decor_banier', 3, 3, 0x0061e0],
+          ['decor_fakkel', 2.2, 1.6],
+          ['decor_zuil', 2.8, 0, 0x8d93a6],
+        ],
         mech: ['hamer'],
         patroon: 'kruis',
         zwak: ['skelet', 'ork', 'bandiet'],
@@ -226,6 +285,11 @@ export const WERELDEN = [
       },
       {
         naam: 'Bergpas',
+        decor: [
+          ['groen_rots', 2.6, 0, 0xdcdce6],
+          ['decor_pegel', 2, 2.4, 0xfffefb],
+          ['groen_boom', 4.6, 0, 0x3f7a6a],
+        ],
         platstijl: 'ijs',
         buiten: true,
         mech: ['sneeuwbal', 'windvlaag', 'glad'],
@@ -255,6 +319,11 @@ export const WERELDEN = [
     themas: [
       {
         naam: 'Tombe',
+        decor: [
+          ['decor_urn', 2.2, 0, 0xe8b84a],
+          ['decor_fakkel', 2.2, 1.6],
+          ['decor_zuil', 2.8, 0, 0xe6c27e],
+        ],
         mech: ['drukplaat'],
         patroon: 'ruit',
         zwak: ['skelet', 'schorpioen', 'rat'],
@@ -270,6 +339,11 @@ export const WERELDEN = [
       },
       {
         naam: 'Verzonken Tempel',
+        decor: [
+          ['decor_zuil', 2.8, 0, 0xa8e0d0],
+          ['decor_riet', 2.2, 0],
+          ['decor_urn', 2, 0, 0x6fb0a0],
+        ],
         mech: ['water'],
         patroon: 'kruis',
         zwak: ['schorpioen', 'slijm', 'spin'],
@@ -285,6 +359,11 @@ export const WERELDEN = [
       },
       {
         naam: 'Glasgrot',
+        decor: [
+          ['spits', 2.4, 0, 0xffc4d6],
+          ['spits', 1.6, 0, 0xfff069],
+          ['groen_rots', 2, 0, 0xd98aa0],
+        ],
         platstijl: 'zand',
         mech: ['kristal'],
         patroon: 'effen',
@@ -301,6 +380,12 @@ export const WERELDEN = [
       },
       {
         naam: 'Oase',
+        decor: [
+          ['decor_cactus', 2.6, 0],
+          ['decor_cactus', 1.8, 0],
+          ['decor_urn', 2, 0, 0xff5757],
+          ['groen_bloem', 1.4, 0, 0xff5757],
+        ],
         platstijl: 'zand',
         buiten: true,
         mech: ['water', 'palm'],
@@ -329,6 +414,11 @@ export const WERELDEN = [
     themas: [
       {
         naam: 'Schaduwburcht',
+        decor: [
+          ['decor_banier', 3, 3, 0x7a4fc4],
+          ['decor_ketting', 2.6, 3],
+          ['decor_fakkel', 2.2, 1.6],
+        ],
         mech: ['schaduwvuur'],
         patroon: 'kruis',
         lucht: 0x120a1c,
@@ -341,6 +431,12 @@ export const WERELDEN = [
       },
       {
         naam: 'Beenderkelder',
+        decor: [
+          ['decor_schedel', 1.8, 0],
+          ['decor_schedel', 1.3, 0],
+          ['decor_ketting', 2.6, 3],
+          ['decor_web', 2.4, 3],
+        ],
         platstijl: 'bot',
         mech: ['botten'],
         patroon: 'keien',
@@ -358,6 +454,11 @@ export const WERELDEN = [
       },
       {
         naam: 'Niemandsland',
+        decor: [
+          ['decor_schedel', 1.6, 0],
+          ['groen_rots', 2.4, 0, 0x6a3a44],
+          ['decor_fakkel', 2.2, 1.6],
+        ],
         platstijl: 'zand',
         mech: ['geiser'],
         patroon: 'effen',
@@ -371,6 +472,11 @@ export const WERELDEN = [
       },
       {
         naam: 'Zwevende Ruïnes',
+        decor: [
+          ['decor_zuil', 3, 0, 0xdcdce6],
+          ['spits', 2, 0, 0x9a6bff],
+          ['decor_banier', 2.8, 3, 0x9a6bff],
+        ],
         buiten: true,
         mech: ['kristal', 'schaduwvuur', 'windvlaag'],
         patroon: 'ruit',

@@ -10,7 +10,8 @@ import { eindeExpeditie } from './expeditie/afloop.js';
 import { laatLos } from './invoer.js';
 import { K, kies, stuur, op } from './basis.js';
 import { stoot } from './spel/effecten.js';
-import { zeg, bottoLijnen } from './botto.js';
+import { zeg } from './botto/zeggen.js';
+import { LIJN } from './botto/zinnen.js';
 import { sfx } from './geluid.js';
 import { G, S, T } from './staat.js';
 op('spelerNeer', () => {
@@ -35,7 +36,7 @@ op('spelerNeer', () => {
     }, 1300);
     return;
   }
-  setTimeout(() => zeg(kies(bottoLijnen.dood)), 600);
+  setTimeout(() => zeg(kies(LIJN.dood)), 600);
   if (S.run) {
     setTimeout(() => {
       laatLos();

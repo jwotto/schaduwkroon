@@ -26,7 +26,7 @@ const plak = (w, d, x, z, kleur, laag = 1, lijn = LIJN) => [
   ...(lijn ? [[doos(w + lijn * 2, 0.1 + LAAG * (laag * 2 - 1), d + lijn * 2, x, -0.1, z), K.INK, 0]] : []),
   [doos(w, 0.1 + LAAG * laag * 2, d, x, -0.1, z), kleur, 0],
 ];
-const PLATSTIJL = {
+export const PLATSTIJL = {
   stam: (w, d, kl) => {
     const lang = w >= d,
       n = 3,

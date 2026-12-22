@@ -7,7 +7,7 @@ import { stoot, getal, v3 } from '../spel/effecten.js';
 import { werkers } from '../dingen.js';
 import { TG } from './tegels.js';
 import { sfx } from '../geluid.js';
-import { themaWerk } from '../themas.js';
+import { themaWerk } from './thema.js';
 import { wensTekst } from '../maat.js';
 import { WERELDEN } from '../inhoud/werelden.js';
 import { VOORWERPEN } from '../inhoud/voorwerpen/index.js';

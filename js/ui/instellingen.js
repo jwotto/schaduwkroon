@@ -3,7 +3,7 @@
 import { stuur } from '../basis.js';
 import { G, bewaar, instel, bewaarInstel } from '../staat.js';
 import { pad, ACTIES, TOETS_ACTIES, PAD_INDELING, zetKnop, zetIndeling, knopNaam, vangKnop, stopVang, vangt } from '../invoer.js';
-import { heeftServer, zoekServer } from '../botto.js';
+import { heeftServer, zoekServer } from '../botto/praten.js';
 import { sfx, zetVolume } from '../geluid.js';
 import { svg } from './iconen.js';
 import { toon, sluit, kaartEl, meldScherm } from './scherm.js';
