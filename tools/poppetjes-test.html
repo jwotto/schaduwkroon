@@ -5,7 +5,7 @@ import { tekenMens } from '../js/poppetjes/mens.js';
 import { tekenBotto } from '../js/poppetjes/botto.js';
 import { JAN, JAIMY } from '../js/inhoud/uiterlijk/kleuren.js';
 const mens = (o, p) => { const c = document.createElement('canvas'); c.width = 256; c.height = 320; tekenMens(c.getContext('2d'), o, { loop: -1, adem: 0.2, ...p }); document.body.appendChild(c); };
-const bot = s => { const c = document.createElement('canvas'); c.className = 'b'; c.width = 320; c.height = 320; tekenBotto(c.getContext('2d'), bottoHouding({ loop: -1, adem: 0.2, ...s })); document.body.appendChild(c); };
+const bot = s => { const c = document.createElement('canvas'); c.className = 'b'; c.width = 320; c.height = 320; tekenBotto(c.getContext('2d'), { loop: -1, adem: 0.2, ...s }); document.body.appendChild(c); };
 const jager = { ...JAN, wapen: 'boog', koker: '#8a5a3c', helm: 'kap', helmKleur: '#2f6b4f', cape: '#2f6b4f', shirt: '#3d8a5f', shirt2: '#e8c66a' };
 const held = { ...JAN, wapen: 'boog', koker: '#5b3797', helm: 'veer', helmKleur: '#0061e0', helmKleur2: '#ff5757', cape: '#ff5757', shirt: '#0061e0', shirt2: '#fff069', schouder: '#fff069', schouderStijl: 'stekel', hand: '#8a5a3c', schoen: '#8a5a3c', wapenGloed: '#fff069', embleem: '#fff069' };
 const ridder = { ...JAN, wapen: 'zwaard', schild: '#0061e0', helm: 'hoorn', helmKleur: '#8d93a6', shirt: '#8d93a6', shirt2: '#c9d2e3', schouder: '#c9d2e3', schouderStijl: 'rand', broek: '#4a4f7a', schoen: '#8d93a6' };
