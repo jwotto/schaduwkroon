@@ -17,7 +17,8 @@ function zoekLijst(kaart) {
   for (const e of kaart.querySelectorAll('div, ul')) { if (!e.offsetParent || e.closest('.tabbalk, .padvoet, .info, .vkaart, .bladnav, .geenblad') || e.matches('.rij, .knoppen')) continue; const c = [...e.children].filter(x => x.offsetParent).length; if (c > n) { n = c; best = e; } }
   return best;
 }
-function werk() {
+// naar = { sleutel, p }: ga naar dit blad (je bladert zelf). Zonder naar blijft het blad staan waar je gekozen knop op zit
+function werk(naar) {
   if (!nu || !nu.kaart.isConnected) return; const { kaart, naam } = nu; nu.gepland = false; nu.kijker.disconnect();
   const focus = document.activeElement;
   schaal(kaart, 1); kaart.querySelectorAll('.bladweg').forEach(e => e.classList.remove('bladweg')); kaart.querySelectorAll('.bladnav').forEach(e => e.remove());
@@ -30,9 +31,9 @@ function werk() {
       const vul = van => { l.forEach(e => e.classList.add('bladweg')); let i = van; for (; i < l.length; i++) { l[i].classList.remove('bladweg'); if (i > van && !past(kaart)) { l[i].classList.add('bladweg'); break; } } return i; };
       const begin = [0]; for (let s = vul(0); s < l.length; s = vul(s)) begin.push(s);
       if (begin.length === 1) { nav.remove(); vul(0); return; }
-      const fi = l.findIndex(e => e === focus || e.contains(focus)); let p = fi >= 0 ? begin.findLastIndex(b => b <= fi) : Math.min(stand.get(sleutel) || 0, begin.length - 1); p = Math.max(0, p);
+      const fi = l.findIndex(e => e === focus || e.contains(focus)); let p = naar?.sleutel === sleutel ? naar.p : fi >= 0 ? begin.findLastIndex(b => b <= fi) : Math.min(stand.get(sleutel) || 0, begin.length - 1); p = Math.max(0, p);
       stand.set(sleutel, p); vul(begin[p]); nav.querySelector('b').textContent = (p + 1) + ' / ' + begin.length;
-      nav.querySelectorAll('button').forEach(b => b.onclick = () => { stand.set(sleutel, (p + +b.dataset.d + begin.length) % begin.length); sfx('klik', { vol: 0.4 }); const terug = b.dataset.d; werk(); kaart.querySelectorAll('.bladnav')[0] && [...kaart.querySelectorAll('.bladnav button')].find(x => x.dataset.d === terug && x.closest('.bladnav').previousElementSibling === lijst)?.focus(); });
+      nav.querySelectorAll('button').forEach(b => b.onclick = () => { const naar_ = { sleutel, p: (p + +b.dataset.d + begin.length) % begin.length }; sfx('klik', { vol: 0.4 }); const terug = b.dataset.d; werk(naar_); kaart.querySelectorAll('.bladnav')[0] && [...kaart.querySelectorAll('.bladnav button')].find(x => x.dataset.d === terug && x.closest('.bladnav').previousElementSibling === lijst)?.focus(); });
     });
     // laatste vangnet: past het dan nog niet, dan wordt het hele scherm iets kleiner getekend
     if (!past(kaart)) schaal(kaart, Math.max(0.55, kaart.clientHeight / kaart.scrollHeight * 0.98));
@@ -45,7 +46,7 @@ function werk() {
   }
   nu.kijker.observe(kaart, { childList: true, subtree: true });
 }
-const plan = () => { if (nu && !nu.gepland) { nu.gepland = true; requestAnimationFrame(werk); } };
+const plan = () => { if (nu && !nu.gepland) { nu.gepland = true; requestAnimationFrame(() => werk()); } };
 // een scherm aanmelden: vanaf nu past het altijd, ook als de inhoud verandert of het venster van maat wisselt
 export function bladen(kaart, naam) {
   if (nu) nu.kijker.disconnect();

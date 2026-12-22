@@ -5,7 +5,7 @@ import { bouwHoogte, hoogte, werkWereld, grond, maakVijvers } from './wereld.js'
 import { P } from './plekken.js';
 import { zetVoorBewaar } from './staat.js';
 import { G, S, nieuwSpel, laad, bewaar, heeftSpel, wisSpel, T, instel, krijgXp, inTas } from './staat.js';
-import { initInvoer, leesInvoer, wisKijk, nam, I, vraagVast, laatLos, heeftTouch, tril, knopNaam } from './invoer.js';
+import { initInvoer, leesInvoer, wisKijk, wisSpelknoppen, nam, I, vraagVast, laatLos, heeftTouch, tril, knopNaam } from './invoer.js';
 import { maakSpeler, zetSpeler, werkSpel, werkEffecten, stoot, v3, wisGevaren, wisProjectielen, herreken, genees } from './spel.js';
 import { initPlekken, werkVijanden, wisVijanden, maakVijand, plekkenStand, zetPlekkenStand } from './vijanden.js';
 import { maakBotto, werkBotto, koppelBotto, zoekServer, zeg, wisselStand, wisselVolg, bottoMerk, bottoLijnen } from './botto.js';
@@ -156,7 +156,7 @@ function lus() {
     if (nam('praat') && !schermOpen()) chatOpen();
   }
   if (!schermOpen()) { padMenu(0); }
-  if (schermOpen()) { padMenu(dt); for (const k of ['buk', 'vast', 'spring', 'rol', 'gebruik', 'v1', 'v2', 'v3', 'v4', 'ult', 'drank', 'markeer', 'bottoStand', 'bottoVolg']) I.druk[k] = false; }
+  if (schermOpen()) { padMenu(dt); wisSpelknoppen(); }
   if (!G.pauze) tik(dt);
   else werkEffecten(0);
   for (let i = schichten.length - 1; i >= 0; i--) { schichten[i][1] -= dt; if (schichten[i][1] <= 0) { scene.remove(schichten[i][0]); schichten[i][0].geometry.dispose(); schichten.splice(i, 1); } }

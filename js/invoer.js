@@ -7,6 +7,11 @@ export const I = { x: 0, z: 0, kijkX: 0, kijkY: 0, houd: {}, druk: {}, soort: 't
 export const nam = k => { const v = I.druk[k]; I.druk[k] = false; return !!v; };
 const zet = (k, aan) => { if (aan && !I.houd[k]) I.druk[k] = true; I.houd[k] = aan; };
 export const tik = k => { I.druk[k] = true; };
+// een menu is open: wat je daar indrukt mag straks geen aanval, sprong of kracht worden. Een knop die je bij het sluiten nog vasthoudt telt pas weer als je hem opnieuw indrukt
+const BLIJFT = ['menu', 'tas', 'quests', 'kaart', 'boom', 'praat', 'op', 'neer', 'links', 'rechts'];
+export function wisSpelknoppen() {
+  for (const l of [I.druk, I.houd]) for (const k in l) if (!BLIJFT.includes(k)) l[k] = false;
+}
 
 // ------------------------------------------------------------------ acties en hun knoppen (zelf in te stellen bij Instellingen, Knoppen)
 // vast = hoort niet in de lijst (lopen met de stick, pauze); pad: 'b7' is knop 7, 'w+b0' is de krachtenknop vasthouden en dan knop 0

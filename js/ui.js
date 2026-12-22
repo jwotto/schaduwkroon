@@ -90,7 +90,7 @@ function toon(naam, kaart, o = {}) {
 }
 // waar staat de controller als een scherm opent? Bij pauze meteen op de tabbladen bovenaan, anders op het eerste nuttige ding
 function padFocus(s, naam) {
-  const f = naam === 'instel' ? s.querySelector('.tab:not(.aan)') : s.querySelector('#tasgrid .ding:not(.leeg), .tn.kan, .tn, .qkaart, #koop .ding, [data-eerst]') || s.querySelector('.knop:not(.sluit)') || s.querySelector('.tab.aan');
+  const f = naam === 'instel' ? s.querySelector('.tab:not(.aan)') : s.querySelector('#tasgrid .ding:not(.leeg), .tn.kan, .tn, .qkaart, #koop .ding, [data-eerst]') || [...s.querySelectorAll('.knop:not(.sluit)')].find(b => !b.closest('.bladnav')) || s.querySelector('.tab.aan');
   if (f) f.focus();
 }
 export function sluit(stil) {

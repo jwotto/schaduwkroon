@@ -183,6 +183,62 @@ window.testAlles = async function (alleen) {
     for (const def of Object.values(NPCS)) { b.stuur('dialoog', { n: { def, look: def.look }, tekst: 'x', opties: [{ t: 'x', f() {} }] }); const c = document.querySelector('#dialoog canvas'), px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; n++;
       let boven = 0; while (boven < c.height && ![0.4, 0.5, 0.6].some(f => px[(boven * c.width + Math.round(c.width * f)) * 4 + 3] > 40)) boven++; if (boven < 2) mis.push(def.naam + ' valt boven weg'); if (!def.piept && boven > c.height * 0.4) mis.push(def.naam + ' zit te laag'); leeg(); }
     return [mis.length === 0, mis.join(', ') || n + ' portretten']; });
+  await T('controller: RT en LT bladeren in elk menu met bladen, en geven nooit een aanval', async () => {
+    rijk();
+    const inv = await m('invoer'),
+      echt = Object.getOwnPropertyDescriptor(navigator, 'getGamepads'),
+      knop = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })),
+      mis = [];
+    Object.defineProperty(navigator, 'getGamepads', {
+      configurable: true,
+      value: () => [{ connected: true, buttons: knop, axes: [0, 0, 0, 0] }],
+    });
+    // wachten in beeldjes: op een trage computer duurt een beeldje langer dan een druk op de knop
+    const wacht = async ms => {
+        await new Promise(r => setTimeout(r, ms));
+        for (let i = 0; i < 3; i++) await new Promise(r => requestAnimationFrame(r));
+      },
+      zet = (i, aan) => (knop[i] = { pressed: aan, value: +aan }),
+      druk = async i => {
+        zet(i, true);
+        await wacht(120);
+        zet(i, false);
+        await wacht(180);
+      },
+      blad = () => document.querySelector('#schermen .bladnav b')?.textContent,
+      vecht = () => ['vuur', 'vuur2', 'speciaal'].filter(k => inv.I.houd[k] || inv.I.druk[k]);
+    let bladen = 0;
+    try {
+      for (const sc of ['bouwScherm', 'smeedScherm', 'marktScherm', 'keukenScherm', 'huisScherm', 'kleedScherm', 'missiebord', 'bottoScherm']) {
+        b.stuur(sc);
+        await wacht(500);
+        for (let i = 0; i < 12; i++) await wacht(0);
+        const voor = blad();
+        await druk(7);
+        if (voor) {
+          bladen++;
+          if (blad() === voor) mis.push(sc + ': RT bladert niet');
+          await druk(6);
+          if (blad() !== voor) mis.push(sc + ': LT gaat niet terug');
+        }
+        if (vecht().length) mis.push(sc + ': telt als ' + vecht());
+        zet(7, true);
+        await wacht(80);
+        leeg();
+        await wacht(80);
+        if (vecht().length) mis.push(sc + ': RT nog vast bij het sluiten valt aan');
+        zet(7, false);
+        await wacht(80);
+      }
+    } finally {
+      if (echt) Object.defineProperty(navigator, 'getGamepads', echt);
+      else delete navigator.getGamepads;
+      await wacht(60);
+      inv.I.soort = 'toetsen';
+      leeg();
+    }
+    return alles([bladen + ' menu\'s met bladen', bladen > 0], ['goed' + (mis.length ? ', behalve ' + mis.join(', ') : ''), !mis.length]);
+  });
   await T('schermen: alle schermen openen zonder fout', async () => { rijk(); for (const x of sd.BEWONERS) S().stad.bewoners[x[0]] = true; S().stad.gebouwen = Object.fromEntries(Object.keys(sb.GEBOUWEN).map(k => [k, 3])); S().meubels = { kast: true }; const r = []; for (const sc of ['missiebord', 'bouwScherm', 'keukenScherm', 'smeedScherm', 'marktScherm', 'visScherm', 'movesScherm', 'stadScherm', 'bottoScherm', 'huisScherm', 'kleedScherm']) { leeg(); b.stuur(sc); await wacht(40); r.push([sc.replace('Scherm', ''), !!document.querySelector('#schermen h1')]); } leeg(); b.stuur('zaaiScherm', 0); r.push(['zaai', !!document.querySelector('#schermen h1')]); leeg(); S().vrij = { 0: 1 }; ex.startExpeditie(missie({})); b.stuur('zegenKeuze'); r.push(['zegen', document.querySelectorAll('#schermen .zegen').length >= 3]); leeg(); ex.eindeExpeditie('terug'); await wacht(400); r.push(['afloop', /THUIS/.test(document.querySelector('#schermen h1')?.textContent || '')]); leeg(); return alles(...r); });
   thuis();
   return uit;
