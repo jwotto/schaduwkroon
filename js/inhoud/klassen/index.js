@@ -18,6 +18,7 @@
 //     geslagen(k)     jij krijgt een klap, nog voor je verdediging;  pijn(k): hij deed echt pijn (k.d hoeveel, k.bijnaDood: onder de 30%)
 //     blok(k)         k.laat (hoeveel er doorheen komt) en k.kost;  tegenstoot(k): precies op tijd, k.f is hoe hard;  kogel(k): een schot tegen je schild
 //     ontwijk(k)      k.soort (rol, zij, sprint) en k.cd;  ontweken(k): daarna
+//     glijden(k), stamp(k), gevallen(k)   je glijdt, je grondstamp raakt de grond, een monster viel in de afgrond
 //   in                het talent verandert één kracht of je gewone aanval: dan staat het dáár, met T('id'). Zet hier het bestand neer
 //   alleenKlasse      true: werkt niet als je met een tweede klasse speelt
 import { AVONTURIER } from './avonturier.js';

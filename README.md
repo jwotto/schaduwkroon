@@ -102,9 +102,12 @@ zijn, hij vraagt het aan de lijst. Bovenaan elk bestand in `js/inhoud/` staat we
 |---|---|
 | `bewoners.js` | iedereen in de stad: plek, uiterlijk, zinnen, knoppen in het gesprek, winkel |
 | `uiterlijk/` | kapsels, helmen en hoeden, wat iemand vasthoudt, schouderstukken, huid- en haarkleuren |
-| `klassen.js`, `vaardigheden.js`, `krachten.js`, `talenten.js` | de klassen, uitleg en kosten van een kracht, wat een kracht doet, de vaardighedenbomen |
+| `klassen/` | elke klasse in een eigen bestand, met zijn talenten en wat die doen; `algemeen.js` heeft de talenten van iedereen en van Botto |
+| `krachten.js`, `vaardigheden.js` | wat een kracht doet, en zijn naam, icoon, kosten en uitleg |
 | `wapens.js`, `wapenstijlen.js` | wapens met hun vormen en tekening, en hoe je met een wapen vecht |
-| `uitrusting.js`, `spullen.js`, `runen.js`, `meubels.js` | uitrusting met sets en mantels, drankjes en rommel, runen, meubels |
+| `uitrusting.js`, `sets.js`, `relikwieen.js`, `runen.js` | gewone en unieke uitrusting; sets, gewicht en vloeken; mantels en amuletten; runen |
+| `effecten.js` | eigenschappen die alles je kan geven door hun naam te noemen: brand, gif, doorn, driesprong ... |
+| `spullen.js`, `meubels.js` | drankjes en rommel, meubels voor je huis |
 | `monsters/` | alle vijanden en dieren per gebied, met hun tekening; `aanvallen.js` in deze map heeft de gewone waarden van elke aanval |
 | `aanvallen.js` | wat elke soort aanval doet (mep, sprong, schot, kegel ...) |
 | `werelden.js` | werelden met hun thema's (kleuren, monsters, decor, dingen op de vloer) en de grondstoffen |
@@ -119,7 +122,7 @@ zijn, hij vraagt het aan de lijst. Bovenaan elk bestand in `js/inhoud/` staat we
 |---|---|
 | `main.js` | opstarten en de spellus; `uitleg.js`, `neergaan.js`, `versie.js` en `haakje.js` (om te testen) horen erbij |
 | `basis.js`, `render.js` | kleuren, rekenhulpjes, vast toeval en de berichtenbus (`op`, `stuur`); renderer en het materiaal met inktrand |
-| `staat.js`, `invoer.js`, `wolk.js` | de spelstand en bewaren; toetsen, controller en aanraken; spelstanden delen via de eigen server |
+| `staat.js`, `werking.js`, `invoer.js`, `wolk.js` | de spelstand en bewaren; alles wat nu aan je werkt (talenten, uitrusting, zegens) bij elkaar; toetsen, controller en aanraken; spelstanden delen via de eigen server |
 | `wereld/` | `land` (hoogtes), `botsing`, `stukken`, `begroeiing`, `bouwen` (platforms en blokken), `plattegrond`, `lucht` (water, licht) |
 | `spel/` | de speler: `lopen` (elk beeldje, in vaste volgorde), `springen`, `held` (stats en uiterlijk), `richten`, `camera`, `schade`, `projectielen`, `gevaar`, `effecten`, `stralen` |
 | `vijanden/` | `verloop` (elk beeldje, één functie per stand), `denken`, `lopen`, `aanvallen`, `maken`, `beeld`, `stem`, `buit` en meer; `trekjes.js` en `route.js` (de weg naar de speler) |
@@ -148,7 +151,12 @@ Schrijf één blok, draai de test, klaar. `await inhoudTest()` (in `tools/test/i
 | Soort aanval | `AANVALLEN` in `aanvallen.js` | en de gewone waarden in `monsters/aanvallen.js` |
 | Vorm van een wapen | `vormen` van dat wapen in `wapens.js` | met een `naam` erbij is het een grapwapen dat af en toe valt |
 | Soort wapen | `WAPENS` in `wapens.js` | vecht het anders, dan ook een blok in `wapenstijlen.js`; een klasse kiest ze met `wapen` en `stijl` |
-| Kracht | `KRACHT` in `krachten.js` en de uitleg in `vaardigheden.js` | een klasse krijgt hem via `v` in `klassen.js`; duurt hij even, dan ook een blok in `KANALEN` |
+| Kracht | `KRACHT` in `krachten.js` en de uitleg in `vaardigheden.js` | een klasse krijgt hem via `v` in zijn bestand; duurt hij even, dan ook een blok in `KANALEN` |
+| Klasse | een bestand in `klassen/` | en één regel in `klassen/index.js`; zie hieronder |
+| Talent | `talenten` in het bestand van de klasse | met `per` of een moment, daar hoeft in de vechtcode niets voor te veranderen |
+| Set, gewicht, vloek | `sets.js` | een set hoort bij een wereld en heeft drie stappen |
+| Mantel, amulet, rune, zegen, meubel | `relikwieen.js`, `runen.js`, `zegens.js`, `meubels.js` | met `effect`, `per` of een moment |
+| Uniek voorwerp | `UNIEK` in `uitrusting.js` | een wapen heeft een naam per soort wapen |
 | Voorwerp in een kamer | een bestand in `voorwerpen/` | een kamer zet het neer met `k.naam(i, j)`; de tekening mag erbij in `plaatjes` |
 | Ding op de vloer | `VLOERDINGEN` in `vloerdingen.js` | een thema kiest het met `mech` |
 | Iets om op te rapen | `RAPERS` in `rapers.js` | |
@@ -182,6 +190,26 @@ reuzenslijm: {
   buit: 'slijm', stem: 'mBlub', trekjes: ['springt'],
 },
 ```
+
+### Zo maak je een klasse
+
+1. Kopieer `inhoud/klassen/jager.js` en geef hem een eigen naam. Alles van de klasse staat in dat ene bestand: tekst en uiterlijk voor
+   het keuzescherm, wapen en stijl, vier krachten en een ultieme kracht, zijn bron (Focus, Woede, Mana of iets nieuws), hoe hij
+   verdedigt, welke helmen hij draagt, hoe zijn kleren heten en zijn drie takken met talenten.
+2. Zet hem in `KLASSEN` in `inhoud/klassen/index.js`. Daar staat ook wat elk veld betekent. Hij staat dan vanzelf in het keuzescherm.
+3. Een talent doet zijn werk in zijn eigen blok:
+
+```js
+{ id: 'z_refrein', tak: 0, rij: 0, max: 3, naam: 'Refrein', tekst: 'Meer leven, en wie je verslaat geneest je.', icoon: 'hart',
+  per: { leven: 0.1 },                                    // telt vanzelf op, per rang
+  dood({ st, genees }, n) { genees(st.maxLeven * 0.02 * n); } }, // een moment: er is een monster verslagen
+```
+
+   De momenten (`klap`, `raak`, `dood`, `geslagen`, `pijn`, `blok`, `tegenstoot`, `kogel`, `ontwijk`, `ontweken`, `glijden`, `stamp`,
+   `gevallen`) werken precies zo bij zegens, runen, sets, mantels, vloeken en effecten.
+4. Wil je een moment of een waarde in `per` die nog niet bestaat, dan roep je hem één keer aan op de goede plek in de motor:
+   `moment('naam', k)` (uit `spel/schade.js`) of `som('naam')` (uit `staat.js`). Daarna kan alles in de inhoud hem gebruiken.
+5. Draai `inhoudTest()`. Hij controleert de klasse helemaal, ook of elk talent echt iets doet en of elke rij te bereiken is.
 
 ### De werkwijze voor code
 

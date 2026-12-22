@@ -576,3 +576,7 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   in de README. Hersteld onderweg: monsters vergeten niet meer dat jij ze raakte, Botto springt niet meer weg als hij
   geneest, de boog blijft in de hand als je je armen omhoog doet. Het missiebord en de kerkers kiezen doelen en kamers
   nu met `kans` in hun eigen blok.
+- **22 dec 2026, klassen en uitrusting modulair (wens van Jan).** Elke klasse is één bestand in `js/inhoud/klassen/`, met zijn
+  talenten en wat die doen. Ook sets, mantels, amuletten, runen, zegens, meubels en vloeken doen hun werk in hun eigen blok
+  (`js/werking.js` telt het op). Hersteld: de Gouden geluksring en het Wijze hoofddeksel deden niets en werken nu; Loden
+  schoenen kies je nog maar één keer, een tweede keer deed niets.
