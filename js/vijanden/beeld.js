@@ -9,6 +9,15 @@ import { MONSTERS } from '../inhoud/monsters/index.js';
 
 // ------------------------------------------------------------------ plaatjes: per soort en stand één keer getekend
 const cache = new Map();
+export function houdingVan(stand, fase, groot) {
+  const p = { loop: 0, adem: 0.2, aanval: 0, pijn: 0, lw: groot ? 5 : 6, fase },
+    [soort, nr] = stand.split(':');
+  if (soort === 'adem') p.adem = [0.2, 0.7][+nr];
+  if (soort === 'loop') p.loop = [0.01, 0.25, 0.5, 0.75][+nr];
+  if (soort === 'aanval') p.aanval = [0.2, 0.5, 0.8][+nr];
+  if (soort === 'pijn') p.pijn = 1;
+  return p;
+}
 export function beeld(soort, rug, stand, fase, groot) {
   const sleutel = `${soort}|${rug ? 1 : 0}|${stand}|${fase}`;
   let tex = cache.get(sleutel);
@@ -18,12 +27,7 @@ export function beeld(soort, rug, stand, fase, groot) {
   cv.width = cv.height = maat;
   const g = cv.getContext('2d');
   g.scale(maat / 256, maat / 256);
-  const p = { loop: 0, adem: 0.2, aanval: 0, pijn: 0, rug, lw: groot ? 5 : 6, fase };
-  const [soortStand, nr] = stand.split(':');
-  if (soortStand === 'adem') p.adem = [0.2, 0.7][+nr];
-  if (soortStand === 'loop') p.loop = [0.01, 0.25, 0.5, 0.75][+nr];
-  if (soortStand === 'aanval') p.aanval = [0.2, 0.5, 0.8][+nr];
-  if (soortStand === 'pijn') p.pijn = 1;
+  const p = { ...houdingVan(stand, fase, groot), rug };
   const m = MONSTERS[soort].tekening;
   try {
     if (m) m.teken(g, p);
@@ -63,8 +67,8 @@ function nood(g, soort) {
 }
 
 // ------------------------------------------------------------------ een vijand maken en weghalen
-// hoe hoog een monster getekend is, in meters (de bovenkant van het plaatje, niet de opgegeven hoogte): daar meten schoten en kopschoten mee,
-// zodat een schot op de kop die je ziet ook echt een kopschot is. Wordt per tekening één keer gemeten.
+// hoe hoog een monster getekend is, in meters (de bovenkant van het plaatje, niet de opgegeven hoogte): daar hangen naamplaatjes aan en daar
+// mikt de richthulp op. Of een schot echt raakt staat in raakbeeld.js. Wordt per tekening één keer gemeten.
 const zichtCache = {};
 export function zichtHoogte(plaatje, m) {
   if (zichtCache[plaatje]) return zichtCache[plaatje];
@@ -102,13 +106,10 @@ export function tekenVijand(v, dt, loopt) {
     const u = v.aanval.t / (v.aanval.a.wind + 0.3);
     stand = 'aanval:' + (u < 0.75 ? 0 : u < 1.05 ? 1 : 2);
   } else if (loopt) stand = 'loop:' + Math.floor(v.loop * 4);
-  const tex = beeld(
-    v.plaatje,
-    rug,
-    stand,
-    def.reactie ? (REACTIES[def.reactie].fase?.(v, G.tijd) ?? 0) : def.baas ? v.fase : 0,
-    def.baas || def.elite,
-  );
+  const fase = def.reactie ? (REACTIES[def.reactie].fase?.(v, G.tijd) ?? 0) : def.baas ? v.fase : 0,
+    groot = def.baas || def.elite,
+    tex = beeld(v.plaatje, rug, stand, fase, groot);
+  v.beeld = { soort: v.plaatje, rug, houding: houdingVan(stand, fase, groot) }; // wat je nu ziet: daar telt een schot op (raakbeeld.js)
   if (v.sp.material.map !== tex) v.sp.material.map = tex;
   const kant = -Math.sin(dh) * (rug ? -1 : 1) >= 0 ? 1 : -1;
   v.popT -= dt;

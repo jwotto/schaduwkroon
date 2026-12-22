@@ -4,6 +4,7 @@
 import { TAU } from '../../basis.js';
 import { mep, sprong, schot, cirkel, roep } from './aanvallen.js';
 import {
+  kopDeel,
   KORAAL,
   ZON,
   BUBBLEGUM,
@@ -65,12 +66,12 @@ function spinDier(p, m, o, d) {
   lijf(m, { hup: o.hup ?? 4, groei: o.groei ?? 0.06 }, () => {
     if (p.rug) {
       poten(0, 3);
-      d.kop(true);
+      kopDeel(() => d.kop(true));
       d.achterlijf(true);
     } else {
       poten(1, 3);
       d.achterlijf(false);
-      d.kop(false);
+      kopDeel(() => d.kop(false));
       poten(0, 0);
     }
   });

@@ -3,6 +3,7 @@
 
 import { mep, sprong, storm, schot, bom, golf } from './aanvallen.js';
 import {
+  kopRond,
   KORAAL_D,
   BOT,
   GRIJS,
@@ -293,6 +294,7 @@ function tekenStekelrug(p, m) {
         if (!plat) vlak(KORAAL, rond(x + Math.cos(h) * (len - 5), y + Math.sin(h) * (len - 5), 3));
       }
     vul2(PAARS, PAARS_D, ovaal(128, 184, 70, 54), -7, -7);
+    kopRond(128, p.rug ? 152 : 194, 48, p.rug ? 22 : 34);
     if (p.rug) {
       vul(BRUIN, rond(128, 214, 9), dun());
       return;
@@ -499,6 +501,7 @@ function tekenVuurvreter(p, m) {
         GRIJS_D,
         false,
       );
+    kopRond(128, 122, 70, 40);
     felleOgen(128, 146, 20, 11, m, heet ? CREAM : ZON);
   });
 }
@@ -577,6 +580,7 @@ function tekenIjsbrok(p, m) {
           dun(),
         ),
       );
+    kopRond(129, 98, 58, 64);
     // de sjaal
     lijn(
       [

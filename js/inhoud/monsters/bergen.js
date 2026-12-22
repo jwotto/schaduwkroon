@@ -3,6 +3,7 @@
 
 import { mep, sprong, storm, schot, bom, cirkel, golf, kegel, roep } from './aanvallen.js';
 import {
+  kopRond,
   KORAAL,
   BLAUW,
   ZON,
@@ -345,6 +346,7 @@ function tekenDraak(p, m) {
     const hy = 76 - 10 * m.slag + 10 * m.pijn;
     for (const k of [-1, 1])
       vleugel(128 - k * 20, 150, (woest ? 0.5 : 0.2) + fl, woest ? 0.92 : 0.84, k > 0 ? ROOD_D : '#992a37', k);
+    kopRond(128, hy - 14, 38, 50);
     if (m.slag > 0.1) vul(ORANJE, ster(128, hy - 6, 30, 34 + 16 * m.slag, 10, p.aanval * 7), dun()); // vuurgloed voor de kop
     for (const k of [-1, 1]) {
       const til = Math.max(0, k * m.s) * 8;
@@ -546,6 +548,8 @@ function tekenDraak(p, m) {
   tanden(170, 186, 184 - ay, -7, 3, BOT);
   // kop (eigen assen: schedel op 0,0, snuit langs +x)
   op(hx, hy, hh, 1, () => {
+    kopRond(14, 0, 50, 24);
+    kopRond(-14, -34, 24, 34);
     vul(
       BOT_D,
       kromme([
@@ -964,6 +968,7 @@ function tekenHarpij(p, m) {
         [128, 114],
       ]),
     ); // verenkraag
+    kopRond(128, 90, 36, 36);
     vul(KORAAL, ster(128, 90, 25, 38, 8, 0.2 + 0.05 * m.vl)); // wilde haren
     if (p.rug) {
       vul(KORAAL, ster(128, 94, 20, 30, 7, 0.5), dun());

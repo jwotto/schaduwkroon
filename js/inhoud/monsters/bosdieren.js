@@ -3,6 +3,7 @@
 
 import { mep, sprong, storm } from './aanvallen.js';
 import {
+  kopRond,
   KORAAL,
   ZON,
   BUBBLEGUM,
@@ -503,6 +504,7 @@ function tekenVleermuis(p, m) {
   g.save();
   g.translate(0, 5 * m.ad - 5 * m.vl + 16 * m.slag - 8 * m.terug);
   om(128, 130, 0, (1 + 0.05 * m.pijn) * (1 + 0.06 * m.slag), (1 - 0.12 * m.pijn) * (1 + 0.06 * m.slag), () => {
+    kopRond(128, 98, 29, 38);
     for (const k of [-1, 1]) leerVleugel(128 - k * 14, 128, -0.6 + 0.5 * m.vl - 0.3 * m.terug, 0.56, NACHT, PAARS, k);
     for (const k of [-1, 1])
       streep(

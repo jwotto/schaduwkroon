@@ -40,6 +40,8 @@ export function werkRichten() {
   camera.getWorldDirection(camD);
   camR.copy(camera.position);
   let besteT = 95,
+    vlakT = 95,
+    langsT = 95, // het dichtste monster waar je vlak overheen of langs richt
     vijand = null,
     hulp = null,
     hulpHoek = I.hulp;
@@ -49,11 +51,14 @@ export function werkRichten() {
     tmp.set(v.pos.x, v.pos.y + h * 0.55, v.pos.z).sub(camR);
     const t = tmp.dot(camD);
     if (t < 1 || t > 95) continue;
+    const opzij = Math.abs(tmp.x * camD.z - tmp.z * camD.x) / (Math.hypot(camD.x, camD.z) || 1);
+    if (opzij < (v.b || 2) * 0.5 + 0.6) langsT = Math.min(langsT, tmp2.copy(v.pos).sub(camR).dot(camD));
     const d = Math.sqrt(Math.max(0, tmp.lengthSq() - t * t)),
       rad = Math.max(v.def.r * (v.schaal || 1), h * 0.45);
     if (d < rad && t < besteT) {
       besteT = t;
       vijand = v;
+      vlakT = tmp.copy(v.pos).sub(camR).dot(camD); // zo ver weg staat zijn plaatje: daar gaat je schot precies door het kruisje
     } else if (d / t < hulpHoek && t < 60 && !v.def.dier) {
       hulpHoek = d / t;
       hulp = v;
@@ -78,7 +83,10 @@ export function werkRichten() {
       R.hulp = true;
     }
   } else R.hulp = false;
-  if (!R.hulp || !vijand) R.punt = (R.punt || v3()).copy(camR).addScaledVector(camD, vijand ? besteT : grondT);
+  // Je pijl vertrekt vanaf je schouder, niet vanaf het kruisje. Daarom mik je op de afstand van het monster, ook als je erlangs richt:
+  // zo gaat een schot boven zijn hoofd er ook echt overheen
+  if (!R.hulp || !vijand)
+    R.punt = (R.punt || v3()).copy(camR).addScaledVector(camD, Math.max(1, vijand ? vlakT : Math.min(grondT, langsT)));
   {
     const v = G.vastDoel && !G.vastDoel.dood && !G.vastDoel.weg ? G.vastDoel : null;
     vastMesh.visible = !!v;

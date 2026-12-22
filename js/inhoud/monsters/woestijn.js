@@ -4,6 +4,7 @@
 import { TAU } from '../../basis.js';
 import { mep, sprong, schot, cirkel, kegel, roep } from './aanvallen.js';
 import {
+  kopRond,
   KORAAL,
   BLAUW,
   ZON,
@@ -410,9 +411,11 @@ function tekenSchorpioen(p, m) {
         );
     });
     if (p.rug) {
+      kopRond(128, 192, 36, 14);
       staart();
       return;
     }
+    kopRond(128, 208, 34, 28);
     felleOgen(128, 204, 13, 8, m, ZON);
     for (const k of [-1, 1])
       vul(
@@ -736,6 +739,7 @@ function tekenDjinn(p, m) {
       false,
     );
     vul(ZON, rechthoek(cx - 7, hy - 34, 14, 7, 3), dun());
+    kopRond(cx, hy - 14, 36, 42);
     vul2(BLAUW, BLAUW_D, ovaal(cx, hy, 24, 26), -5, -5);
     if (p.rug) {
       for (const k of [-1, 1]) {

@@ -4,6 +4,7 @@
 import { klem } from '../../basis.js';
 import { mep, sprong } from './aanvallen.js';
 import {
+  kopRond,
   KORAAL,
   ZON,
   INK,
@@ -56,6 +57,7 @@ function tekenOefenpop(p, m) {
       false,
     );
     om(128, 126, zwaai, 1, 1, () => {
+      kopRond(128, 76, 40, 50);
       // dwarsbalk met strohanden
       for (const k of [-1, 1]) vul(ZON_D, ster(128 + k * 70, 126, 7, 17, 6, 0.3));
       lijn(

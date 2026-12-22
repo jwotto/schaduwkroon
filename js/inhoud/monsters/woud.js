@@ -3,6 +3,7 @@
 
 import { mep, sprong, schot, cirkel, roep } from './aanvallen.js';
 import {
+  kopRond,
   ZON,
   INK,
   CREAM,
@@ -84,6 +85,7 @@ function tekenBoomgeest(p, m) {
         b > 30 ? 9 : 7,
       );
     }
+    kopRond(130, 114, 42, 40);
     // takken op de kruin (dood hout, een paar blaadjes)
     for (const [a, b, c] of [
       [

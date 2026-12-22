@@ -7,6 +7,7 @@ import { G, som } from '../staat.js';
 import { v3, stoot } from './effecten.js';
 import { voorSpeler } from './held.js';
 import { moment } from './schade.js';
+import { watRaakt } from '../vijanden/raakbeeld.js';
 
 // ------------------------------------------------------------------ projectielen
 const pijlGeo = vorm([
@@ -41,7 +42,7 @@ const matBal = s => (balMat[s] ||= new THREE.MeshBasicMaterial({ color: balKleur
 export const projectielen = [];
 // o: { pos, richting (Vector3, lengte 1), snel, van: 'speler'|'vijand'|'botto', soort, r, schade, bereik, door, zwaar, raak(p, doel), eind(p), doel (volgt) }
 export function projectiel(o) {
-  const p = { r: 0.35, bereik: 70, afgelegd: 0, ...o, geraakt: new Set() };
+  const p = { r: 0.35, bereik: 70, afgelegd: 0, ...o, geraakt: new Set(), mis: new Set() };
   p.pos = o.pos.clone();
   p.v = o.richting.clone().multiplyScalar(o.snel);
   if (o.soort === 'pijl') {
@@ -101,14 +102,21 @@ export function werkProjectielen(dt) {
         }
       } else {
         for (const v of G.vijanden) {
-          if (v.dood || v.weg || p.geraakt.has(v) || v.onder) continue;
+          if (v.dood || v.weg || p.geraakt.has(v) || p.mis.has(v) || v.onder) continue;
           const dy = p.pos.y - v.pos.y,
             h = v.zichtH || v.def.hoog * (v.schaal || 1),
-            rr = v.def.r * (v.schaal || 1) * 1.15 + p.r; // h is de hoogte zoals het monster getekend is
+            // een schot dat je zelf richt gaat precies op het plaatje; de rest (golven, zoekende schoten) op een ruime ton eromheen
+            gericht = p.van === 'speler' && !p.doel && p.r < 0.8 && v.beeld,
+            rr = Math.max(v.def.r * (v.schaal || 1) * 1.15 + p.r, gericht ? v.b * 0.4 : 0);
           if (dy < -0.4 || dy > h + 0.4) continue;
           if (Math.hypot(p.pos.x - v.pos.x, p.pos.z - v.pos.z) < rr) {
+            const waar = gericht ? watRaakt(v, p.pos, p.v, p.r * 0.5) : 'lijf';
+            if (!waar) {
+              p.mis.add(v); // eroverheen of ernaast
+              continue;
+            }
             p.geraakt.add(v);
-            p.kop = dy > h * 0.68;
+            p.kop = waar === 'kop';
             if (p.raak) p.raak(p, v);
             if (!p.door) weg = true;
             break;

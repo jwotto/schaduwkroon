@@ -837,6 +837,7 @@ window.testAlles = async function (alleen) {
         b => b.exp && b.werk && b.w === 7 && b.x0 > v.minX && b.x0 < v.maxX && b.z0 > v.minZ && b.z0 < v.maxZ,
       )[0];
     s.sim(0.1);
+    boot.werk(boot, G.tijd, 1 / 30); // eerst op zijn plek van nu, dan pas erop
     s.naar(boot.mesh.position.x, boot.mesh.position.z, v.y + 0.2);
     const x0 = sp().pos.clone();
     let ver = 0,
@@ -1918,49 +1919,82 @@ window.testAlles = async function (alleen) {
       .join(', ');
     return alles([n + ' voorwerpen nagekeken', n > 400], ['niets in een blok' + (fout ? ', behalve ' + fout : ''), !fout]);
   });
-  await T('vechten: bij elk monster is een schot op de getekende kop een kopschot, en een schot op de buik niet', () => {
-    const V3 = sp().pos.constructor,
-      mis = [];
+  await T('vechten: bij elk monster telt een kopschot precies op de kop die je ziet, en eroverheen is mis', async () => {
+    const { camera } = await m('render'),
+      { raakbeeld } = await m('vijanden/raakbeeld'),
+      V3 = sp().pos.constructor,
+      mis = [],
+      N = 128;
     let n = 0;
     s.kerker('oefen');
-    s.naar(1960 + 2 * 4, -60 + 2 * 4, 10.2);
-    s.sim(0.2);
-    const y0 = 10,
-      VX = 1960 + 4.5 * 4,
-      VZ = -60 + 8.4 * 4; // in de oefenkamer: een vlakke vloer zonder iets ertussen
+    s.naar(1960 + 4.5 * 4, -60 + 3 * 4, 10.2);
+    G.cam.yaw = 0;
+    G.cam.pitch = 0.15;
+    s.sim(0.3);
+    const VX = sp().pos.x,
+      VZ = sp().pos.z + 14; // recht voor je, op een vlakke vloer zonder iets ertussen
     for (const [soort, def] of Object.entries(mon.MONSTERS)) {
-      if (def.dier || def.pop) continue;
+      if (def.dier) continue;
       n++;
-      const proef = deel => {
-        const v = vij.maakVijand(soort, VX, VZ, 1, { y: y0 + 1 });
-        v.staat = 'rust';
-        v.maxHp = v.hp = 1e9;
-        let kop = null;
-        const y = v.pos.y + v.zichtH * deel;
-        sp_.projectiel({
-          pos: new V3(v.pos.x - 6, y, v.pos.z),
-          richting: new V3(1, 0, 0),
-          snel: 40,
-          van: 'speler',
-          soort: 'pijl',
-          r: 0.2,
-          bereik: 30,
-          raak: p => {
-            kop = !!p.kop;
-          },
-        });
-        for (let i = 0; i < 30 && kop === null; i++) s.sim(1 / 60, 1 / 60);
-        vij.wisVijanden(x => x === v);
-        sp_.wisProjectielen();
-        return kop;
-      };
-      const boven = proef(0.86),
-        midden = proef(0.4);
-      if (boven !== true || midden !== false) mis.push(soort + ' (kop ' + boven + ', buik ' + midden + ')');
+      for (const rug of [false, true]) {
+        const proef = kies_ => {
+          const v = vij.maakVijand(soort, VX, VZ, 1, { y: 11 });
+          v.staat = 'rust';
+          v.maxHp = v.hp = 1e9;
+          v.beeld.rug = rug;
+          const { kop, lijf } = raakbeeld(v.beeld),
+            punt = kies_(kop, lijf);
+          let uit = 'mis';
+          if (punt) {
+            const [r, o] = [new V3(), new V3()];
+            camera.matrixWorld.extractBasis(r, o, new V3());
+            const doel = v.sp.position
+              .clone()
+              .addScaledVector(r, (punt[0] / N - 0.5) * v.b)
+              .addScaledVector(o, (245 / 256 - punt[1] / N) * v.h + (punt[2] || 0));
+            const pos = camera.position.clone().lerp(doel, 0.4);
+            sp_.projectiel({
+              pos,
+              richting: doel.sub(pos).normalize(),
+              snel: 40,
+              van: 'speler',
+              soort: 'pijl',
+              r: 0.3,
+              bereik: 30,
+              raak: p => {
+                uit = p.kop ? 'kop' : 'lijf';
+              },
+            });
+            for (let i = 0; i < 40 && uit === 'mis'; i++) sp_.werkProjectielen(1 / 60);
+          } else uit = 'geen kop';
+          vij.wisVijanden(x => x === v);
+          sp_.wisProjectielen();
+          return uit;
+        };
+        const punten = vlak => [...vlak.keys()].filter(i => vlak[i]).map(i => [i % N, Math.floor(i / N)]);
+        // het punt van de kop dat het dichtst bij zijn midden ligt
+        const midden = kop => {
+          const l = punten(kop),
+            mx = l.reduce((a, p) => a + p[0], 0) / l.length,
+            my = l.reduce((a, p) => a + p[1], 0) / l.length;
+          return l.sort((a, c) => Math.hypot(a[0] - mx, a[1] - my) - Math.hypot(c[0] - mx, c[1] - my))[0];
+        };
+        // een punt op zijn lijf dat niet vlak bij de kop zit (bij een spin zit de kop onderaan)
+        const buik = (kop, lijf) => {
+          const k = punten(kop),
+            bijKop = ([x, y]) => k.some(p => Math.hypot(p[0] - x, p[1] - y) < 10);
+          return punten(lijf)
+            .sort((a, c) => Math.abs(a[0] - 64) + Math.abs(a[1] - 85) - Math.abs(c[0] - 64) - Math.abs(c[1] - 85))
+            .find(p => !bijKop(p));
+        };
+        const erover = (kop, lijf) => [64, Math.min(...punten(lijf).map(p => p[1])), 0.4];
+        const r = [proef(midden), proef(buik), proef(erover)];
+        if (r.join() !== 'kop,lijf,mis') mis.push(`${soort}${rug ? ' van achteren' : ''} (${r.join(', ')})`);
+      }
     }
     return alles(
       [n + ' monsters beschoten', n >= 30],
-      ['kop telt als kopschot en buik niet' + (mis.length ? ', behalve ' + mis.join(', ') : ''), mis.length === 0],
+      ['kop, buik en eroverheen' + (mis.length ? ', behalve ' + mis.join(', ') : ''), !mis.length],
     );
   });
   await T('vormen: niets flikkert en niets steekt door elkaar (veertig kerkers en de stad)', async () => {
@@ -2000,6 +2034,51 @@ window.testAlles = async function (alleen) {
       leeg();
     }
     return [mis.length === 0, mis.join(', ') || n + ' portretten'];
+  });
+  await T('controller: geen knop verspringt als je erop gaat staan, ook het kruisje niet', async () => {
+    rijk();
+    const sch = await m('ui/scherm'),
+      inv = await m('invoer'),
+      mis = [];
+    let n = 0;
+    const schermen = [
+      ...sch.TABS.map(t => [t[0], () => sch.naarTab(t[0])]),
+      ...[
+        'bouwScherm',
+        'pronkScherm',
+        'schipScherm',
+        'erfstukScherm',
+        'smeedScherm',
+        'marktScherm',
+        'keukenScherm',
+        'huisScherm',
+      ].map(x => [x, () => b.stuur(x)]),
+      ...['kleedScherm', 'missiebord', 'bottoScherm', 'bottoBoom', 'movesScherm'].map(x => [x, () => b.stuur(x)]),
+      ...['klasse', 'talenten'].map(x => ['Meester Do, ' + x, () => b.stuur('trainer', x)]),
+    ];
+    for (const [naam, doe] of schermen) {
+      sch.sluit(true);
+      leeg();
+      doe();
+      inv.I.soort = 'pad';
+      document.body.classList.add('pad');
+      await wacht(120);
+      const knoppen = [...document.querySelectorAll('#schermen button:not(:disabled)')].filter(k => k.offsetParent);
+      if (!knoppen.some(k => k.classList.contains('sluit'))) mis.push(naam + ': geen kruisje');
+      for (const k of knoppen) {
+        if (!k.isConnected || !k.offsetParent) continue;
+        document.activeElement?.blur();
+        const voor = [k.offsetLeft, k.offsetTop];
+        k.focus({ preventScroll: true });
+        n++;
+        if (k.isConnected && k.offsetParent && Math.abs(k.offsetLeft - voor[0]) + Math.abs(k.offsetTop - voor[1]) > 2)
+          mis.push(`${naam}: ${k.getAttribute('aria-label') || k.textContent.slice(0, 20)} verspringt`);
+      }
+    }
+    leeg();
+    inv.I.soort = 'toetsen';
+    document.body.classList.remove('pad');
+    return [!mis.length && n > 60, mis.slice(0, 8).join(', ') || n + ' knoppen'];
   });
   await T('Botto: wat hij zegt staat ook linksonder', async () => {
     leeg();

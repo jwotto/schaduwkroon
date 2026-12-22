@@ -2,6 +2,7 @@
 // Elk monster is één blok onderaan: wat hij kan, hoe hij klinkt en welke tekenfunctie erbij hoort. Zie "Zo voeg je iets toe" in de README.
 
 import {
+  kopRond,
   KORAAL,
   ZON,
   BUBBLEGUM,
@@ -68,6 +69,7 @@ function tekenKip(p, m) {
       });
     if (p.rug) {
       poten([112, 144]);
+      kopRond(128, 118, 24, 28);
       vul(
         KORAAL,
         kromme([
@@ -135,6 +137,7 @@ function tekenKip(p, m) {
       dun(),
     ); // vleugel
     om(152, 176, 0.9 * m.slag - 0.3 * m.terug + 0.12 * m.hup, 1, 1, () => {
+      kopRond(172, 132, 28, 28);
       lijn(
         [
           [150, 172],

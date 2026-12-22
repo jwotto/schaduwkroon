@@ -9,7 +9,7 @@ import { KAMPEN } from '../inhoud/monsters/kampen.js';
 import { vijandLeven } from '../inhoud/niveaus.js';
 import { MONSTERS } from '../inhoud/monsters/index.js';
 import { v3 } from '../spel/effecten.js';
-import { beeld, zichtHoogte } from './beeld.js';
+import { beeld, houdingVan, zichtHoogte } from './beeld.js';
 
 export function maakVijand(soort, x, z, lvl, o = {}) {
   const def = MONSTERS[soort],
@@ -64,6 +64,7 @@ export function maakVijand(soort, x, z, lvl, o = {}) {
   v.sp.center.set(0.5, 1 - 245 / 256);
   v.sp.scale.set(v.b, v.h, 1);
   v.sp.position.copy(v.pos);
+  v.beeld = { soort: v.plaatje, rug: false, houding: houdingVan('adem:0', 0, def.baas || def.elite) };
   v.schaduw = new THREE.Mesh(schaduwGeo, schaduwMat);
   v.schaduw.scale.setScalar(def.r * schaal * 1.1);
   scene.add(v.sp, v.schaduw);

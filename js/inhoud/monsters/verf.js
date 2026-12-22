@@ -479,6 +479,20 @@ export function staf(L, kl = BRUIN, onder = 34) {
   );
 }
 
+// Wat hierbinnen getekend wordt is de kop: daar telt een schot als kopschot (js/vijanden/raakbeeld.js luistert mee).
+// De bouwpakketten doen dit vanzelf met d.kop. Teken je een monster helemaal zelf, zet dan kopDeel(() => ...) om zijn kop heen,
+// of wijs hem aan met kopRond(x, y, rx, ry): een ovaal om het gezicht. Doe je niets, dan is het bovenste deel van zijn lijf de kop
+let kopMeter = null;
+export const zetKopMeter = m => {
+  kopMeter = m;
+};
+export function kopDeel(teken) {
+  kopMeter?.voor();
+  teken();
+  kopMeter?.na();
+}
+export const kopRond = (x, y, rx, ry) => kopMeter?.rond(g, x, y, rx, ry);
+
 // ------------------------------------------------------------------ bouwpakket 1: figuur op twee benen, recht van voren
 // o: maten (cx, kopR, kopY, schY, schB, heupY, heupB, armL, armDik, beenDik), kleuren (huid, romp, romp2, mouw, broek, schoen),
 //    gewaad (kleur: lang gewaad in plaats van benen), zoom (halve breedte onderaan), rafel, zweef (geen voeten),
@@ -598,7 +612,7 @@ export function figuur(p, m, o, d) {
         lijn([s, [(s[0] + h[0]) / 2 + k * 5, (s[1] + h[1]) / 2 + 4], h], o.mouw || o.huid, armDik);
       };
       arm(0);
-      if (d.kop) d.kop(P);
+      if (d.kop) kopDeel(() => d.kop(P));
       if (d.schouders) d.schouders(P);
       if (d.links) d.links(P, P.hand[0]);
       else vul(o.huid, rond(P.hand[0][0], P.hand[0][1], o.handR ?? armDik * 0.5 + 3));
@@ -643,7 +657,7 @@ export function viervoeter(p, m, o, d) {
   if (d.lijf) d.lijf();
   poot(o.x0, false, false);
   poot(o.x1 - 22, true, false);
-  if (d.kop) d.kop();
+  if (d.kop) kopDeel(d.kop);
   g.restore();
 }
 // dezelfde dieren van achteren. o: kl, kl2, by (midden van het lijf), bb, bh (halve breedte en hoogte), pootDik, hoef, schaal
@@ -656,7 +670,7 @@ export function achterDier(p, m, o, d) {
   g.translate(-128, -240);
   g.save();
   g.translate(0, 8 * m.slag - 6 * m.terug);
-  if (d.kop) d.kop();
+  if (d.kop) kopDeel(d.kop);
   g.restore();
   for (const k of [-1, 1]) {
     const til = Math.max(0, k * m.s) * 10,
