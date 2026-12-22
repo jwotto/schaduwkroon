@@ -606,3 +606,7 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   schoenen en schilden, veel met een knipoog, in twintig kleurstellingen. Een eigen kleur gaat voor de kleur van je speelstijl.
   Wens van Jan: je begint simpel. Gewone spullen zijn effen en eenvoudig, bijzondere iets mooier, en pas episch en legendarisch worden echt gek.
 - **22 dec 2026, schermen in het midden (wens van Jan).** Ook het verhaal aan het begin en het einde. Vervangt de kaart onderin van 21 december.
+- **22 dec 2026, gemeld door Jan tijdens het spelen en opgelost.** De uitleg in de skilltree viel weg met de controller. Het kruisje versprong. Een
+  kopschot telde boven het hoofd van de cipier, nu telt bij elk monster precies de getekende kop. De doorkijkcirkel om het poppetje is weg. Voeten staan
+  bovenop de vloer. Botto's zinnen staan ook weer altijd linksonder.
+- **Nog open.** De zwaardvechter krijgt vanaf ongeveer level 20 duidelijk minder schade dan de andere twee. En Jan kiest nog of eilanden zonder hek leuk zijn.

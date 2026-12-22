@@ -47,7 +47,8 @@ daar en speel je op de pc en de iPad met dezelfde voortgang verder. De nieuwste 
   veerkracht en kattenrug. Wat je leert maakt de
   platformkamers ook lastiger: bredere gaten, hogere treden, gaten die alleen met een sprint te halen zijn.
 - **Uitrusting:** sets per wereld met bonussen en een eigen uiterlijk, lichte en zware stukken, vervloekte stukken,
-  mantels en amuletten die een regel veranderen, runen voor in de vakjes, versterken en verven in de smederij, en een
+  mantels en amuletten die een regel veranderen. Je begint met simpele spullen, en hoe zeldzamer een stuk is, hoe gekker het
+  eruitziet: van een Kortzwaard tot een Bevroren makreel. Verder runen voor in de vakjes, versterken en verven in de smederij, en een
   kleedkamer in je huis.
 - **Je huis:** meubels met een kleine bonus, trofeeën van bazen en de kleedkamer.
 - **Kerker van de dag:** elke dag dezelfde voor iedereen, één keer dubbel goud, met je snelste tijd als record.
@@ -95,13 +96,15 @@ ze weg: tegen een muur, tegen elkaar of over de rand. Zuilen breken. Sommige mon
 **Verdedigen:** klappen van voren vang je op zolang de groene balk (verdediging) het houdt. Druk je precies op tijd,
 dan geef je een tegenstoot: geen schade en de vijand is verdoofd.
 
+**Kopschot:** een pijl op de kop telt als kopschot, precies op de kop die je getekend ziet. Schiet je over zijn hoofd, dan is het mis.
+
 **Oefenkamer:** via pauze. Alle bewegingen op een rij, met aan het eind een gevecht.
 
 Met een controller helpt het spel een beetje met richten. Hoe sterk (of helemaal uit) stel je in bij pauze.
 
 ## Praten met Botto
 
-Praten gaat met typen (Enter). Botto antwoordt altijd met vaste zinnen. Draait het spel via de eigen server van Studio
+Praten gaat met typen (Enter). Alles wat Botto zegt staat in zijn ballon en ook linksonder in beeld. Botto antwoordt altijd met vaste zinnen. Draait het spel via de eigen server van Studio
 Wotto, dan geeft een taalmodel de antwoorden: Botto speelt dat hij zijn geheugen kwijt is, terwijl hij op de achtergrond
 de spelgids (`botto/gids.md`, met de hand bijgehouden) en de stand van het spel heeft. Het adres van die server kun je
 invullen bij pauze. De server zelf staat niet in deze repo.
@@ -148,11 +151,11 @@ zijn, hij vraagt het aan de lijst. Bovenaan elk bestand in `js/inhoud/` staat we
 | `staat.js`, `werking.js`, `invoer.js`, `wolk.js` | de spelstand en bewaren; alles wat nu aan je werkt (talenten, uitrusting, zegens) bij elkaar; toetsen, controller en aanraken; spelstanden delen via de eigen server |
 | `wereld/` | `land` (hoogtes), `botsing`, `stukken`, `begroeiing`, `bouwen` (platforms en blokken), `plattegrond`, `hekbouw` (een kamer als los eiland), `lucht` (water, licht) |
 | `spel/` | de speler: `lopen` (elk beeldje, in vaste volgorde), `springen`, `held` (stats en uiterlijk), `richten`, `camera`, `schade`, `projectielen`, `gevaar`, `effecten`, `stralen` |
-| `vijanden/` | `verloop` (elk beeldje, één functie per stand), `denken`, `lopen`, `aanvallen`, `maken`, `beeld`, `stem`, `buit` en meer; `trekjes.js` en `route.js` (de weg naar de speler) |
+| `vijanden/` | `verloop` (elk beeldje, één functie per stand), `denken`, `lopen`, `aanvallen`, `maken`, `beeld`, `raakbeeld` (waar een schot het plaatje raakt: kop, lijf of ernaast), `stem`, `buit` en meer; `trekjes.js` en `route.js` (de weg naar de speler) |
 | `expeditie/` | `missies`, `plan` (welke kamers), `bouw` (ze aan elkaar zetten), `kamer`, `opkomst` (het volgende eiland komt omhoog), `keuze` (het kruispunt), `luchtspul` (de lucht eromheen), `thema`, `vrijleggen`, `verloop`, `rapen`, `puin`, `zegens`, `afloop`; `stand` is de lopende expeditie, `index` de voordeur |
 | `stad.js`, `dorp.js`, `dorpelingen.js`, `stadbouw.js`, `pronk.js`, `schip.js`, `erfstuk.js`, `feest.js`, `ambachten.js`, `schildpad.js` | de stad, de straten, praten, bouwen, boeren tot smeden, en de schildpad met zijn vlotten |
 | `botto.js`, `botto/`, `maat.js`, `maatje.js` | Botto in het spel, zijn ballonnetje en gesprekken, zijn groei, en het bevrijde monster dat meevecht |
-| `ui/`, `ui/schermen/`, `bladen.js` | balken, tas, boom, kaart, gesprek en controller; elk scherm van de stad en de expeditie; bladeren met LT en RT |
+| `ui/`, `ui/schermen/`, `bladen.js` | balken, tas, boom, kaart, gesprek en controller; elk scherm van de stad en de expeditie; bladeren met LT en RT (nooit in een vak met class `geenblad`) |
 | `poppetjes/`, `buitplaatjes.js`, `stadplaatjes.js` | mensen en Botto tekenen; platte plaatjes voor buit en voorwerpen; tekeningen voor de stad |
 | `dingen.js`, `oefenkamer.js`, `geluid.js`, `geluid/klank.js` | dingen die je kunt gebruiken, de oefenkamer, geluid afspelen |
 | `botto/` (buiten `js/`) | wie Botto in het spel is en de spelgids voor het taalmodel |
@@ -189,7 +192,7 @@ Schrijf één blok, draai de test, klaar. `await inhoudTest()` (in `tools/test/i
 | Ster of beweging | `sterren.js`, `bewegingen.js` | zelfde velden als een skill |
 | Set, gewicht, vloek | `sets.js` | een set hoort bij een wereld en heeft drie stappen |
 | Mantel, amulet, rune, zegen, meubel | `relikwieen.js`, `runen.js`, `zegens.js`, `meubels.js` | met `effect`, `per` of een moment |
-| Uniek voorwerp | `UNIEK` in `uitrusting.js` | een wapen heeft een naam per soort wapen |
+| Uniek voorwerp | `UNIEK` in `uitrusting.js` | een wapen heeft een naam en een `vorm` per soort wapen |
 | Voorwerp in een kamer | een bestand in `voorwerpen/` | een kamer zet het neer met `k.naam(i, j)`; de tekening mag erbij in `plaatjes` |
 | Ding op de vloer | `VLOERDINGEN` in `vloerdingen.js` | een thema kiest het met `mech` |
 | Iets om op te rapen | `RAPERS` in `rapers.js` | |
@@ -304,6 +307,27 @@ blokken die door elkaar gaan. `await clipTest(60, { muren: true })` hoort nul fo
 (`testAlles`), dus een nieuwe kamer of een nieuw platform met deze fout valt meteen door de mand. Scheve en ronde vormen meet
 hij niet: maak daar een foto van.
 
+## Plaatjes in de wereld: poppetjes en monsters
+
+- **Voeten staan bovenop de vloer.** De zolen van een mens zitten op de lijn `ZOOL` (`poppetjes/mens.js`), en die lijn komt op de vloer. Een
+  nieuw paar schoenen eindigt daar dus ook ongeveer. `opVloer` in `render.js` zorgt dat de vloer nooit over een voet heen valt: gebruik
+  `maakPlaatje`, dan gaat dat vanzelf.
+- **Door een vloer of muur kijk je nooit heen.** De gestippelde cirkel om je poppetje is weg, die was voor de hoge muren van vroeger. Alleen wat
+  tegen de camera aan zit (een boomkruin) lost op.
+- **Een schot raakt wat je ziet.** `watRaakt` in `vijanden/raakbeeld.js` kijkt in de tekening zelf, in de houding van dat moment. Zo telt een opgeheven
+  wapen niet als kop. Richt je langs een monster, dan mikt je pijl op zijn afstand (`spel/richten.js`), dus het kruisje klopt ook van dichtbij.
+
+## Schermen werken met muis en met controller
+
+Met een controller ziet een scherm er anders uit: onderin komt een regel met de knoppen erbij, en de gekozen knop krijgt een rand. Een scherm dat met
+de muis goed is, kan daardoor met de controller stuk zijn. Dat gebeurde bij de skilltree (de uitleg viel weg) en bij het kruisje (dat versprong).
+
+1. **Een vak dat het scherm vult krijgt `flex:1`**, geen hoogte die je zelf hebt uitgerekend. Dan past de regel met knoppen er altijd bij.
+2. **Wat altijd in één keer te lezen moet zijn krijgt class `geenblad`.** Anders knipt `bladen.js` het in stukken als het scherm te vol is.
+3. **De gekozen knop mag nooit van plek veranderen.** De stijl voor de focus zet dus geen `position` op een knop die zelf al een plek heeft.
+4. **Op een skill gaan staan toont alleen de uitleg**, leren gebeurt pas met A.
+5. **Bekijk elk scherm ook als controller:** vervang in de testbrowser `navigator.getGamepads` door een nagemaakte, zoals de test met RT en LT doet.
+
 ## Verversen bij een update
 
 `versie.txt` krijgt bij elke commit een nieuw nummer (een `pre-commit`-haakje in `.git/hooks`, dat staat niet in de repo:
@@ -349,9 +373,11 @@ Voor een wijziging klaar is:
    alle bewegingen geleerd), elke kamer even binnenlopen, en nakijken dat er niets achterblijft.
 3. Een expeditie afronden, een keer veilig naar huis gaan en een keer neergaan.
 4. Alle gebouwen een niveau laten bouwen, zaaien en oogsten, een ader hakken, vissen, koken, versterken.
-5. De schermen openen: missiebord, bouwen, keuken, smederij, markt, vissen, bewegingen, stad, Botto.
+5. De schermen openen, met de muis en met een (nagemaakte) controller: missiebord, bouwen, keuken, smederij, markt, vissen, bewegingen,
+   skilltree, stad, Botto.
 6. De oefenkamer doorlopen (`kerker('oefen')`: balk, rand, schacht, lange sprong, grondstamp).
 7. De drie klassen (en een oude spelstand als avonturier) laten aanvallen en verdedigen, en de drie takken van Botto een gevecht laten doen.
 8. Het scherm bekijken op laptopformaat. De game moet goed spelen met een controller op de pc en de iPad; de telefoon
    en de aanraakknoppen worden niet nagekeken.
 9. Bij elke nieuwe kamer, elk nieuw platform of model: `clipTest` draaien en een foto van dichtbij bekijken.
+10. Bij elk nieuw monster: kijken of `raakbeeld` de goede kop aanwijst, van voren en van achteren.
