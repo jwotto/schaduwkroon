@@ -43,7 +43,7 @@ daar en speel je op de pc en de iPad met dezelfde voortgang verder. De nieuwste 
 - **Je huis:** meubels met een kleine bonus, trofeeën van bazen en de kleedkamer.
 - **Kerker van de dag:** elke dag dezelfde voor iedereen, één keer dubbel goud, met je snelste tijd als record.
 - **Skilltree:** elke klasse heeft drie speelstijlen met elk vijf skills. Een skill leer je in twee stappen, eerst geleerd en
-  dan meester, en elke stap doet iets wat je ziet. De onderste is de klapper, die gaan open op level 15, 22 en 30. Met drie skills
+  dan meester, en elke stap doet iets wat je ziet. Getallen zoals kopschotschade, kritiek of bereik zitten in die skills. De onderste is de klapper, die gaan open op level 15, 22 en 30. Met drie skills
   in een tak krijg je een titel en draagt je poppetje de kleuren (wat je zelf kiest in de kleedkamer of met verf gaat voor).
   Krachten krijg je op level 1, 4, 7 en 10, de ultieme op 12. Leven groeit vanzelf mee, na level 30 word je elk level iets
   sterker en kies je elke vijf levels een ster.
@@ -161,7 +161,7 @@ Schrijf één blok, draai de test, klaar. `await inhoudTest()` (in `tools/test/i
 | Soort wapen | `WAPENS` in `wapens.js` | vecht het anders, dan ook een blok in `wapenstijlen.js`; een klasse kiest ze met `wapen` en `stijl` |
 | Kracht | `KRACHT` in `krachten.js` en de uitleg in `vaardigheden.js` | een klasse krijgt hem via `v` in zijn bestand; duurt hij even, dan ook een blok in `KANALEN` |
 | Klasse | een bestand in `klassen/` | en één regel in `klassen/index.js`; zie hieronder |
-| Skill | `talenten` in het bestand van de klasse | met een moment, daar hoeft in de vechtcode niets voor te veranderen; geen losse procentjes, elke stap doet iets wat je ziet |
+| Skill | `talenten` in het bestand van de klasse | met een moment, daar hoeft in de vechtcode niets voor te veranderen; geen algemene skills: een getal (kritiek, leven, snelheid) hoort bij de speelstijl en zit in een skill die ook iets doet wat je ziet |
 | Ster of beweging | `sterren.js`, `bewegingen.js` | zelfde velden als een skill |
 | Set, gewicht, vloek | `sets.js` | een set hoort bij een wereld en heeft drie stappen |
 | Mantel, amulet, rune, zegen, meubel | `relikwieen.js`, `runen.js`, `zegens.js`, `meubels.js` | met `effect`, `per` of een moment |

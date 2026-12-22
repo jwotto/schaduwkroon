@@ -168,7 +168,7 @@ export const KRACHT = {
   },
   pijlenregen() {
     const R = G.richt.grond,
-      r = 6.6,
+      r = T('j_waaier') ? 8.2 : 6.6,
       duur = 3.5;
     gevaar({
       van: 'speler',
@@ -374,7 +374,7 @@ export const KRACHT = {
     const gehad = new Set();
     let viaBotto = T('m_geleid') > 1 && !!G.botto && !G.botto.neer;
     let van = tmp.set(sp.pos.x, sp.pos.y + 1.6, sp.pos.z).clone(),
-      f = 1.4;
+      f = T('m_geleid') ? 1.7 : 1.4;
     for (let i = 0; i < 4 + (T('m_geleid') ? 2 : 0) && doel; i++) {
       gehad.add(doel);
       const naar = v3(doel.pos.x, doel.pos.y + doel.def.hoog * 0.6, doel.pos.z);
@@ -412,7 +412,9 @@ export const KRACHT = {
     sp.schietT = 0.5;
   },
   meteoor() {
-    laatVallen(G.richt.grond.clone(), 6, 3.6, 1.1);
+    const R = G.richt.grond.clone();
+    laatVallen(R, 6, 3.6, 1.1);
+    if (T('m_groot')) laatVallen(v3(R.x + rnd(-5, 5), R.y, R.z + rnd(-5, 5)), 3.5, 1.5, 1.5);
     sfx('lading');
   },
   arcanestorm() {
@@ -466,7 +468,7 @@ export const KANALEN = {
     sp.draai = (sp.draai || 0) + dt * 18;
     if (k.tik <= 0) {
       k.tik = 0.3;
-      const r = 5;
+      const r = T('k_titaan') ? 6.2 : 5;
       alleVijandenBij(sp.pos.x, sp.pos.z, r, v => schadeVijand(v, A() * 0.75));
       stoot(tmp.set(sp.pos.x, sp.pos.y + 1, sp.pos.z), 6, K.CREAM, 7, 1);
       sfx('zwaard', { toon: 3 });

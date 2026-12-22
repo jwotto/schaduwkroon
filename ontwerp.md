@@ -585,3 +585,6 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   en 10. Botto heeft een eigen boom met tank, healer en schade: een punt per level, niets kopen, geen klasse kiezen, zijn rol
   volgt vanzelf uit waar de punten zitten. Onderdelen bestaan niet meer, schroefjes geven Botto ervaring. Bewegen leer je bij
   Meester Do (drie erbij). Leven groeit mee met je level. Oude spelstanden krijgen alle punten terug.
+- **22 dec 2026, getallen terug in de klasse-skills (wens van Jan).** Alleen de algemene skills waren gek, niet de getallen van een
+  klasse. Kopschoten doen met Koppensneller anderhalf keer zoveel, en kritiek, bereik, leven, pantser, snelheid en spannen zitten nu
+  in de skill waar ze bij passen. Monsters zijn iets mee omhoog gegaan.

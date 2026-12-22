@@ -12,10 +12,10 @@ import { mik, mond, schietRicht, tmp } from '../spel/richten.js';
 import { sfx } from '../geluid.js';
 import { pijl, schietPijl, A } from './krachten.js';
 import { haast } from '../spel/held.js';
-import { G, T, S } from '../staat.js';
+import { G, T, S, som, factor } from '../staat.js';
 // de tweede aanval bij de stijl zwaard, gekozen met tweede in de klasse. na: pas als je gewone klap klaar is
 // Scherp staal: een gloeiend zwaard reikt verder
-const reik = () => (G.speler.gloeit > G.tijd ? 1.35 : 1);
+const reik = () => (G.speler.gloeit > G.tijd ? 1.35 : 1) + som('reik');
 export const TWEEDE = {
   slinger: {
     val() {
@@ -91,7 +91,7 @@ export const STIJLEN = {
           sp.span = 1;
           sfx('klik', { vol: 0.5, toon: 6 });
         }
-        sp.span = Math.min(1, sp.span + (dt * haast() * (sp.richt ? 1.2 : 1)) / 0.82);
+        sp.span = Math.min(1, sp.span + (dt * haast() * factor('span') * (sp.richt ? 1.2 : 1)) / 0.82);
         b.snel *= 0.8;
         sp.schietT = 0.4;
       } else if (sp.span > 0) {

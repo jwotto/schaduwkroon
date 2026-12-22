@@ -116,7 +116,7 @@ export const MAGIER = {
       rij: 2,
       naam: 'Grote knal',
       icoon: 'bom',
-      tekst: 'Vuurballen ontploffen twee keer zo groot.',
+      tekst: 'Vuurballen ontploffen twee keer zo groot, en Meteoor brengt een kleintje mee.',
       meester: 'De knal gooit vijanden omver.',
       in: 'wapenstijlen.js',
     },
@@ -126,8 +126,9 @@ export const MAGIER = {
       rij: 3,
       naam: 'Fenixvuur',
       icoon: 'hart',
-      tekst: 'Een kritieke vuurbal maakt de volgende gratis en dubbel zo sterk.',
+      tekst: 'Je hebt 8% meer kans op kritiek. Een kritieke vuurbal maakt de volgende gratis en dubbel zo sterk.',
       meester: 'Ga je neer, dan sta je één keer per expeditie op uit het vuur.',
+      per: { krit: () => 8 },
       raak({ o, krit, sp }) {
         if (o.vuur && krit) sp.fenix = true;
       },
@@ -165,8 +166,9 @@ export const MAGIER = {
       rij: 0,
       naam: 'Diepvries',
       icoon: 'ijs',
-      tekst: 'Vorstnova is groter en bevriest langer.',
+      tekst: 'Je hebt 12% meer leven, en Vorstnova is groter en bevriest langer.',
       meester: 'De vloer blijft glad, vijanden glijden erover uit.',
+      per: { leven: () => 0.12 },
       in: 'krachten.js',
     },
     {
@@ -175,9 +177,10 @@ export const MAGIER = {
       rij: 1,
       naam: 'Versplinteren',
       icoon: 'bliksem',
-      tekst: 'Een bevroren vijand die bijna neer is breekt in één klap.',
+      tekst: 'Bevroren vijanden krijgen 25% meer schade, en breken in één klap als ze bijna neer zijn.',
       meester: 'Uit de scherven komt Mana.',
       klap(k) {
+        if (k.v.bevroren > 0) k.d *= 1.25;
         if (k.v.bevroren > 0 && !k.v.def.baas && k.v.hp < k.v.maxHp * 0.4) k.d = Math.max(k.d, k.v.hp * 1.1);
       },
       dood({ v, sp }, n) {
@@ -255,7 +258,7 @@ export const MAGIER = {
       rij: 1,
       naam: 'Geleiding',
       icoon: 'bliksem',
-      tekst: 'Kettingbliksem springt twee keer vaker.',
+      tekst: 'Kettingbliksem springt twee keer vaker en doet 20% meer schade.',
       meester: 'Via Botto springt hij weer helemaal opnieuw.',
       in: 'krachten.js',
     },
@@ -265,8 +268,9 @@ export const MAGIER = {
       rij: 2,
       naam: 'Dubbele flits',
       icoon: 'flits',
-      tekst: 'Je kunt twee keer achter elkaar flitsen.',
+      tekst: 'Je loopt 6% sneller en kunt twee keer achter elkaar flitsen.',
       meester: 'Een derde keer als je er iemand mee raakt.',
+      per: { snelheid: () => 0.06 },
       in: 'krachten.js',
     },
     {

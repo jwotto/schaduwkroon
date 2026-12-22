@@ -97,7 +97,7 @@ export const KRIJGER = {
       rij: 0,
       naam: 'Scherp staal',
       icoon: 'zwaard',
-      tekst: 'Elke rake klap maakt de volgende sterker, tot vijf keer.',
+      tekst: 'Elke rake klap maakt de volgende 4% sterker, tot vijf keer.',
       meester: 'Bij vijf gaat je zwaard gloeien en reikt het verder.',
       klap(k, n) {
         const { sp, o, tijd, getal } = k;
@@ -115,8 +115,11 @@ export const KRIJGER = {
       rij: 1,
       naam: 'Zware slag',
       icoon: 'bom',
-      tekst: 'Je derde klap slaat vijanden omver.',
+      tekst: 'Je derde klap doet 25% meer schade en slaat vijanden omver.',
       meester: 'Vliegt er een tegen een muur, dan blijft hij versuft liggen.',
+      klap(k) {
+        if (k.o.zwaar) k.d *= 1.25;
+      },
       raak({ v, o, sp, tijd, duw }) {
         if (!o.zwaar || v.def.baas) return;
         duw(v, sp.pos, 3);
@@ -133,8 +136,9 @@ export const KRIJGER = {
       rij: 2,
       naam: 'Diepe wonden',
       icoon: 'drank',
-      tekst: 'Je zware slag laat vijanden bloeden.',
+      tekst: 'Je zwaard reikt 12% verder, en je zware slag laat vijanden bloeden.',
       meester: 'Vijanden die bloeden laten hartjes vallen.',
+      per: { reik: () => 0.12 },
       raak({ v, o, st }) {
         if (o.zwaar) v.gif = { t: 4, dps: (st.aanval * 0.6) / 4, bloed: true };
       },
@@ -148,8 +152,9 @@ export const KRIJGER = {
       rij: 3,
       naam: 'Genadeslag',
       icoon: 'kroon',
-      tekst: 'Dubbele schade op een vijand die bijna neer is.',
+      tekst: 'Je hebt 6% meer kans op kritiek, en doet dubbele schade op een vijand die bijna neer is.',
       meester: 'Sneuvelt hij, dan kun je meteen doorslaan en is je zware slag dichterbij.',
+      per: { krit: () => 6 },
       klap(k) {
         if (bijna(k.v) && !k.o.dot) k.d *= k.v.def.baas ? 1.4 : 2;
       },
@@ -175,9 +180,9 @@ export const KRIJGER = {
       rij: 0,
       naam: 'Schildmeester',
       icoon: 'schild',
-      tekst: 'Elke klap die je blokt geeft je Woede en kost minder verdediging.',
+      tekst: 'Je hebt 15% meer pantser, en elke klap die je blokt geeft je Woede.',
       meester: 'Je kunt rennen terwijl je blokt.',
-      per: { blokLoop: (S, n) => (n > 1 ? 0.95 : 0) },
+      per: { pantser: () => 0.15, blokLoop: (S, n) => (n > 1 ? 0.95 : 0) },
       blok(k) {
         k.kost *= 0.7;
         k.sp.bron = Math.min(100, k.sp.bron + 8);
@@ -221,8 +226,9 @@ export const KRIJGER = {
       rij: 3,
       naam: 'Laatste verzet',
       icoon: 'hart',
-      tekst: 'Ben je bijna neer, dan houd je zes tellen veel meer uit. Eén keer per minuut.',
+      tekst: 'Je hebt 12% meer leven. Ben je bijna neer, dan houd je zes tellen veel meer uit.',
       meester: 'Zolang het duurt kun je niet neergaan.',
+      per: { leven: () => 0.12 },
       pijn({ sp, bijnaDood, buff, getal }) {
         if (!bijnaDood || sp.cd.laatste > 0) return;
         sp.cd.laatste = 60;
@@ -272,8 +278,9 @@ export const KRIJGER = {
       rij: 1,
       naam: 'Doorstormen',
       icoon: 'flits',
-      tekst: 'Versla je iemand met Stormloop, dan mag je meteen weer.',
+      tekst: 'Je loopt 6% sneller. Versla je iemand met Stormloop, dan mag je meteen weer.',
       meester: 'Elke vijand die je raakt maakt je Stormloop langer.',
+      per: { snelheid: () => 0.06 },
       in: 'krachten.js',
     },
     {
@@ -297,7 +304,7 @@ export const KRIJGER = {
       rij: 3,
       naam: 'Onstuitbaar',
       icoon: 'kroon',
-      tekst: 'Titanenwoede duurt vijf tellen langer.',
+      tekst: 'Titanenwoede duurt vijf tellen langer, en Wervelwind is een kwart groter.',
       meester: 'Elke vijand die je verslaat houdt hem langer aan.',
       // hoe lang hij duurt staat bij de kracht, in krachten.js: T('k_titaan')
       dood({ sp, heeftBuff }, n) {

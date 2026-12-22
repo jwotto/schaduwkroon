@@ -97,8 +97,9 @@ export const JAGER = {
       rij: 0,
       naam: 'Vaste hand',
       icoon: 'boog',
-      tekst: 'Een volledig gespannen schot verdooft de vijand.',
+      tekst: 'Je spant je boog 15% sneller en een volledig gespannen schot verdooft de vijand.',
       meester: 'Een schot op een verdoofde vijand is zeker kritiek.',
+      per: { span: () => 0.15 },
       klap(k, n) {
         if (n > 1 && k.v.verdoofd > 0 && !k.o.dot) k.krit = true;
         if (k.o.geladen && !k.v.def.baas) k.v.verdoofd = Math.max(k.v.verdoofd || 0, 0.8);
@@ -110,8 +111,11 @@ export const JAGER = {
       rij: 1,
       naam: 'Koppensneller',
       icoon: 'oog',
-      tekst: 'Elk kopschot geeft je Focus terug.',
+      tekst: 'Kopschoten doen anderhalf keer zoveel schade en geven je Focus terug.',
       meester: 'Na een kopschot staat je boog meteen weer op spanning. Kan elke drie tellen.',
+      klap(k) {
+        if (k.o.kop) k.d *= 1.5;
+      },
       raak({ o, sp }, n) {
         if (!o.kop || o.dot) return;
         sp.bron = Math.min(100, sp.bron + 12);
@@ -163,7 +167,8 @@ export const JAGER = {
       naam: 'Dubbel geluk',
       icoon: 'waaier',
       tekst: 'Elk derde schot stuurt gratis een tweede pijl mee.',
-      meester: 'Elk derde schot stuurt er drie mee.',
+      meester: 'Elk derde schot stuurt er drie mee, en je spant je boog nog eens 15% sneller.',
+      per: { span: (S, n) => (n > 1 ? 0.15 : 0) },
       in: 'krachten.js',
     },
     {
@@ -172,7 +177,7 @@ export const JAGER = {
       rij: 1,
       naam: 'Brede waaier',
       icoon: 'regen',
-      tekst: 'Splijtpijl schiet vijf pijlen in plaats van drie.',
+      tekst: 'Splijtpijl schiet vijf pijlen in plaats van drie, en Pijlenregen is een kwart groter.',
       meester: 'Je schiet ook een waaier naar achteren.',
       in: 'krachten.js',
     },
@@ -223,8 +228,9 @@ export const JAGER = {
       rij: 0,
       naam: 'Rolmeester',
       icoon: 'rolI',
-      tekst: 'Je kunt twee keer achter elkaar rollen.',
+      tekst: 'Je loopt 6% sneller en kunt twee keer achter elkaar rollen.',
       meester: 'Rol je tegen een vijand aan, dan gaat hij onderuit.',
+      per: { snelheid: () => 0.06 },
       ontwijk(k) {
         if (k.soort !== 'rol') return;
         if (k.sp.rolTwee > k.tijd) k.sp.rolTwee = 0;
@@ -262,8 +268,9 @@ export const JAGER = {
       rij: 2,
       naam: 'Tweede adem',
       icoon: 'hart',
-      tekst: 'Een vijand verslaan geneest je.',
+      tekst: 'Je hebt 12% meer leven, en een vijand verslaan geneest je.',
       meester: 'En je kunt meteen weer rollen.',
+      per: { leven: () => 0.12 },
       dood({ sp, st, genees }, n) {
         genees(st.maxLeven * 0.05, 'stil');
         if (n > 1) sp.rolCd = 0;
@@ -275,8 +282,9 @@ export const JAGER = {
       rij: 3,
       naam: 'Schaduwsprong',
       icoon: 'oog',
-      tekst: 'Na een koprol is je volgende schot kritiek.',
+      tekst: 'Je hebt 8% meer kans op kritiek, en na een koprol is je volgende schot zeker kritiek.',
       meester: 'Je laat een schaduw achter waar vijanden op afgaan.',
+      per: { krit: () => 8 },
       ontweken({ sp, soort }, n) {
         sp.kritNu = true;
         if (n > 1 && soort === 'rol') stuur('lokschaduw', sp.pos.clone());
