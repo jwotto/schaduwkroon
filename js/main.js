@@ -24,32 +24,24 @@ import { werkSpel, werkEffecten } from './spel/beeldje.js';
 import { stoot } from './spel/effecten.js';
 import { wisGevaren } from './spel/gevaar.js';
 import { wisProjectielen } from './spel/projectielen.js';
-import { initPlekken, werkVijanden, wisVijanden, maakVijand, plekkenStand, zetPlekkenStand } from './vijanden.js';
+import { initPlekken, wisVijanden, maakVijand, plekkenStand, zetPlekkenStand } from './vijanden/maken.js';
+import { werkVijanden } from './vijanden/verloop.js';
 import { maakBotto, werkBotto, koppelBotto, zoekServer, zeg, wisselStand, wisselVolg, bottoMerk, bottoLijnen } from './botto.js';
 import { werkers } from './dingen.js';
 import { richtDorpIn } from './dorp.js';
 import { werkStadPlaatjes } from './stadplaatjes.js';
 import { bouwOefenkamer, inKerker, uitKerker, kerkers } from './oefenkamer.js';
 import { maakNpcs, werkNpcs, praatMet, spelStaat, hint } from './dorpelingen.js';
-import {
-  bouwHud,
-  werkHud,
-  startScherm,
-  klasseScherm,
-  verhaalScherm,
-  openScherm,
-  schermOpen,
-  sluit,
-  typt,
-  maakKaartBeeld,
-  banier,
-  padMenu,
-  chatOpen,
-  pasInstelToe,
-  instelScherm,
-} from './ui.js';
+import { bouwHud, werkHud } from './ui/hud.js';
+import { startScherm, klasseScherm, verhaalScherm } from './ui/start.js';
+import { openScherm, schermOpen, sluit, typt } from './ui/scherm.js';
+import { maakKaartBeeld } from './ui/kaart.js';
+import { banier, chatOpen } from './ui/meldingen.js';
+import './ui/index.js';
+import { padMenu } from './ui/controller.js';
+import { pasInstelToe, instelScherm } from './ui/instellingen.js';
 import { startGeluid, sfx } from './geluid.js';
-import { ontwerpScherm } from './schermen.js';
+import { ontwerpScherm } from './ui/schermen/poppetje.js';
 import { stadVoor, richtStadIn } from './stad.js';
 import { richtBouwIn } from './stadbouw.js';
 import { zetSchildpad, werkSchildpad, stadKleur, zetVlotten, toonSchildpadVast } from './schildpad.js';

@@ -6,7 +6,7 @@ import { klem, stuur } from '../basis.js';
 import { ruimExpeditie } from '../wereld.js';
 import { G, S, T, bewaar, krijgStof, krijgXp, geb, krijgItem } from '../staat.js';
 import { maakItem, xpQuest, verrijk } from '../data.js';
-import { wisVijanden } from '../vijanden.js';
+import { wisVijanden } from '../vijanden/maken.js';
 import { zetSpeler, herreken } from '../spel/held.js';
 import { wisGevaren } from '../spel/gevaar.js';
 import { wisProjectielen } from '../spel/projectielen.js';

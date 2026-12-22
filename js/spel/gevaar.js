@@ -1,10 +1,9 @@
 // Gevaar op de grond: rode cirkels, kegels en banen die na een tel toeslaan, plassen en golven.
 
 import { THREE, scene, ditherMat } from '../render.js';
-import { K, hoekVerschil } from '../basis.js';
+import { K, hoekVerschil, richt } from '../basis.js';
 import { hoogte, grond } from '../wereld.js';
 import { sfx } from '../geluid.js';
-import { richt } from './richten.js';
 
 // ------------------------------------------------------------------ gevaar op de grond (waarschuwing, daarna de klap)
 const cirkelGeo = new THREE.CircleGeometry(1, 30).rotateX(-Math.PI / 2),

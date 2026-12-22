@@ -2,7 +2,7 @@
 import { K, TAU, rnd, stuur } from '../../basis.js';
 import { G, S, T } from '../../staat.js';
 import { maakItem, verrijk, willekeurigRelikwie } from '../../data.js';
-import { laatVallen } from '../../vijanden.js';
+import { laatVallen } from '../../vijanden/buit.js';
 import { getal, stoot, v3 } from '../../spel/effecten.js';
 import { schadeSpeler } from '../../spel/schade.js';
 import { buitPlaatje } from '../../buitplaatjes.js';

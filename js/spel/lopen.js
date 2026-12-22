@@ -1,13 +1,13 @@
 // Wat de speler elk beeldje doet: lopen, springen, glijden, klimmen, slaan en krachten gebruiken.
 
-import { K, klem, lerp, rnd, hoekVerschil, naarHoek, stuur } from '../basis.js';
+import { K, klem, lerp, rnd, hoekVerschil, naarHoek, stuur, richt } from '../basis.js';
 import { hoogte, grond, botst, plafond, kust, steilheid, kerkerGebieden } from '../wereld.js';
 import { geb, G, S, T, Z, telSpul, uitTas, vLevel } from '../staat.js';
 import { KLASSEN, VAARDIG, SPUL } from '../data.js';
 import { I, nam } from '../invoer.js';
 import { sfx } from '../geluid.js';
 import { v3, stoot, ring } from './effecten.js';
-import { richt, dichtsteVoor, tmp, mond, schietRicht, mik } from './richten.js';
+import { dichtsteVoor, tmp, mond, schietRicht, mik } from './richten.js';
 import { gevaar } from './gevaar.js';
 import { projectiel } from './projectielen.js';
 import { kan, stijl, heeftBuff, haast, werkPlaatje } from './held.js';
@@ -17,11 +17,6 @@ import { A, pijl, schietPijl, explosie, KRACHT } from '../inhoud/krachten.js';
 const ZW = 30,
   SPRONG = 11.5,
   SNEL = 8;
-export const beweegRichting = () => {
-  const [fx, fz] = richt(G.cam.yaw),
-    l = Math.hypot(I.x, I.z) || 1;
-  return [(fx * I.z - fz * I.x) / l, (fz * I.z + fx * I.x) / l];
-};
 export function vaardigheidKlaar(naam, slot) {
   if (slot >= 0 && slot <= 4 && S.level < vLevel(slot)) return false;
   return true;

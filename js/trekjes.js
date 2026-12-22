@@ -6,7 +6,7 @@ import { G, S } from './staat.js';
 import { gevaar, inGevaar } from './spel/gevaar.js';
 import { schadeSpeler } from './spel/schade.js';
 import { stoot, getal, v3, ring } from './spel/effecten.js';
-import { maakVijand } from './vijanden.js';
+import { maakVijand } from './vijanden/maken.js';
 import { vijandSchade } from './data.js';
 import { heeftTrekje } from './inhoud/monsters/index.js';
 import { sfx } from './geluid.js';

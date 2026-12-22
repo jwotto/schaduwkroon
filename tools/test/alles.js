@@ -3,13 +3,14 @@
 // Elke test zet zelf klaar wat hij nodig heeft. Een test die een fout gooit telt als mislukt, de rest loopt door.
 window.testAlles = async function (alleen) {
   const m = n => import('../../js/' + n + '.js');
+  // een onderdeel dat uit meer bestanden bestaat, als één geheel
+  const samen = async (...namen) => Object.assign({}, ...(await Promise.all(namen.map(m))));
   const { ZEGENS } = await m('inhoud/zegens');
-  const [ex, sb, sd, sp_, mt, st_, b, d, inv, sch, w, gel, wolk, vij] = await Promise.all(
+  const [ex, sb, sd, mt, st_, b, d, inv, sch, w, gel, wolk] = await Promise.all(
     [
       'expeditie/index',
       'stadbouw',
       'stad',
-      'spel',
       'maat',
       'staat',
       'basis',
@@ -19,9 +20,10 @@ window.testAlles = async function (alleen) {
       'wereld',
       'geluid',
       'wolk',
-      'vijanden',
     ].map(m),
   );
+  const sp_ = await samen('spel/held', 'spel/schade', 'spel/projectielen', 'spel/effecten'),
+    vij = await samen('vijanden/maken', 'vijanden/buit');
   const mon = await m('inhoud/monsters/index'),
     bw = await m('inhoud/bewoners');
   const s = __spel,
@@ -137,6 +139,7 @@ window.testAlles = async function (alleen) {
   };
   const T = async (naam, f) => {
     if (alleen && !naam.includes(alleen)) return;
+    window.testNu = naam; // loopt de reeks vast, dan zie je hier waar
     try {
       thuis();
       s.onsterfelijk();
@@ -500,7 +503,7 @@ window.testAlles = async function (alleen) {
     const B = mt.B();
     B.punten = 0;
     B.zelfKiezen = false;
-    const ui_ = await m('ui');
+    const ui_ = await m('ui/boom');
     ui_.boomScherm();
     const armen = [...document.querySelectorAll('#schermen .vtak b')].map(x => x.textContent),
       knoppen = document.querySelectorAll('#schermen .vkaart .tn').length,
@@ -777,8 +780,7 @@ window.testAlles = async function (alleen) {
     );
   });
   await T('kerkers: niets verschijnt in een muur of zuil, elk kristal is te pakken', async () => {
-    const w = await m('wereld'),
-      vij = await m('vijanden');
+    const w = await m('wereld');
     let kerkers = 0,
       kristal = 0,
       monsters = 0;
@@ -1276,7 +1278,7 @@ window.testAlles = async function (alleen) {
   await T('poppetje: ontwerpscherm maakt een eigen uiterlijk met naam', () => {
     let res = null;
     return new Promise(async klaar => {
-      const sc = await m('schermen');
+      const sc = await m('ui/schermen/poppetje');
       sc.ontwerpScherm(o => {
         res = o;
       });

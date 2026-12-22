@@ -99,3 +99,5 @@ export function tint(k, f) {
   return (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b);
 }
 export const tintHex = (k, f) => hex(tint(typeof k === 'string' ? parseInt(k.slice(1), 16) : k, f));
+
+export const richt = h => [Math.sin(h), Math.cos(h)];

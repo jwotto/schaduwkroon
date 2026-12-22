@@ -220,12 +220,6 @@ export function krijgStof(naam, n = 1) {
 // niveau van een gebouw in de stad
 export const geb = id => (S && S.stad && S.stad.gebouwen && S.stad.gebouwen[id]) || 0;
 export const stof = naam => (S.voorraad && S.voorraad[naam]) || 0;
-export function puntenInTak(tak) {
-  if (!BOOM[S.klasse]) return 0;
-  let n = 0;
-  for (const k of BOOM[S.klasse]) if (k.tak === tak) n += T(k.id);
-  return n;
-}
 // de vaardighedenkaart groeit vanuit het midden: de eerste ring van elke tak ligt open, daarna kun je alleen leren wat grenst aan iets dat je al hebt
 // (een vaardigheid in dezelfde tak, één ring dichter bij het midden)
 export const talentBereikbaar = k =>

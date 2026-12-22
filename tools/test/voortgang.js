@@ -7,7 +7,7 @@ window.voortgangTest = async function (aantal = 80, o = {}) {
   const ex = await m('expeditie/index'),
     sb = await m('stadbouw'),
     sd = await m('stad'),
-    sp_ = await m('spel'),
+    sp_ = await m('spel/schade'),
     mt = await m('maat'),
     st_ = await m('staat'),
     b = await m('basis'),

@@ -2,13 +2,13 @@
 
 import { WAPENS } from '../inhoud/wapens.js';
 import { THREE, scene, camera, schaduwGeo, schaduwMat } from '../render.js';
-import { K, HEX, TAU, klem, hoekVerschil, stuur, op } from '../basis.js';
+import { K, HEX, TAU, klem, hoekVerschil, stuur, op, richt } from '../basis.js';
 import { grond } from '../wereld.js';
 import { G, S, stats } from '../staat.js';
 import { KLASSEN, SETLOOK } from '../data.js';
 import { tekenMens, JAN } from '../poppetjes.js';
 import { v3, stoot, ring, flits, PM, plaatje } from './effecten.js';
-import { richt, tmp2 } from './richten.js';
+import { tmp2 } from './richten.js';
 
 const spSchaduw = new THREE.Mesh(schaduwGeo, schaduwMat);
 export function maakSpeler() {

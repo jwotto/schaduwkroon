@@ -1,14 +1,13 @@
 // Richten: op wie mik je, en vastzetten op een doelwit.
 
 import { THREE, scene, camera, kegel } from '../render.js';
-import { K, hoekVerschil } from '../basis.js';
+import { K, hoekVerschil, richt } from '../basis.js';
 import { puntVast } from '../wereld.js';
 import { G } from '../staat.js';
 import { I } from '../invoer.js';
 import { v3 } from './effecten.js';
 import { grondY } from './gevaar.js';
 
-export const richt = h => [Math.sin(h), Math.cos(h)];
 export function dichtsteVoor(ver, rondom) {
   const sp = G.speler;
   let best = null,
@@ -122,3 +121,9 @@ export function mik(spreidH = 0, spreidV = 0) {
   }
   return schietRicht;
 }
+
+export const beweegRichting = () => {
+  const [fx, fz] = richt(G.cam.yaw),
+    l = Math.hypot(I.x, I.z) || 1;
+  return [(fx * I.z - fz * I.x) / l, (fz * I.z + fx * I.x) / l];
+};

@@ -1,11 +1,11 @@
 // De camera achter de speler.
 
 import { camera } from '../render.js';
-import { lerp, rnd, op } from '../basis.js';
+import { lerp, rnd, op, richt } from '../basis.js';
 import { puntVast } from '../wereld.js';
 import { G } from '../staat.js';
 import { v3 } from './effecten.js';
-import { richt, tmp } from './richten.js';
+import { tmp } from './richten.js';
 
 // ------------------------------------------------------------------ camera (over de schouder)
 const camDoel = v3(),

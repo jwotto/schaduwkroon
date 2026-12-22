@@ -24,7 +24,7 @@ export const KLEUR = {
   INK: '#1a1a2e',
   CREAM: '#fffefb',
 };
-export const { KORAAL, BLAUW, MINT, ZON, BUBBLEGUM, INK, CREAM } = KLEUR;
+export const { KORAAL, BLAUW, ZON, BUBBLEGUM, INK, CREAM } = KLEUR;
 // schaduwkanten van de huisstijlkleuren
 export const KORAAL_D = '#d93f4a',
   BLAUW_D = '#0049ad',

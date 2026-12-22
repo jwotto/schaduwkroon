@@ -1,33 +1,17 @@
 // Wat elke kracht doet als je hem gebruikt. De naam, het icoon en de afkoeltijd staan in VAARDIG.
 
 import { THREE, scene } from '../render.js';
-import { K, TAU, klem, rnd, stuur } from '../basis.js';
+import { K, TAU, klem, rnd, stuur, richt } from '../basis.js';
 import { grond, botst } from '../wereld.js';
 import { G, T } from '../staat.js';
 import { I } from '../invoer.js';
 import { sfx } from '../geluid.js';
 import { v3, stoot, getal, fxBol, ring, flits } from '../spel/effecten.js';
-import { richt, tmp, tmp2, mond, mik } from '../spel/richten.js';
+import { tmp, mond, mik, beweegRichting } from '../spel/richten.js';
 import { gevaar } from '../spel/gevaar.js';
 import { projectiel } from '../spel/projectielen.js';
 import { buff } from '../spel/held.js';
-import { schadeVijand, alleVijandenBij } from '../spel/schade.js';
-import { beweegRichting } from '../spel/lopen.js';
-
-export function nova(pos, r, f, vries) {
-  stoot(pos, 36, [0x9fd8ff, K.CREAM], 11, 4, 1.3);
-  sfx('ijs');
-  ring(pos, r * 1.1, 0x9fd8ff, 0.5);
-  ring(pos, r * 0.7, K.CREAM, 0.35);
-  flits(tmp2.set(pos.x, pos.y + 1, pos.z), r * 0.5, 0xdff0ff, 0.25);
-  stuur('schud', 0.2);
-  gevaar({ van: 'speler', vorm: 'cirkel', x: pos.x, z: pos.z, y: pos.y, r, wind: 0.12 });
-  alleVijandenBij(pos.x, pos.z, r, v => {
-    schadeVijand(v, G.speler.stats.aanval * f);
-    if (!v.def.baas) v.bevroren = vries;
-    else v.traag = vries;
-  });
-}
+import { schadeVijand, alleVijandenBij, nova } from '../spel/schade.js';
 
 // ------------------------------------------------------------------ vaardigheden
 export const A = () => G.speler.stats.aanval;

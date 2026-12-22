@@ -3,7 +3,7 @@
 import { stuur } from '../basis.js';
 import { bouwLos, zetVanger } from '../wereld.js';
 import { G, S, T, bewaar, geb } from '../staat.js';
-import { wisVijanden } from '../vijanden.js';
+import { wisVijanden } from '../vijanden/maken.js';
 import { zetSpeler, herreken } from '../spel/held.js';
 import { wisGevaren } from '../spel/gevaar.js';
 import { wisProjectielen } from '../spel/projectielen.js';

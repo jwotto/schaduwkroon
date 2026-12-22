@@ -2,7 +2,7 @@
 
 import { K, stuur, op } from '../basis.js';
 import { G, S, Z, geb } from '../staat.js';
-import { laatVallen } from '../vijanden.js';
+import { laatVallen } from '../vijanden/buit.js';
 import { stoot, ring, v3 } from '../spel/effecten.js';
 import { genees } from '../spel/schade.js';
 import { herreken } from '../spel/held.js';

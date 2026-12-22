@@ -146,8 +146,3 @@ export function routeStap(x, z) {
   }
   return [cx, cz];
 }
-// hoeveel stappen is het lopen naar de speler (-1 = geen weg)
-export const routeAfstand = (x, z) => {
-  werkBij();
-  return stap(Math.round(x), Math.round(z));
-};

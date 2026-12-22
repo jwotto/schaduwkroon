@@ -1,12 +1,11 @@
 // Schade en genezing: wat een klap doet met een vijand en met jou.
 
+import { gevaar } from './gevaar.js';
 import { K, rnd, stuur } from '../basis.js';
 import { G, S, T, Z, boekRang, KOP_TRAP } from '../staat.js';
 import { sfx } from '../geluid.js';
-import { stoot, getal, ring, flits } from './effecten.js';
+import { stoot, getal, ring, flits, v3 } from './effecten.js';
 import { herreken, voorSpeler, buff, heeftBuff } from './held.js';
-import { tmp2 } from './richten.js';
-import { nova } from '../inhoud/krachten.js';
 
 export function genees(n, bron) {
   const sp = G.speler;
@@ -17,6 +16,7 @@ export function genees(n, bron) {
 }
 
 // ------------------------------------------------------------------ schade
+const tmp2 = v3();
 export function schadeVijand(v, basis, o = {}) {
   if (v.dood || v.weg || v.onder) return 0;
   if (v.schildT > G.tijd) {
@@ -278,4 +278,19 @@ export function duw(v, van, kracht) {
   v.duwX = ((v.pos.x - van.x) / d) * f;
   v.duwZ = ((v.pos.z - van.z) / d) * f;
   if (hard) v.smijt = 0.7;
+}
+
+export function nova(pos, r, f, vries) {
+  stoot(pos, 36, [0x9fd8ff, K.CREAM], 11, 4, 1.3);
+  sfx('ijs');
+  ring(pos, r * 1.1, 0x9fd8ff, 0.5);
+  ring(pos, r * 0.7, K.CREAM, 0.35);
+  flits(tmp2.set(pos.x, pos.y + 1, pos.z), r * 0.5, 0xdff0ff, 0.25);
+  stuur('schud', 0.2);
+  gevaar({ van: 'speler', vorm: 'cirkel', x: pos.x, z: pos.z, y: pos.y, r, wind: 0.12 });
+  alleVijandenBij(pos.x, pos.z, r, v => {
+    schadeVijand(v, G.speler.stats.aanval * f);
+    if (!v.def.baas) v.bevroren = vries;
+    else v.traag = vries;
+  });
 }

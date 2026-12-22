@@ -2,7 +2,7 @@
 import { K, TAU, kies, stuur } from '../../basis.js';
 import { G, S } from '../../staat.js';
 import { maakItem } from '../../data.js';
-import { laatVallen } from '../../vijanden.js';
+import { laatVallen } from '../../vijanden/buit.js';
 import { getal, stoot, v3 } from '../../spel/effecten.js';
 import { schadeSpeler } from '../../spel/schade.js';
 import { sfx } from '../../geluid.js';

@@ -3,7 +3,7 @@ import { stuur } from './basis.js';
 import { hoogte, platform, bouw, bouwKerker } from './wereld.js';
 import { P } from './plekken.js';
 import { G, S } from './staat.js';
-import { plek, herstelKerker } from './vijanden.js';
+import { plek, herstelKerker } from './vijanden/maken.js';
 import { zetSpeler } from './spel/held.js';
 import { wisGevaren } from './spel/gevaar.js';
 import { wisProjectielen } from './spel/projectielen.js';

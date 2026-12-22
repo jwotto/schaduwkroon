@@ -5,7 +5,7 @@ import { K, klem, rnd, stuur } from './basis.js';
 import { hoogte, rondToe } from './wereld.js';
 import { G, S } from './staat.js';
 import { maakItem } from './data.js';
-import { laatVallen } from './vijanden.js';
+import { laatVallen } from './vijanden/buit.js';
 import { stoot, v3 } from './spel/effecten.js';
 import { sfx } from './geluid.js';
 
