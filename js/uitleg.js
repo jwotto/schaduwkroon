@@ -22,7 +22,7 @@ const TIPS = [
     9,
     () =>
       heeftTouch && I.soort === 'touch'
-        ? ['KNOPPEN', 'Groene knop springen · roze knop rollen']
+        ? ['KNOPPEN', 'Groen springen · roze ontwijken · blauw bukken · geel aanvallen']
         : [
             'SPRINGEN EN ONTWIJKEN',
             `${knopNaam('spring')} springen · ${knopNaam('rol')} ontwijken · ${knopNaam('speciaal')} verdedigen`,
@@ -66,7 +66,9 @@ op('buit', o => {
           'NIEUWE UITRUSTING',
           I.soort === 'pad'
             ? 'Open je tas via Start en trek het aan.'
-            : 'Druk op Tab en trek het aan. Een groen pijltje is beter.',
+            : I.soort === 'touch'
+              ? 'Tik bovenin op de tas en trek het aan. Een groen pijltje is beter.'
+              : 'Druk op Tab en trek het aan. Een groen pijltje is beter.',
         ),
       1500,
     );
@@ -79,7 +81,11 @@ op('level', L => {
         tip(
           'boom',
           'VAARDIGHEIDSPUNT',
-          I.soort === 'pad' ? 'Kies een vaardigheid via Start, Krachten.' : 'Druk op K en kies een vaardigheid.',
+          I.soort === 'pad'
+            ? 'Kies een vaardigheid via Start, Krachten.'
+            : I.soort === 'touch'
+              ? 'Tik bovenin op de vertakking en kies een vaardigheid.'
+              : 'Druk op K en kies een vaardigheid.',
         ),
       4500,
     );

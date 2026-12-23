@@ -86,6 +86,11 @@ druk op de knop die je wilt; zat die knop al ergens op, dan wisselen de twee van
 | Schermen | Start: pauze met tabbladen (LB en RB wisselen) | Tab tas, K vaardigheden, L Botto, Esc pauze |
 | Botto | zelf een knop geven bij Knoppen | Enter typen, B houding, G markeren |
 
+**Aanraakscherm (iPad en telefoon):** links slepen is lopen, rechts slepen is kijken. Grote gele knop: aanval. Kleine gele knop: tweede aanval.
+Groen: springen. Roze: ontwijken. Blauw: bukken (tik tijdens rennen: glijden, in de lucht: grondstamp). Schild: verdedigen. Richtknop: vijand
+vastzetten. Rood: drankje. Daarboven staan je krachten, en bovenin de schermen en de camera (oog). Praten en pakken doe je door op de tekst te tikken,
+en met een tik op Botto zijn vak wissel je zijn houding. De knoppen staan in `index.html` (`#touch`), hun namen in `TOUCHNAAM` (`invoer.js`).
+
 **Bewegingen:** dubbele sprong, lange sprong (bukken en springen tijdens het rennen), randen met een lichte bies
 vastpakken en erop klimmen, van muur naar muur springen (niet twee keer achter elkaar van dezelfde kant) en na een
 grondstamp extra hoog springen. Kerkermuren kun je niet op.
@@ -349,7 +354,7 @@ missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules 
 
 - **Knoppen in een menu**: zolang een menu open is wist `wisSpelknoppen()` (invoer.js) elke spelknop, zodat LT en RT daar alleen
   bladeren en nooit een aanval worden. Een nieuwe actie hoeft daar niet bij: alles telt als spelknop, behalve de lijst `BLIJFT`.
-- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 71 tests): bewegen, vechten, klassen,
+- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 72 tests): bewegen, vechten, klassen,
   knoppen, expedities en alle doelen, kerkers, de stad, ambachten, Botto, uitrusting, huis, opslaan, geluid en
   alle schermen. Elke test zegt wat er mis is. Draai hem na elke wijziging; alles moet slagen.
 - **`tools/test/inhoud.js` zegt wat je vergeten bent** (`await inhoudTest()`) en of bestanden in een kring van elkaar afhangen
@@ -377,7 +382,7 @@ Voor een wijziging klaar is:
    skilltree, stad, Botto.
 6. De oefenkamer doorlopen (`kerker('oefen')`: balk, rand, schacht, lange sprong, grondstamp).
 7. De drie klassen (en een oude spelstand als avonturier) laten aanvallen en verdedigen, en de drie takken van Botto een gevecht laten doen.
-8. Het scherm bekijken op laptopformaat. De game moet goed spelen met een controller op de pc en de iPad; de telefoon
-   en de aanraakknoppen worden niet nagekeken.
+8. Het scherm bekijken op laptopformaat, en op de iPad en de telefoon (staand en liggend): geen knop mag over een andere liggen. De game speelt
+   het lekkerst met een controller op de pc en de iPad.
 9. Bij elke nieuwe kamer, elk nieuw platform of model: `clipTest` draaien en een foto van dichtbij bekijken.
 10. Bij elk nieuw monster: kijken of `raakbeeld` de goede kop aanwijst, van voren en van achteren.

@@ -97,8 +97,8 @@ kbd { font:inherit; font-weight:700; font-size:0.8em; background:var(--cream); c
 @media (pointer:coarse) {
   body:not(.opstart):not(.menu) #touch { display:block; }
   #onder #vitaal, #onder #balk { display:none; } #onder { width:min(16rem, 50vw); bottom:calc(env(safe-area-inset-bottom) + 0.4rem); }
-  #prompt { bottom:calc(env(safe-area-inset-bottom) + 15.5rem); }
-  #buitlog { bottom:auto; top:calc(env(safe-area-inset-top) + 14.5rem); } #kaartje { width:6.2rem; height:6.2rem; }
+  #prompt { bottom:calc(env(safe-area-inset-bottom) + 16.4rem); }
+  #buitlog { bottom:auto; top:calc(env(safe-area-inset-top) + 14.5rem); } #rechtsboven #kaartje { width:6.2rem; height:6.2rem; }
   #linksboven { width:min(12.5rem, 44vw); }
   /* de menuknoppen staan los: op één rij, staand onder de balken, liggend bovenin het midden */
   #menuknoppen { position:fixed; z-index:3; gap:0.25rem; } .mk { width:2.15rem; height:2.15rem; padding:0.25rem; }
@@ -108,10 +108,10 @@ kbd { font:inherit; font-weight:700; font-size:0.8em; background:var(--cream); c
   #menuknoppen { right:calc(env(safe-area-inset-right) + 0.7rem); top:calc(env(safe-area-inset-top) + 8.9rem); }
   #middenboven { top:calc(env(safe-area-inset-top) + 11.6rem); width:92vw; } #banier { top:32%; }
 }
+@media (pointer:coarse) and (max-width:560px) { #onder { display:none; } /* je level staat al linksboven */ }
 @media (pointer:coarse) and (orientation:landscape) {
   #menuknoppen { left:50%; transform:translateX(-50%); top:calc(env(safe-area-inset-top) + 0.6rem); }
   #middenboven { top:calc(env(safe-area-inset-top) + 3.3rem); width:min(22rem, 38vw); } #banier { top:30%; }
-  #tkRij { bottom:calc(env(safe-area-inset-bottom) + 11.6rem); }
 }
 #stick { position:fixed; width:120px; height:120px; margin:-60px 0 0 -60px; border-radius:50%; border:4px solid rgba(255,254,251,.7); background:rgba(26,26,46,.25); pointer-events:none; z-index:3; }
 #stickKnop { position:absolute; left:50%; top:50%; width:52px; height:52px; margin:-26px 0 0 -26px; border-radius:50%; background:var(--cream); border:4px solid var(--ink); box-sizing:border-box; }
@@ -122,9 +122,12 @@ kbd { font:inherit; font-weight:700; font-size:0.8em; background:var(--cream); c
 #tkSpring { right:calc(env(safe-area-inset-right) + 7.2rem); bottom:calc(env(safe-area-inset-bottom) + 1rem); background:var(--mint); }
 #tkRol { right:calc(env(safe-area-inset-right) + 6.6rem); bottom:calc(env(safe-area-inset-bottom) + 5.3rem); background:var(--bubblegum); }
 #tkSpeciaal { right:calc(env(safe-area-inset-right) + 1.9rem); bottom:calc(env(safe-area-inset-bottom) + 7.7rem); }
+#tkBuk { right:calc(env(safe-area-inset-right) + 10.7rem); bottom:calc(env(safe-area-inset-bottom) + 4.7rem); background:var(--blauw); color:var(--cream); }
+#tkVuur2 { right:calc(env(safe-area-inset-right) + 6.3rem); bottom:calc(env(safe-area-inset-bottom) + 9.4rem); background:var(--zon); }
+#tkVast { right:calc(env(safe-area-inset-right) + 10rem); bottom:calc(env(safe-area-inset-bottom) + 8.9rem); }
 #tkDrank { right:calc(env(safe-area-inset-right) + 11.4rem); bottom:calc(env(safe-area-inset-bottom) + 1.2rem); background:var(--koraal); }
 .tk.klein { width:2.9rem; height:2.9rem; } .tk em { position:absolute; right:0.35rem; bottom:0.1rem; font-style:normal; font-weight:700; font-size:0.7rem; }
-#tkRij { position:fixed; z-index:3; right:calc(env(safe-area-inset-right) + 0.8rem); bottom:calc(env(safe-area-inset-bottom) + 11.8rem); display:flex; gap:0.4rem; } #tkRij .tk { position:relative; }
+#tkRij { position:fixed; z-index:3; right:calc(env(safe-area-inset-right) + 0.8rem); bottom:calc(env(safe-area-inset-bottom) + 12.8rem); display:flex; gap:0.4rem; } #tkRij .tk { position:relative; }
 
 /* ---------- kaarten, knoppen, schermen */
 .scherm { position:fixed; inset:0; display:flex; align-items:safe center; justify-content:center; padding:0.8rem; background:rgba(26,26,46,.45); z-index:6; overflow:auto; box-sizing:border-box; touch-action:pan-y; }

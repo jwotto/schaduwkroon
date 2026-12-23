@@ -2035,6 +2035,26 @@ window.testAlles = async function (alleen) {
     }
     return [mis.length === 0, mis.join(', ') || n + ' portretten'];
   });
+  await T('aanraken: voor alles wat je in het spel doet staat er een knop', async () => {
+    const { ACTIES, TOUCHNAAM, I: inv, knopNaam } = await m('invoer'),
+      // deze gaan via een knop bovenin, een scherm of een tik op Botto
+      anders = ['gebruik', 'wissel', 'zoom', 'kaart', 'tas', 'boom', 'quests', 'praat', 'bottoStand', 'bottoVolg', 'markeer'],
+      mis = [];
+    let n = 0;
+    for (const [id] of ACTIES) {
+      if (anders.includes(id)) continue;
+      const k = document.querySelector(`#touch .tk[data-knop="${id}"]`);
+      n++;
+      if (!k) mis.push(id + ' heeft geen knop');
+      else if (!k.querySelector('svg')) mis.push(id + ' heeft geen plaatje');
+      if (!TOUCHNAAM[id]) mis.push(id + ' heeft geen naam');
+    }
+    const was = inv.soort;
+    inv.soort = 'touch';
+    if (knopNaam('buk') !== TOUCHNAAM.buk) mis.push('de uitleg noemt een toets');
+    inv.soort = was;
+    return [!mis.length && n >= 12, mis.join(', ') || n + ' knoppen'];
+  });
   await T('controller: geen knop verspringt als je erop gaat staan, ook het kruisje niet', async () => {
     rijk();
     const sch = await m('ui/scherm'),

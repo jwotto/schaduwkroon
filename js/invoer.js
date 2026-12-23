@@ -2,7 +2,18 @@
 import { instel, bewaarInstel } from './staat.js';
 
 // houd = knoppen die je ingedrukt houdt, druk = één keer indrukken (wordt door het spel opgehaald met nam())
-export const I = { x: 0, z: 0, kijkX: 0, kijkY: 0, houd: {}, druk: {}, soort: 'toetsen', muisVast: false, hulp: 0 };
+export const heeftTouch = matchMedia('(pointer:coarse)').matches;
+export const I = {
+  x: 0,
+  z: 0,
+  kijkX: 0,
+  kijkY: 0,
+  houd: {},
+  druk: {},
+  soort: heeftTouch ? 'touch' : 'toetsen',
+  muisVast: false,
+  hulp: 0,
+};
 export const nam = k => {
   const v = I.druk[k];
   I.druk[k] = false;
@@ -202,8 +213,27 @@ const TOETSNAAM = {
   Slash: '/',
   CapsLock: 'Caps',
 };
+// hoe de knoppen op het aanraakscherm heten (ze staan in index.html, #touch). Elke actie die je in het spel nodig hebt hoort hier een knop te hebben
+export const TOUCHNAAM = {
+  vuur: 'Grote gele knop',
+  vuur2: 'Kleine gele knop',
+  speciaal: 'Witte knop',
+  spring: 'Groene knop',
+  rol: 'Roze knop',
+  buk: 'Blauwe knop',
+  drank: 'Rode knop',
+  vast: 'Richtknop',
+  gebruik: 'Op de tekst tikken',
+  v1: 'Krachtknop 1',
+  v2: 'Krachtknop 2',
+  v3: 'Krachtknop 3',
+  v4: 'Krachtknop 4',
+  ult: 'Krachtknop 5',
+  zoom: 'Oogknop bovenin',
+};
 // hoe heet de knop van een actie (kort = alleen de laatste knop van een combinatie, voor op de balk)
-export function knopNaam(actie, soort = I.soort === 'pad' ? 'pad' : 'toets', kort = false) {
+export function knopNaam(actie, soort = I.soort, kort = false) {
+  if (soort === 'touch') return TOUCHNAAM[actie] || '';
   if (soort === 'pad') {
     const k = padKnoppen()[actie];
     if (!k) return '';
@@ -467,7 +497,6 @@ export function tril(sterk = 0.5, ms = 120) {
 }
 // ------------------------------------------------------------------ aanraakscherm
 const touch = { stick: null, kijk: null, x: 0, z: 0 };
-export const heeftTouch = matchMedia('(pointer:coarse)').matches;
 function initTouch(canvas) {
   const stickEl = document.getElementById('stick'),
     knopEl = document.getElementById('stickKnop');

@@ -7,7 +7,7 @@ import { G, S, telSpul } from '../staat.js';
 import { KLASSEN } from '../inhoud/klassen/index.js';
 import { VAARDIG } from '../inhoud/vaardigheden.js';
 import { xpNodig, MAX_LEVEL } from '../inhoud/niveaus.js';
-import { I, tik, padKnoppen, knopNaam } from '../invoer.js';
+import { I, tik, padKnoppen, knopNaam, heeftTouch } from '../invoer.js';
 import { uiterlijk } from '../spel/held.js';
 import { vaardigheidKlaar } from '../spel/lopen.js';
 import { kerkers } from '../oefenkamer.js';
@@ -64,9 +64,12 @@ export function bouwHud() {
     }
   };
   tk('vuur', VAARDIG[kl.basis].icoon);
+  tk('vuur2', VAARDIG[kl.tweede].icoon);
   tk('speciaal', VAARDIG[kl.speciaal].icoon);
   tk('spring', 'spring');
   tk('rol', 'rolI');
+  tk('buk', 'buk');
+  tk('vast', 'vast');
   tk('drank', 'drank');
   kl.v.forEach((n, i) => tk('v' + (i + 1), VAARDIG[n].icoon, n));
   tk('ult', VAARDIG[kl.ult].icoon, kl.ult);
@@ -78,6 +81,7 @@ export function bouwHud() {
     ['quests', 'quest', 'Quests (L)', questScherm],
     ['kaart', 'kaart', 'Kaart (M)', kaartScherm],
     ['praat', 'praat', 'Praat met Botto (Enter)', () => chatOpen()],
+    ...(heeftTouch ? [['zoom', 'oog', 'Camera dichterbij of verder', () => tik('zoom')]] : []),
     ['instel', 'tandwiel', 'Instellingen (Esc)', () => instelScherm()],
   ]) {
     const b = el('button', 'mk', svg(icoon));
