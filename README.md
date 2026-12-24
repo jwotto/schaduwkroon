@@ -348,6 +348,56 @@ In het midden zie je de monsters en richt je. Daar hoort dus zo min mogelijk te 
 - **Op de iPad liggen de knoppen verder van de hoek** en kijk je erdoorheen tot je er een indrukt. Het hele blok schuift met `translate`, dus een nieuwe
   knop zet je gewoon op zijn plek vanaf de hoek. Op de telefoon staan ze waar ze stonden.
 
+## Waar het heen gaat: Botto los en samen online spelen
+
+Wens van Jan, 24 december 2026. Hier is nog niks van gebouwd. Houd er bij alles wat je nu maakt wel al rekening mee.
+
+**Wat Jan wil**
+
+- Botto wordt een los onderdeel, zodat hij er later uit kan.
+- Bottopia wordt een online game. Eén speler start een party en is de host, twee anderen doen mee (samen drie).
+- Niemand hoeft iets in te stellen, dus geen portforwarding. De host start de party en de rest speelt mee.
+- Het kan lokaal of online gehost worden.
+
+**Regels voor nieuwe code**
+
+1. **Geen nieuwe plekken die Botto direct gebruiken.** Buiten zijn eigen bestanden dus geen `G.botto`, `S.botto` of import uit `botto/`. Meld wat er gebeurt met
+   `stuur(...)` en laat Botto daarop reageren met `op(...)`. Kan het niet anders, reken er dan op dat hij er niet is (`G.botto?.`).
+2. **Ga er niet van uit dat er maar één speler is.** Geef de speler mee aan een functie in plaats van binnenin `G.speler` te pakken. Een monster kiest zijn
+   doel altijd via `doelVan` (`vijanden/denken.js`).
+3. **Houd uitrekenen en tekenen uit elkaar.** De host rekent straks, de anderen tekenen alleen. Schade, buit en monsters horen dus niet in een tekenfunctie.
+4. **Toeval waar iedereen hetzelfde van moet zien** (kamers, monsters, buit) komt uit `zaad()` of straks van de host, niet uit `Math.random`.
+5. **Het spel stilzetten (`G.pauze`) kan straks niet meer** als er anderen meespelen. Leun er bij nieuwe dingen niet op.
+
+**Stap 1: Botto los.** Het spel moet starten en helemaal te spelen zijn zonder hem.
+
+- [ ] De server eerst los: `zoekServer`, `heeftServer` en `serverAdres` staan in `botto/praten.js`, maar het opslaan (`wolk.js`) gebruikt ze ook. Naar een eigen bestand.
+- [ ] De ruim twintig andere bestanden die `G.botto` of `S.botto` gebruiken laten luisteren naar berichten. De meeste zitten in `expeditie/`, `spel/`, `inhoud/` en `ui/`.
+- [ ] Zijn skilltree, banaan, houding, cadeaus en geheugen alleen tonen als hij er is.
+- [ ] Beslissen wat zijn genezen, schild en opwekken vervangt, want de moeilijkheid is op hem afgesteld.
+- [ ] Een schakelaar om hem uit te zetten, en de testreeks slaagt met en zonder.
+
+**Stap 2: van één speler naar een lijst.** Nog steeds zonder netwerk, met een tweede speler die de computer bestuurt.
+
+- [ ] `G.spelers` naast `G.speler` (jij zelf). `G.speler` staat nu op 195 plekken in 55 bestanden.
+- [ ] Level, uitrusting, skills en krachten per speler. Nu komt dat uit de ene spelstand `S` (`som`, `factor`, `roep`, `kan`).
+- [ ] Invoer per speler, los van de knoppen op dit apparaat (`I` in `invoer.js`).
+- [ ] Monsters, gevaar, lava en deuren kijken naar alle spelers. Ga je neer, dan kan een ander je helpen.
+
+**Stap 3: samen spelen.**
+
+- [ ] Een klein servertje geeft berichten door. Iedereen maakt er zelf verbinding mee, daarom is er geen portforwarding nodig. Online draait het op een server, lokaal op de
+      pc van de host of een andere computer in hetzelfde netwerk.
+- [ ] De host krijgt een code, de anderen vullen die in of openen een link.
+- [ ] De host rekent monsters, schade en buit uit en stuurt de stand. De anderen sturen hun knoppen en bewegen zelf alvast mee, zodat het niet stroperig voelt.
+- [ ] Iedereen bouwt dezelfde kerker uit hetzelfde zaadgetal, dus de kamers zelf hoeven niet over de lijn.
+- [ ] Regelen wat er gebeurt als iemand wegvalt, en als de host stopt.
+
+**Wat al goed zit:** kamers, monsters, klassen en voorwerpen staan los in `inhoud/`, onderdelen praten al met berichten (`stuur` en `op` in `basis.js`), en de
+kamers van een kerker komen uit het zaadgetal van de missie.
+
+**Nog te kiezen door Jan:** speel je samen alleen expedities of ook in de stad, van wie is de buit, en wat komt er in plaats van Botto in het verhaal.
+
 ## Verversen bij een update
 
 `versie.txt` krijgt bij elke commit een nieuw nummer (een `pre-commit`-haakje in `.git/hooks`, dat staat niet in de repo:
