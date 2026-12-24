@@ -97,20 +97,16 @@ export function bouwKerker(def) {
       ),
     );
   }
-  let hek = null;
+  let zetHek = null; // zet het hekje neer als de kamer af is, zie bouwHek
   if (eiland) {
     const e = bouwHek({ kaart: rijen, x: ox, z: oz, y: oy, T, kl, half, dicht: eiland.dicht });
     delen.push(...e.vast);
-    hek = e.hek;
+    zetHek = e.zetHek;
   }
   const mesh = new THREE.Mesh(samen(delen), MAT);
   mesh.matrixAutoUpdate = false;
   mesh.frustumCulled = false;
   scene.add(mesh);
-  if (hek) {
-    scene.add(hek);
-    vanger?.push(hek);
-  }
   const gebied = {
     exp: !!vanger,
     minX: ox - 20,
@@ -123,5 +119,5 @@ export function bouwKerker(def) {
     naam: def.naam,
   };
   kerkerGebieden.push(gebied);
-  return { merken, gebied, y: oy, T };
+  return { merken, gebied, y: oy, T, zetHek };
 }

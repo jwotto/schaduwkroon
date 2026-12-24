@@ -122,6 +122,7 @@ export const GEVECHT = {
         slot: true,
         vorm: naam,
         hoek: V.hoek,
+        rechtEind: !!(V.terras || balkon),
         open: V.open,
         teken: (i, j) => (V.muur?.(i, j) ? '#' : V.gat?.(i, j) || gat.has(i + ',' + j) ? ' ' : '.'),
         bouw(k) {

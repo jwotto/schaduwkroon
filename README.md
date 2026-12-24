@@ -282,6 +282,9 @@ meer (idee van Jan, 22 december 2026).
   (`wereld/hekbouw.js`). Binnenmuren, zuilen en blokken die een kamer zelf neerzet blijven gewoon staan.
 - **Over het hek val je niet.** Er staat een onzichtbare botsdoos met `hek: true`. Speler en monsters houden hem aan, de camera,
   schoten en blikken gaan eroverheen. Vraag je iets na met `puntVast` of `zichtlijn`, dan tellen hekken dus niet mee.
+- **Het hek volgt de hoogte van de rand.** Het wordt pas neergezet als de kamer af is (`hekErom` in `expeditie/kamer.js`). Staat er een blok op de
+  vloer tegen de rand (`k.plat`, `k.blok`, `k.trap`), dan komt het hek erbovenop, en langs een trap loopt het schuin mee. Ligt er bij de uitgang een
+  verhoging tot in de hoek, zet dan `rechtEind: true`, dan wordt die hoek niet afgeschuind.
 - **Zonder hek** zijn drie op de tien gevechtskamers vanaf gevaar 2 (`zonderHek` in `expeditie/kamer.js`). Daar kun je eraf vallen, en monsters ook.
 - **Heeft een kamer zijn muren echt nodig**, zet dan `muren: true` in wat `maak()` teruggeeft (zoals de gang met de geheime nis).
 - **Losse stukken vloer** zijn schollen (`k.schol`, in `voorwerpen/schollen.js`). In de plattegrond hoort daar een gat. Monsters onthouden
@@ -330,7 +333,8 @@ de muis goed is, kan daardoor met de controller stuk zijn. Dat gebeurde bij de s
 1. **Een vak dat het scherm vult krijgt `flex:1`**, geen hoogte die je zelf hebt uitgerekend. Dan past de regel met knoppen er altijd bij.
 2. **Wat altijd in één keer te lezen moet zijn krijgt class `geenblad`.** Anders knipt `bladen.js` het in stukken als het scherm te vol is.
 3. **De gekozen knop mag nooit van plek veranderen.** De stijl voor de focus zet dus geen `position` op een knop die zelf al een plek heeft.
-4. **Op een skill gaan staan toont alleen de uitleg**, leren gebeurt pas met A.
+4. **Op een skill gaan staan toont alleen de uitleg**, leren gebeurt pas met A. Met een vinger is tikken ook alleen lezen: leren gaat met de knop
+   Akkoord in het zijvak. Met de muis leert een klik meteen, want daar lees je hem al door erop te wijzen.
 5. **Bekijk elk scherm ook als controller:** vervang in de testbrowser `navigator.getGamepads` door een nagemaakte, zoals de test met RT en LT doet.
 
 ## Verversen bij een update

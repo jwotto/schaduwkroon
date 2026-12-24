@@ -1,5 +1,6 @@
 // Wat er tijdens het spelen in beeld staat: leven, krachten, minikaart en getallen.
 
+import { wisselVol, alsApp } from './volscherm.js';
 import { THREE, camera } from '../render.js';
 import { HEX, TAU, klem, op, hoekVerschil } from '../basis.js';
 import { WERELD } from '../plekken.js';
@@ -82,6 +83,7 @@ export function bouwHud() {
     ['kaart', 'kaart', 'Kaart (M)', kaartScherm],
     ['praat', 'praat', 'Praat met Botto (Enter)', () => chatOpen()],
     ...(heeftTouch ? [['zoom', 'oog', 'Camera dichterbij of verder', () => tik('zoom')]] : []),
+    ...(heeftTouch && !alsApp() ? [['vol', 'vol', 'Volledig scherm', wisselVol]] : []),
     ['instel', 'tandwiel', 'Instellingen (Esc)', () => instelScherm()],
   ]) {
     const b = el('button', 'mk', svg(icoon));

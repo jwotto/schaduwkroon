@@ -3,7 +3,7 @@ import { KLASSEN } from './inhoud/klassen/index.js';
 import { volgVersie } from './versie.js';
 import { maakHaakje } from './haakje.js';
 import { werkStralen } from './spel/stralen.js';
-import { startUitleg, werkUitleg } from './uitleg.js';
+import './uitleg.js';
 import { doelTekst } from './expeditie/index.js';
 import { renderer, scene, camera, stuurKwaliteit } from './render.js';
 import { stuur, op, kies } from './basis.js';
@@ -167,7 +167,6 @@ function begin(nieuw) {
   }
   if (nieuw) {
     setTimeout(() => zeg('Dit komt me bekend voor. Geen idee waarom. Zullen we bij dat bord kijken? Daar hangen missies.'), 2500);
-    startUitleg();
     setTimeout(() => banier('BOTTOPIA', 'Jouw stad. Nou ja, wat ervan over is.', 4), 600);
   } else setTimeout(() => zeg(kies(['Daar zijn we weer. Waar waren we gebleven?', 'Ik was even in slaapstand. Verder?'])), 2000);
   if (!nieuw && KLASSEN[S.klasse].beginner)
@@ -308,7 +307,6 @@ function tik(dt) {
   werkNpcs(dt);
   for (const w of werkers) w(dt);
   zoekPrompt();
-  werkUitleg(dt);
   bewaarT -= dt;
   if (bewaarT <= 0) {
     bewaarT = 15;
