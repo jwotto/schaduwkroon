@@ -613,5 +613,4 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
 - **24 dec 2026, gemeld door Jan tijdens het spelen en opgelost.** Het hek bleef laag staan bij terrassen, balkons, trappen en hoge uitgangen, nu volgt het de
   rand. De tips stonden voor de monsters en zijn weg. Volledig scherm heeft een eigen knop bovenin. In de skilltree is tikken met een vinger lezen, en leert
   pas de knop Akkoord. De knoppen op de iPad staan verder van de hoek en zijn doorzichtig.
-- **Later (idee van Jan).** Botto eruit en samen spelen: één host start een party en twee anderen doen mee, zonder portforwarding, lokaal of online.
 - **Nog open.** Jan kiest nog of eilanden zonder hek leuk zijn.
