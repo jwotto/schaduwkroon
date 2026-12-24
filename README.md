@@ -160,6 +160,7 @@ zijn, hij vraagt het aan de lijst. Bovenaan elk bestand in `js/inhoud/` staat we
 | `expeditie/` | `missies`, `plan` (welke kamers), `bouw` (ze aan elkaar zetten), `kamer`, `opkomst` (het volgende eiland komt omhoog), `keuze` (het kruispunt), `luchtspul` (de lucht eromheen), `thema`, `vrijleggen`, `verloop`, `rapen`, `puin`, `zegens`, `afloop`; `stand` is de lopende expeditie, `index` de voordeur |
 | `stad.js`, `dorp.js`, `dorpelingen.js`, `stadbouw.js`, `pronk.js`, `schip.js`, `erfstuk.js`, `feest.js`, `ambachten.js`, `schildpad.js` | de stad, de straten, praten, bouwen, boeren tot smeden, en de schildpad met zijn vlotten |
 | `botto.js`, `botto/`, `maat.js`, `maatje.js` | Botto in het spel, zijn ballonnetje en gesprekken, zijn groei, en het bevrijde monster dat meevecht |
+| `ui/volscherm.js` | volledig scherm aan en uit, voor de knop bovenin (alleen op een aanraakscherm) en die in de instellingen. Kan de browser het niet, dan legt een melding uit hoe je het spel op je beginscherm zet |
 | `ui/`, `ui/schermen/`, `bladen.js` | balken, tas, boom, kaart, gesprek en controller; elk scherm van de stad en de expeditie; bladeren met LT en RT (nooit in een vak met class `geenblad`) |
 | `poppetjes/`, `buitplaatjes.js`, `stadplaatjes.js` | mensen en Botto tekenen; platte plaatjes voor buit en voorwerpen; tekeningen voor de stad |
 | `dingen.js`, `oefenkamer.js`, `geluid.js`, `geluid/klank.js` | dingen die je kunt gebruiken, de oefenkamer, geluid afspelen |
@@ -337,6 +338,16 @@ de muis goed is, kan daardoor met de controller stuk zijn. Dat gebeurde bij de s
    Akkoord in het zijvak. Met de muis leert een klik meteen, want daar lees je hem al door erop te wijzen.
 5. **Bekijk elk scherm ook als controller:** vervang in de testbrowser `navigator.getGamepads` door een nagemaakte, zoals de test met RT en LT doet.
 
+## Op een aanraakscherm blijft het midden vrij
+
+In het midden zie je de monsters en richt je. Daar hoort dus zo min mogelijk te staan (wens van Jan, 24 december 2026).
+
+- **Geen tips die vanzelf komen**, ook niet in het begin of bij een nieuwe kamer. `uitleg.js` doet nog twee dingen: de oefenkamer legt elk stuk uit, en
+  een monster dat bijzonder reageert op jouw manier van vechten zegt één keer waarom.
+- **Een banier is klein en staat hoog** (`#banier` in `stijl.css`, bij `pointer:coarse`).
+- **Op de iPad liggen de knoppen verder van de hoek** en kijk je erdoorheen tot je er een indrukt. Het hele blok schuift met `translate`, dus een nieuwe
+  knop zet je gewoon op zijn plek vanaf de hoek. Op de telefoon staan ze waar ze stonden.
+
 ## Verversen bij een update
 
 `versie.txt` krijgt bij elke commit een nieuw nummer (een `pre-commit`-haakje in `.git/hooks`, dat staat niet in de repo:
@@ -358,7 +369,7 @@ missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules 
 
 - **Knoppen in een menu**: zolang een menu open is wist `wisSpelknoppen()` (invoer.js) elke spelknop, zodat LT en RT daar alleen
   bladeren en nooit een aanval worden. Een nieuwe actie hoeft daar niet bij: alles telt als spelknop, behalve de lijst `BLIJFT`.
-- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 72 tests): bewegen, vechten, klassen,
+- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 73 tests): bewegen, vechten, klassen,
   knoppen, expedities en alle doelen, kerkers, de stad, ambachten, Botto, uitrusting, huis, opslaan, geluid en
   alle schermen. Elke test zegt wat er mis is. Draai hem na elke wijziging; alles moet slagen.
 - **`tools/test/inhoud.js` zegt wat je vergeten bent** (`await inhoudTest()`) en of bestanden in een kring van elkaar afhangen

@@ -610,4 +610,8 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   kopschot telde boven het hoofd van de cipier, nu telt bij elk monster precies de getekende kop. De doorkijkcirkel om het poppetje is weg. Voeten staan
   bovenop de vloer. Botto's zinnen staan ook weer altijd linksonder.
 - **22 dec 2026, de zwaardvechter blijft zoals hij is (besluit van Jan).** Hij krijgt vanaf ongeveer level 20 minder schade dan de andere twee, en dat mag.
+- **24 dec 2026, gemeld door Jan tijdens het spelen en opgelost.** Het hek bleef laag staan bij terrassen, balkons, trappen en hoge uitgangen, nu volgt het de
+  rand. De tips stonden voor de monsters en zijn weg. Volledig scherm heeft een eigen knop bovenin. In de skilltree is tikken met een vinger lezen, en leert
+  pas de knop Akkoord. De knoppen op de iPad staan verder van de hoek en zijn doorzichtig.
+- **Later (idee van Jan).** Botto eruit en samen spelen: één host start een party en twee anderen doen mee, zonder portforwarding, lokaal of online.
 - **Nog open.** Jan kiest nog of eilanden zonder hek leuk zijn.
