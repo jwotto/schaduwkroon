@@ -9,7 +9,7 @@ import { kan } from './held.js';
 import { K, stuur } from '../basis.js';
 import { stoot, ring } from './effecten.js';
 import { sfx } from '../geluid.js';
-import { G, S, som, factor } from '../staat.js';
+import { G, som, factor, roep } from '../staat.js';
 const ZW = 30,
   SPRONG = 11.5;
 // losse vaart, bijvoorbeeld van een muursprong: (x, z) meter per tel, over duur tellen uitgedoofd
@@ -64,6 +64,7 @@ export function hangAanRand({ dt, loopt, wx, wz, lw, bukDruk }) {
 export function springEnVal({ dt, loopt, wx, wz, lw, inWater }) {
   const sp = G.speler,
     st = sp.stats;
+  let worp;
   const maxSprong = (kan('dubbel') ? 2 : 1) + som('sprongen');
   if (sp.buffer > 0 && sp.vast <= 0) {
     const sprong = (vy, n, geluid, toon = 0) => {
@@ -89,11 +90,8 @@ export function springEnVal({ dt, loopt, wx, wz, lw, inWater }) {
         sprong(SPRONG * 1.27, 1, 'dubbelsprong', 4);
         stoot(sp.pos, 8, K.ZON, 3, 2, 0.8);
       } // meteen na een grondstamp: extra hoog
-      else if ((S.botto?.band?.lvl || 1) >= 3 && G.botto && !G.botto.neer && G.botto.pos.distanceTo(sp.pos) < 2.2) {
-        sprong(SPRONG * 1.38, 1, 'dubbelsprong', 6);
-        G.botto.wijs = 0.6;
-        stoot(G.botto.pos, 8, K.ZON, 3, 4, 0.8);
-      } // Botto gooit je omhoog
+      else if ((worp = roep('afzet', { sp, f: 0 }).f))
+        sprong(SPRONG * worp, 1, 'dubbelsprong', 6); // iets of iemand gooit je omhoog
       else if (!botst(sp.pos.x, sp.pos.z, sp.pos.y, 0.4, 1.8) || !sp.buk) sprong(SPRONG * (1 + som('sprong')), 1, 'sprong');
     } else if (
       sp.muurT > 0 &&

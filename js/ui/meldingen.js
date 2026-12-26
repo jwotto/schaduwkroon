@@ -1,4 +1,4 @@
-// Meldingen, banieren, de chat met Botto en de balk van een baas.
+// Meldingen, banieren, de chat linksonder en de balk van een baas.
 
 import { stuur, op } from '../basis.js';
 import { krijgItem, G, S, isBeter, vLevel } from '../staat.js';
@@ -7,15 +7,14 @@ import { VAARDIG } from '../inhoud/vaardigheden.js';
 import { SLOTS, maakItem } from '../inhoud/uitrusting.js';
 import { SPUL } from '../inhoud/spullen.js';
 import { laatLos, vraagVast, heeftTouch, knopNaam } from '../invoer.js';
-import { praat } from '../botto/praten.js';
 import { sfx } from '../geluid.js';
 import { $, el, open } from './scherm.js';
 
-// ------------------------------------------------------------------ chat met Botto
+// ------------------------------------------------------------------ chat. stuur('chat', wie, tekst) zet er een regel in, wat je zelf typt komt als bericht 'getypt'
 const chatlog = $('chatlog');
 function regel(wie, tekst) {
   const p = el('p', wie === 'jan' ? 'jan' : '');
-  p.innerHTML = `<b>${wie === 'jan' ? 'Jij' : 'Botto'}</b> `;
+  p.innerHTML = `<b>${wie === 'jan' ? 'Jij' : wie}</b> `;
   p.appendChild(document.createTextNode(tekst));
   chatlog.appendChild(p);
   while (chatlog.children.length > 5) chatlog.firstChild.remove();
@@ -28,15 +27,6 @@ function regel(wie, tekst) {
   );
 }
 op('chat', regel);
-// wat Botto zegt staat in zijn ballon én linksonder, zodat je het ook kunt lezen als hij achter je loopt
-export let belT = 0;
-op('bottoZegt', tekst => {
-  regel('botto', tekst);
-  const b = $('bottoBel');
-  b.textContent = tekst;
-  b.classList.remove('verborgen');
-  belT = G.tijd + 2.5 + tekst.length * 0.05;
-});
 export function chatOpen() {
   if (open) return;
   const f = $('chatvorm');
@@ -50,7 +40,7 @@ $('chatvorm').addEventListener('submit', e => {
   const t = $('chatin').value.trim();
   $('chatin').value = '';
   chatDicht();
-  if (t) praat(t);
+  if (t) stuur('getypt', t);
 });
 $('chatin').addEventListener('keydown', e => {
   e.stopPropagation();
@@ -101,7 +91,8 @@ op('level', L => {
       .map(x => [vLevel(x), x < 4 ? VAARDIG[kl0.v[x]].naam : VAARDIG[kl0.ult].naam])
       .filter(x => x[0] > L && x[0] < 9999)
       .sort((a, b) => a[0] - b[0])[0],
-    cadeau = L % 5 === 0 ? 5 : 5 - (L % 5);
+    cadeau = L % 5 === 0 ? 5 : 5 - (L % 5),
+    van = G.makker ? ' van ' + G.makker.naam : '';
   banier(
     'LEVEL ' + L,
     'Een punt voor je skilltree. ' +
@@ -109,7 +100,7 @@ op('level', L => {
         ? `Nog ${volgt[0] - L} tot ${volgt[1]}.`
         : L % 5 === 0
           ? ''
-          : `Nog ${cadeau} tot een cadeau van Botto.`),
+          : `Nog ${cadeau} tot een cadeau${van}.`),
   );
   sfx('levelOp');
   // elke vijf levels een cadeau: goud en een stuk uitrusting dat beter is dan wat je meestal vindt
@@ -119,8 +110,8 @@ op('level', L => {
       it = maakItem(slot, L + 1, Math.min(4, 1 + Math.floor(L / 10)), S.klasse);
     S.goud += goud;
     krijgItem(it);
-    banier('CADEAU VAN BOTTO', `${it.naam} en ${goud} goud`, 4);
-    stuur('bottoZegt', 'Level ' + L + '. Ik heb iets voor je gemaakt. Het zat in mijn rugluik.');
+    banier('CADEAU' + van.toUpperCase(), `${it.naam} en ${goud} goud`, 4);
+    stuur('makkerZegt', 'Level ' + L + '. Ik heb iets voor je gemaakt. Het zat in mijn rugluik.');
     sfx('ontgrendel');
   }
   const kl = KLASSEN[S.klasse],

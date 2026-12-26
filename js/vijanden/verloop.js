@@ -197,7 +197,7 @@ const STAND = {
     if (sp.dood || thuisD > (def.baas ? 80 : v.kerkerVan ? 200 : 130) || d > 80) {
       v.staat = 'terug';
       v.terugT = 0;
-      v.doelBotto = false;
+      v.doelMakker = false;
       return false;
     }
     v.t += dt;

@@ -2,6 +2,7 @@
 import { KLASSEN, BOMEN, TALENTEN } from './inhoud/klassen/index.js';
 import { werkzaam, setsVan, somVan, factorVan, roepAan } from './werking.js';
 import { SLOTS, zetItemNr, maakItem } from './inhoud/uitrusting.js';
+import { SPUL } from './inhoud/spullen.js';
 import { xpNodig, MAX_LEVEL } from './inhoud/niveaus.js';
 import { stuur } from './basis.js';
 
@@ -54,8 +55,8 @@ export const G = {
   tijd: 0,
   modus: 'start',
   pauze: false,
-  speler: null,
-  botto: null,
+  speler: null, // jijzelf
+  makker: null, // wie er met je meeloopt (een onderdeel zet hem hier neer, zoals Botto), of niemand: { naam, pos, neer, hp, maxHp }
   vijanden: [],
   npcs: [],
   dingen: [],
@@ -70,7 +71,6 @@ export function nieuwSpel(o = {}) {
   S = {
     v: 2,
     boomV3: true,
-    botto: { lvl: 1, xp: 0, punten: 1 },
     naam: o.naam || 'Jantje Willie',
     look: o.look || null,
     moves: {},
@@ -93,8 +93,6 @@ export function nieuwSpel(o = {}) {
     boek: {},
     kop: 0,
     pos: null,
-    bottoStand: 'gewoon',
-    bottoVolg: true,
     speeltijd: 0,
     gedood: 0,
     kisten: {},
@@ -133,17 +131,11 @@ export function laad() {
     S.vrij ||= { 0: 1 };
     S.stad ||= { gebouwen: {}, bewoners: {} };
     S.sterren ||= {};
-    // de skilltree van 22 december 2026: je krijgt één keer al je punten terug, één per level, en Botto ook. Zijn onderdelen worden ervaring
+    // de skilltree van 22 december 2026: je krijgt één keer al je punten terug, één per level
     if (!S.boomV3) {
       S.talenten = {};
       S.punten = S.level;
-      const b = (S.botto ||= {});
-      b.lvl ||= 1;
-      b.punten = b.lvl;
-      b.xp = (b.xp || 0) + 20 * (S.voorraad.onderdeel || 0);
-      delete b.deel;
-      delete b.klasse;
-      delete S.voorraad.onderdeel;
+      stuur('oudeBoom', S); // een onderdeel met een eigen boom zet hier ook zijn deel van de stand om
       delete S.kaartV2;
       S.boomV3 = true;
       S.kaartMelding = true;
@@ -152,6 +144,7 @@ export function laad() {
     if (S.boek.lich) S.boek.brombeer = (S.boek.brombeer || 0) + S.boek.lich;
     delete S.boek.lich;
     if (S.stad.pronk?.beeld_lich) S.stad.pronk.beeld_brombeer = true;
+    legOpzij();
     let hoogste = 0;
     for (const it of [...S.tas, ...Object.values(S.aan)]) if (it && it.id) hoogste = Math.max(hoogste, it.id);
     zetItemNr(hoogste + 1);
@@ -159,6 +152,14 @@ export function laad() {
   } catch {
     return null;
   }
+}
+// spullen in je tas van een onderdeel dat nu uit staat (een banaan voor Botto) liggen opzij en komen vanzelf terug als het weer meedoet
+function legOpzij() {
+  const alles = [...S.tas, ...(S.opzij || [])],
+    kent = it => !it.spul || it.spul in SPUL;
+  S.tas = alles.filter(kent);
+  S.opzij = alles.filter(it => !kent(it));
+  if (!S.opzij.length) delete S.opzij;
 }
 export const heeftSpel = () => {
   try {
@@ -239,15 +240,28 @@ export const geb = id => (S && S.stad && S.stad.gebouwen && S.stad.gebouwen[id])
 export const stof = naam => (S.voorraad && S.voorraad[naam]) || 0;
 // ------------------------------------------------------------------ skills leren
 // Een boom heeft drie takken van vijf skills. Je leert van boven naar beneden, elke skill in twee stappen. De vijfde is de klapper:
-// de eerste gaat open op level 15, de tweede op 22 en de derde op 30. Bij Botto telt zijn eigen level, daar gaat het iets vlugger.
+// de eerste gaat open op level 15, de tweede op 22 en de derde op 30.
 export const KLAPPER = 4;
-const KLAPPER_VANAF = { speler: [15, 22, 30], botto: [10, 16, 22] };
-export const vanBotto = k => k.boom === 'botto';
-export const puntenVoor = k => (vanBotto(k) ? S.botto?.punten || 0 : S.punten);
+// Van wie de punten zijn. Een boom van iemand anders dan jij heeft een eigen pot: { punten, level, klapper, van } (zie botto/groei.js)
+const JOUW_POT = {
+  klapper: [15, 22, 30],
+  van: '',
+  get level() {
+    return S.level;
+  },
+  get punten() {
+    return S.punten;
+  },
+  set punten(n) {
+    S.punten = n;
+  },
+};
+export const potVan = boom => BOMEN[boom].pot || JOUW_POT;
+export const puntenVoor = k => potVan(k.boom).punten;
 export const boomVan = boom => BOMEN[boom].talenten;
 export const klapperVanaf = boom => {
   const al = boomVan(boom).filter(t => t.rij === KLAPPER && T(t.id)).length;
-  return KLAPPER_VANAF[boom === 'botto' ? 'botto' : 'speler'][al] ?? 0;
+  return potVan(boom).klapper[al] ?? 0;
 };
 // waarom kun je dit nu niet leren? Leeg als het wel kan
 export function waaromNiet(k) {
@@ -255,9 +269,9 @@ export function waaromNiet(k) {
   const vorige = boomVan(k.boom).find(t => t.tak === k.tak && t.rij === k.rij - 1);
   if (vorige && !T(vorige.id)) return 'Leer eerst ' + vorige.naam;
   if (k.rij === KLAPPER && !T(k.id)) {
-    const vanaf = klapperVanaf(k.boom);
-    if ((vanBotto(k) ? S.botto.lvl : S.level) < vanaf)
-      return 'Klapper, open vanaf level ' + vanaf + (vanBotto(k) ? ' van Botto' : '');
+    const vanaf = klapperVanaf(k.boom),
+      pot = potVan(k.boom);
+    if (pot.level < vanaf) return 'Klapper, open vanaf level ' + vanaf + pot.van;
   }
   return puntenVoor(k) > 0 ? '' : 'Geen punten, elk level geeft er een';
 }
@@ -265,8 +279,7 @@ export const kanTalent = k => !waaromNiet(k);
 export function kiesTalent(k) {
   if (!kanTalent(k)) return false;
   S.talenten[k.id] = T(k.id) + 1;
-  if (vanBotto(k)) S.botto.punten--;
-  else S.punten--;
+  potVan(k.boom).punten--;
   stuur('stats');
   stuur('uiterlijk');
   stuur('geleerd', k, T(k.id));
@@ -277,18 +290,19 @@ export const inTak = (boom, tak) => {
   const l = boomVan(boom).filter(t => t.tak === tak && T(t.id));
   return { skills: l.length, punten: l.reduce((s, t) => s + T(t.id), 0) };
 };
-// de tak met de meeste punten, vanaf zoveel skills (anders niets). Zo krijg je je titel en Botto zijn rol
+// de tak met de meeste punten, vanaf zoveel skills (anders niets). Zo krijg je je titel
 export function sterksteTak(boom, vanaf) {
   const l = BOMEN[boom].takken.map((tak, i) => ({ tak, ...inTak(boom, i) })).filter(x => x.skills >= vanaf);
   return l.sort((a, b) => b.punten - a.punten)[0]?.tak;
 }
 export const speelstijl = () => sterksteTak(S.klasse, 3);
-export const bottoRol = () => sterksteTak('botto', 1);
+// een skill uit een boom van jezelf. Wat er nog staat van een onderdeel dat nu uit is blijft gewoon bewaard
+const vanJou = id => !!TALENTEN[id] && !BOMEN[TALENTEN[id].boom].pot;
 // wissel je voor level 25 van klasse, dan krijg je de punten uit je oude boom terug. Daarna houd je beide
 export function wisAndereKlasse() {
   let n = 0;
   for (const [id, v] of Object.entries(S.talenten))
-    if (!vanBotto(TALENTEN[id]) && TALENTEN[id].boom !== S.klasse) {
+    if (vanJou(id) && TALENTEN[id].boom !== S.klasse) {
       n += v;
       delete S.talenten[id];
     }
@@ -296,24 +310,21 @@ export function wisAndereKlasse() {
   stuur('stats');
   return n;
 }
-// opnieuw verdelen: je eigen skills bij Meester Do, die van Botto in zijn scherm
-const wis = (welke, terug) => {
-  let n = 0;
+// opnieuw verdelen: je eigen skills bij Meester Do
+export function wisTalenten() {
+  for (const boom of Object.keys(BOMEN)) if (!BOMEN[boom].pot) wisBoom(boom);
+}
+// alle punten uit één boom terug
+export function wisBoom(boom) {
+  const pot = potVan(boom);
   for (const [id, v] of Object.entries(S.talenten))
-    if (welke(TALENTEN[id])) {
-      n += v;
+    if (TALENTEN[id]?.boom === boom) {
+      pot.punten += v;
       delete S.talenten[id];
     }
-  terug(n);
   stuur('stats');
   stuur('uiterlijk');
-};
-export const wisTalenten = () =>
-  wis(
-    t => !vanBotto(t),
-    n => (S.punten += n),
-  );
-export const wisBotto = () => wis(vanBotto, n => (S.botto.punten = (S.botto.punten || 0) + n));
+}
 // sterren: vanaf level 35 elke vijf levels een
 export const sterrenTegoed = () =>
   Math.max(0, Math.floor((S.level - 30) / 5)) - Object.values(S.sterren).reduce((s, n) => s + n, 0);

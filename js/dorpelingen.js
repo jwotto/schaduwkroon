@@ -1,4 +1,4 @@
-// Dorpelingen: wie er in Bottopia woont, hoe ze eruitzien en wat ze zeggen. Plus wat Botto over de stand van het spel moet weten.
+// Dorpelingen: wie er in Bottopia woont, hoe ze eruitzien en wat ze zeggen.
 import { BEWONERS, woontHier } from './inhoud/bewoners.js';
 import { vlotPlek } from './schildpad.js';
 import { scene, maakPlaatje } from './render.js';
@@ -6,15 +6,10 @@ import { rnd, kies, stuur, op, hoekVerschil } from './basis.js';
 import { hoogte } from './wereld/land.js';
 import { rondToe } from './wereld/botsing.js';
 import { P } from './plekken.js';
-import { G, S, bottoRol, boomVan, T } from './staat.js';
-import { KLASSEN } from './inhoud/klassen/index.js';
+import { G } from './staat.js';
 import { tekenMens, ZOOL } from './poppetjes/mens.js';
-import { kerkers } from './oefenkamer.js';
 import { v3 } from './spel/effecten.js';
 import { sfx } from './geluid.js';
-import { I, ACTIES, knopNaam } from './invoer.js';
-
-// ------------------------------------------------------------------ dorpelingen
 
 // ------------------------------------------------------------------ praten met dorpelingen
 export function praatMet(n) {
@@ -112,68 +107,4 @@ export function werkNpcs(dt) {
     });
     n.pl.tex.needsUpdate = true;
   }
-}
-
-// ------------------------------------------------------------------ wat Botto (de AI) over de stand van het spel moet weten
-export const hint = () =>
-  S.run
-    ? 'We zitten op expeditie. Doel: ' + S.run.m.doel + '.'
-    : 'Het missiebord in Bottopia heeft nieuwe expedities. Of we bouwen iets bij Jaimy.';
-export function spelStaat() {
-  const sp = G.speler,
-    st = sp.stats;
-  return {
-    besturing: I.soort === 'pad' ? 'Xbox-controller' : I.soort === 'touch' ? 'aanraakscherm' : 'toetsenbord en muis',
-    knoppen:
-      ACTIES.map(([id, naam]) => [naam, knopNaam(id)])
-        .filter(x => x[1])
-        .map(x => `${x[0]}: ${x[1]}`)
-        .join(', ') +
-      (I.soort === 'pad' ? ', Start: pauze met tabbladen Tas Krachten Botto Kaart en de knoppen' : ', Esc: pauze'),
-    speler: S.naam || 'Jantje Willie',
-    plek: S.run
-      ? 'op expeditie: ' + S.run.m.naam
-      : G.kerker === 'oefen'
-        ? 'de oefenkamer'
-        : 'thuis in Bottopia, het eiland op de schildpad',
-    klasse: KLASSEN[S.klasse].naam,
-    level: S.level,
-    leven: Math.round((sp.hp / st.maxLeven) * 100) + '%',
-    goud: S.goud,
-    schildplaten_terug: S.scherven + ' van 5',
-    vaardigheidspunten_over: S.punten,
-    geleerde_bewegingen: Object.keys(S.moves || {}),
-    grondstoffen: S.voorraad,
-    eten: S.eten,
-    maaltijd_klaar: S.maaltijd || null,
-    gebouwen: S.stad?.gebouwen,
-    bewoners_terug: Object.keys(S.stad?.bewoners || {}).map(i => BEWONERS[i]?.naam),
-    expedities_gedaan: S.expedities || 0,
-    hoogste_gevaar_per_wereld: S.vrij,
-    expeditie: S.run
-      ? {
-          doel: kerkers.expeditie?.doelTekst?.(),
-          gevaar: S.run.m.gevaar,
-          drankjes_over: S.run.drank,
-          zegens: Object.keys(S.run.zegens),
-          gevonden: S.run.buit,
-        }
-      : null,
-    botto_zelf: S.botto
-      ? {
-          level: S.botto.lvl,
-          rol: bottoRol()?.naam || 'hulpje (nog niets geleerd)',
-          skills: boomVan('botto')
-            .filter(t => T(t.id))
-            .map(t => t.naam),
-          band: S.botto.band?.lvl,
-          gedrag: S.botto.gedrag,
-          geheugenkaarten: S.botto.geheugen + ' van 12',
-        }
-      : null,
-    vijanden_dichtbij: [
-      ...new Set(G.vijanden.filter(v => !v.dood && !v.def.dier && v.pos.distanceTo(sp.pos) < 30).map(v => v.naam || v.def.naam)),
-    ].slice(0, 6),
-    in_gevecht: sp.gevecht > 0,
-  };
 }

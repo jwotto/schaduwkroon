@@ -1,4 +1,4 @@
-// De Schaduwkroon: opstarten, de spellus, dingen gebruiken, neergaan en weer opstaan, bewaren.
+// Bottopia: opstarten, de spellus, dingen gebruiken, neergaan en weer opstaan, bewaren.
 import { KLASSEN } from './inhoud/klassen/index.js';
 import { volgVersie } from './versie.js';
 import { maakHaakje } from './haakje.js';
@@ -6,28 +6,27 @@ import { werkStralen } from './spel/stralen.js';
 import { startUitleg, werkUitleg } from './uitleg.js';
 import { doelTekst } from './expeditie/index.js';
 import { renderer, scene, camera, stuurKwaliteit } from './render.js';
-import { stuur, op, kies } from './basis.js';
+import { stuur, op } from './basis.js';
 import { bouwHoogte, hoogte } from './wereld/land.js';
 import { werkWereld, maakVijvers } from './wereld/lucht.js';
 import { P } from './plekken.js';
 import { zetVoorBewaar } from './staat.js';
-import { G, S, nieuwSpel, laad, bewaar, heeftSpel, wisSpel, T } from './staat.js';
+import { G, S, nieuwSpel, laad, bewaar, heeftSpel, wisSpel } from './staat.js';
 import { initInvoer, leesInvoer, wisKijk, wisSpelknoppen, nam, vraagVast, heeftTouch, tril } from './invoer.js';
 import { maakSpeler, zetSpeler } from './spel/held.js';
 import { werkSpel, werkEffecten } from './spel/beeldje.js';
 import { initPlekken, plekkenStand, zetPlekkenStand } from './vijanden/maken.js';
 import { werkVijanden } from './vijanden/verloop.js';
-import { maakBotto, werkBotto, bottoMerk } from './botto.js';
-import { koppelBotto, zeg } from './botto/zeggen.js';
-import { zoekServer, wisselStand, wisselVolg } from './botto/praten.js';
+import { zoekServer } from './server.js';
+import { laadOnderdelen } from './onderdelen.js';
 import { werkers } from './dingen.js';
 import { richtDorpIn } from './dorp.js';
 import { werkStadPlaatjes } from './stadplaatjes.js';
 import { bouwOefenkamer, inKerker, uitKerker, kerkers } from './oefenkamer.js';
-import { maakNpcs, werkNpcs, praatMet, spelStaat, hint } from './dorpelingen.js';
+import { maakNpcs, werkNpcs, praatMet } from './dorpelingen.js';
 import { bouwHud, werkHud } from './ui/hud.js';
 import { startScherm, klasseScherm, verhaalScherm } from './ui/start.js';
-import { openScherm, schermOpen, sluit, typt } from './ui/scherm.js';
+import { TABS, openScherm, schermOpen, sluit, typt } from './ui/scherm.js';
 import { maakKaartBeeld } from './ui/kaart.js';
 import { banier, chatOpen } from './ui/meldingen.js';
 import './ui/index.js';
@@ -64,6 +63,7 @@ let gestart = false,
 
 async function opstarten() {
   pasInstelToe();
+  await laadOnderdelen(); // die zetten hun blokken in de lijsten, dus nog voor er iets gebouwd of geladen wordt
   await laadStap(15, 'Bergen stapelen…');
   bouwHoogte();
   maakVijvers();
@@ -154,22 +154,21 @@ function begin(nieuw) {
   const start = S.pos || [P.dorp[0] + 2, null, P.dorp[1] + 6];
   zetSpeler(start[0], start[2], start[1] ?? undefined);
   G.cam.yaw = Math.PI;
-  maakBotto();
+  stuur('spelBegint'); // wie meeloopt komt erbij
   bouwHud();
-  koppelBotto({ hint, staat: spelStaat });
   zoekServer();
   if (S.kaartMelding) {
     delete S.kaartMelding;
     setTimeout(() => {
-      banier('PUNTEN TERUG', 'Er is een nieuwe skilltree. Je hebt al je punten terug, en Botto ook.', 6);
-      zeg('Ik heb nu een eigen skilltree. Tank, healer of schade. Jij mag kiezen. Of ik.');
+      banier('PUNTEN TERUG', 'Er is een nieuwe skilltree. Je hebt al je punten terug.', 6);
+      stuur('nieuweBoom');
     }, 3500);
   }
   if (nieuw) {
-    setTimeout(() => zeg('Dit komt me bekend voor. Geen idee waarom. Zullen we bij dat bord kijken? Daar hangen missies.'), 2500);
     startUitleg();
     setTimeout(() => banier('BOTTOPIA', 'Jouw stad. Nou ja, wat ervan over is.', 4), 600);
-  } else setTimeout(() => zeg(kies(['Daar zijn we weer. Waar waren we gebleven?', 'Ik was even in slaapstand. Verder?'])), 2000);
+  }
+  stuur('welkom', nieuw);
   if (!nieuw && KLASSEN[S.klasse].beginner)
     setTimeout(() => {
       if (G.modus === 'spel' && !schermOpen()) klasseScherm(true);
@@ -261,7 +260,7 @@ function lus() {
   G.camPos = camera.position;
   // toetsen voor de schermen (ook als het spel stilstaat)
   if (!typt()) {
-    for (const k of ['tas', 'quests', 'kaart', 'boom']) if (nam(k)) openScherm(k);
+    for (const [k] of TABS) if (nam(k)) openScherm(k);
     if (nam('menu')) {
       if (!$('chatvorm').classList.contains('verborgen')) {
         $('chatvorm').classList.add('verborgen');
@@ -293,18 +292,9 @@ function tik(dt) {
   G.tijd += dt;
   S.speeltijd += dt;
   if (nam('gebruik')) gebruik();
-  if (nam('bottoStand')) wisselStand();
-  if (nam('bottoVolg')) wisselVolg();
-  if (nam('markeer')) {
-    if (!T('b_merk')) zeg('Markeren? Dat heb ik nog niet uitgevonden. Misschien zit het ergens in mijn skilltree.');
-    else if (G.richt.vijand) {
-      bottoMerk(G.richt.vijand);
-      zeg('Die daar!');
-    }
-  }
   werkSpel(dt);
   werkVijanden(dt);
-  werkBotto(dt);
+  stuur('makkerWerk', dt);
   werkNpcs(dt);
   for (const w of werkers) w(dt);
   zoekPrompt();

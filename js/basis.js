@@ -80,6 +80,16 @@ export function stuur(naam, a, b, c, d) {
   if (l) for (const f of l) f(a, b, c, d);
 }
 
+// een onderdeel (onderdelen.js) zet zijn eigen blokken in een lijst van het spel, vlak voor het blok dat voor heet (weg = achteraan).
+// De volgorde telt: waar uit een lijst gekozen wordt met vast toeval, verandert een andere volgorde de keuze
+export function zetErbij(lijst, blokken, voor) {
+  const oud = Object.entries(lijst),
+    i = voor === undefined ? oud.length : oud.findIndex(([naam]) => naam === voor);
+  if (i < 0) throw new Error('zetErbij: ' + voor + ' staat niet in de lijst');
+  for (const naam in lijst) delete lijst[naam];
+  Object.assign(lijst, Object.fromEntries(oud.slice(0, i)), blokken, Object.fromEntries(oud.slice(i)));
+}
+
 // kleur mengen (voor tinten van een merkkleur)
 // twee kleuren mengen: u = 0 is a, u = 1 is b
 export const meng = (a, b, u) =>

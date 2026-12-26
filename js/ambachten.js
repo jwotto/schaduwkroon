@@ -10,7 +10,7 @@ import { stoot, v3, getal } from './spel/effecten.js';
 import { sfx } from './geluid.js';
 import { willekeurigRelikwie } from './inhoud/uitrusting.js';
 import { GEBOUWEN } from './inhoud/gebouwen.js';
-import { AMBACHT, PERKS, VOEDSEL, RECEPTEN } from './inhoud/ambachten.js';
+import { AMBACHT, PERKS, VOEDSEL, RECEPTEN, KNAP } from './inhoud/ambachten.js';
 
 export const ambLvl = a => S.ambacht?.[a]?.lvl || 1;
 export const perk = (a, lvl) => ambLvl(a) >= lvl;
@@ -30,10 +30,7 @@ export function ambXp(a, n) {
     stuur(
       'banier',
       AMBACHT[a].toUpperCase() + ' NIVEAU ' + o.lvl,
-      p
-        ? 'Nieuw! ' + p[1]
-        : '5% meer opbrengst. ' +
-            kies(['Je moeder zou trots zijn.', 'Botto klapt. Met één hand.', 'Je handen ruiken er nu naar.']),
+      p ? 'Nieuw! ' + p[1] : '5% meer opbrengst. ' + kies(KNAP),
       p ? 6 : 4,
     );
   }

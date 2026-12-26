@@ -92,13 +92,6 @@ export const RELIKWIE = {
     tekst: 'Elke vijfde treffer slaat over op vijanden in de buurt.',
     effect: 'licht',
   },
-  hanger: {
-    plek: 'amulet',
-    naam: 'Hanger van Botto',
-    kl: '#0061e0',
-    tekst: 'Botto schiet 40% harder en staat twee keer zo snel weer op.',
-    per: { bottoSchade: 0.4, bottoOpstaan: 1 },
-  },
   klaver: {
     plek: 'amulet',
     naam: 'Klavertje Vijf',

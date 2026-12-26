@@ -1,9 +1,7 @@
 // Dingen die bij een missiedoel horen (inhoud/doelen.js): de kooi, het zegel, de sleutel, het beeld, de kluis en de lift.
-import { K, TAU, kies, rnd, stuur } from '../../basis.js';
+import { K, TAU, kies, stuur } from '../../basis.js';
 import { botst } from '../../wereld/botsing.js';
 import { G, S } from '../../staat.js';
-import { maakItem, verrijk } from '../uitrusting.js';
-import { laatVallen } from '../../vijanden/buit.js';
 import { schadeVijand } from '../../spel/schade.js';
 import { stoot, v3 } from '../../spel/effecten.js';
 import { buitPlaatje } from '../../buitplaatjes.js';
@@ -13,18 +11,21 @@ import { potWeg } from '../../expeditie/puin.js';
 import { HEX } from '../../basis.js';
 
 const INK = HEX.INK;
-// doel Houd stand: elke paar tellen een golf, tot de lift er is. Daarna druipen de monsters af
-function werkLift(dt) {
+// doel Houd stand: elke paar tellen een golf, tot de lift er is. Daarna druipen de monsters af.
+// E.lift = { k, tot, t, golf, x, z }, en voor een doel dat er iets bij doet (Botto met zijn kluis):
+//   wacht()      de klok staat stil zolang dit een tekst geeft (die komt in beeld)
+//   nieuw(v)     er komt een monster bij;  open()  de tijd is om
+export function werkLift(dt) {
   const L = E.lift;
   if (!L || L.klaar || G.speler.dood) return;
   const k = L.k,
     c = E.c,
     vorige = Math.ceil(L.tot - L.t),
-    plat = L.bewaak && G.botto?.neer;
+    plat = L.wacht?.();
   if (!plat) L.t += dt;
   if (plat && G.tijd > (L.roepT || 0)) {
     L.roepT = G.tijd + 6;
-    stuur('melding', 'Botto ligt neer. De klok staat stil tot hij weer opstaat');
+    stuur('melding', plat);
     sfx('fout', { vol: 0.5 });
   }
   if (Math.ceil(L.tot - L.t) !== vorige) {
@@ -47,7 +48,7 @@ function werkLift(dt) {
       } while (n++ < 12 && (!k.binnen(x, z) || botst(x, z, k.y + 0.5) || Math.hypot(x - G.speler.pos.x, z - G.speler.pos.z) < 5));
       if (n <= 12) {
         const v = roep(k, Math.random() < 0.7 ? c.rk(c.W.zwak) : c.rk(c.W.schut), x, z);
-        if (v && L.bewaak && Math.random() < 0.6) v.doelBotto = true;
+        if (v) L.nieuw?.(v);
       }
     }
     sfx('alarm', { vol: 0.4 });
@@ -55,16 +56,7 @@ function werkLift(dt) {
   if (L.t >= L.tot) {
     L.klaar = true;
     sfx('lift');
-    if (L.bewaak) {
-      if (G.botto) G.botto.postPos = null;
-      L.kluis.mesh.material = L.kluis.mesh.material.clone();
-      L.kluis.mesh.material.map = buitPlaatje('kluisOpen', undefined, undefined, null, 3);
-      laatVallen(v3(L.x - 2.5 * k.voor[0], k.y, L.z - 2.5 * k.voor[1]), {
-        goud: Math.round(E.m.lvl * rnd(20, 30)),
-        items: [verrijk(maakItem(c.rk(['wapen', 'borst', 'hoofd', 'ring']), E.m.lvl + 1, 3, S.klasse), c.W.id, {})],
-      });
-      stuur('bottoZeg', 'Open! Het was gewoon 1234. Dat had ik eerder moeten proberen.');
-    }
+    L.open?.();
     stuur('schud', 0.3);
     stoot(v3(L.x, k.y + 2, L.z), 40, [K.ZON, K.CREAM], 8, 10);
     for (const v of k.vijanden)
@@ -314,7 +306,7 @@ export const DOELDINGEN = {
             stoot(v3(x, k.y + 1.2, z), 30, [K.ZON, K.CREAM], 7, 8);
             stuur('banier', 'RENNEN!', 'De kamer loopt vol. Klim naar het portaal bovenin.', 3.5);
             stuur(
-              'bottoZeg',
+              'makkerZeg',
               kies([
                 'Dat beeld stond op een knop. Natuurlijk stond het op een knop.',
                 'Rennen! Ik bedoel klimmen! Allebei!',
@@ -328,70 +320,6 @@ export const DOELDINGEN = {
     },
   },
   // de lift: een hendel. Wie hem overhaalt moet standhouden tot de lift er is (werkLift)
-  // de kluis: Botto gaat ervoor staan en kraakt het slot terwijl jij hem beschermt (werkLift met bewaak)
-  kluis: {
-    plaatjes: {
-      kluis: ({ g, vorm, deel }) => {
-        vorm(() => g.roundRect(14, 14, 100, 92, 8), '#5d688a');
-        for (const x of [26, 94]) deel(() => g.roundRect(x - 5, 104, 14, 10, 2), '#3a3f4b', 4);
-        deel(() => g.roundRect(26, 26, 76, 68, 5), '#8d93a6', 4);
-        deel(() => g.arc(64, 60, 18, 0, TAU), HEX.CREAM, 5);
-        for (let i = 0; i < 4; i++) {
-          const a = (i / 4) * TAU + 0.4;
-          g.strokeStyle = INK;
-          g.lineWidth = 5;
-          g.beginPath();
-          g.moveTo(64, 60);
-          g.lineTo(64 + Math.cos(a) * 18, 60 + Math.sin(a) * 18);
-          g.stroke();
-        }
-        deel(() => g.arc(64, 60, 5, 0, TAU), HEX.ZON, 3);
-        deel(() => g.roundRect(92, 40, 6, 40, 2), HEX.ZON, 3);
-      },
-      kluisOpen: ({ g, vorm, deel }) => {
-        vorm(() => g.roundRect(14, 14, 100, 92, 8), '#5d688a');
-        for (const x of [26, 94]) deel(() => g.roundRect(x - 5, 104, 14, 10, 2), '#3a3f4b', 4);
-        deel(() => g.roundRect(26, 26, 76, 68, 5), INK, 4);
-        for (const [x, y, r] of [
-          [48, 84, 9],
-          [66, 80, 11],
-          [84, 86, 8],
-          [58, 70, 7],
-        ])
-          deel(() => g.arc(x, y, r, 0, TAU), HEX.ZON, 4);
-        deel(() => g.roundRect(4, 22, 22, 76, 4), '#8d93a6', 5);
-      },
-    },
-    zet(k, i, j) {
-      const [x, z] = k.p(i, j),
-        d = voegDing({
-          x,
-          z,
-          y: k.y,
-          plaatje: 'kluis',
-          maat: 3,
-          scherp: 3,
-          tekst: 'Laat Botto de kluis kraken',
-          r: 3.4,
-          als: () => !d.op,
-          doe: () => {
-            d.op = true;
-            const b = G.botto;
-            if (b) {
-              b.postPos = v3(x - 2 * k.voor[0], k.y, z - 2 * k.voor[1]);
-            }
-            E.lift = { k, tot: 28 + 4 * Math.min(6, k.c.m.gevaar), t: 0, golf: 0, x, z, bewaak: true, kluis: d };
-            sfx('hendel');
-            sfx('alarm');
-            stuur('banier', 'BEWAAK BOTTO', 'Hij kraakt het slot. Houd ze bij hem weg.', 3);
-            stuur('bottoZeg', 'Even stil. Ik moet me concentreren. Nee, dat lukt nooit met al dat lawaai.');
-            stuur('missieTel');
-          },
-        });
-      return d;
-    },
-    werk: (d, dt) => werkLift(dt),
-  },
   lift: {
     plaatjes: {
       hendel: ({ g, vorm, deel, lijn }) => {

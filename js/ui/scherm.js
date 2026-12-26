@@ -19,14 +19,26 @@ export let open = null;
 export const zetOpen = naam => (open = naam);
 export const schermOpen = () => open;
 export const typt = () => document.activeElement && document.activeElement.tagName === 'INPUT';
-const VOLUIT = ['bottoboom', 'standen', 'klasse'];
+const VOLUIT = ['standen', 'klasse']; // een ander scherm vraagt het met toon(..., { voluit: true })
 export const TABS = [
   ['instel', 'Pauze', 'tandwiel'],
   ['tas', 'Tas', 'tas'],
   ['boom', 'Krachten', 'boom'],
-  ['quests', 'Botto', 'robot'],
   ['kaart', 'Kaart', 'kaart'],
 ];
+// een onderdeel zet er een tabblad bij, voor het tabblad dat voor heet. voet: de regel met knoppen onderin
+const VOET = {
+  tas: '<kbd>X</kbd> meteen aandoen of gebruiken · <kbd>A</kbd> kiezen, nog eens <kbd>A</kbd> aandoen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug',
+  boom: 'stick of pijltjes kiezen · <kbd>A</kbd> leren · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug',
+};
+export function meldTab(voor, tab, voet) {
+  TABS.splice(
+    TABS.findIndex(t => t[0] === voor),
+    0,
+    tab,
+  );
+  if (voet) VOET[tab[0]] = voet;
+}
 // Elk eigen menu meldt zichzelf aan met meldScherm(naam, openen). Een nieuw tabblad: één regel in TABS en één meldScherm.
 const SCHERMEN = {};
 export const meldScherm = (naam, openen) => (SCHERMEN[naam] = openen);
@@ -97,11 +109,7 @@ export function toon(naam, kaart, o = {}) {
       el(
         'div',
         'padvoet',
-        {
-          tas: '<kbd>X</kbd> meteen aandoen of gebruiken · <kbd>A</kbd> kiezen, nog eens <kbd>A</kbd> aandoen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug',
-          boom: 'stick of pijltjes kiezen · <kbd>A</kbd> leren · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug',
-          quests: '<kbd>A</kbd> deze quest volgen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug',
-        }[naam] ||
+        VOET[naam] ||
           '<kbd>A</kbd> kiezen · links en rechts verstelt een schuif · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug',
       ),
     );
@@ -109,9 +117,9 @@ export function toon(naam, kaart, o = {}) {
   const s = el('div', 'scherm' + (o.vol ? ' vol' : ''));
   s.id = 'scherm_' + naam;
   s.appendChild(kaart);
-  // je eigen menu's (pauze, tas, krachten, Botto, kaart) vullen het scherm; wat je bij iemand of iets in de wereld opent blijft een kaart. Scrollen hoeft nergens
+  // je eigen menu's (pauze, tas, krachten, kaart) vullen het scherm; wat je bij iemand of iets in de wereld opent blijft een kaart. Scrollen hoeft nergens
   if (!o.vol && naam !== 'verhaal') {
-    kaart.classList.add(TABS.some(t => t[0] === naam) || VOLUIT.includes(naam) ? 'schermvullend' : 'past');
+    kaart.classList.add(TABS.some(t => t[0] === naam) || o.voluit || VOLUIT.includes(naam) ? 'schermvullend' : 'past');
     bladen(kaart, naam);
   }
   if (!o.vast) {

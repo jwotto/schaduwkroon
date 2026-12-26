@@ -31,12 +31,12 @@ import { WERELDEN } from './werelden.js';
 
 const baasVan = m => MONSTERS[WERELDEN[m.wereld].baas];
 const handlangerVan = m => MONSTERS[WERELDEN[m.wereld].handlanger];
-const tellen = () => Math.max(0, Math.ceil(E.lift.tot - E.lift.t));
+export const tellen = () => Math.max(0, Math.ceil(E.lift.tot - E.lift.t));
 // zet n losse vijanden in de kamer; wie(a) kiest de soort
 function losse(k, { c, w, h }, n, wie, o = { eind: true }, i1 = w - 4, j0 = 3) {
   for (let a = n; a > 0; a--) k.vijand(wie(a), c.ri(4, i1), c.ri(j0, h - 4), o);
 }
-const vaten = (k, h) => {
+export const vaten = (k, h) => {
   k.pot(5, 2, true);
   k.pot(5, h - 3, true);
 };
@@ -119,7 +119,7 @@ export const DOELEN = {
       E.rapers = E.rapers.filter(r => r.wat !== 'kristal');
       for (let i = 0; i < mist; i++)
         k.raapW('kristal', pos.x + Math.sin(i * 2.1) * 3, pos.z + Math.cos(i * 2.1) * 3, pos.y + 0.1);
-      stuur('bottoZegt', 'Kijk nou. De kristallen die we misten liggen gewoon hier. Pak ze, dan gaat het portaal open.');
+      stuur('makkerZegt', 'Kijk nou. De kristallen die we misten liggen gewoon hier. Pak ze, dan gaat het portaal open.');
       stuur('banier', 'NOG ' + mist + (mist === 1 ? ' KRISTAL' : ' KRISTALLEN'), 'Ze liggen hier in de laatste kamer.', 3.5);
     },
   },
@@ -215,23 +215,6 @@ export const DOELEN = {
       vaten(k, h);
     },
     stand: () => (E.lift ? `Houd stand: nog ${tellen()} tellen` : 'Roep de lift in de laatste kamer'),
-    magOpen: () => E.lift?.klaar,
-  },
-  bewaak: {
-    naam: 'Bewaak Botto',
-    tekst: () =>
-      'In de laatste kamer zit een kluis op slot. Botto kan hem kraken, maar dat duurt even. Houd de monsters bij hem weg. Ligt Botto neer, dan staat de klok stil.',
-    kans: 1,
-    bouw(k, { ci, mid, h }) {
-      k.kluis(ci + 2, mid);
-      k.zuil(3, 3);
-      k.zuil(3, h - 4);
-      vaten(k, h);
-    },
-    stand() {
-      if (!E.lift) return 'Laat Botto de kluis kraken in de laatste kamer';
-      return G.botto?.neer ? 'Botto ligt neer. Help hem overeind' : `Bewaak Botto: nog ${tellen()} tellen`;
-    },
     magOpen: () => E.lift?.klaar,
   },
   ontsnap: {

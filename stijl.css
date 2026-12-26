@@ -83,7 +83,7 @@ kbd { font:inherit; font-weight:700; font-size:0.8em; background:var(--cream); c
 .slot.flits { animation:flits .3s; } @keyframes flits { 0% { transform:scale(1.25); background:var(--zon); } 100% { transform:none; } }
 #getallen i { position:absolute; font-style:normal; font-weight:700; font-size:1.15rem; color:var(--cream); white-space:nowrap; text-shadow:2px 2px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink); animation:getal .9s forwards; margin-left:-2rem; width:4rem; text-align:center; pointer-events:none; }
 #getallen i.krit { color:var(--zon); font-size:1.6rem; } #getallen i.pijn { color:var(--koraal); font-size:1.3rem; } #getallen i.genees { color:var(--mint); } #getallen i.xp { color:var(--paars); font-size:0.95rem; }
-#getallen i.botto { color:var(--zon); font-size:0.95rem; } #getallen i.mis { color:#c9c7d4; font-size:0.95rem; }
+#getallen i.makker { color:var(--zon); font-size:0.95rem; } #getallen i.mis { color:#c9c7d4; font-size:0.95rem; }
 @keyframes getal { 0% { transform:translateY(0) scale(.6); opacity:0; } 15% { transform:translateY(-0.6rem) scale(1.15); opacity:1; } 100% { transform:translateY(-3.2rem) scale(1); opacity:0; } }
 .np { position:absolute; transform:translate(-50%, -100%); text-align:center; pointer-events:none; white-space:nowrap; }
 .np b { display:block; color:var(--cream); font-size:0.78rem; text-shadow:1px 1px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink); }

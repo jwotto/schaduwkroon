@@ -5,7 +5,7 @@
 import { K } from '../basis.js';
 
 const opTreffer = f => (k, n) => {
-  if (!k.o.dot && !k.o.botto) f(k, n);
+  if (!k.o.dot && !k.o.makker) f(k, n);
 };
 export const EFFECTEN = {
   brand: {

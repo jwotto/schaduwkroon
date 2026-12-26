@@ -9,7 +9,7 @@ window.voortgangTest = async function (aantal = 80, o = {}) {
     sb = await samen('stadbouw', 'ambachten', 'inhoud/gebouwen', 'inhoud/ambachten'),
     sd = await samen('stad', 'inhoud/bewegingen'),
     sp_ = await m('spel/schade'),
-    mt = await samen('maat', 'inhoud/bottogedrag', 'inhoud/bottozinnen'),
+    mt = __spel.G.makker ? await samen('botto/groei', 'botto/verhaal') : { bottoKiest: () => [], GEHEUGEN: [] },
     st_ = await m('staat'),
     b = await m('basis'),
     d = await m('inhoud/meubels'),
@@ -219,7 +219,7 @@ window.voortgangTest = async function (aantal = 80, o = {}) {
     leeg();
     if (nr <= 5 || nr % 5 === 0)
       lijn.push(
-        `${nr} | w${mis.wereld} g${mis.gevaar} ${mis.doel} ${uit} | L${s.S.level} | goud ${s.S.goud} | ${['hout', 'steen', 'zijde', 'ijzer', 'glas', 'schaduwsteen', 'kristal', 'onderdeel'].map(n => n.slice(0, 3) + (s.S.voorraad[n] || 0)).join(' ')} | bew ${Object.keys(s.S.stad.bewoners).length} geb ${Object.values(s.S.stad.gebouwen).reduce((a, c) => a + c, 0)} | botto L${mt.B().lvl}`,
+        `${nr} | w${mis.wereld} g${mis.gevaar} ${mis.doel} ${uit} | L${s.S.level} | goud ${s.S.goud} | ${['hout', 'steen', 'zijde', 'ijzer', 'glas', 'schaduwsteen', 'kristal', 'onderdeel'].map(n => n.slice(0, 3) + (s.S.voorraad[n] || 0)).join(' ')} | bew ${Object.keys(s.S.stad.bewoners).length} geb ${Object.values(s.S.stad.gebouwen).reduce((a, c) => a + c, 0)} | ${mt.B ? 'botto L' + mt.B().lvl : ''}`,
       );
   }
   // hoe interessant: per expeditie het aantal nieuwe dingen, en de langste droogte

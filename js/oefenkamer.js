@@ -159,7 +159,7 @@ export function inKerker(naam) {
   herstelKerker(naam);
   const p = k.start;
   zetSpeler(p[0] + 3.5, p[1] + 3.5, k.y);
-  G.botto.pos.set(p[0] + 5, k.y, p[1] + 3.5);
+  stuur('makkerBij', p[0] + 5, k.y, p[1] + 3.5);
   G.cam.yaw = 0.8;
   G.cam.pitch = 0.45;
   S.rustKerker = naam;
@@ -176,7 +176,7 @@ export function uitKerker() {
   const p = [KERKERS[naam].terug?.x ?? P.dorp[0] + 2, KERKERS[naam].terug?.z ?? P.dorp[1] + 6];
   G.vastDoel = null;
   zetSpeler(p[0], p[1]);
-  G.botto.pos.set(p[0] + 1.5, hoogte(p[0], p[1]), p[1] + 1.5);
+  stuur('makkerBij', p[0] + 1.5, hoogte(p[0], p[1]), p[1] + 1.5);
   stuur('kerkerUit', naam);
   sfx('teleport');
 }

@@ -62,7 +62,7 @@ op('vijandGeraakt', v => {
   }
   if (v.def.pop) return;
   waak(v);
-  v.doelBotto = v.lokT > G.tijd || (v.geraaktDoor === 'botto' && !v.spelerRaakte); // wie door de wachter is gelokt blijft op Botto gericht
+  v.doelMakker = v.lokT > G.tijd || (v.geraaktDoor === 'makker' && !v.spelerRaakte); // wie door de wachter is gelokt blijft op je makker gericht
   if (v.geraaktDoor === 'speler') v.spelerRaakte = true;
   for (const w of G.vijanden)
     if (w !== v && !w.dood && w.staat === 'rust' && !w.def.dier && !w.def.pop && w.pos.distanceTo(v.pos) < (v.lvl < 4 ? 6 : 9))

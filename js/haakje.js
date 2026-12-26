@@ -25,7 +25,7 @@ export function maakHaakje(tik) {
     scene,
     naar(x, z, y) {
       zetSpeler(x, z, y);
-      G.botto.pos.copy(G.speler.pos);
+      stuur('makkerBij', ...G.speler.pos);
     },
     plek(naam) {
       this.naar(P[naam][0] + 3, P[naam][1] + 3);

@@ -47,17 +47,17 @@ export const BOTTO_TAKKEN = [
             .slice(0, n > 1 ? 9 : 5);
           b.cd.lok = wie.length > 1 ? 12 : wie.length ? 4 : 0.5; // geen lange pauze voor één ratje, de rest komt vaak nog
           for (const v of wie) {
-            v.doelBotto = true;
+            v.doelMakker = true;
             v.lokT = tijd + (n > 1 ? 8 : 5);
             stoot(v3(v.pos.x, v.pos.y + 2.2, v.pos.z), 5, K.BLAUW, 2, 3, 0.6);
-            getal(v.pos, '!', 'botto');
+            getal(v.pos, '!', 'makker');
           }
           if (!wie.length) return;
           ring(b.pos, 7, K.BLAUW, 0.6);
           ring(b.pos, 4, K.CREAM, 0.4);
           flits(v3(b.pos.x, b.pos.y + 1.4, b.pos.z), 2.4, 0x7ab4ff, 0.3);
           sfx('baasBrul', { toon: 12, vol: 0.35 });
-          getal(b.pos, kies(['HIER! BIJ MIJ!', 'KOM MAAR OP!', 'IK BEN VAN BLIK!']), 'botto');
+          getal(b.pos, kies(['HIER! BIJ MIJ!', 'KOM MAAR OP!', 'IK BEN VAN BLIK!']), 'makker');
           zeg(['Ik hou ze bezig, sla jij maar.', 'Ze zijn van mij. Jij pakt ze van achteren.'], 0.2);
           roepBotto('gelokt');
         },
@@ -89,7 +89,7 @@ export const BOTTO_TAKKEN = [
           if (n > 1) duw(v, b.pos, 6); // een harde duw gooit andere monsters om (vijanden/verloop.js)
           stoot(v3(v.pos.x, v.pos.y + 0.6, v.pos.z), 14, [K.ZON, K.CREAM], 5, 4);
           sfx('bonk', { toon: 6 });
-          getal(v.pos, 'uitgegleden', 'botto');
+          getal(v.pos, 'uitgegleden', 'makker');
         },
       },
       {
@@ -106,7 +106,7 @@ export const BOTTO_TAKKEN = [
           for (const w of n > 1 ? [...vijanden] : [v])
             if (!w.dood && (w === v || w.pos.distanceTo(v.pos) < 4.5)) {
               stuur('bliksem', v3(b.pos.x, b.pos.y + 1.6, b.pos.z), v3(w.pos.x, w.pos.y + 1, w.pos.z));
-              schadeVijand(w, st.aanval * 0.7, { vast: true, botto: true });
+              schadeVijand(w, st.aanval * 0.7, { vast: true, makker: true });
             }
           sfx('bliksem', { vol: 0.3 });
         },
@@ -122,7 +122,7 @@ export const BOTTO_TAKKEN = [
         gelokt(b, { sp, st }, n) {
           sp.schild = Math.max(sp.schild || 0, Math.round(st.maxLeven * 0.12));
           b.schild = Math.round(b.maxHp * 0.3);
-          if (n > 1) b.koepelT = 4; // projectielen.js houdt schoten tegen zolang dit loopt
+          if (n > 1) b.koepelT = 4; // zolang dit loopt houdt hij schoten tegen (koepels in lijf.js)
           ring(b.pos, 5.5, K.CREAM, 0.6);
           koepel(b.pos, 5.5, 0x7ab4ff, 0.8);
           sfx('koepel', { vol: 0.6 });
@@ -240,7 +240,24 @@ export const BOTTO_TAKKEN = [
         icoon: 'kroon',
         tekst: 'Ga je neer, dan zet Botto je weer overeind. Eén keer per drie minuten.',
         meester: 'Je staat op met vol leven en een knal.',
-        in: 'js/neergaan.js',
+        opwekken({ sp, st, makker: b }, n) {
+          if (!b || b.neer || b.cd.opwek > 0) return false;
+          b.cd.opwek = 180;
+          b.tover = 0.001;
+          b.toverSoort = 'niets';
+          stuur('makkerZeg', 'Nee nee nee. Opstaan jij!');
+          setTimeout(() => {
+            sp.dood = false;
+            sp.hp = st.maxLeven * (n > 1 ? 1 : 0.45);
+            if (n > 1) stuur('explosie', sp.pos.clone(), 6, 1.5);
+            sp.onkwetsbaar = 2;
+            stoot(sp.pos, 30, [K.ZON, K.CREAM], 6, 8);
+            zuil(sp.pos, 2, 12, K.ZON, 0.9);
+            zuil(sp.pos, 1, 14, K.CREAM, 0.7);
+            sfx('opwekken');
+          }, 1300);
+          return true;
+        },
       },
     ],
   },
@@ -325,7 +342,7 @@ export const BOTTO_TAKKEN = [
           for (let i = 0; i < (n > 1 ? 3 : 1); i++) {
             const h = i * 2.1;
             gevaar({
-              van: 'botto',
+              van: 'makker',
               vorm: 'cirkel',
               x: x + (i ? Math.cos(h) * 3.5 : 0),
               z: z + (i ? Math.sin(h) * 3.5 : 0),
@@ -338,11 +355,11 @@ export const BOTTO_TAKKEN = [
                 stuur('schud', 0.2);
                 for (const w of [...vijanden])
                   if (!w.dood && !w.weg && Math.hypot(w.pos.x - g.x, w.pos.z - g.z) < 3.6)
-                    schadeVijand(w, dmg, { vast: true, botto: true });
+                    schadeVijand(w, dmg, { vast: true, makker: true });
               },
             });
           }
-          getal(b.pos, 'bom!', 'botto');
+          getal(b.pos, 'bom!', 'makker');
         },
       },
       {
@@ -353,11 +370,11 @@ export const BOTTO_TAKKEN = [
         icoon: 'flits',
         tekst: 'Na elke vijand die jullie verslaan schiet Botto vier tellen dubbel zo snel.',
         meester: 'En jij rent en vecht dan ook sneller.',
-        dood({ v, sp, tijd, botto }, n) {
+        dood({ v, sp, tijd, makker: botto }, n) {
           if (v.def.pop || v.def.dier || !botto) return;
           if (!(botto.overTot > tijd)) {
             zuil(botto.pos, 0.9, 3.5, 0xff9a3c, 0.4);
-            getal(botto.pos, 'overuren!', 'botto');
+            getal(botto.pos, 'overuren!', 'makker');
             sfx('overuren', { vol: 0.5 });
           }
           botto.overTot = tijd + 4;

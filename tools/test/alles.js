@@ -23,7 +23,9 @@ window.testAlles = async function (alleen) {
     ),
     sb = await samen('stadbouw', 'ambachten', 'inhoud/gebouwen', 'inhoud/ambachten'),
     sd = await samen('stad', 'inhoud/bewegingen'),
-    mt = await samen('maat', 'inhoud/bottogedrag', 'inhoud/bottozinnen', 'inhoud/bottotakken', 'inhoud/bottowensen'),
+    // Botto is een onderdeel: staat hij uit (?zonder=botto), dan vallen zijn eigen tests weg en moet de rest net zo goed slagen
+    metBotto = !!__spel.G.makker,
+    mt = metBotto ? await samen(...['groei', 'gedrag', 'verhaal', 'takken', 'wensen'].map(n => 'botto/' + n)) : {},
     w = await samen('wereld/land', 'wereld/botsing', 'wereld/bouwen');
   const sp_ = await samen('spel/held', 'spel/schade', 'spel/projectielen', 'spel/effecten'),
     vij = await samen('vijanden/maken', 'vijanden/buit');
@@ -145,6 +147,7 @@ window.testAlles = async function (alleen) {
   };
   const T = async (naam, f) => {
     if (alleen && !naam.includes(alleen)) return;
+    if (naam.startsWith('Botto') && !metBotto) return;
     window.testNu = naam; // loopt de reeks vast, dan zie je hier waar
     try {
       thuis();
@@ -352,7 +355,7 @@ window.testAlles = async function (alleen) {
   });
 
   await T('bewegen: knipperkamer over te steken (knipperbot)', async () => {
-    if (!window.knipperBot) (0, eval)((await (await fetch('tools/test/klimbot.js')).text()).replaceAll('../../js/', './js/'));
+    if (!window.knipperBot) (0, eval)((await (await fetch('tools/test/klimbot.js')).text()).replaceAll('../../js/', new URL('js/', location.href).href));
     S().moves = {};
     S().vrij = { 0: 2 };
     let n = 0,
@@ -373,7 +376,7 @@ window.testAlles = async function (alleen) {
     return [n === 3 && ok === 3, ok + ' van ' + n + ' gehaald'];
   });
   await T('vechten: de eerste expeditie is te halen voor een gemiddelde speler (vechtbot)', async () => {
-    if (!window.vechtBot) (0, eval)((await (await fetch('tools/test/vechtbot.js')).text()).replaceAll('../../js/', './js/'));
+    if (!window.vechtBot) (0, eval)((await (await fetch('tools/test/vechtbot.js')).text()).replaceAll('../../js/', new URL('js/', location.href).href));
     const naam = S().naam;
     let gehaald = 0;
     const r = [];
@@ -481,7 +484,7 @@ window.testAlles = async function (alleen) {
       leeg();
     };
     kiesKlasse(1);
-    const terug = S().klasse === 'krijger' && S().punten === 4 && !S().talenten.j_hand && S().talenten.b_lok === 1,
+    const terug = S().klasse === 'krijger' && S().punten === 4 && !S().talenten.j_hand && S().talenten.b_lok === 1, // ook als hij uit staat: dan blijft het gewoon bewaard
       v = [0, 1, 2, 3, 4].map(st_.vLevel).join(',');
     leer({ k_staal: 2 });
     s.level(26);
@@ -572,12 +575,14 @@ window.testAlles = async function (alleen) {
       (await m('ui/boom')).boomScherm();
       await kijk(kl);
     }
-    b.stuur('bottoBoom');
-    await kijk('Botto');
+    if (metBotto) {
+      b.stuur('bottoBoom');
+      await kijk('Botto');
+    }
     inv.I.soort = 'toetsen';
     document.body.classList.remove('pad');
     S().punten = 0;
-    return [!mis.length && n === 60, mis.slice(0, 6).join(', ') || n + ' skills gelezen'];
+    return [!mis.length && n === (metBotto ? 60 : 45), mis.slice(0, 6).join(', ') || n + ' skills gelezen'];
   });
   await T('skilltree: na level 30 word je elk level sterker en kies je sterren', async () => {
     S().klasse = 'magier';
@@ -613,7 +618,7 @@ window.testAlles = async function (alleen) {
         zeldzaam: 2,
         vaardig: 2,
         zaad: 5,
-        skills: [kl, 'botto'],
+        skills: metBotto ? [kl, 'botto'] : [kl],
       });
       r.push([kl + ' ' + (u.fout || u.kamers.length + ' kamers'), !u.fout && u.kamers.length > 0]);
     }
@@ -1448,7 +1453,7 @@ window.testAlles = async function (alleen) {
     B.zelfKiezen = true;
     const gekozen = mt.bottoKiest().length;
     B.zelfKiezen = false;
-    st_.wisBotto();
+    st_.wisBoom('botto');
     const terug = B.punten;
     mt.bandXp(200);
     leeg();
@@ -1470,7 +1475,7 @@ window.testAlles = async function (alleen) {
         k = E.kamers.find(k => k.soort === 'gevecht');
       s.naar(k.begin[0], k.begin[1], k.y + 0.2);
       s.sim(2.2);
-      G.botto.neer = false;
+      G.makker.neer = false;
       sp().hp = sp().stats.maxLeven * 0.3;
       sp().onkwetsbaar = 99; // de speler staat stil; het gaat hier om wat Botto doet
       const hp0 = sp().hp,
@@ -1483,7 +1488,7 @@ window.testAlles = async function (alleen) {
       }
       const schade = v0 - lijst.reduce((a, v) => a + Math.max(0, v.hp), 0);
       uitk[tak + ' (' + Math.round(schade) + ' schade)'] =
-        st_.bottoRol()?.id === tak && (tak === 'healer' ? sp().hp > hp0 : tak === 'tank' ? gelokt : schade > 0);
+        mt.bottoRol()?.id === tak && (tak === 'healer' ? sp().hp > hp0 : tak === 'tank' ? gelokt : schade > 0);
       sp().onkwetsbaar = 0;
       ex.eindeExpeditie('terug');
       leeg();
@@ -1752,7 +1757,7 @@ window.testAlles = async function (alleen) {
     s.level(1);
     S().vrij = { 0: 2 };
     const TG = 4,
-      bo = G.botto,
+      bo = G.makker,
       inDeur = (k, p, r) =>
         k.deuren.some(
           b =>
@@ -1791,7 +1796,7 @@ window.testAlles = async function (alleen) {
           // lopend door de deuropening naar binnen, Botto loopt achter je; om en om doorlopen of meteen stilstaan als de deur valt
           los();
           s.naar(D[0] - vx * 4.5, D[1] - vz * 4.5, k.y + 0.2);
-          bo.pos.set(D[0] - vx * 8, k.y + 0.2, D[1] - vz * 8);
+          bo?.pos.set(D[0] - vx * 8, k.y + 0.2, D[1] - vz * 8);
           G.cam.yaw = k.yaw;
           s.sim(0.2, dt);
           let dicht = false;
@@ -1800,7 +1805,7 @@ window.testAlles = async function (alleen) {
             I.houd.op = !(dicht && stil);
             if (dicht) {
               if (inDeur(k, sp().pos, 0.45)) klem++;
-              if (inDeur(k, bo.pos, 0.4)) bKlem++;
+              if (bo && inDeur(k, bo.pos, 0.4)) bKlem++;
             }
           });
           los();
@@ -1809,7 +1814,7 @@ window.testAlles = async function (alleen) {
             continue;
           }
           if (!binnen(k, sp().pos)) buiten++;
-          if (!binnen(k, bo.pos)) bBuiten++;
+          if (bo && !binnen(k, bo.pos)) bBuiten++;
           // achteruit lopen: de dichte deur houdt je binnen
           G.cam.yaw = k.yaw + Math.PI;
           s.naar(D[0] + vx * 3.2, D[1] + vz * 3.2, k.y + 0.2);
@@ -1822,9 +1827,10 @@ window.testAlles = async function (alleen) {
             const x = (b.minX + b.maxX) / 2,
               z_ = (b.minZ + b.maxZ) / 2;
             s.naar(x, z_, b.minY + 0.2);
-            bo.pos.set(x + 0.3, b.minY + 0.2, z_ + 1);
+            bo?.pos.set(x + 0.3, b.minY + 0.2, z_ + 1);
             stap(2);
-            if (inDeur(k, sp().pos, 0.45) || !binnen(k, sp().pos) || inDeur(k, bo.pos, 0.4) || !binnen(k, bo.pos)) net++;
+            if (inDeur(k, sp().pos, 0.45) || !binnen(k, sp().pos) || (bo && (inDeur(k, bo.pos, 0.4) || !binnen(k, bo.pos))))
+              net++;
           }
           s.naar(k.begin[0], k.begin[1], k.y + 0.2);
           s.sim(0.2);
@@ -2073,7 +2079,10 @@ window.testAlles = async function (alleen) {
         'keukenScherm',
         'huisScherm',
       ].map(x => [x, () => b.stuur(x)]),
-      ...['kleedScherm', 'missiebord', 'bottoScherm', 'bottoBoom', 'movesScherm'].map(x => [x, () => b.stuur(x)]),
+      ...['kleedScherm', 'missiebord', ...(metBotto ? ['bottoScherm', 'bottoBoom'] : []), 'movesScherm'].map(x => [
+        x,
+        () => b.stuur(x),
+      ]),
       ...['klasse', 'talenten'].map(x => ['Meester Do, ' + x, () => b.stuur('trainer', x)]),
     ];
     for (const [naam, doe] of schermen) {
@@ -2102,7 +2111,7 @@ window.testAlles = async function (alleen) {
   });
   await T('Botto: wat hij zegt staat ook linksonder', async () => {
     leeg();
-    b.stuur('bottoZegt', 'Proefzin van Botto.');
+    b.stuur('makkerZegt', 'Proefzin van Botto.');
     const regel = [...document.querySelectorAll('#chatlog p')].find(p => p.textContent.includes('Proefzin')),
       r = regel?.getBoundingClientRect();
     return alles(['staat er', !!regel], ['links', r?.left < innerWidth * 0.2], ['onder', r?.top > innerHeight * 0.4]);
@@ -2162,7 +2171,7 @@ window.testAlles = async function (alleen) {
         'huisScherm',
         'kleedScherm',
         'missiebord',
-        'bottoScherm',
+        ...(metBotto ? ['bottoScherm'] : []),
       ]) {
         b.stuur(sc);
         await wacht(500);
@@ -2214,7 +2223,7 @@ window.testAlles = async function (alleen) {
       'visScherm',
       'movesScherm',
       'stadScherm',
-      'bottoScherm',
+      ...(metBotto ? ['bottoScherm'] : []),
       'huisScherm',
       'kleedScherm',
     ]) {

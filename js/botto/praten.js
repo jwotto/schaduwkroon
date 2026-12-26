@@ -1,42 +1,23 @@
 // Praten met Botto: zijn server, de korte bevelen en wat hij dan doet.
 
 import { kies, stuur, op } from '../basis.js';
-import { G, S, uitTas, instel, T } from '../staat.js';
+import { G, S, uitTas, T } from '../staat.js';
 import { getal } from '../spel/effecten.js';
-import { gevechtsDoel, bottoGenees, bottoSchild, bottoMerk, bottoOpstaan } from '../botto.js';
-import { zeg, hintNu, staatNu, gok } from './zeggen.js';
+import { serverAdres, heeftServer } from '../server.js';
+import { gevechtsDoel, bottoGenees, bottoSchild, bottoMerk, bottoOpstaan } from './lijf.js';
+import { zeg } from './zeggen.js';
+import { hint, spelStaat, gok } from './weten.js';
 
 // ---- echt praten via de eigen server (een taalmodel). Is die er niet, dan antwoordt Botto met vaste zinnen.
-let api = null,
-  apiGetest = false;
 const geschiedenis = [];
-export async function zoekServer() {
-  const kandidaten = [location.origin + '/api/botto'];
-  if (instel.bottoUrl) kandidaten.unshift(instel.bottoUrl.replace(/\/+$/, '') + '/api/botto');
-  for (const k of kandidaten) {
-    try {
-      const r = await fetch(k + '/ping', { signal: AbortSignal.timeout(3500) });
-      if (r.ok && (await r.json()).ok) {
-        api = k;
-        break;
-      }
-    } catch {
-      /* volgende */
-    }
-  }
-  apiGetest = true;
-  stuur('bottoServer', !!api);
-  return !!api;
-}
-export const heeftServer = () => !!api;
-export const serverAdres = wat => (api ? api.replace(/botto$/, wat) : null);
 async function vraag(bericht, soort) {
-  if (!api) return null;
+  const adres = serverAdres('botto');
+  if (!adres) return null;
   try {
-    const r = await fetch(api, {
+    const r = await fetch(adres, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ bericht, soort, geschiedenis: geschiedenis.slice(-10), staat: staatNu ? staatNu() : {} }),
+      body: JSON.stringify({ bericht, soort, geschiedenis: geschiedenis.slice(-10), staat: spelStaat() }),
       signal: AbortSignal.timeout(26000),
     });
     const j = await r.json();
@@ -47,7 +28,7 @@ async function vraag(bericht, soort) {
 }
 let laatsteOpmerking = -99;
 op('bottoOpmerking', async (gebeurtenis, reserve) => {
-  if (api && G.tijd - laatsteOpmerking > 40) {
+  if (heeftServer() && G.tijd - laatsteOpmerking > 40) {
     laatsteOpmerking = G.tijd;
     const j = await vraag(gebeurtenis, 'opmerking');
     if (j && j.tekst) {
@@ -96,16 +77,14 @@ export function zeiJan(tekst) {
 // zonder server: een paar woorden herkennen
 function vast(t) {
   const s = t.toLowerCase(),
-    h = hintNu && hintNu();
+    h = hint();
   if (/genees|heal|help|pleister|leven/.test(s)) return { tekst: 'Komt eraan!', actie: 'genees' };
   if (/schild/.test(s)) return { tekst: 'Schild erop.', actie: 'schild' };
   if (/blijf|wacht|stop/.test(s)) return { tekst: 'Ik blijf hier staan.', actie: 'blijf' };
   if (/volg|kom|mee/.test(s)) return { tekst: 'Ik loop weer met je mee.', actie: 'volg' };
   if (/waar|heen|weg|wat nu|doen|quest|hint|tip/.test(s))
     return {
-      tekst: h
-        ? gok(h)
-        : 'Geen idee eigenlijk. Zie je ergens iemand met een uitroepteken boven zijn hoofd? Daar zou ik beginnen.',
+      tekst: gok(h),
       actie: 'wijs_de_weg',
     };
   if (/dans/.test(s)) return { tekst: 'Zet je schrap.', actie: 'dans' };
@@ -123,7 +102,7 @@ function vast(t) {
   };
 }
 export function doe(actie) {
-  const b = G.botto,
+  const b = G.makker,
     sp = G.speler;
   if (!b) return;
   if (actie === 'volg') {
@@ -160,11 +139,8 @@ export function wisselVolg() {
   doe(S.bottoVolg ? 'blijf' : 'volg');
   zeg(S.bottoVolg ? 'Ik loop weer met je mee.' : 'Ik blijf hier staan.');
 }
-export function geefBanaan() {
-  const it = S.tas.find(t => t.spul === 'banaan');
-  if (!it) return false;
+export function geefBanaan(it) {
   uitTas(it);
   bottoOpstaan();
   zeg('Een banaan! Daar krijg ik energie van.');
-  return true;
 }

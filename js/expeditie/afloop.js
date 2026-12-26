@@ -72,7 +72,6 @@ export function eindeExpeditie(soort) {
     DOELEN[m.doel].beloon?.(m, uit);
     if (!krijgItem(uit.item)) uit.item = null;
     S.klaar = (S.klaar || 0) + 1;
-    stuur('bottoLekkers', 6 + 3 * m.gevaar);
     uit.sec = Math.round(S.speeltijd - run.begon);
     S.records ||= {};
     {
@@ -104,17 +103,14 @@ export function eindeExpeditie(soort) {
   sluitExpeditie();
   const sp = G.speler;
   zetSpeler(terug.x, terug.z);
-  G.botto.pos.set(terug.x + 1.5, sp.pos.y, terug.z + 1.5);
+  stuur('makkerBij', terug.x + 1.5, sp.pos.y, terug.z + 1.5);
   herreken();
   sp.dood = false;
   sp.hp = sp.stats.maxLeven;
   sp.onkwetsbaar = 2;
   sp.vast = sp.gifT = 0;
   sp.gevecht = 0;
-  if (G.botto.neer) {
-    G.botto.neer = false;
-    G.botto.hp = G.botto.maxHp;
-  }
+  stuur('makkerHeel');
   G.cam.yaw = Math.PI;
   G.cam.pitch = 0.28;
   cameraNu();
@@ -133,7 +129,7 @@ export function sluitExpeditie() {
   wisProjectielen();
   G.baas = null;
   G.vastDoel = null;
-  if (G.botto) G.botto.postPos = null;
+  stuur('makkerVrij'); // stond hij ergens op wacht, dan loopt hij weer mee
   for (const d of E.dingen) dingWeg(d);
   for (const r of E.rapers) scene.remove(r.mesh);
   G.speler.draagt = null;

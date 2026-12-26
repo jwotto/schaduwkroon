@@ -91,5 +91,4 @@ export const ZEGENS = {
     eenmalig: true,
     tegenstoot: verdoofRondom,
   },
-  botto: { naam: 'Botto op dreef', tekst: 'Botto schiet veel harder.', icoon: 'robot', per: { bottoSchade: 0.6 } },
 };

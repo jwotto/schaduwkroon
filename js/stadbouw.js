@@ -10,7 +10,7 @@ import { stadPlaatje } from './stadplaatjes.js';
 import { stoot, v3, getal } from './spel/effecten.js';
 import { sfx } from './geluid.js';
 import { RUNEN } from './inhoud/runen.js';
-import { GEBOUWEN, MAX_GEBOUW } from './inhoud/gebouwen.js';
+import { GEBOUWEN, GEBOUWD, MAX_GEBOUW } from './inhoud/gebouwen.js';
 import { akkers, zetAkkers, akkerPlek, verplaats, visDing, zetAders, richtAmbachtenIn } from './ambachten.js';
 
 // Het altaar van de schildpad: je offert goud en grondstoffen en krijgt er gunst voor terug. Zonder einde, steeds iets duurder.
@@ -133,18 +133,7 @@ export function bouw(id) {
   zetAders();
   stuur('stats');
   bewaar();
-  stuur(
-    'banier',
-    GEBOUWEN[id][0].toUpperCase() + ' NIVEAU ' + geb(id),
-    kies([
-      'Jaimy heeft maar twee keer op zijn duim geslagen.',
-      'Het staat. Voorlopig.',
-      'Botto heeft geholpen. Daarom staat het een beetje scheef.',
-      'Berta knipt een lintje door.',
-      'De verf is nog nat. Nergens aankomen.',
-    ]),
-    5,
-  );
+  stuur('banier', GEBOUWEN[id][0].toUpperCase() + ' NIVEAU ' + geb(id), kies(GEBOUWD), 5);
 }
 op('eilandGroeit', () => {
   akkers.forEach((d, i) => verplaats(d, ...akkerPlek(i)));
@@ -161,15 +150,7 @@ export function richtBouwIn() {
   S.ambacht ||= {};
   for (const id in GEBOUWEN) tekenGebouw(id);
   richtAmbachtenIn();
-  ding({
-    id: 'werkbank',
-    x: GEBOUWEN.werkplaats[2][0] + 2.4,
-    z: GEBOUWEN.werkplaats[2][1] + 0.5,
-    r: 2.6,
-    tekst: 'Werkplaats: sleutel aan Botto',
-    als: () => !G.kerker,
-    doe: () => stuur('bottoScherm'),
-  });
+  stuur('stadStaat'); // een onderdeel zet hier zijn eigen dingen neer
   ding({
     id: 'bed',
     x: GEBOUWEN.huis[2][0] + 2.2,

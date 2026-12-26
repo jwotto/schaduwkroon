@@ -16,14 +16,6 @@ export const GEBOUWEN = {
     ['hout', 'steen', 'ijzer', 'glas', 'schaduwsteen'],
   ],
   huis: ['Jouw huis', null, bij(-6, 17), K.BLAUW, '6% meer ervaring per niveau.', ['hout', 'hout', 'steen', 'glas', 'kristal']],
-  werkplaats: [
-    'Werkplaats van Botto',
-    null,
-    bij(-17, -22),
-    K.ZON,
-    'Botto schiet 10% harder per niveau.',
-    ['hout', 'steen', 'ijzer', 'glas', 'kristal'],
-  ],
   oefenveld: [
     'Oefenveld',
     null,
@@ -84,3 +76,10 @@ export const GEBOUWEN = {
   markt: ['Markt', 'mo1', bij(15, -3), K.ZON, 'Betere prijzen per niveau.', ['hout', 'steen', 'zijde', 'glas', 'schaduwsteen']],
 };
 export const MAX_GEBOUW = 5;
+// wat eronder staat als er iets gebouwd is
+export const GEBOUWD = [
+  'Jaimy heeft maar twee keer op zijn duim geslagen.',
+  'Het staat. Voorlopig.',
+  'Berta knipt een lintje door.',
+  'De verf is nog nat. Nergens aankomen.',
+];

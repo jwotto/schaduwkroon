@@ -10,8 +10,8 @@ import { sfx } from '../geluid.js';
 const cirkelGeo = new THREE.CircleGeometry(1, 30).rotateX(-Math.PI / 2),
   lijnGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, 0.5);
 const ringGeo = new THREE.RingGeometry(0.86, 1, 40).rotateX(-Math.PI / 2);
-const matRand = { vijand: ditherMat(K.KORAAL, 0.4), speler: ditherMat(K.MINT, 0.4), botto: ditherMat(K.ZON, 0.4) },
-  matVul = { vijand: ditherMat(K.KORAAL, 0.8), speler: ditherMat(K.MINT, 0.75), botto: ditherMat(K.ZON, 0.75) };
+const matRand = { vijand: ditherMat(K.KORAAL, 0.4), speler: ditherMat(K.MINT, 0.4), makker: ditherMat(K.ZON, 0.4) },
+  matVul = { vijand: ditherMat(K.KORAAL, 0.8), speler: ditherMat(K.MINT, 0.75), makker: ditherMat(K.ZON, 0.75) };
 const matPlas = {
   vuur: ditherMat(0xff9a3c, 0.8),
   gif: ditherMat(0x6fd13f, 0.8),

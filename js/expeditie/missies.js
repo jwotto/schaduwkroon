@@ -58,14 +58,16 @@ export function groeiGevaar() {
   return erbij;
 }
 // elk doel zit zo vaak in de trekking als zijn kans
-const TREKKING = Object.entries(DOELEN).flatMap(([doel, { kans = 0 }]) => Array(kans).fill(doel)),
-  DAGDOELEN = Object.keys(DOELEN).filter(doel => DOELEN[doel].dag);
+const trekking = () => Object.entries(DOELEN).flatMap(([doel, { kans = 0 }]) => Array(kans).fill(doel)),
+  dagdoelen = () => Object.keys(DOELEN).filter(doel => DOELEN[doel].dag);
 export function maakMissies() {
   S.vrij ||= { 0: 1 };
   S.missieZaad ||= 1;
   const r = zaad(S.missieZaad * 7919 + 13),
     ri = (a, b) => a + Math.floor(r() * (b - a + 1)),
     rk = l => l[Math.floor(r() * l.length)],
+    TREKKING = trekking(),
+    DAGDOELEN = dagdoelen(),
     uit = [];
   const open = Object.keys(S.vrij).map(Number).sort();
   for (let i = 0; i < 3; i++) {

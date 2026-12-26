@@ -6,7 +6,7 @@ import { K } from '../basis.js';
 
 const gooi = (f, kl) => k => {
   if (!k.baas) return;
-  k.schadeVijand(k.baas, k.st.aanval * f, { vast: true, botto: true });
+  k.schadeVijand(k.baas, k.st.aanval * f, { vast: true, makker: true });
   k.stoot(k.baas.pos.clone().setY(k.baas.pos.y + 2.5), 18, [kl, K.CREAM], 6, 6);
 };
 const heel = deel => k => {

@@ -114,7 +114,7 @@ export const BUIT = {
             geefStof('steen', 2 + Math.ceil(k.c.m.gevaar / 2), d);
             geefStof('hout', 1 + Math.ceil(k.c.m.gevaar / 2), d);
             if (Math.random() < 0.4) geefStof(k.c.W.stof, 1 + Math.ceil(k.c.m.gevaar / 3), d);
-            if (Math.random() < 0.15) stuur('bottoLekkers', 2);
+            stuur('kratLeeg');
           },
         });
     },

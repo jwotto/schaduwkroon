@@ -264,7 +264,7 @@ export const DOORGANGEN = {
             stoot(v3(x, k.y + 1.6, z), 20, [D.kleur, K.CREAM], 5, 6);
             D.kies(k, i, j, d);
             stuur(
-              'bottoZeg',
+              'makkerZeg',
               kies([
                 'Goede keus. Denk ik. De andere deur kijkt wel boos.',
                 'En wat zat er achter de andere? Dat weten we nu nooit.',

@@ -30,6 +30,8 @@ export const PERKS = {
     [8, 'Meestersmid: versterken kan één hoger dan de smederij toelaat.'],
   ],
 };
+// een complimentje als een ambacht een niveau stijgt
+export const KNAP = ['Je moeder zou trots zijn.', 'Je handen ruiken er nu naar.'];
 // voedsel: gewassen en vis. [naam, kleur, groeit in zoveel expedities, vanaf boerderijniveau]
 export const VOEDSEL = {
   tarwe: ['Tarwe', '#e8b84a', 1, 1],
@@ -49,13 +51,7 @@ export const RECEPTEN = {
   stamppot: ['Wortelstamppot', { wortel: 3, tarwe: 1 }, { schade: 1 }, 1, 'Oma Griet zweert erbij.'],
   vissoep: ['Vissoep', { voorn: 2, wortel: 2 }, { haast: 1, snel: 1 }, 2, 'Met graten, voor de beleving.'],
   pompoensoep: ['Pompoensoep', { pompoen: 2, tarwe: 2 }, { leven: 2 }, 2, 'Oranje. Heel oranje.'],
-  bananenbrood: [
-    'Bananenbrood',
-    { banaan: 2, tarwe: 2 },
-    { botto: 1, krit: 1 },
-    3,
-    'Botto eet niet. Hij kijkt er wel graag naar.',
-  ],
+  bananenbrood: ['Bananenbrood', { banaan: 2, tarwe: 2 }, { haast: 1, krit: 1 }, 3, 'Plakt aan je tanden. Smaakt naar vakantie.'],
   snoekbaars: ['Gebakken snoek', { snoek: 2, peper: 1 }, { schade: 2, brand: 1 }, 4, 'Pittig. Je zweet ervan en je zwaard ook.'],
   feestmaal: [
     'Feestmaal',

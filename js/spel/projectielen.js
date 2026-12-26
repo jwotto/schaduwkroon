@@ -40,7 +40,8 @@ const balKleur = {
 };
 const matBal = s => (balMat[s] ||= new THREE.MeshBasicMaterial({ color: balKleur[s] ?? K.KORAAL }));
 export const projectielen = [];
-// o: { pos, richting (Vector3, lengte 1), snel, van: 'speler'|'vijand'|'botto', soort, r, schade, bereik, door, zwaar, raak(p, doel), eind(p), doel (volgt) }
+export const koepels = []; // houden schoten van monsters tegen: { r, pos(), aan() }
+// o: { pos, richting (Vector3, lengte 1), snel, van: 'speler'|'vijand'|'makker', soort, r, schade, bereik, door, zwaar, raak(p, doel), eind(p), doel (volgt) }
 export function projectiel(o) {
   const p = { r: 0.35, bereik: 70, afgelegd: 0, ...o, geraakt: new Set(), mis: new Set() };
   p.pos = o.pos.clone();
@@ -86,8 +87,8 @@ export function werkProjectielen(dt) {
     for (let s = 0; s < n && !weg; s++) {
       p.pos.addScaledVector(p.v, dt / n);
       p.afgelegd += stap / n;
-      if (p.van === 'vijand' && G.botto?.koepelT > 0 && p.pos.distanceTo(G.botto.pos) < 5.5) {
-        weg = true; // de koepel van Botto houdt alle schoten tegen
+      if (p.van === 'vijand' && koepels.some(k => k.aan() && p.pos.distanceTo(k.pos()) < k.r)) {
+        weg = true;
         stoot(p.pos, 6, [K.BLAUW, K.CREAM], 3, 2, 0.6);
       } else if (p.van === 'vijand') {
         if (

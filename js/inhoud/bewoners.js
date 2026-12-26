@@ -28,7 +28,6 @@ export const BEWONERS = {
     look: { ...JAIMY, schort: '#3a3550', ding: 'hamer', breed: 1.12, wangen: true },
     praat: [
       'Welkom in Bottopia. Of wat ervan over is. Breng me hout en steen, dan bouwen we het weer op.',
-      'Botto, niet aan de blaasbalg zitten.',
       'Ik bouw alles. Behalve bruggen. Dat is op een schildpad een beetje zinloos.',
     ],
   },
@@ -88,7 +87,6 @@ export const BEWONERS = {
     },
     praat: [
       'Het missiebord hangt hier. Ik lees ze niet, ik hang ze alleen op.',
-      'Als je neergaat, sleept Botto je terug. Ik help met kijken.',
       'Ik bewaak dit bord al jaren. Niemand heeft het ooit gestolen. Graag gedaan.',
     ],
   },
@@ -139,7 +137,6 @@ export const BEWONERS = {
     praat: [
       'Ik word later ook held. Ik heb al een helm. Het is een emmer, maar dat ziet niemand.',
       'Mag ik mee op expeditie? Ik kan heel hard wegrennen.',
-      'Botto woonde hier vroeger! Hij weet het alleen niet meer. Ik heb het hem al zes keer verteld.',
       'Kun jij al een salto? Ik wel. Bijna. Ik land alleen nog op mijn emmer.',
     ],
   },
@@ -248,7 +245,7 @@ export const BEWONERS = {
       breed: 1.1,
     },
     praat: [
-      'Ringen, rollen, bananen voor je robot. Mo heeft alles.',
+      'Ringen, rollen en dingen zonder naam. Mo heeft alles.',
       'Speciale prijs, alleen voor jou. En voor iedereen die het vraagt.',
       'Ik verkocht ooit zand aan een strand. Mooie tijd.',
     ],

@@ -50,14 +50,4 @@ export const RAPERS = {
   },
   hout: stofRaper('hout'),
   steen: stofRaper('steen'),
-  // een schroefje: Botto wordt er wijzer van
-  schroef: {
-    pak() {
-      sfx('munt', { toon: 5 });
-      getal(G.speler.pos, 'schroef voor Botto', 'botto');
-      stuur('bottoLekkers', 3);
-    },
-  },
-  // een geheugenkaart van Botto
-  geheugen: { pak: () => stuur('geheugenkaart') },
 };

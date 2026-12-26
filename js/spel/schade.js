@@ -44,7 +44,7 @@ export const gereedschap = () => ({
   st: G.speler.stats,
   vijanden: G.vijanden,
   tijd: G.tijd,
-  botto: G.botto,
+  makker: G.makker,
 });
 export const moment = (naam, k) => roep(naam, { ...gereedschap(), ...k });
 // één keer per expeditie waar, daarna niet meer
@@ -87,7 +87,7 @@ export function vuurplas(x, z, { r, wind, blijf, raakt = r, y = G.speler.pos.y }
 const tmp2 = v3();
 // een monster dat reageert op hoe je vecht (inhoud/reacties.js). Geeft [de schade die overblijft, hoe hard je je eraan prikt]
 function reageer(v, o, d) {
-  const van = (o.botto ? G.botto : G.speler).pos,
+  const van = (o.makker ? G.makker : G.speler).pos,
     k = { ...gereedschap(), v, o, d, van, ver: Math.hypot(van.x - v.pos.x, van.z - v.pos.z), prik: 0 };
   k.zeg = tekst => {
     stuur('reactie', v.def.reactie);
@@ -116,12 +116,11 @@ export function schadeVijand(v, basis, o = {}) {
     krit = o.krit ?? (Math.random() * 100 < st.krit || sp.kritNu);
     if (sp.kritNu && !o.dot) sp.kritNu = false;
     if (o.kop) krit = true;
-    if (sp.wraakT > G.tijd && !o.botto) d *= 1.4;
+    if (sp.wraakT > G.tijd && !o.makker) d *= 1.4;
     ({ d, krit } = moment('klap', { v, o, d, krit }));
     if (krit) d *= st.kritSchade;
     if (v.bevroren > 0) d *= 1.25;
     if (v.merk > 0) d *= 1.2;
-    d *= 1 + 0.02 * ((S.botto?.band?.lvl || 1) - 1);
     d *= 1 + 0.03 * boekRang(v.soort);
   }
   let prik = 0;
@@ -129,17 +128,17 @@ export function schadeVijand(v, basis, o = {}) {
   d = Math.max(1, Math.round(d));
   v.hp -= d;
   v.pijnT = 0.22;
-  v.geraaktDoor = o.botto ? 'botto' : 'speler';
-  if (!o.botto) {
+  v.geraaktDoor = o.makker ? 'makker' : 'speler';
+  if (!o.makker) {
     sp.gevecht = 6;
     G.laatsteDoel = v;
   }
   getal(
     tmp2.set(v.pos.x, v.pos.y + (v.zichtH || v.def.hoog * (v.schaal || 1)), v.pos.z),
     o.kop ? 'KOPSCHOT ' + d : d,
-    o.botto ? 'botto' : krit ? 'krit' : '',
+    o.makker ? 'makker' : krit ? 'krit' : '',
   );
-  if (!o.dot && !o.botto) {
+  if (!o.dot && !o.makker) {
     sfx(o.kop ? 'kopschot' : krit ? 'krit' : 'raak', { vol: 0.6 });
     v.popT = 0.16;
     stuur('trefmerk', o.kop ? 2 : krit ? 1 : 0);

@@ -18,6 +18,8 @@
 //     raak(k)         de klap was raak;  dood(k): het monster is verslagen (k.ontplof(v, { f, kleur }) laat het ontploffen)
 //     brandt, gifTik  een vijand brandt of is vergiftigd, elke halve tel (k.e);  bonk(k): een vijand vliegt tegen een muur
 //     geslagen(k)     jij krijgt een klap, nog voor je verdediging;  pijn(k): hij deed echt pijn (k.d hoeveel, k.bijnaDood: onder de 30%)
+//     opwekken(k)     je bent neer en ligt al op de grond. Geef true als jij de speler weer overeind zet
+//     afzet(k)        je springt van de grond: zet k.f om extra hoog te gaan (keer de gewone sprong)
 //     neer(k)         je gaat neer. Geef true en je blijft staan (k.eenKeer('naam') is één keer per expeditie waar)
 //     blok(k)         k.laat (hoeveel er doorheen komt) en k.kost;  tegenstoot(k): precies op tijd, k.f is hoe hard;  kogel(k): een schot tegen je schild
 //     ontwijk(k)      k.soort (rol, zij, sprint) en k.cd;  ontweken(k): daarna;  rolt(k): elk beeldje van de rol;  muursprong(k)
@@ -30,15 +32,18 @@ import { AVONTURIER } from './avonturier.js';
 import { JAGER } from './jager.js';
 import { KRIJGER } from './krijger.js';
 import { MAGIER } from './magier.js';
-import { BOTTO_TAKKEN } from '../bottotakken.js';
 
 export const KLASSEN = { avonturier: AVONTURIER, jager: JAGER, krijger: KRIJGER, magier: MAGIER };
 // zo verdedigt iedereen: hoeveel er doorheen komt, wat het kost, hoe hard je tegenstoot is, hoe snel je loopt, en of je inzoomt
 const BLOK = { laat: 0.42, kost: 34, terug: 1.3, loop: 0.6, zoomt: true };
 for (const kl of Object.values(KLASSEN)) kl.blok = { ...BLOK, ...kl.blok };
 
-// elke skill op naam, met de boom waar hij in staat: een klasse, of 'botto'. Een skill heeft altijd twee stappen
-export const BOMEN = { ...KLASSEN, botto: { takken: BOTTO_TAKKEN, talenten: BOTTO_TAKKEN.flatMap(t => t.talenten) } };
+// elke skill op naam, met de boom waar hij in staat: een klasse, of de boom van een onderdeel (Botto). Een skill heeft altijd twee stappen
+export const BOMEN = {};
 export const TALENTEN = {};
-for (const [boom, { talenten }] of Object.entries(BOMEN))
-  for (const t of talenten) TALENTEN[t.id] = Object.assign(t, { boom, max: 2 });
+// een boom aanmelden: { takken, talenten, pot }. pot alleen als de punten niet van jou zijn (staat.js, potVan)
+export function meldBoom(naam, boom) {
+  BOMEN[naam] = boom;
+  for (const t of boom.talenten) TALENTEN[t.id] = Object.assign(t, { boom: naam, max: 2 });
+}
+for (const naam in KLASSEN) meldBoom(naam, KLASSEN[naam]);

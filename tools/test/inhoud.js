@@ -1,6 +1,6 @@
 // Controleert of elk blok in js/inhoud/ compleet is, en of bestanden niet in een kring van elkaar afhangen.
 //   await inhoudTest()   lijst met wat er mist, bijvoorbeeld "bewoner stina: hoed 'bolhoed' bestaat niet (HOEDEN in uiterlijk/hoofddeksels.js)"
-//   await codeTest()     lijst met kringen
+//   await codeTest()     lijst met kringen, en met bestanden die iets uit de map van een onderdeel halen (dan kan het er niet meer uit)
 // Voeg je een nieuw soort blok toe aan js/inhoud/, zet dan hier ook neer waaraan het moet voldoen.
 window.inhoudTest = async function () {
   const m = n => import('../../js/' + n + '.js');
@@ -301,10 +301,13 @@ async function alleCode() {
   for (let laag = ['js/main.js']; laag.length;) {
     const teksten = await Promise.all(laag.map(async pad => (await fetch(pad)).text()));
     laag.forEach((pad, i) => (uit[pad] = teksten[i]));
-    laag = [...new Set(laag.flatMap(pad => haalt(pad, uit[pad])))].filter(p => !(p in uit));
+    laag = [...new Set(laag.flatMap(pad => [...haalt(pad, uit[pad]), ...onderdelen(pad, uit[pad])]))].filter(p => !(p in uit));
   }
   return uit;
 }
+// de onderdelen die het spel pas laadt als ze aan staan (js/onderdelen.js)
+const onderdelen = (pad, t) =>
+  [...t.matchAll(/import\('(\.[^']+)'\)/g)].map(x => new URL(x[1], 'http://x/' + pad).pathname.slice(1));
 // welke eigen bestanden een bestand binnenhaalt
 const haalt = (pad, t) =>
   [...t.matchAll(/^(?:import|export)[^;'"]*?(?:from )?'(\.[^']+)'/gm)].map(x =>
@@ -326,5 +329,13 @@ window.codeTest = async function () {
     stand[f] = 2;
   };
   loop('js/main.js');
+  // een onderdeel moet eruit kunnen: niemand buiten zijn map haalt er iets uit
+  for (const begin of onderdelen('js/onderdelen.js', bron['js/onderdelen.js'])) {
+    loop(begin);
+    const map = begin.replace(/[^/]+$/, '');
+    for (const f in bron)
+      if (!f.startsWith(map))
+        for (const g of haalt(f, bron[f])) if (g.startsWith(map)) kringen.push(`${f} gebruikt ${g}, dat hoort bij een onderdeel`);
+  }
   return kringen;
 };

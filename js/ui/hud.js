@@ -1,7 +1,7 @@
 // Wat er tijdens het spelen in beeld staat: leven, krachten, minikaart en getallen.
 
 import { THREE, camera } from '../render.js';
-import { HEX, TAU, klem, op, hoekVerschil } from '../basis.js';
+import { HEX, TAU, klem, op, stuur, hoekVerschil } from '../basis.js';
 import { WERELD } from '../plekken.js';
 import { G, S, telSpul } from '../staat.js';
 import { KLASSEN } from '../inhoud/klassen/index.js';
@@ -11,15 +11,26 @@ import { I, tik, padKnoppen, knopNaam, heeftTouch } from '../invoer.js';
 import { uiterlijk } from '../spel/held.js';
 import { vaardigheidKlaar } from '../spel/lopen.js';
 import { kerkers } from '../oefenkamer.js';
-import { wisselStand } from '../botto/praten.js';
 import { $, el, open, sluit } from './scherm.js';
 import { svg } from './iconen.js';
-import { toonBezit, tekenKop, tasScherm, questScherm } from './tas.js';
+import { toonBezit, tekenKop, tasScherm } from './tas.js';
 import { boomScherm } from './boom.js';
 import { kaartBeeld, kaartScherm } from './kaart.js';
 import { instelScherm } from './instellingen.js';
-import { belT, chatOpen, werkMeldingen } from './meldingen.js';
+import { werkMeldingen } from './meldingen.js';
 
+// de knoppen rechtsboven: [volgorde, naam, icoon, titel, wat hij doet]. Een onderdeel zet er een bij met meldMenuknop
+const MENU = [
+  [10, 'tas', 'tas', 'Tas (Tab)', () => tasScherm()],
+  [20, 'boom', 'boom', 'Vaardigheden (K)', () => boomScherm()],
+  [40, 'kaart', 'kaart', 'Kaart (M)', kaartScherm],
+  ...(heeftTouch ? [[60, 'zoom', 'oog', 'Camera dichterbij of verder', () => tik('zoom')]] : []),
+  [70, 'instel', 'tandwiel', 'Instellingen (Esc)', () => instelScherm()],
+];
+export function meldMenuknop(...knop) {
+  MENU.push(knop);
+  MENU.sort((a, b) => a[0] - b[0]);
+}
 // ------------------------------------------------------------------ de balken en knoppen opbouwen
 const slots = [];
 export function bouwHud() {
@@ -75,15 +86,7 @@ export function bouwHud() {
   tk('ult', VAARDIG[kl.ult].icoon, kl.ult);
   const mk = $('menuknoppen');
   mk.innerHTML = '';
-  for (const [id, icoon, titel, f] of [
-    ['tas', 'tas', 'Tas (Tab)', () => tasScherm()],
-    ['boom', 'boom', 'Vaardigheden (K)', () => boomScherm()],
-    ['quests', 'quest', 'Quests (L)', questScherm],
-    ['kaart', 'kaart', 'Kaart (M)', kaartScherm],
-    ['praat', 'praat', 'Praat met Botto (Enter)', () => chatOpen()],
-    ...(heeftTouch ? [['zoom', 'oog', 'Camera dichterbij of verder', () => tik('zoom')]] : []),
-    ['instel', 'tandwiel', 'Instellingen (Esc)', () => instelScherm()],
-  ]) {
+  for (const [, id, icoon, titel, f] of MENU) {
     const b = el('button', 'mk', svg(icoon));
     b.id = 'mk_' + id;
     b.title = titel;
@@ -97,8 +100,6 @@ export function bouwHud() {
   }
   $('kaartje').onclick = kaartScherm;
   $('prompt').onclick = () => tik('gebruik');
-  $('bottoFrame').style.pointerEvents = 'auto';
-  $('bottoFrame').onclick = wisselStand;
   $('bronBalk').style.background = $('bronBalk2').style.background = kl.bronKleur;
   tekenKoppen();
   {
@@ -108,7 +109,6 @@ export function bouwHud() {
 }
 function tekenKoppen() {
   tekenKop($('kopJan'), uiterlijk());
-  tekenKop($('kopBotto'), null, true);
 }
 op('uiterlijk', () => setTimeout(tekenKoppen, 0));
 op('klasse', () => bouwHud());
@@ -140,8 +140,7 @@ let mini = null,
   hudT = 0;
 export function werkHud(dt, prompt) {
   const sp = G.speler,
-    st = sp.stats,
-    b = G.botto;
+    st = sp.stats;
   if (I.soort !== werkHud.soort) {
     werkHud.soort = I.soort;
     document.body.classList.toggle('pad', I.soort === 'pad');
@@ -179,13 +178,8 @@ export function werkHud(dt, prompt) {
     $('lvl').textContent = S.level;
     $('xpBalk').style.width = (S.level >= MAX_LEVEL ? 100 : (S.xp / xpNodig(S.level)) * 100) + '%';
     $('xpTekst').textContent = S.level >= MAX_LEVEL ? 'hoogste level' : `level ${S.level} · ${S.xp} / ${xpNodig(S.level)}`;
-    $('bottoBalk').style.width = klem(b.hp / b.maxHp, 0, 1) * 100 + '%';
-    $('bottoStand').textContent = b.neer
-      ? 'neer'
-      : !S.bottoVolg
-        ? 'wacht'
-        : { gewoon: 'gewoon', vecht: 'vechten', genees: 'genezen' }[S.bottoStand];
-    const n = (S.run ? S.run.drank : 0) + ['drank1', 'drank2', 'drank3'].reduce((a, d) => a + telSpul(d), 0); // veldflessen van de expeditie plus wat er in je tas zit for (const id of ['drankN', 'drankN2']) if ($(id)) $(id).textContent = n;
+    const n = (S.run ? S.run.drank : 0) + ['drank1', 'drank2', 'drank3'].reduce((a, d) => a + telSpul(d), 0); // veldflessen van de expeditie plus wat er in je tas zit
+    for (const id of ['drankN', 'drankN2']) if ($(id)) $(id).textContent = n;
     $('mk_boom')?.classList.toggle('let', S.punten > 0);
     const bf = [];
     if (S.run && S.run.reeks >= 3)
@@ -254,22 +248,7 @@ export function werkHud(dt, prompt) {
   }
   // meldingen
   werkMeldingen();
-  // Botto's tekstballon
-  const bel = $('bottoBel');
-  if (!bel.classList.contains('verborgen')) {
-    if (G.tijd > belT) bel.classList.add('verborgen');
-    else {
-      const s = opScherm(b.pos, 3);
-      if (s) {
-        const hb = bel.offsetWidth / 2 + 8;
-        bel.style.left = klem(s[0], hb, innerWidth - hb) + 'px';
-        bel.style.top = klem(s[1], bel.offsetHeight + 70, innerHeight - 120) + 'px';
-      } else {
-        bel.style.left = '50%';
-        bel.style.top = '30%';
-      }
-    }
-  }
+  stuur('hudWerk', opScherm); // een onderdeel werkt hier zijn eigen stuk bij
   // naamplaatjes
   const gezien = new Set();
   const plaat = (sleutel, pos, dy, html, cls) => {
@@ -311,7 +290,6 @@ export function werkHud(dt, prompt) {
       p.remove();
       plaatjes.delete(k);
     }
-  // lijstje met quests rechts
   tekenMini();
 }
 function tekenMini() {
@@ -365,24 +343,7 @@ function tekenMini() {
     if (!v.dood && !v.def.dier && !v.def.pop && !v.onder)
       stip(v.pos.x, v.pos.z, v.def.baas ? '#9a6bff' : HEX.KORAAL, v.def.baas ? 7 : 4, false);
   if (!G.kerker) for (const np of G.npcs) if (np.zichtbaar) stip(np.x, np.z, HEX.CREAM, 3.5);
-  stip(G.botto.pos.x, G.botto.pos.z, HEX.ZON, 4);
-  if (false) {
-    const dx = (G.doelPlek[0] - sp.pos.x) * sch,
-      dz = (G.doelPlek[1] - sp.pos.z) * sch,
-      l = Math.hypot(dx, dz),
-      m = n / 2 - 12,
-      f = l > m ? m / l : 1;
-    g.beginPath();
-    g.arc(dx * f, dz * f, 8, 0, TAU);
-    g.strokeStyle = HEX.ZON;
-    g.lineWidth = 4;
-    g.stroke();
-    g.strokeStyle = HEX.INK;
-    g.lineWidth = 1.5;
-    g.beginPath();
-    g.arc(dx * f, dz * f, 10.5, 0, TAU);
-    g.stroke();
-  }
+  stuur('minikaart', stip);
   g.setTransform(1, 0, 0, 1, n / 2, n / 2);
   g.rotate(hoekVerschil(yaw, sp.richting) * -1);
   g.beginPath();

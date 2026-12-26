@@ -93,14 +93,11 @@ export function startExpeditie(m) {
   wisProjectielen();
   wisVijanden();
   zetSpeler(...eerste.p(4, 3), OY);
-  G.botto.pos.set(eerste.p(4, 3)[0] - 1.5, OY, eerste.p(4, 3)[1] + 1.5);
+  stuur('makkerBij', eerste.p(4, 3)[0] - 1.5, OY, eerste.p(4, 3)[1] + 1.5);
   G.cam.yaw = Math.PI / 2;
   G.cam.pitch = 0.3;
   sp.hp = sp.stats.maxLeven;
-  if (G.botto.neer) {
-    G.botto.neer = false;
-    G.botto.hp = G.botto.maxHp;
-  }
+  stuur('makkerHeel');
   herreken();
   sp.hp = sp.stats.maxLeven;
   sfx('portaal');

@@ -1,7 +1,7 @@
 // ------------------------------------------------------------------ Botto: een robotje met zijn eigen gezicht en het wapen van zijn rol
 // Ontwerpmaat 320 x 320, voeten op y = 287.
 // s: { loop (0..1 of -1), adem, rug, kijk (-1..1), tover (0..1), pijn, neer, dans, blij, praat, lucht, lw, hoed, wapen: zijn rol (tank, healer, schade) of niets }
-import { BOTTO_TAKKEN } from '../inhoud/bottotakken.js';
+import { BOTTO_TAKKEN } from './takken.js';
 import { HEX, TAU, klem } from '../basis.js';
 export function tekenBotto(g, s) {
   const lw = s.lw ?? 5,
@@ -218,4 +218,18 @@ export function tekenBotto(g, s) {
   }
   g.restore();
   g.restore();
+}
+// Botto in een vakje: in een hoog vak helemaal, anders alleen zijn hoofd. rol is wat hij vasthoudt (tank, healer, schade)
+export function tekenBottoKop(cv, rol) {
+  const g = cv.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, cv.width, cv.height);
+  if (cv.height > cv.width) {
+    g.scale(cv.width / 270, cv.width / 270);
+    g.translate(-25, cv.height / (cv.width / 270) - 300);
+  } else {
+    g.scale(cv.width / 150, cv.height / 150);
+    g.translate(-85, -48);
+  }
+  tekenBotto(g, { loop: -1, adem: 0.2, wapen: rol, lw: 5 });
 }

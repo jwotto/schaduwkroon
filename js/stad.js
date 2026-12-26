@@ -55,7 +55,7 @@ op('bewonerVrij', () => {
 export const aantalBewoners = () => Object.keys(BEWONERS).filter(woontHier).length;
 op('stadsrand', () =>
   stuur(
-    'bottoZegt',
+    'makkerZegt',
     kies([
       'Niet het water in. Ik roest, en de schildpad houdt niet van gespetter.',
       'Verder is het alleen maar zee. Voor de rest hebben we het missiebord.',

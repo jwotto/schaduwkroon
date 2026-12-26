@@ -27,7 +27,7 @@ export const tik = k => {
   I.druk[k] = true;
 };
 // een menu is open: wat je daar indrukt mag straks geen aanval, sprong of kracht worden. Een knop die je bij het sluiten nog vasthoudt telt pas weer als je hem opnieuw indrukt
-const BLIJFT = ['menu', 'tas', 'quests', 'kaart', 'boom', 'praat', 'op', 'neer', 'links', 'rechts'];
+const BLIJFT = ['menu', 'tas', 'kaart', 'boom', 'op', 'neer', 'links', 'rechts'];
 export function wisSpelknoppen() {
   for (const l of [I.druk, I.houd]) for (const k in l) if (!BLIJFT.includes(k)) l[k] = false;
 }
@@ -54,11 +54,6 @@ export const ACTIES = [
   ['kaart', 'Kaart'],
   ['tas', 'Tas'],
   ['boom', 'Vaardigheden'],
-  ['quests', 'Botto-scherm'],
-  ['praat', 'Typen tegen Botto'],
-  ['bottoStand', 'Botto: houding wisselen'],
-  ['bottoVolg', 'Botto: volgen of wachten'],
-  ['markeer', 'Botto: markeer vijand'],
 ];
 const LOOP = [
   ['op', 'Vooruit'],
@@ -124,7 +119,6 @@ export const PAD_INDELING = {
       v4: 'b15',
       ult: 'b12',
       drank: 'b13',
-      bottoStand: 'b14',
       buk: 'b10',
       vast: 'b11',
       kaart: 'b8',
@@ -153,10 +147,6 @@ const TOETS_STD = {
   kaart: 'KeyM',
   tas: 'Tab',
   boom: 'KeyK',
-  quests: 'KeyL',
-  praat: 'Enter',
-  bottoStand: 'KeyB',
-  markeer: 'KeyG',
 };
 const TOETS_VAST = {
   ArrowUp: 'op',
@@ -168,7 +158,15 @@ const TOETS_VAST = {
   KeyI: 'tas',
 }; // werken altijd, naast je eigen keuze
 export const padKnoppen = () => instel.pad || PAD_INDELING.nieuw.k;
-export const toetsen = () => instel.toets || TOETS_STD;
+export const toetsen = () => (instel.toets ? { ...TOETS_STD, ...instel.toets } : TOETS_STD); // een actie die er na je eigen keuze bij kwam heeft zijn gewone toets
+// een onderdeel zet er een actie bij: { id, naam, toets, pad (per indeling, zoals { oud: 'b14' }), blijft (werkt ook met een menu open) }
+export function meldActie({ id, naam, toets, pad = {}, blijft }) {
+  ACTIES.push([id, naam]);
+  TOETS_ACTIES.push([id, naam]);
+  if (toets) TOETS_STD[id] = toets;
+  for (const indeling in pad) PAD_INDELING[indeling].k[id] = pad[indeling];
+  if (blijft) BLIJFT.push(id);
+}
 let TOETS = {};
 function bouwToets() {
   TOETS = { ...TOETS_VAST };

@@ -2,29 +2,13 @@
 
 import { MONSTERS } from '../inhoud/monsters/index.js';
 import { stuur } from '../basis.js';
-import {
-  boekRang,
-  BOEK_TRAP,
-  KOP_TRAP,
-  kopRang,
-  G,
-  S,
-  stats,
-  trekAan,
-  uitTas,
-  isBeter,
-  score,
-  TAS_MAX,
-  bottoRol,
-} from '../staat.js';
+import { boekRang, BOEK_TRAP, KOP_TRAP, kopRang, G, S, stats, trekAan, uitTas, isBeter, score, TAS_MAX } from '../staat.js';
 import { SETS, GEWICHT } from '../inhoud/sets.js';
 import { SLOTS, SLOT_NAAM, ZELDZAAM } from '../inhoud/uitrusting.js';
 import { SPUL } from '../inhoud/spullen.js';
 import { tekenMens } from '../poppetjes/mens.js';
-import { tekenBotto } from '../poppetjes/botto.js';
 import { uiterlijk, buff } from '../spel/held.js';
 import { genees } from '../spel/schade.js';
-import { geefBanaan } from '../botto/praten.js';
 import { sfx } from '../geluid.js';
 import { $, el, toon, kaartEl, meldScherm } from './scherm.js';
 import { ICOON, svg, itemIcoon, itemKleur } from './iconen.js';
@@ -116,25 +100,14 @@ export function tekenPop(cv, look, p = {}) {
   g.scale(s, s);
   tekenMens(g, look, { loop: -1, adem: 0.2, lw: 5, ...p });
 }
-export function tekenKop(cv, look, botto, rol = S?.botto && bottoRol()?.id) {
+// alleen het hoofd, voor in een vakje
+export function tekenKop(cv, look) {
   const g = cv.getContext('2d');
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, cv.width, cv.height);
-  if (botto) {
-    // in een hoog vak komt hij er helemaal op, anders alleen zijn hoofd
-    if (cv.height > cv.width) {
-      g.scale(cv.width / 270, cv.width / 270);
-      g.translate(-25, cv.height / (cv.width / 270) - 300);
-    } else {
-      g.scale(cv.width / 150, cv.height / 150);
-      g.translate(-85, -48);
-    }
-    tekenBotto(g, { loop: -1, adem: 0.2, wapen: rol, lw: 5 });
-  } else {
-    g.scale(cv.width / 128, cv.height / 128);
-    g.translate(-64, -46);
-    tekenMens(g, look, { loop: -1, adem: 0.2, lw: 5 });
-  }
+  g.scale(cv.width / 128, cv.height / 128);
+  g.translate(-64, -46);
+  tekenMens(g, look, { loop: -1, adem: 0.2, lw: 5 });
 }
 
 // ------------------------------------------------------------------ tas en uitrusting
@@ -175,7 +148,7 @@ export function tasScherm(gekozen) {
       };
       if (it.spul) {
         const s = SPUL[it.spul];
-        if (s.genees || s.buff || s.botto || s.punt)
+        if (s.genees || s.buff || s.gebruik || s.punt)
           knop('Gebruiken', () => {
             gebruikSpul(it);
             tasScherm(S.tas.includes(it) ? it : null);
@@ -248,9 +221,8 @@ function gebruikSpul(it) {
     for (const [k, v] of Object.entries(s.buff)) buff(k, s.duur, v);
     sfx('drankje');
     stuur('melding', s.naam + ' werkt');
-  } else if (s.botto) {
-    geefBanaan();
-    return;
+  } else if (s.gebruik) {
+    return s.gebruik(it);
   } else if (s.punt) {
     S.punten++;
     sfx('vaardigheid');
@@ -259,7 +231,4 @@ function gebruikSpul(it) {
   uitTas(it);
 }
 
-export const questScherm = () => stuur('bottoScherm'); // het tabblad Botto
-
 meldScherm('tas', () => tasScherm());
-meldScherm('quests', questScherm);

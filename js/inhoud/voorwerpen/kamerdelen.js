@@ -1,4 +1,4 @@
-// Vaste delen van een kamer: vallen, zuilen, gebarsten muren en de plek waar Botto kan staan.
+// Vaste delen van een kamer: vallen, zuilen en gebarsten muren.
 import { losBlok } from '../../wereld/bouwen.js';
 import { THREE, scene, vorm, doos, cil, kegel } from '../../render.js';
 import { K, TAU, stuur, tint } from '../../basis.js';
@@ -10,7 +10,7 @@ import { projectielen } from '../../spel/projectielen.js';
 import { schadeSpeler, schadeVijand } from '../../spel/schade.js';
 import { MODEL } from '../../dingen.js';
 import { sfx } from '../../geluid.js';
-import { E, voegDing, zetMesh } from '../../expeditie/stand.js';
+import { E, zetMesh } from '../../expeditie/stand.js';
 import { beuk, raakMonsters } from '../../expeditie/puin.js';
 
 const ZAAGBLAD = vorm([
@@ -192,29 +192,6 @@ export const KAMERDELEN = {
           sfx('geheim');
         }
       }
-    },
-  },
-  // een plek waar Botto op wacht gaat staan als je het vraagt (de drukplaat van de schakelkamer)
-  post: {
-    zet(k, i, j, na) {
-      const [x, z] = k.p(i, j),
-        d = voegDing({
-          x: x - 2.2 * k.voor[0],
-          z: z - 2.2 * k.voor[1],
-          y: k.y,
-          plaatje: 'bord',
-          maat: 2.4,
-          scherp: 2,
-          tekst: 'Vraag Botto om op de plaat te gaan staan',
-          r: 3.2,
-          als: () => !G.botto?.postPos && !k.schakel?.vast,
-          doe: () => {
-            const b = G.botto;
-            if (b && !b.neer) b.postPos = v3(x, k.y, z);
-            sfx('klik');
-            na?.();
-          },
-        });
     },
   },
 };

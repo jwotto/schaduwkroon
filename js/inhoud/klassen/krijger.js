@@ -160,7 +160,7 @@ export const KRIJGER = {
         if (bijna(k.v) && !k.o.dot) k.d *= k.v.def.baas ? 1.25 : 1.5;
       },
       dood({ o, sp }, n) {
-        if (n < 2 || o.dot || o.botto) return;
+        if (n < 2 || o.dot || o.makker) return;
         sp.combo = Math.max(sp.combo, 1);
         sp.vuurCd = Math.min(sp.vuurCd, 0.12);
       },
@@ -247,13 +247,13 @@ export const KRIJGER = {
       naam: 'Levende muur',
       icoon: 'kroon',
       tekst: 'Een tegenstoot smijt iedereen weg en geeft je een schild.',
-      meester: 'Botto krijgt hetzelfde schild.',
-      tegenstoot({ sp, st, ring, koepel, getal, duw, alleVijandenBij }, n) {
+      meester: 'Het schild is de helft sterker.',
+      tegenstoot({ sp, st, makker, ring, koepel, getal, duw, alleVijandenBij }, n) {
         alleVijandenBij(sp.pos.x, sp.pos.z, 6.5, w => {
           if (!w.def.baas) duw(w, sp.pos, 3);
         });
-        sp.schild = Math.max(sp.schild || 0, Math.round(st.maxLeven * 0.2));
-        if (n > 1) stuur('bottoKrijgtSchild', st.maxLeven * 0.2);
+        sp.schild = Math.max(sp.schild || 0, Math.round(st.maxLeven * (n > 1 && !makker ? 0.3 : 0.2)));
+        if (n > 1) stuur('makkerSchild', st.maxLeven * 0.2);
         ring(sp.pos, 6.5, K.BLAUW, 0.45);
         koepel(sp.pos, 6, K.BLAUW, 0.55);
         sfx('levendeMuur', { vol: 0.7 });
@@ -295,7 +295,7 @@ export const KRIJGER = {
       tekst: 'Je klappen genezen je een beetje, en na een tegenstoot een stuk meer.',
       meester: 'Ben je al helemaal fit, dan wordt het een schild.',
       raak({ d, o, sp, st, genees, tijd }, n) {
-        if (o.dot || o.botto) return;
+        if (o.dot || o.makker) return;
         const f = sp.wraakT > tijd ? 0.02 : 0.007,
           over = sp.hp + d * f - st.maxLeven;
         genees(d * f, 'stil');

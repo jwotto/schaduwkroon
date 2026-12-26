@@ -1,6 +1,6 @@
 // Spullen uit je tas die je gebruikt, en de rommel die monsters laten vallen.
 
-// spullen die je gebruikt
+// spullen die je gebruikt: genees (deel van je leven), buff met duur, punt, of een eigen gebruik(it) dat ook zelf uitTas(it) doet
 export const SPUL = {
   drank1: { naam: 'Geneesdrankje', tekst: 'Geneest 40% van je leven.', prijs: 12, genees: 0.4, icoon: 'drank', kl: '#ff5757' },
   drank2: {
@@ -45,14 +45,6 @@ export const SPUL = {
     duur: 300,
     icoon: 'fles',
     kl: '#38c789',
-  },
-  banaan: {
-    naam: 'Verse banaan',
-    tekst: 'Voor Botto. Hij staat meteen weer op en geneest helemaal.',
-    prijs: 20,
-    botto: true,
-    icoon: 'banaan',
-    kl: '#fff069',
   },
   rol: {
     naam: 'Rol der Wijsheid',

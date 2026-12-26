@@ -3,7 +3,6 @@
 import './gesprek.js';
 import './winkel.js';
 import './schermen/ambachten.js';
-import './schermen/botto.js';
 import './schermen/expeditie.js';
 import './schermen/huis.js';
 import './schermen/poppetje.js';

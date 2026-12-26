@@ -5,6 +5,7 @@ import { G } from '../staat.js';
 import { sfx } from '../geluid.js';
 import { I } from '../invoer.js';
 import { LIJN } from './zinnen.js';
+import { gok, hint } from './weten.js';
 
 let stilT = 0,
   laatsteZin = -99;
@@ -21,7 +22,7 @@ const PADTAAL = [
 let vorigeZin = '',
   vorigeZinT = -99;
 export function zeg(tekst, lang) {
-  const b = G.botto;
+  const b = G.makker;
   if (!b) return;
   if (tekst === vorigeZin && G.tijd - vorigeZinT < 30) return;
   vorigeZin = tekst;
@@ -29,7 +30,7 @@ export function zeg(tekst, lang) {
   if (I.soort === 'pad' && !lang) for (const [re, nieuw] of PADTAAL) tekst = tekst.replace(re, nieuw);
   b.praatT = 1.4 + tekst.length * 0.03;
   laatsteZin = G.tijd;
-  stuur('bottoZegt', tekst);
+  stuur('makkerZegt', tekst);
   sfx('botto', { vol: 0.5, toon: rnd(-3, 5) });
 }
 export function zegSoms(l, kans) {
@@ -37,7 +38,7 @@ export function zegSoms(l, kans) {
 }
 let wasGevecht = false;
 export function praatjes(dt, gevecht) {
-  const b = G.botto;
+  const b = G.makker;
   if (b.neer) return;
   if (gevecht && !wasGevecht) zegSoms(LIJN.gevecht, 0.3);
   wasGevecht = gevecht;
@@ -45,19 +46,9 @@ export function praatjes(dt, gevecht) {
   if (gevecht || G.speler.loopt) stilT = Math.min(stilT, 40);
   if (stilT > 75) {
     stilT = 0;
-    const h = hintNu && hintNu();
-    if (h && Math.random() < 0.6) zeg(gok(h));
+    if (Math.random() < 0.6) zeg(gok(hint()));
     else zeg(kies(LIJN.stil));
   }
-}
-export let hintNu = null,
-  staatNu = null;
-// Botto speelt dat hij het ook niet weet: een hint klinkt als een vermoeden
-export const gok = h =>
-  kies(['Ik gok maar wat hoor. ', 'Volgens mij zit het zo. ', 'Als ik het goed begrepen heb... ', 'Wild idee. ']) + h;
-export function koppelBotto(o) {
-  hintNu = o.hint;
-  staatNu = o.staat;
 }
 op('schatgoblin', () =>
   zeg(
@@ -126,7 +117,7 @@ op('level', L =>
 op('buit', o => {
   if (o.item && o.item.z >= 3) setTimeout(() => zeg(kies(LIJN.episch)), 600);
 });
-op('bottoZeg', t => zeg(t));
+op('makkerZeg', t => zeg(t));
 op('gedood', (soort, v) => {
   if (
     !v.def.pop &&
@@ -136,3 +127,4 @@ op('gedood', (soort, v) => {
   )
     zegSoms(LIJN.winst, 0.22);
 });
+op('neergegaan', () => setTimeout(() => zeg(kies(LIJN.dood)), 600));

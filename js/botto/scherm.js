@@ -1,24 +1,30 @@
 // Botto: zijn skilltree en hoe hij zich gedraagt.
 
-import { S, bewaar, bottoRol, wisBotto } from '../../staat.js';
-import { stuur, op } from '../../basis.js';
-import { el, toon, kaartEl, sluit } from '../scherm.js';
-import { takkenBoom } from '../takkenboom.js';
-import { tekenKop } from '../tas.js';
-import { B, bottoXpNodig, bottoKiest } from '../../maat.js';
-import { GEDRAG } from '../../inhoud/bottogedrag.js';
-import { GEHEUGEN } from '../../inhoud/bottozinnen.js';
-import { praat } from '../../botto/praten.js';
-import { sfx } from '../../geluid.js';
+import { S, bewaar, wisBoom } from '../staat.js';
+import { stuur, op } from '../basis.js';
+import { el, toon, kaartEl, sluit, meldScherm, meldTab } from '../ui/scherm.js';
+import { takkenBoom } from '../ui/takkenboom.js';
+import { B, bottoRol, bottoXpNodig, bottoKiest } from './groei.js';
+import { GEDRAG } from './gedrag.js';
+import { GEHEUGEN } from './verhaal.js';
+import { tekenBottoKop } from './teken.js';
+import { praat } from './praten.js';
+import { sfx } from '../geluid.js';
 
+meldTab(
+  'kaart',
+  ['quests', 'Botto', 'robot'],
+  '<kbd>A</kbd> kiezen · <kbd>LB</kbd> <kbd>RB</kbd> ander scherm · <kbd>B</kbd> terug',
+);
+meldScherm('quests', () => stuur('bottoScherm'));
 // ------------------------------------------------------------------ zijn skilltree
 op('bottoBoom', () => {
   const b = B(),
     k = kaartEl('breed schermvullend', '<h1>BOTTO</h1>');
-  toon('bottoboom', k);
+  toon('bottoboom', k, { voluit: true });
   takkenBoom(k, {
     boom: 'botto',
-    plaatje: (cv, tak) => tekenKop(cv, null, true, tak.id),
+    plaatje: (cv, tak) => tekenBottoKop(cv, tak.id),
     kop: () => `<strong>Level ${b.lvl}</strong><div class="maat"><i style="width:${Math.min(100, (100 * b.xp) / bottoXpNodig(b.lvl))}%"></i></div>
       <span>${bottoRol() ? 'Nu vooral ' + bottoRol().naam.toLowerCase() : 'Kies wat hij wordt. Mengen mag'}</span>`,
     knoppen: () =>
@@ -32,7 +38,7 @@ op('bottoBoom', () => {
         teken();
       };
       vak.querySelector('#bLeeg').onclick = () => {
-        wisBotto();
+        wisBoom('botto');
         sfx('vaardigheid', { toon: 3 });
         bewaar();
         teken();
@@ -56,7 +62,7 @@ op('bottoScherm', () => {
     }</div></details>
     <details class="vouw"><summary>Logboek</summary><div class="toetsen">${b.log.map(t => `<b>·</b><span>${t}</span>`).join('') || '<b></b><span>Nog leeg.</span>'}</div></details></div></div>`;
   toon('quests', k);
-  tekenKop(k.querySelector('#bKop'), null, true);
+  tekenBottoKop(k.querySelector('#bKop'), rol?.id);
   {
     const VRAGEN = S.run
       ? ['Wat moeten we hier doen?', 'Heb je een tip voor dit gevecht?', 'Hoe gaat het met je?', 'Vertel een grap']

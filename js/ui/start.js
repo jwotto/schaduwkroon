@@ -5,7 +5,6 @@ import { heeftVorige, haalVorigeTerug, G, S, bewaar, wisAndereKlasse } from '../
 import { KLASSEN } from '../inhoud/klassen/index.js';
 import { maakItem } from '../inhoud/uitrusting.js';
 import { I, vraagVast, heeftTouch } from '../invoer.js';
-import { tekenBotto } from '../poppetjes/botto.js';
 import { sfx } from '../geluid.js';
 import { el, toon, sluit, kaartEl } from './scherm.js';
 import { svg } from './iconen.js';
@@ -19,15 +18,12 @@ export function startScherm(heeft, f) {
   const k = el(
     'div',
     'startinhoud',
-    `<h1 class="titel">BOTTOPIA</h1><p class="ondertitel">Bouw de stad van Botto weer op</p><div class="helden"><canvas id="sJan" width="256" height="320"></canvas><canvas id="sBotto" width="320" height="320" style="aspect-ratio:1;height:auto"></canvas></div><div class="rij"></div>`,
+    `<h1 class="titel">BOTTOPIA</h1><p class="ondertitel">Bouw de stad van Botto weer op</p><div class="helden"><canvas id="sJan" width="256" height="320"></canvas></div><div class="rij"></div>`,
   );
   toon('start', k, { vol: true, vast: true });
   G.pauze = true;
   tekenPop(k.querySelector('#sJan'), KEUZE[0][1].look, { juich: 1, adem: 0.1 });
-  {
-    const g = k.querySelector('#sBotto').getContext('2d');
-    tekenBotto(g, { loop: -1, adem: 0.3, blij: true, tover: 0.5, lw: 6 });
-  }
+  stuur('startbeeld', k.querySelector('.helden'));
   const rij = k.querySelector('.rij');
   if (heeft) {
     const b = el('button', 'knop groot', 'Verder spelen');
@@ -132,10 +128,11 @@ export function verhaalScherm(f) {
       'zwaard',
     ],
     [
-      'Het plan is simpel. Dobber zwemt van kust naar kust. Jullie gaan de kerkers in, halen de bewoners terug, bouwen de stad weer op en zoeken de vijf schildplaten. Botto gaat mee. Hij weet alleen niet meer hoe iets werkt.',
+      'Het plan is simpel. Dobber zwemt van kust naar kust. Jij gaat de kerkers in, haalt de bewoners terug, bouwt de stad weer op en zoekt de vijf schildplaten.',
       'ster',
     ],
   ];
+  stuur('verhaal', blz);
   let nr = 0;
   const k = kaartEl('smal verhaal');
   toon('verhaal', k, { vast: true });

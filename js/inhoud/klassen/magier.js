@@ -261,7 +261,7 @@ export const MAGIER = {
       naam: 'Geleiding',
       icoon: 'bliksem',
       tekst: 'Kettingbliksem springt twee keer vaker en doet 20% meer schade.',
-      meester: 'Via Botto springt hij weer helemaal opnieuw.',
+      meester: 'Aan het eind springt hij via jou weer helemaal opnieuw.',
       in: 'krachten.js',
     },
     {

@@ -9,10 +9,13 @@ import { el, toon, kaartEl } from './scherm.js';
 import { dingKnop, itemInfo } from './tas.js';
 
 // ------------------------------------------------------------------ winkel
+// wat er altijd bij ligt, namen uit SPUL (een onderdeel zet er iets bij)
+export const DRANKWINKEL = [],
+  CURIOSA = ['snelsap'];
 function voorraad(n) {
   const soort = n.def.handel,
     sleutel = n.id;
-  if (S.winkel[sleutel]?.lvl === S.level) return S.winkel[sleutel].items;
+  if (S.winkel[sleutel]?.lvl === S.level) return S.winkel[sleutel].items.filter(it => !it.spul || it.spul in SPUL);
   const items = [],
     lvl = S.level + 1,
     dr = S.level >= 13 ? 'drank3' : S.level >= 5 ? 'drank2' : 'drank1';
@@ -24,12 +27,12 @@ function voorraad(n) {
       );
   }
   if (soort === 'drank' || soort === 'alles') {
-    items.push({ spul: 'drank1' }, { spul: dr }, { spul: 'banaan' });
+    items.push({ spul: 'drank1' }, { spul: dr }, ...DRANKWINKEL.map(spul => ({ spul })));
     if (S.level >= 5) items.push({ spul: 'vuurolie' }, { spul: 'steenhuid' }, { spul: 'snelsap' });
   }
   if (soort === 'curiosa') {
     for (let i = 0; i < 3; i++) items.push(maakItem('ring', lvl, i ? 1 : 2, S.klasse));
-    items.push({ spul: 'banaan' }, { spul: 'snelsap' });
+    items.push(...CURIOSA.map(spul => ({ spul })));
     if (!S.vlaggen['rol_' + sleutel]) items.push({ spul: 'rol', prijs: 250, eenmalig: 'rol_' + sleutel });
   }
   S.winkel[sleutel] = { lvl: S.level, items };

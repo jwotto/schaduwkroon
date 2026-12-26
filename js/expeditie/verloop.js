@@ -10,7 +10,6 @@ import { werkers } from '../dingen.js';
 import { TG } from './tegels.js';
 import { sfx } from '../geluid.js';
 import { themaWerk } from './thema.js';
-import { wensTekst } from '../maat.js';
 import { WERELDEN } from '../inhoud/werelden.js';
 import { VOORWERPEN } from '../inhoud/voorwerpen/index.js';
 import { DOELEN } from '../inhoud/doelen.js';
@@ -18,11 +17,11 @@ import { legRaper, werkRapers } from './rapen.js';
 import { E, geefStof, roep, sluitVrij, meld } from './stand.js';
 import { raakMonsters, werkPuin } from './puin.js';
 
+export const onderDoel = []; // functies die een regel onder het doel zetten (de wens van Botto), of niets
 export function doelTekst() {
   if (!E) return '';
-  const wens = wensTekst(); // het doel op de eerste regel, de wens van Botto eronder
   if (E.klaar) return 'Doel gehaald, zoek het portaal';
-  return DOELEN[E.m.doel].stand() + (wens ? '\n' + wens : '');
+  return [DOELEN[E.m.doel].stand(), ...onderDoel.map(f => f())].filter(Boolean).join('\n');
 }
 op('spelerPijn', () => {
   if (E && E.kamers[E.kamerNu]) E.kamers[E.kamerNu].pijn = true;
@@ -53,7 +52,6 @@ op('gedood', (soort, v) => {
   if (v.kampioen) sfx('kampioen');
   if ((v.kampioen || v.def.elite) && Math.random() < 0.3) geefStof('kristal', 1, { x: v.pos.x, y: v.pos.y, z: v.pos.z });
   if (v.kampioen && !v.eind) {
-    stuur('bottoLekkers', 4);
     const g_ = Math.round(m.lvl * 14 * reeksF);
     S.goud += g_;
     run.goud += g_;

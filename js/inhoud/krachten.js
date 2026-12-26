@@ -380,7 +380,8 @@ export const KRACHT = {
       return false;
     }
     const gehad = new Set();
-    let viaBotto = T('m_geleid') > 1 && !!G.botto && !G.botto.neer;
+    let via = T('m_geleid') > 1 ? G.makker || sp : null; // een meester laat hem via zijn makker nog een keer beginnen, of via zichzelf
+    if (via?.neer) via = null;
     let van = tmp.set(sp.pos.x, sp.pos.y + 1.6, sp.pos.z).clone(),
       f = T('m_geleid') ? 1.7 : 1.4;
     for (let i = 0; i < 4 + (T('m_geleid') ? 2 : 0) && doel; i++) {
@@ -401,19 +402,20 @@ export const KRACHT = {
           }
         }
       doel = volgende;
-      // het einde van de ketting: via Botto begint hij opnieuw
+      // het einde van de ketting: daar begint hij opnieuw
       const laatste = !doel || i === 3 + (T('m_geleid') ? 2 : 0);
-      if (laatste && viaBotto && G.botto.pos.distanceTo(sp.pos) < 20) {
-        viaBotto = false;
-        const bij = v3(G.botto.pos.x, G.botto.pos.y + 1.8, G.botto.pos.z);
+      if (laatste && via && via.pos.distanceTo(sp.pos) < 20) {
+        const { pos } = via,
+          bij = v3(pos.x, pos.y + 1.8, pos.z);
+        via = null;
         stuur('bliksem', van, bij);
         van = bij;
         gehad.clear();
         i = -1;
         f = 1.0;
         doel = G.vijanden
-          .filter(v => !v.dood && !v.weg && !v.def.pop && !v.def.dier && v.pos.distanceTo(G.botto.pos) < 14)
-          .sort((p, q) => p.pos.distanceTo(G.botto.pos) - q.pos.distanceTo(G.botto.pos))[0];
+          .filter(v => !v.dood && !v.weg && !v.def.pop && !v.def.dier && v.pos.distanceTo(pos) < 14)
+          .sort((p, q) => p.pos.distanceTo(pos) - q.pos.distanceTo(pos))[0];
       }
     }
     sfx('bliksem');

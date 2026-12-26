@@ -6,12 +6,12 @@ import { platform, blok, losBlok } from '../wereld/bouwen.js';
 import { bouw, bouwLos } from '../wereld/stukken.js';
 import { bouwKerker } from '../wereld/plattegrond.js';
 import { grond, vrijePlek } from '../wereld/botsing.js';
-import { S } from '../staat.js';
 import { TG, U, plattegrond, draaiKaart, schuineTegels, draai } from './tegels.js';
 import { sfx } from '../geluid.js';
 import { themaBouw } from './thema.js';
 import { maakMaatje, maatjeSoort, laatVrij } from '../maatje.js';
 import { zettersVoor } from '../inhoud/voorwerpen/index.js';
+import { kiesVondst } from '../inhoud/vondsten.js';
 import { legRaper } from './rapen.js';
 import { zetVrij } from './vrijleggen.js';
 import { E, voegDing } from './stand.js';
@@ -123,19 +123,7 @@ function maakKamer(c, { soort, def, fr, y: yIn }, nr, kristal) {
       if (k.wilKristal) {
         k.wilKristal = false;
         k.raap('kristal', u, ww, hh);
-      } else
-        k.raap(
-          c.r() < 0.14 && (S.botto?.geheugen || 0) < 12 && !E.geheugen
-            ? (E.geheugen = 'geheugen')
-            : c.r() < 0.25
-              ? 'schroef'
-              : c.r() < 0.5
-                ? 'goud'
-                : 'stof',
-          u,
-          ww,
-          hh,
-        );
+      } else k.raap(kiesVondst(c.r()), u, ww, hh);
     },
     // een punt op de route voor de klimbot: tegel (i, j) op hoogte hh
     routeP(i, hh, j) {

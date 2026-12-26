@@ -1,24 +1,29 @@
 // Botto: je robotmaat. Hij loopt mee, schiet lichtflitsen, geneest, geeft een schild, en je kunt met hem praten.
 
-import { THREE, scene, camera, maakPlaatje, schaduwGeo, schaduwMat } from './render.js';
-import { K, TAU, lerp, rnd, kies, hoekVerschil, naarHoek, op } from './basis.js';
-import { grond, botstMuur } from './wereld/botsing.js';
-import { G, S, T, som, boomVan, bottoRol } from './staat.js';
-import { B, bottoGroei, bottoSchade } from './maat.js';
-import { projectiel } from './spel/projectielen.js';
-import { schadeVijand, genees, gereedschap } from './spel/schade.js';
-import { stoot, getal, v3, ring, flits, koepel } from './spel/effecten.js';
-import { tekenBotto } from './poppetjes/botto.js';
-import { sfx } from './geluid.js';
-import { LIJN } from './botto/zinnen.js';
-import { zeg, zegSoms, praatjes } from './botto/zeggen.js';
+import { THREE, scene, camera, maakPlaatje, schaduwGeo, schaduwMat } from '../render.js';
+import { K, TAU, lerp, rnd, kies, hoekVerschil, naarHoek, op } from '../basis.js';
+import { grond, botst, botstMuur } from '../wereld/botsing.js';
+import { G, S, T, som, boomVan } from '../staat.js';
+import { B, bottoRol, bottoGroei, bottoSchade } from './groei.js';
+import { projectiel, koepels } from '../spel/projectielen.js';
+import { schadeVijand, genees, gereedschap } from '../spel/schade.js';
+import { stoot, getal, v3, ring, flits, koepel } from '../spel/effecten.js';
+import { uitDeur } from '../expeditie/stand.js';
+import { TG } from '../expeditie/tegels.js';
+import { tekenBotto } from './teken.js';
+import { sfx } from '../geluid.js';
+import { LIJN } from './zinnen.js';
+import { zeg, zegSoms, praatjes } from './zeggen.js';
 
 const pl = maakPlaatje(448, 448, 2.75, 2.75, 290 * 1.4);
 const schaduw = new THREE.Mesh(schaduwGeo, schaduwMat);
 schaduw.scale.setScalar(0.6);
 export function maakBotto() {
   const sp = G.speler;
-  const b = (G.botto = {
+  S.bottoStand ||= 'gewoon'; // hoe hij helpt: gewoon, vecht of genees
+  S.bottoVolg ??= true;
+  const b = (G.makker = {
+    naam: 'Botto',
     pos: sp.pos.clone().add(v3(1.8, 0, 1.2)),
     richting: 0,
     hp: 1,
@@ -44,7 +49,7 @@ export const gevechtsDoel = () => {
   const sp = G.speler;
   let best = null,
     bd = 26;
-  if (G.bottoDoel && !G.bottoDoel.dood && !G.bottoDoel.weg) return G.bottoDoel;
+  if (G.makkerDoel && !G.makkerDoel.dood && !G.makkerDoel.weg) return G.makkerDoel;
   const gd = B().gedrag,
     mijn =
       G.laatsteDoel &&
@@ -90,7 +95,7 @@ export const gevechtsDoel = () => {
   return best;
 };
 export function bottoGenees(nu) {
-  const b = G.botto,
+  const b = G.makker,
     sp = G.speler;
   if (b.neer || sp.dood) return false;
   if (b.cd.genees > 0 && !nu) return false;
@@ -100,8 +105,7 @@ export function bottoGenees(nu) {
   return true;
 }
 export function bottoSchild() {
-  const b = G.botto,
-    sp = G.speler;
+  const b = G.makker;
   if (b.neer || b.cd.schild > 0) return false;
   b.cd.schild = 28;
   b.tover = 0.001;
@@ -111,13 +115,42 @@ export function bottoSchild() {
 export function bottoMerk(v) {
   if (!v || v.dood) return false;
   v.merk = 8;
-  G.bottoDoel = v;
+  G.makkerDoel = v;
   sfx('markeer');
   stoot(v3(v.pos.x, v.pos.y + v.def.hoog, v.pos.z), 10, K.ZON, 3, 4);
   return true;
 }
-op('bottoPijn', (n, van) => {
-  const b = G.botto;
+// ------------------------------------------------------------------ wat het spel aan een makker vraagt
+op('makkerBij', (x, y, z) => G.makker?.pos.set(x, y, z));
+op('makkerHeel', () => {
+  const b = G.makker;
+  if (!b?.neer) return;
+  b.neer = false;
+  b.hp = b.maxHp;
+});
+op('makkerVrij', () => {
+  if (G.makker) G.makker.postPos = null;
+});
+// de deuren van een kamer vallen dicht (nieuw), of zijn dicht: hij blijft niet buiten staan en niet in een deur
+op('deurenDicht', (k, nieuw) => {
+  const sp = G.speler,
+    b = G.makker;
+  if (!b) return;
+  if (nieuw && S.bottoVolg && !k.binnen(b.pos.x, b.pos.z, TG + 0.4)) {
+    const [mx, mz] = k.midden,
+      d = Math.hypot(mx - sp.pos.x, mz - sp.pos.z) || 1,
+      tx = sp.pos.x + ((mx - sp.pos.x) / d) * 1.5,
+      tz = sp.pos.z + ((mz - sp.pos.z) / d) * 1.5,
+      ruimte = !botst(tx, tz, sp.pos.y, 0.4);
+    zetNeer(b, ruimte ? tx : sp.pos.x, sp.pos.y, ruimte ? tz : sp.pos.z);
+  } else if (uitDeur(k, b.pos, 0.4)) {
+    b.plek = [b.pos.x, b.pos.z];
+    b.vastT = 0;
+  }
+});
+koepels.push({ r: 5.5, pos: () => G.makker.pos, aan: () => G.makker?.koepelT > 0 });
+op('makkerPijn', (n, van) => {
+  const b = G.makker;
   if (!b || b.neer) return;
   let d = n * 0.6;
   if (b.schild > 0) {
@@ -136,11 +169,11 @@ op('bottoPijn', (n, van) => {
     sfx('spelerDood', { vol: 0.4, toon: 7 });
   }
 });
-op('bottoKrijgtSchild', n => {
-  if (G.botto && !G.botto.neer) G.botto.schild = Math.max(G.botto.schild, n);
+op('makkerSchild', n => {
+  if (G.makker && !G.makker.neer) G.makker.schild = Math.max(G.makker.schild, n);
 });
 export function bottoOpstaan() {
-  const b = G.botto;
+  const b = G.makker;
   b.neer = false;
   b.hp = b.maxHp;
   stoot(v3(b.pos.x, b.pos.y + 1, b.pos.z), 14, K.ZON, 3, 5);
@@ -224,15 +257,18 @@ function kiesStek(b, doel, dt) {
     b.plek = kiesPlek(sp.pos.x, sp.pos.z, 2.5, 4.5, rnd(TAU), Math.PI);
   }
 }
+function zetNeer(b, x, y, z) {
+  stoot(v3(b.pos.x, b.pos.y + 1, b.pos.z), 10, K.ZON, 3, 4);
+  b.pos.set(x, y, z);
+  b.plek = [x, z];
+  b.vastT = 0;
+  stoot(v3(x, y + 1, z), 10, K.ZON, 3, 4);
+}
 // in een flits weer bij je
 function verspring(b) {
   const sp = G.speler;
   const [x, z] = kiesPlek(sp.pos.x, sp.pos.z, 2, 4, G.cam.yaw + Math.PI, 1.2);
-  stoot(v3(b.pos.x, b.pos.y + 1, b.pos.z), 10, K.ZON, 3, 4);
-  b.pos.set(x, sp.pos.y, z);
-  b.plek = [x, z];
-  b.vastT = 0;
-  stoot(v3(x, sp.pos.y + 1, z), 10, K.ZON, 3, 4);
+  zetNeer(b, x, sp.pos.y, z);
 }
 function loopNaarStek(b, doel, dt) {
   const sp = G.speler,
@@ -337,21 +373,21 @@ function straal(b, doel, dmg, knal, brand, nr) {
     pos: v3(b.pos.x, b.pos.y + 1.9 + nr * 0.5, b.pos.z),
     richting: v3(0, 1, 0),
     snel: 34 - nr * 4,
-    van: 'botto',
+    van: 'makker',
     soort: knal ? 'vuur' : 'licht',
     r: knal ? 0.5 : 0.3,
     doel,
     bereik: 60,
     spoor: knal ? 0xff9a3c : K.ZON,
     raak: (p, v) => {
-      schadeVijand(v, dmg, { vast: true, botto: true });
+      schadeVijand(v, dmg, { vast: true, makker: true });
       if (!knal) return;
       stoot(v3(v.pos.x, v.pos.y + 1, v.pos.z), 24, [0xff9a3c, K.ZON], 8, 6, 1.2);
       ring(v.pos, 4, 0xff9a3c, 0.4);
       sfx('explosie', { vol: 0.35 });
       for (const w of [...G.vijanden])
         if (!w.dood && !w.weg && w.pos.distanceTo(v.pos) < 4) {
-          if (w !== v) schadeVijand(w, dmg * 0.8, { vast: true, botto: true });
+          if (w !== v) schadeVijand(w, dmg * 0.8, { vast: true, makker: true });
           if (brand) w.brand = { t: 3, dps: (dmg * 0.8) / 3 };
         }
     },
@@ -373,7 +409,7 @@ const HULP = {
 // roep een moment aan bij alle skills die Botto heeft (inhoud/bottotakken.js). Bij help stopt hij bij de eerste die iets doet
 function roepBotto(moment, extra) {
   const k = { ...gereedschap(), S, schade: bottoSchade, zeg: zegSoms, roepBotto, ...HULP, ...extra };
-  for (const t of boomVan('botto')) if (T(t.id) && t[moment]?.(G.botto, k, T(t.id)) === true && moment === 'help') return true;
+  for (const t of boomVan('botto')) if (T(t.id) && t[moment]?.(G.makker, k, T(t.id)) === true && moment === 'help') return true;
   return moment === 'help' ? false : k;
 }
 function werkKrachten(b, doel, gevecht, dt) {
@@ -426,7 +462,7 @@ function tekenHem(b, dt) {
   schaduw.position.set(b.pos.x, b.pos.y + 0.06, b.pos.z);
 }
 export function werkBotto(dt) {
-  const b = G.botto,
+  const b = G.makker,
     sp = G.speler;
   if (!b) return;
   for (const k in b.cd) b.cd[k] -= dt;
@@ -458,7 +494,7 @@ export function werkBotto(dt) {
     if (b.tover > 0) werkTover(b, dt);
     else if (!sp.dood) werkKrachten(b, doel, gevecht, dt);
   }
-  if (G.bottoDoel && (G.bottoDoel.dood || G.bottoDoel.weg)) G.bottoDoel = null;
+  if (G.makkerDoel && (G.makkerDoel.dood || G.makkerDoel.weg)) G.makkerDoel = null;
   tekenHem(b, dt);
   praatjes(dt, gevecht);
 }

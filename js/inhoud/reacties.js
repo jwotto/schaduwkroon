@@ -1,7 +1,7 @@
 // Monsters die reageren op hoe jij vecht. Een monster krijgt er een met reactie: 'schild' in zijn blok. Eén blok per reactie:
 //   groot, klein        de uitleg die je ziet als je er voor het eerst tegenaan loopt
 //   raak(k)             elke treffer: pas k.d aan. k = { v, o, d, tijd, sp, van (plek van wie er slaat), ver (afstand), zeg(tekst), duw, stoot }
-//                       o zegt wat voor treffer het is: kop, geladen, zwaar, vuur, brand, ijs, dot, botto
+//                       o zegt wat voor treffer het is: kop, geladen, zwaar, vuur, brand, ijs, dot, makker (niet door jou)
 //   fase(v, tijd)       mag: 1 als hij even weerloos is (of juist heet), anders 0. De tekening van het monster krijgt dit als p.fase
 //   immuun              mag: 'bevroren', die toestand krijgt hij dan nooit
 // Elke reactie heeft een uitweg voor elke klasse: een zware treffer, het goede moment, verdoven, of van de andere kant komen.
@@ -42,7 +42,7 @@ export const REACTIES = {
     fase: (v, tijd) => (v.openT > tijd || versuft(v) || !golft(v, tijd, 2.4, 3.4) ? 1 : 0),
     raak(k) {
       const { v, o, tijd, ver } = k;
-      if (o.dot || o.botto || ver > 5 || this.fase(v, tijd)) return;
+      if (o.dot || o.makker || ver > 5 || this.fase(v, tijd)) return;
       if (o.zwaar) {
         v.openT = tijd + 3;
         k.d *= 0.7;

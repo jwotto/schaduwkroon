@@ -268,7 +268,7 @@ export function werkPuin(dt, t) {
     if (werkPot(p, i, dt, t) || p.sleutel) continue;
     const d = Math.hypot(sp.pos.x - p.x, sp.pos.z - p.z),
       dichtbij = d < (sp.zwaai > 0 ? 2.6 : 1.5) && Math.abs(sp.pos.y - p.y) < 2.2;
-    // ook een pijl, vuurbal of schot van Botto slaat een pot kapot
+    // ook een pijl, vuurbal of schot van je makker slaat een pot kapot
     const schot =
       p.lont > 0
         ? null

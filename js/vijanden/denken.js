@@ -71,13 +71,13 @@ op('lokschaduw', pos => {
 });
 const gelokt = v => G.lok && G.lok.tot > G.tijd && !v.def.baas && !v.kampioen && v.pos.distanceTo(G.lok.pos) < 14;
 export const doelVan = v =>
-  gelokt(v) ? G.lok : (v.doelBotto || v.lokT > G.tijd) && G.botto && !G.botto.neer ? G.botto : G.speler;
+  gelokt(v) ? G.lok : (v.doelMakker || v.lokT > G.tijd) && G.makker && !G.makker.neer ? G.makker : G.speler;
 export const naarDoel = v => {
   const d = doelVan(v);
   return Math.atan2(d.pos.x - v.pos.x, d.pos.z - v.pos.z);
 };
 export const schadeVan = (v, a) => vijandSchade(v.lvl) * v.def.dmg * (a.f || 1) * (v.fase ? 1 + 0.12 * v.fase : 1);
-// raak de speler (en Botto) als die in het gevaar staat
+// raak de speler (en zijn makker) als die in het gevaar staat
 // zit er een muur of een zuil tussen de aanval en het doel? Dan raakt hij niet. Een bom of een gravend monster telt vanaf de plek van de klap, de rest vanaf het monster
 function dekking(g, v, a, p) {
   if (!G.kerker) return false;
@@ -87,7 +87,7 @@ function dekking(g, v, a, p) {
 }
 export function raakIn(g, v, a, f = 1) {
   const sp = G.speler,
-    b = G.botto;
+    b = G.makker;
   let raak = false;
   if (inGevaar(g, sp.pos.x, sp.pos.z, 0.25) && dekking(g, v, a, sp.pos)) {
     if (G.tijd > (sp.dekT || 0)) {
@@ -105,7 +105,8 @@ export function raakIn(g, v, a, f = 1) {
       if (a.vast) sp.vast = a.vast;
     }
   }
-  if (b && !b.neer && inGevaar(g, b.pos.x, b.pos.z) && !dekking(g, v, a, b.pos)) stuur('bottoPijn', schadeVan(v, a) * f * 0.5, v);
+  if (b && !b.neer && inGevaar(g, b.pos.x, b.pos.z) && !dekking(g, v, a, b.pos))
+    stuur('makkerPijn', schadeVan(v, a) * f * 0.5, v);
   return raak;
 }
 // waar is de speler over t tellen? Loopt hij een bocht (rondjes om een monster), dan rekent dit de bocht mee. f = hoe goed het monster dat doorheeft (0 tot 1)

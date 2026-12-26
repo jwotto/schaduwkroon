@@ -9,39 +9,20 @@ import { wisProjectielen } from './spel/projectielen.js';
 import { wisGevaren } from './spel/gevaar.js';
 import { eindeExpeditie } from './expeditie/afloop.js';
 import { laatLos } from './invoer.js';
-import { K, kies, stuur, op } from './basis.js';
-import { stoot, zuil } from './spel/effecten.js';
-import { zeg } from './botto/zeggen.js';
-import { LIJN } from './botto/zinnen.js';
+import { stuur, op } from './basis.js';
+import { moment } from './spel/schade.js';
 import { sfx } from './geluid.js';
-import { G, S, T } from './staat.js';
+import { G, S } from './staat.js';
+
 op('spelerNeer', () => {
-  const sp = G.speler,
-    b = G.botto;
+  const sp = G.speler;
   if (sp.dood) return;
   sp.dood = true;
   sp.kanaal = null;
   sp.span = 0;
   sfx('spelerDood');
-  if (T('b_opwek') && !(b.cd.opwek > 0) && !b.neer) {
-    b.cd.opwek = 180;
-    b.tover = 0.001;
-    b.toverSoort = 'niets';
-    zeg('Nee nee nee. Opstaan jij!');
-    setTimeout(() => {
-      sp.dood = false;
-      const meester = T('b_opwek') > 1;
-      sp.hp = sp.stats.maxLeven * (meester ? 1 : 0.45);
-      if (meester) stuur('explosie', sp.pos.clone(), 6, 1.5);
-      sp.onkwetsbaar = 2;
-      stoot(sp.pos, 30, [K.ZON, K.CREAM], 6, 8);
-      zuil(sp.pos, 2, 12, K.ZON, 0.9);
-      zuil(sp.pos, 1, 14, K.CREAM, 0.7);
-      sfx('opwekken');
-    }, 1300);
-    return;
-  }
-  setTimeout(() => zeg(kies(LIJN.dood)), 600);
+  if (moment('opwekken', {}).ja) return; // iemand zet je weer overeind
+  stuur('neergegaan');
   if (S.run) {
     setTimeout(() => {
       laatLos();
@@ -84,10 +65,7 @@ function opstaan() {
   } else {
     wisVijanden();
     zetSpeler(P.dorp[0] + 6, P.dorp[1] - 2);
-    G.botto.pos.copy(sp.pos);
+    stuur('makkerBij', ...sp.pos);
   }
-  if (G.botto.neer) {
-    G.botto.neer = false;
-    G.botto.hp = G.botto.maxHp;
-  }
+  stuur('makkerHeel');
 }

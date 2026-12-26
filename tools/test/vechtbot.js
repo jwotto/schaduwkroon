@@ -21,7 +21,7 @@ window.vechtBot = async function (o) {
   else if (o.skills) {
     s.S.botto = { ...s.S.botto, lvl: level, punten: level };
     s.S.punten = level;
-    for (const boom of [klasse, 'botto']) {
+    for (const boom of s.G.makker ? [klasse, 'botto'] : [klasse]) {
       const tak0 = (o.zaad || 0) % 3;
       for (let i = 0; i < 30; i++) {
         const kan = st

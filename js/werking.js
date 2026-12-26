@@ -21,6 +21,8 @@ export function setsVan(S) {
   return uit;
 }
 const tel = lijst => lijst.reduce((uit, x) => ((uit[x] = (uit[x] || 0) + 1), uit), {});
+// een onderdeel dat zelf iets toevoegt aan wat er nu werkt zet hier een functie (S, bij) => bij('groep', blok, n) neer
+export const bronnen = [];
 // een lijst van { groep, blok, n }. Binnen een groep telt alles bij elkaar op, tussen groepen gaat het keer elkaar.
 export function werkzaam(S) {
   const uit = [],
@@ -47,6 +49,7 @@ export function werkzaam(S) {
     for (const [z, n] of Object.entries(S.run.zegens)) bij('zegen', ZEGENS[z], n);
     for (const e of [S.run.m?.eigen, S.run.m?.eigen2]) bij('missie', EIGEN[e]);
   }
+  for (const bron of bronnen) bron(S, bij);
   for (const e of effecten) bij('effect', EFFECTEN[e]);
   uit.effecten = effecten;
   return uit;

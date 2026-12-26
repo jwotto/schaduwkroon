@@ -37,5 +37,4 @@ export const STERREN = {
       if (!v.def.pop && !v.def.dier && Math.random() < 0.08 * n) stuur('hart', v.pos);
     },
   },
-  botto: { naam: 'Botto dubbelop', icoon: 'robot', tekst: 'Botto schiet er elke keer een straal bij.', per: { bottoSchoten: 1 } },
 };

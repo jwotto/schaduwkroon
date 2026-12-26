@@ -37,10 +37,9 @@ const STOF = [
   ['Zonnegouden', '#e8b84a', '#ff5757'],
   ['Schaduwstalen', '#5b3797', '#f9b3d5'],
 ];
-const GRAPTEKST = [
+export const GRAPTEKST = [
   'Het werkt. Niemand weet waarom.',
   'Gevonden, dus van jou.',
-  'Botto vindt dit een prima keuze.',
   'Iemand mist dit vast.',
   'Ruikt een beetje vreemd.',
   'De vorige eigenaar rende heel hard weg. Zonder.',

@@ -27,7 +27,7 @@ import { kop, schedels, stofRij, voorraadRij } from './onderdelen.js';
 op('missiebord', () => {
   if (groeiGevaar()) {
     bewaar();
-    stuur('bottoZegt', 'Die makkelijke missies zijn niks meer voor jou. Ik heb zwaardere opgehangen.');
+    stuur('makkerZegt', 'Die makkelijke missies zijn niks meer voor jou. Ik heb zwaardere opgehangen.');
     stuur('melding', 'Je bent sterker geworden. Er hangt een hoger gevaar op het bord');
     sfx('ontgrendel');
   }
@@ -139,10 +139,8 @@ op('expeditieVraag', klaar => {
   };
 });
 // ------------------------------------------------------------------ afloop
-const NEER = [
-  'Botto heeft je naar huis gesleept. Hij klaagt over zijn rug.',
+export const NEER = [
   'Je werd wakker in Bottopia met een goblinlaars als hoofdkussen.',
-  'Volgens Botto ging het "tot op zekere hoogte" goed.',
   'De monsters hebben je netjes buiten gezet. Met een briefje.',
   'Dat ging mis. Maar wel in stijl.',
 ];

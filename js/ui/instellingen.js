@@ -1,21 +1,19 @@
 // Pauze en instellingen.
 
 import { stuur } from '../basis.js';
-import { G, bewaar, instel, bewaarInstel } from '../staat.js';
+import { G, S, bewaar, instel, bewaarInstel } from '../staat.js';
 import { pad, ACTIES, TOETS_ACTIES, PAD_INDELING, zetKnop, zetIndeling, knopNaam, vangKnop, stopVang, vangt } from '../invoer.js';
-import { heeftServer, zoekServer } from '../botto/praten.js';
+import { heeftServer, zoekServer } from '../server.js';
+import { ONDERDELEN, staatAan, zetOnderdeel } from '../onderdelen.js';
 import { sfx, zetVolume } from '../geluid.js';
 import { svg } from './iconen.js';
 import { toon, sluit, kaartEl, meldScherm } from './scherm.js';
-import { tasScherm, questScherm } from './tas.js';
-import { boomScherm } from './boom.js';
-import { kaartScherm } from './kaart.js';
 
+const serverTekst = ok => (ok ? 'verbonden' : 'niet verbonden, je standen staan alleen op dit apparaat');
 export function instelScherm(terug) {
   const k = kaartEl();
   k.innerHTML = `<h1>${terug ? 'INSTELLINGEN' : 'PAUZE'}</h1><div class="tabs"><button class="knop aan" data-tab="a">Spel</button><button class="knop" data-tab="c">Knoppen controller</button><button class="knop" data-tab="b">Knoppen toetsenbord</button></div>
   <div data-paneel="a">
-    ${true ? '' : `<div class="hubknoppen"><button class="hub" data-hub="tas">${svg('tas')}Tas</button><button class="hub" data-hub="boom">${svg('boom')}Krachten</button><button class="hub" data-hub="quests">${svg('quest')}Quests</button><button class="hub" data-hub="kaart">${svg('kaart')}Kaart</button></div>`}
     <label class="schakel"><span>Geluidjes</span><input type="range" id="iGeluid" min="0" max="1" step="0.05" value="${instel.geluid ?? 0.8}"></label>
     <label class="schakel"><span>Muisgevoeligheid</span><input type="range" id="iGevoel" min="0.3" max="2.5" step="0.1" value="${instel.gevoel ?? 1}"></label>
     <label class="schakel"><span>Controller: rondkijken</span><input type="range" id="iPad" min="0.4" max="2.5" step="0.1" value="${instel.padGevoel ?? 1}"></label>
@@ -26,7 +24,13 @@ export function instelScherm(terug) {
     <label class="schakel"><span>Betere spullen meteen aantrekken <small>wat je opraapt en beter is dan wat je draagt, gaat vanzelf aan</small></span><input type="checkbox" id="iAuto" ${instel.autoAan !== false ? 'checked' : ''}></label>
     <label class="schakel"><span>Omhoog en omlaag omdraaien</span><input type="checkbox" id="iOmY" ${instel.omY ? 'checked' : ''}></label>
     <label class="schakel"><span>Muis vastzetten in het spel <small>uit: rondkijken met de rechtermuisknop ingedrukt</small></span><input type="checkbox" id="iVast" ${instel.muisVast !== false ? 'checked' : ''}></label>
-    <label class="schakel"><span>Botto denkt mee via de server thuis <small id="iServerTekst">${heeftServer() ? 'verbonden, Botto geeft echt antwoord' : 'niet verbonden, Botto gebruikt vaste zinnen'}</small></span><input type="text" id="iUrl" placeholder="adres van de server" value="${instel.bottoUrl || ''}"></label>
+    ${Object.entries(ONDERDELEN)
+      .map(
+        ([id, o]) =>
+          `<label class="schakel"><span>${o.naam} <small>${o.uitleg}. Het spel laadt even opnieuw</small></span><input type="checkbox" data-onderdeel="${id}" ${staatAan(id) ? 'checked' : ''}></label>`,
+      )
+      .join('')}
+    <label class="schakel"><span>Server thuis <small id="iServerTekst">${serverTekst(heeftServer())}</small></span><input type="text" id="iUrl" placeholder="adres van de server" value="${instel.bottoUrl || ''}"></label>
     <div class="rij" style="margin-top:0.8rem;flex-wrap:nowrap"><button class="knop twee icoonknop" id="iVol" title="Volledig scherm" aria-label="Volledig scherm">${svg('vol')}</button>${terug ? '' : `<button class="knop twee" id="iOefen">${G.kerker === 'oefen' ? 'Uit de oefenkamer' : 'Oefenkamer'}</button><button class="knop twee" id="iStop">Stoppen</button>`}<button class="knop" id="iKlaar" data-eerst>${terug ? 'Terug' : 'Verder spelen'}</button></div>
   </div>
   <div data-paneel="c" class="verborgen"></div><div data-paneel="b" class="verborgen"></div>`;
@@ -97,11 +101,27 @@ export function instelScherm(terug) {
     bewaarInstel();
   };
   k.querySelectorAll('input').forEach(i => (i.oninput = pas));
+  // een onderdeel aan of uit: bewaren en meteen verder waar je was. Midden in een expeditie kan dat niet
+  k.querySelectorAll('[data-onderdeel]').forEach(
+    i =>
+      (i.oninput = () => {
+        if (S?.run) {
+          i.checked = !i.checked;
+          return stuur('melding', 'Dat kan pas als je thuis bent');
+        }
+        zetOnderdeel(i.dataset.onderdeel, i.checked);
+        if (G.modus === 'spel') {
+          bewaar();
+          sessionStorage.setItem('schaduwkroon-verder', '1');
+        }
+        location.reload();
+      }),
+  );
   k.querySelector('#iUrl').onchange = () => {
     pas();
     zoekServer().then(ok => {
       const t = k.querySelector('#iServerTekst');
-      if (t) t.textContent = ok ? 'verbonden, Botto geeft echt antwoord' : 'niet verbonden, Botto gebruikt vaste zinnen';
+      if (t) t.textContent = serverTekst(ok);
     });
   };
   k.querySelector('#iVol').onclick = () => {
@@ -113,11 +133,6 @@ export function instelScherm(terug) {
     if (terug) terug();
     else sluit();
   };
-  k.querySelectorAll('[data-hub]').forEach(
-    b =>
-      (b.onclick = () =>
-        ({ tas: () => tasScherm(), boom: () => boomScherm(), quests: questScherm, kaart: kaartScherm })[b.dataset.hub]()),
-  );
   {
     const oe = k.querySelector('#iOefen');
     if (oe)

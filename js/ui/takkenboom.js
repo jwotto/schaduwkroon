@@ -1,6 +1,6 @@
-// Eén skilltree tekenen: drie takken van vijf skills, met rechts wat je hebt en wat de gekozen skill doet. Voor jouw klasse en voor Botto.
-import { HEX, stuur, op } from '../basis.js';
-import { S, T, bewaar, kanTalent, kiesTalent, waaromNiet, puntenVoor, boomVan, inTak, KLAPPER } from '../staat.js';
+// Eén skilltree tekenen: drie takken van vijf skills, met rechts wat je hebt en wat de gekozen skill doet. Voor jouw klasse, of een andere boom (Botto).
+import { HEX, op } from '../basis.js';
+import { T, bewaar, kanTalent, kiesTalent, waaromNiet, puntenVoor, boomVan, inTak, KLAPPER } from '../staat.js';
 import { BOMEN } from '../inhoud/klassen/index.js';
 import { I } from '../invoer.js';
 import { sfx } from '../geluid.js';
@@ -115,17 +115,12 @@ export function takkenBoom(k, o) {
   const kijker = new ResizeObserver(() => (veld.isConnected ? teken() : kijker.disconnect()));
   requestAnimationFrame(() => kijker.observe(doos));
 }
-// iets moois geleerd: een titel, een klapper, of meester
+// iets moois geleerd: een titel of een klapper
 op('geleerd', (t, n) => {
-  const { takken } = BOMEN[t.boom],
-    tak = takken[t.tak],
-    botto = t.boom === 'botto',
-    { skills } = inTak(t.boom, t.tak);
-  if (n === 1 && t.rij === KLAPPER) banier('KLAPPER! ' + t.naam.toUpperCase(), t.tekst, 4.5);
-  else if (n === 1 && !botto && skills === 3)
+  if (n > 1) return;
+  const { takken, pot } = BOMEN[t.boom],
+    tak = takken[t.tak];
+  if (t.rij === KLAPPER) banier('KLAPPER! ' + t.naam.toUpperCase(), t.tekst, 4.5);
+  else if (!pot && inTak(t.boom, t.tak).skills === 3)
     banier(tak.naam.toUpperCase(), 'Dat ben je nu. Je draagt de kleuren van je speelstijl.', 4.5);
-  else if (n === 1 && botto && skills === 3)
-    banier('BOTTO DE ' + tak.naam.toUpperCase(), 'Drie skills in één tak. Hij is er trots op.', 4.5);
-  if (botto && n === 1)
-    stuur('bottoZegt', ['Dat klonk goed, dus dat wilde ik.', 'Ik voel me nu al slimmer.', 'Klik. Zit.'][S.botto.lvl % 3]);
 });
