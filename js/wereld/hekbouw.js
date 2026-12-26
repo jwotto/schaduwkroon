@@ -27,13 +27,67 @@ export function buitenkant(kaart) {
   return uit;
 }
 
+// ------------------------------------------------------------------ hoe hoog staat het hek
+// Ligt er een verhoging tegen de rand (terras, balkon, trap), dan staat het hek daar bovenop. Langs een trap loopt het schuin mee.
+// lijn: { langs: 0 of 1 (de as waar hij langs loopt), dwars (net binnen de rand), van, tot }. Geeft rechte stukken [t0, h0, t1, h1]
+const NET = 0.3, // zo ver binnen de rand kijken we wat er ligt
+  TREE = 0.7, // hoger dan dit is geen traptree meer
+  DIEP = 1.5; // en dieper ook niet
+function hoogtes({ langs, dwars, van, tot }, blokken) {
+  const op = blokken
+    .map(b =>
+      langs ? { a: b.minZ, b: b.maxZ, c: b.minX, d: b.maxX, h: b.top } : { a: b.minX, b: b.maxX, c: b.minZ, d: b.maxZ, h: b.top },
+    )
+    .filter(b => dwars > b.c && dwars < b.d && b.b > van && b.a < tot);
+  const knip = [van, tot, ...op.flatMap(b => [b.a, b.b])].filter(t => t >= van && t <= tot).sort((a, b) => a - b),
+    vlak = []; // [t0, t1, h]
+  for (let n = 1; n < knip.length; n++) {
+    const [t0, t1] = [knip[n - 1], knip[n]];
+    if (t1 - t0 < 0.12) continue; // een kiertje naast een blok telt niet
+    const m = (t0 + t1) / 2,
+      h = Math.max(0, ...op.filter(b => m > b.a && m < b.b).map(b => b.h)),
+      v = vlak[vlak.length - 1];
+    if (v && Math.abs(v[2] - h) < 0.01) v[1] = t1;
+    else vlak.push([v ? v[1] : van, t1, h]);
+  }
+  vlak[vlak.length - 1][1] = tot;
+  // de sprongen in hoogte. Een rij kleine sprongen in dezelfde richting is een trap: daar gaat een schuine lijn over de neuzen van de treden
+  const punten = [[van, vlak[0][2]]];
+  for (let n = 1; n < vlak.length;) {
+    const stap = i => vlak[i][2] - vlak[i - 1][2],
+      op_ = stap(n) > 0;
+    let e = n;
+    if (Math.abs(stap(n)) <= TREE)
+      while (e + 1 < vlak.length && vlak[e][1] - vlak[e][0] < DIEP && stap(e + 1) > 0 === op_ && Math.abs(stap(e + 1)) <= TREE)
+        e++;
+    const t0 = vlak[n][0],
+      t1 = vlak[e][0],
+      h0 = vlak[n - 1][2],
+      h1 = vlak[e][2];
+    if (e === n) punten.push([t0, h0], [t0, h1]);
+    else {
+      const helling = Math.abs(h1 - h0) / (e - n + 1) / ((t1 - t0) / (e - n)),
+        uitloop = Math.abs(op_ ? stap(n) : stap(e)) / helling;
+      if (op_) punten.push([Math.max(t0 - uitloop, vlak[n - 1][0]), h0], [t1, h1]);
+      else punten.push([t0, h0], [Math.min(t1 + uitloop, vlak[e][1]), h1]);
+    }
+    n = e + 1;
+  }
+  punten.push([tot, vlak[vlak.length - 1][2]]);
+  return punten
+    .slice(1)
+    .map((p, n) => [...punten[n], ...p])
+    .filter(s => s[2] - s[0] > 0.01);
+}
+
 // half: tegels met een schuine rand, 'i,j' -> [si, sj] (de kant die lucht is). dicht = false: alleen een stenen rand en geen botsdoos, je kunt eraf vallen
+// Geeft { vast, zetHek }. zetHek(blokken, drempel) maakt het hek zelf en komt pas als de kamer af is, want dan pas is bekend wat er tegen de rand ligt.
+// blokken: { minX, maxX, minZ, maxZ, top } met top boven de vloer. drempel: de tegel [i, j] van een hoge uitgang, of niets
 export function bouwHek({ kaart, x: ox, z: oz, y: oy, T, kl, half, dicht }) {
   const buiten = buitenkant(kaart),
     H = kaart.length,
     W = kaart[0].length,
-    delen = [],
-    hek = platHek(oy + 0.12);
+    delen = [];
   const is = (i, j) => buiten.has(Math.max(0, Math.min(W - 1, i)) + ',' + Math.max(0, Math.min(H - 1, j)));
   if (dicht) {
     // de botsdozen: alleen waar vloer naast ligt. Boven een afgrond mag je er gewoon naast springen
@@ -55,12 +109,10 @@ export function bouwHek({ kaart, x: ox, z: oz, y: oy, T, kl, half, dicht }) {
     }
   }
   // de randen tussen vloer en lucht, als lijntjes tussen hoekpunten
-  const randen = [];
-  for (let j = 0; j < H; j++)
-    for (let i = 0; i < W; i++) {
-      if (!isVloer(kaart[j][i])) continue;
-      const h = half.get(i + ',' + j);
-      if (h) randen.push(h[0] === h[1] ? [i + 1, j, i, j + 1] : [i, j, i + 1, j + 1]);
+  const randenVan = (i, j) => {
+      const h = half.get(i + ',' + j),
+        randen = [];
+      if (h) randen.push([...(h[0] === h[1] ? [i + 1, j, i, j + 1] : [i, j, i + 1, j + 1]), 0, 0]);
       for (const [di, dj, r] of [
         [1, 0, [i + 1, j, i + 1, j + 1]],
         [-1, 0, [i, j, i, j + 1]],
@@ -68,8 +120,10 @@ export function bouwHek({ kaart, x: ox, z: oz, y: oy, T, kl, half, dicht }) {
         [0, -1, [i, j, i + 1, j]],
       ])
         if (buiten.has(i + di + ',' + (j + dj)) && !(h && (h[0] === di || h[1] === dj) && (di ? h[0] === di : h[1] === dj)))
-          randen.push(r);
-    }
+          randen.push([...r, di, dj]);
+      return randen;
+    },
+    randen = kaart.flatMap((rij, j) => [...rij].flatMap((c, i) => (isVloer(c) ? randenVan(i, j) : [])));
   // elk hoekpunt schuift een stukje naar buiten, dus nooit in de vloer. Op de grens met de volgende kamer juist een stukje naar binnen
   const punt = (a, b) => {
     let nx = 0,
@@ -89,32 +143,102 @@ export function bouwHek({ kaart, x: ox, z: oz, y: oy, T, kl, half, dicht }) {
   };
   const stijl = HEKKEN[kl.platstijl || 'tegel'],
     gehad = new Set();
+  // de stenen rand waar het hek op staat, van p naar q (schuin als de hoogtes verschillen), en het blokje onder een paal
+  const balk = (p, q, hp, hq) => {
+      const vlak = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      return [
+        doos(Math.hypot(vlak, hq - hp) - 0.5, 0.9, 0.5, 0, -0.78, 0)
+          .rotateZ(Math.atan2(hq - hp, vlak))
+          .rotateY(-Math.atan2(q[1] - p[1], q[0] - p[0]))
+          .translate((p[0] + q[0]) / 2, oy + (hp + hq) / 2, (p[1] + q[1]) / 2),
+        stijl.rand(kl),
+        1.6,
+      ];
+    },
+    // op een lage verhoging begint het blokje pas boven dat van de vloer, anders steken ze door elkaar
+    voet = (x, z, h) => {
+      const onder = h > 0.01 ? Math.max(h - 0.88, 0.19) : -0.88;
+      return [doos(0.62, h + 0.18 - onder, 0.62, x, oy + onder, z), stijl.rand(kl), 1.6];
+    };
   for (const [a, b, c, d] of randen) {
     const p = punt(a, b),
-      q = punt(c, d),
-      lang = Math.hypot(q[0] - p[0], q[1] - p[1]),
-      rot = -Math.atan2(q[1] - p[1], q[0] - p[0]);
-    delen.push([
-      doos(lang - 0.5, 0.9, 0.5, 0, -0.78, 0)
-        .rotateY(rot)
-        .translate((p[0] + q[0]) / 2, oy, (p[1] + q[1]) / 2),
-      stijl.rand(kl),
-      1.6,
-    ]);
+      q = punt(c, d);
+    delen.push(balk(p, q, 0, 0));
     if (!dicht) continue; // zonder hek zie je alleen de stenen rand
-    hek.stuk(p, q);
     for (const [i, j, [x, z]] of [
       [a, b, p],
       [c, d, q],
     ]) {
       if (gehad.has(i + ',' + j)) continue;
       gehad.add(i + ',' + j);
-      delen.push([doos(0.62, 1.06, 0.62, x, oy - 0.88, z), stijl.rand(kl), 1.6]);
-      hek.paal(x, z);
+      delen.push(voet(x, z, 0));
     }
   }
+  function zetHek(blokken, drempel) {
+    const hek = platHek(oy + 0.12),
+      hoog = [], // de stenen rand onder het hek waar het hoger staat dan de vloer
+      palen = [],
+      lijnen = new Map();
+    const paal = (x, z, h) => {
+      if (palen.some(p => Math.hypot(p[0] - x, p[1] - z) < 0.5 && Math.abs(p[2] - h) < 0.3)) return;
+      palen.push([x, z, h]);
+      hek.paal(x, z, h);
+      if (h > 0.1) hoog.push(voet(x, z, h));
+    };
+    const stuk = (p, q, hp, hq) => {
+      hek.stuk(p, q, hp, hq);
+      paal(...p, hp);
+      paal(...q, hq);
+      if ((hp > 0.01 || hq > 0.01) && Math.hypot(q[0] - p[0], q[1] - p[1]) > 0.7) hoog.push(balk(p, q, hp, hq));
+    };
+    // randen die in elkaars verlengde liggen horen bij elkaar: een trap loopt over meer tegels door
+    for (const r of [...randen, ...(drempel ? randenVan(...drempel) : [])]) {
+      const [a, b, c, d, di, dj] = r;
+      if (!di && !dj) {
+        // een schuine hoek: de hoogte van wat er midden tegen de rand ligt
+        const [i, j] = [Math.min(a, c), Math.min(b, d)],
+          [si, sj] = half.get(i + ',' + j),
+          x = ox + (i + 0.5) * T - si * NET,
+          z = oz + (j + 0.5) * T - sj * NET,
+          h = Math.max(0, ...blokken.filter(k => x > k.minX && x < k.maxX && z > k.minZ && z < k.maxZ).map(k => k.top));
+        stuk(punt(a, b), punt(c, d), h, h);
+        continue;
+      }
+      const s = di ? 'z' + a + ',' + di : 'x' + b + ',' + dj;
+      if (!lijnen.has(s)) lijnen.set(s, []);
+      lijnen.get(s).push(r);
+    }
+    for (const l of lijnen.values()) {
+      const [, , , , di] = l[0],
+        langs = di ? 1 : 0,
+        o = langs ? oz : ox;
+      l.sort((r, s) => r[langs] - s[langs]);
+      while (l.length) {
+        let n = 1;
+        while (n < l.length && l[n][langs] === l[n - 1][langs + 2]) n++;
+        const rij = l.splice(0, n),
+          [a, b, , , ei, ej] = rij[0],
+          dwars = langs ? ox + a * T - ei * NET : oz + b * T - ej * NET,
+          stukken = hoogtes({ langs, dwars, van: o + rij[0][langs] * T, tot: o + rij[n - 1][langs + 2] * T }, blokken);
+        for (const r of rij) {
+          const p = punt(r[0], r[1]),
+            q = punt(r[2], r[3]),
+            t0 = o + r[langs] * T;
+          for (const [ta, ha, tb, hb] of stukken) {
+            const u = Math.max(0, (ta - t0) / T),
+              v = Math.min(1, (tb - t0) / T);
+            if (v - u < 0.01) continue;
+            const op = w => [p[0] + (q[0] - p[0]) * w, p[1] + (q[1] - p[1]) * w],
+              h = w => ha + ((hb - ha) * (t0 + w * T - ta)) / (tb - ta);
+            stuk(op(u), op(v), h(u), h(v));
+          }
+        }
+      }
+    }
+    return { hek: hek.mesh(kl), vast: hoog.length ? vorm(hoog) : null };
+  }
   const lagen = rots(kaart, ox, oz, oy, T, kl);
-  return { vast: [...(delen.length ? [vorm(delen)] : []), ...lagen], hek: hek.mesh(kl) };
+  return { vast: [...(delen.length ? [vorm(delen)] : []), ...lagen], zetHek: dicht ? zetHek : null };
 }
 // de rots onder het eiland: hoe verder van de rand, hoe dieper
 function rots(kaart, ox, oz, oy, T, kl) {
@@ -167,19 +291,20 @@ function platHek(y) {
       }
     };
   return {
-    stuk: (p, q) =>
+    // hp en hq: hoeveel hoger dan de vloer het hek bij p en bij q staat. Een kort stuk krijgt een kort stuk van de tekening
+    stuk: (p, q, hp, hq) =>
       vlak(
         [
-          [p[0], y, p[1]],
-          [q[0], y, q[1]],
-          [p[0], y + HOOG, p[1]],
-          [q[0], y + HOOG, q[1]],
+          [p[0], y + hp, p[1]],
+          [q[0], y + hq, q[1]],
+          [p[0], y + hp + HOOG, p[1]],
+          [q[0], y + hq + HOOG, q[1]],
         ],
         [0, 0, 0, 0],
         0.002,
-        STUK_U - 0.002,
+        (STUK_U - 0.002) * (Math.hypot(q[0] - p[0], q[1] - p[1]) > 3 ? 1 : Math.hypot(q[0] - p[0], q[1] - p[1]) / 4),
       ),
-    paal: (x, z) =>
+    paal: (x, z, h) =>
       vlak(
         [
           [-HOOG / 2, 0, 0],
@@ -187,7 +312,7 @@ function platHek(y) {
           [-HOOG / 2, HOOG, 0],
           [HOOG / 2, HOOG, 0],
         ],
-        [x, y, z, 1],
+        [x, y + h, z, 1],
         STUK_U + 0.002,
         0.998,
       ),

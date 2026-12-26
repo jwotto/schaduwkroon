@@ -540,6 +540,15 @@ window.testAlles = async function (alleen) {
     ]);
     document.querySelector('#schermen .tn.kan').click();
     r.push(['klikken leert', Object.keys(S().talenten).length === 1]);
+    // met een vinger is tikken alleen lezen, en leert pas de knop ernaast
+    const tik_ = document.querySelector('#schermen .tn.kan:not(.heeft)'),
+      naam_ = tik_.getAttribute('aria-label').split(',')[0];
+    tik_.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' }));
+    tik_.click();
+    r.push(['tikken leert nog niet', Object.keys(S().talenten).length === 1]);
+    r.push(['tikken laat hem lezen', document.querySelector('#schermen .tinfo h2').textContent === naam_]);
+    document.querySelector('#schermen .takkoord').click();
+    r.push(['akkoord leert', Object.keys(S().talenten).length === 2]);
     leeg();
     leer({});
     S().punten = 0;
@@ -780,6 +789,30 @@ window.testAlles = async function (alleen) {
       ['eerst nog onder water', eerst],
       ['nooit over het hek (' + eraf + ' keer)', eraf === 0],
       ['daarna boven', daarna],
+    );
+  });
+  await T('expedities: ligt er een terras, balkon, trap of hoge uitgang tegen de rand, dan staat het hek erbovenop', async () => {
+    const fout = new Set(),
+      gezien = new Set();
+    for (let zaad = 1; zaad <= 60; zaad++) {
+      if (zaad % 4 === 0) await wacht(20);
+      ex.startExpeditie({ wereld: zaad % 5, thema: zaad % 4, gevaar: 4, zaad, doel: 'zegel', kamers: 7, naam: 'Test', lvl: 5 });
+      for (const k of ex.expeditie().kamers) {
+        const hoog = k.def?.uitY || (k.def?.rechtEind ? 2.9 : 0) || -(k.def?.inY || 0);
+        if (!k.eiland?.dicht || !hoog) continue;
+        const naam = k.def.vorm ? 'arena ' + (k.def.uitY ? 'terras' : 'balkon') : k.type;
+        gezien.add(naam);
+        const m = k.hek.geometry.attributes.mid.array; // de voet van elke paal staat in mid, met een 1 erachter
+        let palen = 0;
+        for (let i = 0; i < m.length; i += 24) if (m[i + 3] && Math.abs(m[i + 1] - 0.12 - k.y - hoog) < 0.01) palen++;
+        if (palen < 2) fout.add(naam);
+      }
+      ex.sluitExpeditie();
+      S().run = null;
+    }
+    return alles(
+      ['te laag bij ' + ([...fout].join(', ') || 'niets'), !fout.size],
+      ['gezien: ' + [...gezien].join(', '), gezien.size > 3],
     );
   });
   // zoekt een missie waarvan de kerker aan de voorwaarde voldoet, en laat hem openstaan

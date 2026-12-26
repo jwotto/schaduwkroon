@@ -1,5 +1,6 @@
 // Wat er tijdens het spelen in beeld staat: leven, krachten, minikaart en getallen.
 
+import { wisselVol, alsApp } from './volscherm.js';
 import { THREE, camera } from '../render.js';
 import { HEX, TAU, klem, op, stuur, hoekVerschil } from '../basis.js';
 import { WERELD } from '../plekken.js';
@@ -25,6 +26,7 @@ const MENU = [
   [20, 'boom', 'boom', 'Vaardigheden (K)', () => boomScherm()],
   [40, 'kaart', 'kaart', 'Kaart (M)', kaartScherm],
   ...(heeftTouch ? [[60, 'zoom', 'oog', 'Camera dichterbij of verder', () => tik('zoom')]] : []),
+  ...(heeftTouch && !alsApp() ? [[65, 'vol', 'vol', 'Volledig scherm', wisselVol]] : []),
   [70, 'instel', 'tandwiel', 'Instellingen (Esc)', () => instelScherm()],
 ];
 export function meldMenuknop(...knop) {

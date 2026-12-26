@@ -75,7 +75,7 @@ export function plattegrond(def) {
 // afgeschuinde hoeken: binnen 'hoek' tegels van een hoek is het muur, precies op de schuine lijn staat een halve (schuine) muur
 export function hoekSoort(def, i, j) {
   const s = def.hoek ?? (def.open ? 0 : 1);
-  if (!s) return null;
+  if (!s || (def.rechtEind && i > def.w / 2)) return null; // rechtEind: aan de kant van de uitgang ligt een verhoging tot in de hoek
   const di = Math.min(i - 1, def.w - 2 - i),
     dj = Math.min(j - 1, def.h - 2 - j),
     d = di + dj;

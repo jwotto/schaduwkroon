@@ -1,11 +1,11 @@
 // Eén kamer neerzetten: vloer en muren, de hulpjes waarmee een kamer zichzelf inricht (k.plat, k.blok, k.pot, ...), de deuren en wat er los bij komt.
 import { inGroep } from './opkomst.js';
 import { maakPoort } from '../wereld/hekbouw.js';
-import { vorm, prisma } from '../render.js';
+import { scene, vorm, prisma } from '../render.js';
 import { platform, blok, losBlok } from '../wereld/bouwen.js';
 import { bouw, bouwLos } from '../wereld/stukken.js';
 import { bouwKerker } from '../wereld/plattegrond.js';
-import { grond, vrijePlek } from '../wereld/botsing.js';
+import { grond, vrijePlek, vanger } from '../wereld/botsing.js';
 import { TG, U, plattegrond, draaiKaart, schuineTegels, draai } from './tegels.js';
 import { sfx } from '../geluid.js';
 import { themaBouw } from './thema.js';
@@ -31,7 +31,7 @@ function maakKamer(c, { soort, def, fr, y: yIn }, nr, kristal) {
       half.set(Math.floor((x - fr.minX) / TG) + ',' + Math.floor((z - fr.minZ) / TG), draai(q, si, sj));
     }
 
-  bouwKerker({
+  const { zetHek } = bouwKerker({
     x: fr.minX,
     z: fr.minZ,
     y: Y0,
@@ -63,6 +63,8 @@ function maakKamer(c, { soort, def, fr, y: yIn }, nr, kristal) {
     wilKristal: kristal, // hier moet nog een kristal komen te liggen
     c,
     eiland,
+    zetHek,
+    opRand: [], // blokken die op de vloer staan (geen lage richels): ligt er een tegen de rand, dan staat het hek erbovenop
     muurHoog: eiland ? Math.min(MH, 4.6) : MH, // hoe hoog zuilen zijn: op een eiland zijn het ruïnes waar je overheen kijkt
     minX: fr.minX,
     maxX: fr.maxX,
@@ -90,6 +92,7 @@ function maakKamer(c, { soort, def, fr, y: yIn }, nr, kristal) {
         o = { ...o, stijl: c.kl.platstijl || 'tegel' }; // elk thema zijn eigen platforms
       const [x, z] = fr.m(u, ww),
         b = platform(x, Y0 + hh, z, q % 2 ? lw : lu, q % 2 ? lu : lw, kleur, o);
+      if (!o.los && !o.muur && hh > 0.2 && hh - b.h < 0.1) k.opRand.push({ ...b, top: hh });
       if (o.los)
         b.zetLok = (du, dy, dw) => {
           const [dx, dz] = draai(q, du, dw);
@@ -229,12 +232,23 @@ function deurenEnDrempel(k) {
   // ligt de uitgang hoger, dan staat er een drempel in de deuropening
   if (def.uitY > 0 && deurUit) {
     const [x, z] = k.p(deurUit[0], deurUit[1]);
-    platform(x, Y0 + def.uitY, z, TG, TG, c.kl.vloer[0], { h: def.uitY + 1.2, punt: false });
+    k.opRand.push({ ...platform(x, Y0 + def.uitY, z, TG, TG, c.kl.vloer[0], { h: def.uitY + 1.2, punt: false }), top: def.uitY });
+    k.drempel = [Math.floor((x - k.minX) / TG), Math.floor((z - k.minZ) / TG)];
   }
   if (deurUit) {
     const [x, z] = k.p(deurUit[0] - deurUit[2] * 1.5, deurUit[1] - deurUit[3] * 1.5);
     k.uitPunt = [x, Y0 + (def.uitY || 0), z];
   } // net voorbij de uitgang (voor de testbots)
+}
+// het hekje, als alles staat: het volgt de hoogte van wat er tegen de rand ligt
+function hekErom(k) {
+  if (!k.zetHek) return;
+  const { hek, vast } = k.zetHek(k.opRand, k.drempel);
+  k.hek = hek;
+  if (vast) bouw(...k.midden, vast);
+  if (!hek) return;
+  scene.add(hek);
+  vanger?.push(hek);
 }
 export function bouwKamer(c, deel, nr, kristal) {
   inGroep(() => zetKamer(c, deel, nr, kristal));
@@ -255,6 +269,7 @@ function zetKamer(c, deel, nr, kristal) {
   }
   zetVrij(k, E.rapers.slice(r0), E.potten.slice(p0), E.dingen.slice(d0));
   deurenEnDrempel(k);
+  hekErom(k);
   bouwLos();
   E.kamers[nr] = k;
   return k;

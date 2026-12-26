@@ -1,5 +1,6 @@
 // Pauze en instellingen.
 
+import { wisselVol } from './volscherm.js';
 import { stuur } from '../basis.js';
 import { G, S, bewaar, instel, bewaarInstel } from '../staat.js';
 import { pad, ACTIES, TOETS_ACTIES, PAD_INDELING, zetKnop, zetIndeling, knopNaam, vangKnop, stopVang, vangt } from '../invoer.js';
@@ -124,10 +125,7 @@ export function instelScherm(terug) {
       if (t) t.textContent = serverTekst(ok);
     });
   };
-  k.querySelector('#iVol').onclick = () => {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else document.documentElement.requestFullscreen?.().catch(() => {});
-  };
+  k.querySelector('#iVol').onclick = wisselVol;
   k.querySelector('#iKlaar').onclick = () => {
     stopVang();
     if (terug) terug();

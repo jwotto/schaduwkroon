@@ -2,7 +2,7 @@
 import { HEX, op } from '../basis.js';
 import { T, bewaar, kanTalent, kiesTalent, waaromNiet, puntenVoor, boomVan, inTak, KLAPPER } from '../staat.js';
 import { BOMEN } from '../inhoud/klassen/index.js';
-import { I } from '../invoer.js';
+import { I, heeftTouch } from '../invoer.js';
 import { sfx } from '../geluid.js';
 import { el } from './scherm.js';
 import { svg } from './iconen.js';
@@ -14,7 +14,9 @@ let net = null; // wat je net leerde: die springt even op
 export function takkenBoom(k, o) {
   const alle = boomVan(o.boom),
     { takken } = BOMEN[o.boom];
-  let gekozen = null;
+  let gekozen = null,
+    vinger = false, // de laatste tik op een skill was met een vinger
+    akkoord = heeftTouch && I.soort !== 'pad'; // met een vinger kun je nergens overheen zweven: tikken is lezen, leren gaat met een knop
   const doos = el(
     'div',
     'tboom geenblad', // past altijd in één keer: hier wordt nooit gebladerd
@@ -33,12 +35,28 @@ export function takkenBoom(k, o) {
       doen = r ? 'word meester' : 'leer deze skill';
     info.innerHTML = `<h2>${t.naam}</h2><small>${takken[t.tak].naam}${t.rij === KLAPPER ? ', de klapper' : ''}</small>
       <div class="tstap${r > 0 ? ' heb' : ''}"><b>1</b><span>${t.tekst}</span></div><div class="tstap${r > 1 ? ' heb' : ''}"><b>2</b><span>${t.meester}</span></div>
-      <em class="vstand ${r >= t.max ? 'vol' : dicht ? 'dicht' : 'kan'}">${dicht || (I.soort === 'pad' ? '<kbd>A</kbd> en ' : 'Klik en ') + doen}</em>`;
+      ${
+        akkoord && !dicht
+          ? `<button class="knop takkoord">Akkoord, ${doen}</button>`
+          : `<em class="vstand ${r >= t.max ? 'vol' : dicht ? 'dicht' : 'kan'}">${dicht || (I.soort === 'pad' ? '<kbd>A</kbd> en ' : 'Klik en ') + doen}</em>`
+      }`;
+    const ja = info.querySelector('.takkoord');
+    if (ja) ja.onclick = () => leer(t);
     // zo groot mogelijke letters, en altijd helemaal te lezen
     for (let m = 120; m >= 70; m -= 5) {
       info.style.fontSize = m + '%';
       if (info.scrollHeight <= info.clientHeight + 1) break;
     }
+  }
+  function leer(t) {
+    if (!kiesTalent(t)) {
+      if (T(t.id) < t.max) sfx('fout', { vol: 0.4 });
+      return;
+    }
+    sfx('vaardigheid');
+    net = t.id;
+    teken(t);
+    setTimeout(bewaar, 250);
   }
   function teken(focus) {
     const B = veld.clientWidth,
@@ -78,16 +96,14 @@ export function takkenBoom(k, o) {
         b.setAttribute('aria-label', `${t.naam}, ${r} van ${t.max}`);
         b.dataset.tid = t.id;
         b.onfocus = b.onmouseenter = () => wijs(t);
+        b.onpointerdown = e => {
+          vinger = e.pointerType === 'touch';
+        };
         b.onclick = () => {
+          akkoord = vinger; // muis, toetsen en controller leren meteen
+          vinger = false;
           wijs(t);
-          if (!kiesTalent(t)) {
-            if (T(t.id) < t.max) sfx('fout', { vol: 0.4 });
-            return;
-          }
-          sfx('vaardigheid');
-          net = t.id;
-          teken(t);
-          setTimeout(bewaar, 250);
+          if (!akkoord) leer(t);
         };
         const naam = el('span', 'tnaam' + (t.rij === KLAPPER ? ' groot' : ''), t.naam);
         naam.style.cssText = `left:${x}px;top:${y + maat * (t.rij === KLAPPER ? 0.65 : 0.5) + 6}px`;

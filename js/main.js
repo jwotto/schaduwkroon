@@ -3,7 +3,7 @@ import { KLASSEN } from './inhoud/klassen/index.js';
 import { volgVersie } from './versie.js';
 import { maakHaakje } from './haakje.js';
 import { werkStralen } from './spel/stralen.js';
-import { startUitleg, werkUitleg } from './uitleg.js';
+import './uitleg.js';
 import { doelTekst } from './expeditie/index.js';
 import { renderer, scene, camera, stuurKwaliteit } from './render.js';
 import { stuur, op } from './basis.js';
@@ -165,7 +165,6 @@ function begin(nieuw) {
     }, 3500);
   }
   if (nieuw) {
-    startUitleg();
     setTimeout(() => banier('BOTTOPIA', 'Jouw stad. Nou ja, wat ervan over is.', 4), 600);
   }
   stuur('welkom', nieuw);
@@ -299,7 +298,6 @@ function tik(dt) {
   werkNpcs(dt);
   for (const w of werkers) w(dt);
   zoekPrompt();
-  werkUitleg(dt);
   bewaarT -= dt;
   if (bewaarT <= 0) {
     bewaarT = 15;

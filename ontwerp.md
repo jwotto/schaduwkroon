@@ -468,8 +468,8 @@ Nog te doen:
 
 ## Samen spelen (nog niet gebouwd, de code is er klaar voor)
 
-Wens van Jan, 26 december 2026: samen online kunnen spelen. Eén speler host, de anderen doen mee, op hetzelfde netwerk of via internet, zonder poorten open
-te zetten. Botto mag eruit kunnen.
+Wens van Jan, 24 en 26 december 2026: samen online kunnen spelen. Eén speler start een party en is de host, twee anderen doen mee (samen drie), op hetzelfde
+netwerk of via internet, zonder poorten open te zetten. Botto mag eruit kunnen.
 
 **Zo wordt de verbinding (voorstel).** WebRTC: de browsers praten rechtstreeks met elkaar. Dat werkt thuis en via internet, ook in Safari op de iPad, en er hoeft
 niets open in de router. Alleen om elkaar te vinden is een klein tussenstation nodig: de gastheer krijgt een code van een paar letters, de rest typt die in.
@@ -486,10 +486,11 @@ klappen, een nummer per monster, kerkers uit een recept, menu's die de wereld ni
 4. Wat een klap achterlaat (brand, gif, bevroren, weggeslagen) van gast naar gastheer.
 5. Kamers samen: wanneer de hekken dichtgaan en wie er dan nog buiten staat, kamer schoon, het kruispunt, het doel, en samen naar huis.
 6. Neergaan: laten liggen tot een ander je overeind helpt, of terug bij het volgende eiland.
-7. Moeilijkheid per aantal spelers.
+7. Moeilijkheid per aantal spelers. En zonder Botto: de getallen zijn afgesteld met hem erbij, en niemand geneest je dan meer.
 8. Later de stad van de gastheer bezoeken.
 
-**Besluiten die Jan nog moet nemen:** met hoeveel spelers, houdt iedereen zijn eigen spelstand en buit (voorstel: ja), en wat er gebeurt als je neergaat.
+**Besluiten die Jan nog moet nemen:** alleen expedities samen of ook de stad (voorstel: eerst alleen expedities), houdt iedereen zijn eigen spelstand en buit
+(voorstel: ja), en wat er gebeurt als je neergaat (voorstel: een ander helpt je overeind).
 
 ## Hoe groot is het
 
@@ -636,6 +637,9 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   kopschot telde boven het hoofd van de cipier, nu telt bij elk monster precies de getekende kop. De doorkijkcirkel om het poppetje is weg. Voeten staan
   bovenop de vloer. Botto's zinnen staan ook weer altijd linksonder.
 - **22 dec 2026, de zwaardvechter blijft zoals hij is (besluit van Jan).** Hij krijgt vanaf ongeveer level 20 minder schade dan de andere twee, en dat mag.
+- **24 dec 2026, gemeld door Jan tijdens het spelen en opgelost.** Het hek bleef laag staan bij terrassen, balkons, trappen en hoge uitgangen, nu volgt het de
+  rand. De tips stonden voor de monsters en zijn weg. Volledig scherm heeft een eigen knop bovenin. In de skilltree is tikken met een vinger lezen, en leert
+  pas de knop Akkoord. De knoppen op de iPad staan verder van de hoek en zijn doorzichtig.
 - **26 dec 2026, Botto is een los onderdeel (wens van Jan).** Alles van hem staat in `js/botto/`. Bij pauze zet je hem uit, dan speel je alleen: geen Botto in
   beeld, geen skilltree, geen werkplaats, geen kluis of schakelkamer. Twee klasse-skills die via hem werkten doen dan iets voor jezelf (Geleiding, Levende muur).
 - **26 dec 2026, de motor is klaar voor samen spelen (wens van Jan).** Alleen de code, er is nog geen verbinding. Zie Samen spelen hierboven.
