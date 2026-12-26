@@ -642,6 +642,8 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   pas de knop Akkoord. De knoppen op de iPad staan verder van de hoek en zijn doorzichtig.
 - **26 dec 2026, Botto is een los onderdeel (wens van Jan).** Alles van hem staat in `js/botto/`. Bij pauze zet je hem uit, dan speel je alleen: geen Botto in
   beeld, geen skilltree, geen werkplaats, geen kluis of schakelkamer. Twee klasse-skills die via hem werkten doen dan iets voor jezelf (Geleiding, Levende muur).
+- **26 dec 2026, gemeten: zonder Botto is het vanaf gevaar 3 te zwaar.** De vechtbot haalt gevaar 1 en 2 met en zonder hem even goed. Op gevaar 3 haalt hij met
+  Botto drie van de zes missies en zonder hem nul. Gaat Botto er voorgoed uit, dan moet er iets tegenover staan. Nog niets aan gedaan, dat kiest Jan.
 - **26 dec 2026, de motor is klaar voor samen spelen (wens van Jan).** Alleen de code, er is nog geen verbinding. Zie Samen spelen hierboven.
 - **26 dec 2026, hersteld.** Het aantal drankjes stond niet meer op de drankknop. Een regel code was per ongeluk in een opmerking terechtgekomen.
 - **Nog open.** Jan kiest nog of eilanden zonder hek leuk zijn.

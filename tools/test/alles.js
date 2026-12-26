@@ -761,7 +761,14 @@ window.testAlles = async function (alleen) {
     const E = ex.expeditie(),
       volgende = E.kamers[k.nr + 1];
     s.naar(k.begin[0], k.begin[1], k.y + 0.2);
-    s.sim(1);
+    // de monsters gaan niet dood: verslaat een sterke Botto ze allemaal, dan gaat de deur open en loop je gewoon naar buiten
+    const taai = () => {
+      for (const v of G.vijanden) v.hp = v.maxHp = 1e9;
+    };
+    for (let i = 0; i < 40; i++) {
+      s.sim(1 / 30, 1 / 30);
+      taai();
+    }
     const eerst = !!volgende.groep;
     // tien tellen lang springend tegen de rand aan, alle kanten op
     let eraf = 0;
@@ -772,12 +779,13 @@ window.testAlles = async function (alleen) {
       for (let t = 0; t < 30; t++) {
         I.druk.spring = true;
         s.sim(0.1);
+        taai();
       }
       if (sp().pos.y < k.y - 0.5 || !k.binnen(sp().pos.x, sp().pos.z, 0)) eraf++;
     }
     I.houd.op = false;
     for (let t = 0; t < 30 && !k.schoon; t++) {
-      for (const v of [...G.vijanden]) if (!v.dood) sp_.schadeVijand(v, 1e7, { vast: true });
+      for (const v of [...G.vijanden]) if (!v.dood) sp_.schadeVijand(v, 1e10, { vast: true });
       s.sim(0.5);
     }
     s.sim(3);
