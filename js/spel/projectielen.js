@@ -100,7 +100,18 @@ export function werkProjectielen(dt) {
           if (sp.blokt && voorSpeler(p.pos.x, p.pos.z) && moment('kogel', { p, kopie }).ja) continue;
           if (p.raak) p.raak(p, sp);
           weg = true;
-        }
+        } else
+          for (const h of G.anderen)
+            if (
+              !h.dood &&
+              Math.hypot(p.pos.x - h.pos.x, p.pos.z - h.pos.z) < p.r + 0.5 &&
+              p.pos.y > h.pos.y - 0.2 &&
+              p.pos.y < h.pos.y + 2.2
+            ) {
+              p.raak?.(p, h);
+              weg = true;
+              break;
+            }
       } else {
         for (const v of G.vijanden) {
           if (v.dood || v.weg || p.geraakt.has(v) || p.mis.has(v) || v.onder) continue;

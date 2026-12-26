@@ -1,7 +1,7 @@
 // Meldingen, banieren, de chat linksonder en de balk van een baas.
 
 import { stuur, op } from '../basis.js';
-import { krijgItem, G, S, isBeter, vLevel } from '../staat.js';
+import { krijgItem, G, S, isBeter, vLevel, pauzeer } from '../staat.js';
 import { KLASSEN } from '../inhoud/klassen/index.js';
 import { VAARDIG } from '../inhoud/vaardigheden.js';
 import { SLOTS, maakItem } from '../inhoud/uitrusting.js';
@@ -32,7 +32,7 @@ export function chatOpen() {
   const f = $('chatvorm');
   f.classList.remove('verborgen');
   laatLos();
-  G.pauze = true;
+  pauzeer(true);
   setTimeout(() => $('chatin').focus(), 20);
 } // tijdens het typen staat het spel stil
 $('chatvorm').addEventListener('submit', e => {
@@ -49,7 +49,7 @@ $('chatin').addEventListener('keydown', e => {
 function chatDicht() {
   $('chatvorm').classList.add('verborgen');
   $('chatin').blur();
-  if (!open) G.pauze = false;
+  if (!open) pauzeer(false);
   if (G.modus === 'spel' && !heeftTouch && !open) vraagVast();
 }
 

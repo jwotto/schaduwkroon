@@ -1,7 +1,7 @@
 // Beginscherm, klasse kiezen, het verhaal en neergaan.
 
 import { stuur, op } from '../basis.js';
-import { heeftVorige, haalVorigeTerug, G, S, bewaar, wisAndereKlasse } from '../staat.js';
+import { heeftVorige, haalVorigeTerug, G, S, bewaar, wisAndereKlasse, pauzeer } from '../staat.js';
 import { KLASSEN } from '../inhoud/klassen/index.js';
 import { maakItem } from '../inhoud/uitrusting.js';
 import { I, vraagVast, heeftTouch } from '../invoer.js';
@@ -21,7 +21,7 @@ export function startScherm(heeft, f) {
     `<h1 class="titel">BOTTOPIA</h1><p class="ondertitel">Bouw de stad van Botto weer op</p><div class="helden"><canvas id="sJan" width="256" height="320"></canvas></div><div class="rij"></div>`,
   );
   toon('start', k, { vol: true, vast: true });
-  G.pauze = true;
+  pauzeer(true);
   tekenPop(k.querySelector('#sJan'), KEUZE[0][1].look, { juich: 1, adem: 0.1 });
   stuur('startbeeld', k.querySelector('.helden'));
   const rij = k.querySelector('.rij');

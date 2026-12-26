@@ -1,6 +1,6 @@
 // Je eigen poppetje ontwerpen en verkleden.
 
-import { G, S, bewaar } from '../../staat.js';
+import { S, bewaar, pauzeer } from '../../staat.js';
 import { stuur, op } from '../../basis.js';
 import { el, toon, kaartEl, sluit } from '../scherm.js';
 import { tekenPop } from '../tas.js';
@@ -79,7 +79,7 @@ export function ontwerpScherm(f) {
     `<h1>WIE BEN JIJ?</h1><div class="ontwerp"><div class="ovoor"><canvas width="256" height="320"></canvas><input type="text" id="oNaam" maxlength="18" value="Jantje Willie" aria-label="Naam"><button class="knop twee mini" id="oVerzin">Verzin een naam</button></div><div class="okeuzes"></div></div><div class="rij"><button class="knop twee" id="oGok">Verras me</button><button class="knop" id="oKlaar" data-eerst>Dit ben ik</button></div>`,
   );
   toon('ontwerp', kaart, { vast: true });
-  G.pauze = true;
+  pauzeer(true);
   const cv = kaart.querySelector('canvas'),
     lijst = kaart.querySelector('.okeuzes');
   let t = 0;

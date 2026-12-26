@@ -6,6 +6,7 @@ import { K, TAU, klem, rnd, naarHoek, stuur } from '../basis.js';
 import { loopVrij, routeStap } from '../route.js';
 import { zichtlijn } from '../wereld/botsing.js';
 import { G, S } from '../staat.js';
+import { isGastheer, prooi } from '../samen.js';
 import { heeftTrekje } from '../inhoud/monsters/index.js';
 import { golf } from '../spel/gevaar.js';
 import { schadeVijand, moment } from '../spel/schade.js';
@@ -107,7 +108,7 @@ function werkDuw(v, dt) {
 // Wat een monster doet in elke stand (v.staat). k = { d (afstand tot de speler), snel }. Geeft terug of het loopt.
 const STAND = {
   rust(v, dt, { d, snel }) {
-    const sp = G.speler,
+    const sp = prooi(v),
       def = v.def;
     let loopt = false;
     v.t -= dt;
@@ -145,7 +146,7 @@ const STAND = {
   },
   // een dier dat schrikt
   vlucht(v, dt, { snel }) {
-    const sp = G.speler;
+    const sp = prooi(v);
     v.t -= dt;
     const h = Math.atan2(v.pos.x - sp.pos.x, v.pos.z - sp.pos.z),
       w = weiVan(v);
@@ -189,7 +190,7 @@ const STAND = {
     return false;
   },
   jaag(v, dt, { d, snel }) {
-    const sp = G.speler,
+    const sp = prooi(v),
       def = v.def;
     const doel = doelVan(v),
       dd = doel === sp ? d : Math.hypot(doel.pos.x - v.pos.x, doel.pos.z - v.pos.z),
@@ -212,8 +213,8 @@ const STAND = {
     // in een kerker: zonder vrij zicht geen aanval (die zou toch tegen de muur of de zuil slaan), en zonder vrije looplijn loopt het monster via de routekaart om het obstakel heen
     const binnen = G.kerker && !G.domAI,
       ziet = !binnen || zichtlijn(v.pos.x, v.pos.y + 1.2, v.pos.z, doel.pos.x, doel.pos.y + 1.2, doel.pos.z);
-    const omheen = binnen && doel === sp && dd > 1.5 + def.r && !loopVrij(v.pos.x, v.pos.z),
-      rt = omheen ? routeStap(v.pos.x, v.pos.z) : null;
+    const omheen = binnen && doel === sp && dd > 1.5 + def.r && !loopVrij(v.pos.x, v.pos.z, sp),
+      rt = omheen ? routeStap(v.pos.x, v.pos.z, sp) : null;
     const gekozen = kiesAanval(v, dt, { doel, dd, ziet, omheen, rt });
     if (gekozen && Math.abs(doel.pos.y - v.pos.y) < 6 + (def.vlieg || 0)) begin(v, gekozen);
     else if (def.snel && v.t >= 0) return achterna(v, dt, { doel, dd, ziet, rt, snel });
@@ -239,7 +240,7 @@ function wordBozer(v) {
   }
 }
 function kiesAanval(v, dt, { doel, dd, ziet, omheen, rt }) {
-  const sp = G.speler,
+  const sp = prooi(v),
     def = v.def,
     sl0 = slimheidVan(v);
   let gekozen = null;
@@ -284,7 +285,7 @@ function kiesAanval(v, dt, { doel, dd, ziet, omheen, rt }) {
 }
 // naar het doel toe lopen, of er juist vandaan als het een schutter is
 function achterna(v, dt, { doel, dd, ziet, rt, snel }) {
-  const sp = G.speler,
+  const sp = prooi(v),
     def = v.def;
   let loopt = false;
   const h = Math.atan2(doel.pos.x - v.pos.x, doel.pos.z - v.pos.z);
@@ -340,7 +341,7 @@ function duwOpzij(v, dt) {
   }
 }
 function werkVijand(v, dt) {
-  const sp = G.speler,
+  const sp = prooi(v),
     def = v.def;
   if (v.schat && !v.dood) return werkSchatgoblin(v, dt);
   if (v.dood) {
@@ -399,6 +400,12 @@ function werkVijand(v, dt) {
   tekenVijand(v, dt, loopt);
 }
 export function werkVijanden(dt) {
+  if (!isGastheer()) {
+    // te gast: de gastheer beslist wat ze doen, hier worden ze alleen getekend
+    for (const v of G.vijanden) tekenVijand(v, dt, v.loopt);
+    werkBuit(dt);
+    return;
+  }
   meetVaart(dt);
   werkPlekken(dt);
   werkSchat(dt);

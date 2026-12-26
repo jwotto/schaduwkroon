@@ -12,7 +12,7 @@ import { wisProjectielen } from '../spel/projectielen.js';
 import { cameraNu } from '../spel/camera.js';
 import { kerkers } from '../oefenkamer.js';
 import { sfx } from '../geluid.js';
-import { OY, maakContext, kiesRij, planKerker } from './plan.js';
+import { OY, maakRecept, maakContext, kiesRij, planKerker } from './plan.js';
 import { DOELEN } from '../inhoud/doelen.js';
 import { bouwKamer } from './kamer.js';
 import { ontklem } from './vrijleggen.js';
@@ -20,14 +20,16 @@ import { tekenKaart } from './kaartje.js';
 import { E, zetE } from './stand.js';
 import { sluitExpeditie } from './afloop.js';
 
-export function startExpeditie(m) {
+// een gast bouwt met het recept van de gastheer, anders maak je het zelf
+export function startExpeditie(m, recept = maakRecept(m)) {
   if (E) sluitExpeditie();
-  const c = maakContext(m),
+  const c = maakContext(recept),
     sp = G.speler,
     meshes = [];
   zetE({
     m,
     c,
+    recept,
     kamers: [],
     dingen: [],
     meshes,

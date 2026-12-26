@@ -1,10 +1,11 @@
 // Trekjes: wat een soort monster extra doet, los van zijn aanvallen. Ook de eigenschappen van kampioenen.
 // vijanden/verloop.js roept trekje(v, dt) elke tel aan voor een levend monster en trekjeDood(v) als het sterft.
 import { K, rnd, kies } from './basis.js';
-import { botst, zichtlijn } from './wereld/botsing.js';
+import { zichtlijn } from './wereld/botsing.js';
 import { G, S } from './staat.js';
 import { gevaar, inGevaar } from './spel/gevaar.js';
-import { schadeSpeler } from './spel/schade.js';
+import { raakHeld, verschuif } from './spel/schade.js';
+import { helden, prooi } from './samen.js';
 import { stoot, getal, v3, ring } from './spel/effecten.js';
 import { maakVijand } from './vijanden/maken.js';
 import { vijandSchade } from './inhoud/niveaus.js';
@@ -20,7 +21,7 @@ const EIGENSCHAP = {
 };
 
 export function trekje(v, dt) {
-  const sp = G.speler,
+  const sp = prooi(v),
     def = v.def;
   if (v.kampioen && v.kerkerVan === 'expeditie' && v.eig === undefined) {
     v.eig = def.baas || gevaarNu() < 2 ? null : kies(Object.keys(EIGENSCHAP));
@@ -105,8 +106,9 @@ export function trekje(v, dt) {
       blijf: 3.5,
       plas: 'vuur',
       tik: g => {
-        if (inGevaar(g, sp.pos.x, sp.pos.z) && Math.abs(sp.pos.y - g.rand.position.y) < 2.5)
-          schadeSpeler(vijandSchade(lvl) * 0.25, { lvl, dot: true });
+        for (const h of helden())
+          if (inGevaar(g, h.pos.x, h.pos.z) && Math.abs(h.pos.y - g.rand.position.y) < 2.5)
+            raakHeld(h, vijandSchade(lvl) * 0.25, { lvl, dot: true });
       },
     });
   }
@@ -122,13 +124,8 @@ export function trekje(v, dt) {
       sp.rolT <= 0 &&
       zichtlijn(v.pos.x, v.pos.y + 1.2, v.pos.z, sp.pos.x, sp.pos.y + 1.2, sp.pos.z)
     ) {
-      const kracht = (2.2 + 0.25 * gevaarNu()) * dt,
-        nx = sp.pos.x + (dx / d) * kracht,
-        nz = sp.pos.z + (dz / d) * kracht;
-      if (!botst(nx, nz, sp.pos.y)) {
-        sp.pos.x = nx;
-        sp.pos.z = nz;
-      }
+      const kracht = (2.2 + 0.25 * gevaarNu()) * dt;
+      verschuif(sp, (dx / d) * kracht, (dz / d) * kracht);
       if (v.eigT <= 0) {
         v.eigT = 0.35;
         stoot(v3(sp.pos.x + dx * 0.3, sp.pos.y + 1.2, sp.pos.z + dz * 0.3), 3, e.kleur, 3, 2, 0.6);

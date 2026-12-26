@@ -1,7 +1,7 @@
 // Praten met een bewoner: het portret, de tekst en de knoppen.
 
 import { stuur, op } from '../basis.js';
-import { G, S, bewaar, wisTalenten } from '../staat.js';
+import { G, S, bewaar, wisTalenten, pauzeer } from '../staat.js';
 import { I, laatLos, vraagVast, heeftTouch } from '../invoer.js';
 import { tekenMens } from '../poppetjes/mens.js';
 import { sfx } from '../geluid.js';
@@ -44,7 +44,7 @@ function tekenPortret(cv, look, piept) {
 op('dialoog', d => {
   sluit(true);
   zetOpen('dialoog');
-  G.pauze = true;
+  pauzeer(true);
   document.body.classList.add('menu');
   laatLos();
   const box = $('dialoog'),

@@ -466,6 +466,31 @@ Nog te doen:
 - [x] Het scherm in de kerker rustiger. Botto zegt een zin één keer, en ballon, chatregels en banier staan niet
   tegelijk in beeld.
 
+## Samen spelen (nog niet gebouwd, de code is er klaar voor)
+
+Wens van Jan, 26 december 2026: samen online kunnen spelen. Eén speler host, de anderen doen mee, op hetzelfde netwerk of via internet, zonder poorten open
+te zetten. Botto mag eruit kunnen.
+
+**Zo wordt de verbinding (voorstel).** WebRTC: de browsers praten rechtstreeks met elkaar. Dat werkt thuis en via internet, ook in Safari op de iPad, en er hoeft
+niets open in de router. Alleen om elkaar te vinden is een klein tussenstation nodig: de gastheer krijgt een code van een paar letters, de rest typt die in.
+Op sommige netwerken (school, bedrijf) lukt rechtstreeks niet, dan is er een doorgeefserver nodig.
+
+**Wat er al is** (`js/samen.js`): gastheer en gast, de lijst met anderen, monsters die de dichtstbijzijnde speler kiezen en iedereen kunnen raken, berichten voor
+klappen, een nummer per monster, kerkers uit een recept, menu's die de wereld niet stilzetten.
+
+**Wat er nog bij moet:**
+
+1. De verbinding zelf, met een scherm Samen spelen (code maken, code typen).
+2. De anderen in beeld: hun poppetje, naam en leven, en hun bewegingen vloeiend laten lopen.
+3. De stand van de monsters van de gastheer naar de gasten: plek, houding, leven, aanvallen op de grond, schoten, wie er bij komt en wie dood is.
+4. Wat een klap achterlaat (brand, gif, bevroren, weggeslagen) van gast naar gastheer.
+5. Kamers samen: wanneer de hekken dichtgaan en wie er dan nog buiten staat, kamer schoon, het kruispunt, het doel, en samen naar huis.
+6. Neergaan: laten liggen tot een ander je overeind helpt, of terug bij het volgende eiland.
+7. Moeilijkheid per aantal spelers.
+8. Later de stad van de gastheer bezoeken.
+
+**Besluiten die Jan nog moet nemen:** met hoeveel spelers, houdt iedereen zijn eigen spelstand en buit (voorstel: ja), en wat er gebeurt als je neergaat.
+
 ## Hoe groot is het
 
 | Stap | Omvang | Risico |
@@ -504,6 +529,7 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
 | 21 dec 2026 | Ook de stad, de voortgang en upgrades, en de schermen mogen beter. Beter maken wat er al is, binnen de Wotto-stijl en -kleuren, afwijken mag als het erbij past |
 | 21 dec 2026 | Vallen in de afgrond. Gewone monsters zijn weg, elites en bazen klimmen terug met schade. Jan vindt dat een goede toevoeging |
 | 21 dec 2026 | Monsteraanvallen moeten beter. Rondjes om een monster rennen mag niet meer werken, monsters denken vooruit en vinden beter de weg |
+| 26 dec 2026 | Botto moet eruit kunnen, voor nu blijft hij. De code klaarmaken voor samen spelen, het samen spelen zelf komt later |
 
 ## Gebouwd
 
@@ -610,4 +636,8 @@ Allemaal beantwoord op 21 december 2026, zie Besluiten.
   kopschot telde boven het hoofd van de cipier, nu telt bij elk monster precies de getekende kop. De doorkijkcirkel om het poppetje is weg. Voeten staan
   bovenop de vloer. Botto's zinnen staan ook weer altijd linksonder.
 - **22 dec 2026, de zwaardvechter blijft zoals hij is (besluit van Jan).** Hij krijgt vanaf ongeveer level 20 minder schade dan de andere twee, en dat mag.
+- **26 dec 2026, Botto is een los onderdeel (wens van Jan).** Alles van hem staat in `js/botto/`. Bij pauze zet je hem uit, dan speel je alleen: geen Botto in
+  beeld, geen skilltree, geen werkplaats, geen kluis of schakelkamer. Twee klasse-skills die via hem werkten doen dan iets voor jezelf (Geleiding, Levende muur).
+- **26 dec 2026, de motor is klaar voor samen spelen (wens van Jan).** Alleen de code, er is nog geen verbinding. Zie Samen spelen hierboven.
+- **26 dec 2026, hersteld.** Het aantal drankjes stond niet meer op de drankknop. Een regel code was per ongeluk in een opmerking terechtgekomen.
 - **Nog open.** Jan kiest nog of eilanden zonder hek leuk zijn.

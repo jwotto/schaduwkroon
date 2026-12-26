@@ -1,6 +1,6 @@
 // Een menu openen en sluiten, de tabbladen, en onthouden waar je stond.
 
-import { G, bewaar } from '../staat.js';
+import { G, bewaar, pauzeer } from '../staat.js';
 import { I, laatLos, vraagVast, heeftTouch } from '../invoer.js';
 import { sfx } from '../geluid.js';
 import { bladen } from '../bladen.js';
@@ -133,7 +133,7 @@ export function toon(naam, kaart, o = {}) {
   }
   $('schermen').appendChild(s);
   document.body.classList.add('menu');
-  G.pauze = true;
+  pauzeer(true);
   laatLos();
   sfx('open', { vol: 0.5 });
   // het scherm vult zijn knoppen pas na deze functie: daarom direct daarna (nog voor er iets getekend wordt) terug naar dezelfde knop en dezelfde schuifstand
@@ -191,7 +191,7 @@ export function sluit(stil) {
   const was = open;
   open = null;
   document.body.classList.remove('menu');
-  G.pauze = false;
+  pauzeer(false);
   if (!stil && was && G.modus === 'spel' && !heeftTouch) vraagVast();
   if (was === 'winkel' || was === 'tas') bewaar();
 }

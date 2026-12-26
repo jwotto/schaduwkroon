@@ -3,7 +3,8 @@
 import { rnd } from '../basis.js';
 import { G } from '../staat.js';
 import { gevaar, inGevaar } from '../spel/gevaar.js';
-import { schadeSpeler } from '../spel/schade.js';
+import { raakHeld } from '../spel/schade.js';
+import { helden, isHeld } from '../samen.js';
 import { doelVan, schadeVan, voorspel, slimheidVan } from './denken.js';
 import { monsterStem } from './stem.js';
 
@@ -16,10 +17,10 @@ export function begin(v, a) {
     eigenY = v.pos.y - (v.def.vlieg || 0);
   // slim mikken: een deel van de aanvallen (een op de acht op gevaar 1, de helft vanaf gevaar 5, bazen en kampioenen vaker) komt neer waar je naartoe loopt, niet waar je nu staat.
   // Rondjes om een monster rennen is dus niet meer veilig; stilstaan of omkeren op het goede moment wel.
-  const slim = !G.domAI && doel === G.speler && Math.random() < (v.def.baas ? 0.6 : slimheidVan(v) * 0.6); // hoe gevaarlijker de missie, hoe vaker
+  const slim = !G.domAI && isHeld(doel) && Math.random() < (v.def.baas ? 0.6 : slimheidVan(v) * 0.6); // hoe gevaarlijker de missie, hoe vaker
   const mik = t => {
     if (!slim) return sp;
-    const [lx, lz] = voorspel(t, 0.85);
+    const [lx, lz] = voorspel(doel, t, 0.85);
     return { x: sp.x + lx, y: sp.y, z: sp.z + lz };
   };
   const naar = t => {
@@ -46,8 +47,9 @@ export function begin(v, a) {
       blijf: a.plas,
       plas: plasSoort,
       tik: gg => {
-        if (inGevaar(gg, G.speler.pos.x, G.speler.pos.z) && Math.abs(G.speler.pos.y - gg.rand.position.y) < 2.5)
-          schadeSpeler(schadeVan(v, a) * 0.22, { lvl: v.lvl, ver: true });
+        for (const h of helden())
+          if (inGevaar(gg, h.pos.x, h.pos.z) && Math.abs(h.pos.y - gg.rand.position.y) < 2.5)
+            raakHeld(h, schadeVan(v, a) * 0.22, { lvl: v.lvl, ver: true });
       },
     };
   };

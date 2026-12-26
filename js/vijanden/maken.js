@@ -11,6 +11,7 @@ import { MONSTERS } from '../inhoud/monsters/index.js';
 import { v3 } from '../spel/effecten.js';
 import { beeld, houdingVan, zichtHoogte } from './beeld.js';
 
+let nummer = 0; // elk monster een eigen nummer, zodat spelers het over hetzelfde monster kunnen hebben
 export function maakVijand(soort, x, z, lvl, o = {}) {
   const def = MONSTERS[soort],
     m = MONSTERS[def.plaatje || soort].tekening || { b: def.hoog * 1.1, h: def.hoog * 1.1 },
@@ -25,6 +26,7 @@ export function maakVijand(soort, x, z, lvl, o = {}) {
     if (p) [x, z] = p;
   } // nooit in een muur of zuil verschijnen
   const v = {
+    nr: ++nummer,
     soort,
     plaatje: def.plaatje || soort,
     def,

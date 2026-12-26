@@ -126,7 +126,18 @@ window.clipTest = async function (aantal = 60, opties = {}) {
   const moves = { ...S.moves },
     W = (await import('../../js/inhoud/werelden.js')).WERELDEN,
     { toonTot } = await import('../../js/expeditie/opkomst.js'),
-    DOEL = ['kristal', 'jacht', 'zegel', 'red', 'lift', 'bewaak', 'ontsnap', 'sleutel', 'handlanger', 'baas'];
+    DOEL = [
+      'kristal',
+      'jacht',
+      'zegel',
+      'red',
+      'lift',
+      ...(__spel.G.makker ? ['bewaak'] : []),
+      'ontsnap',
+      'sleutel',
+      'handlanger',
+      'baas',
+    ];
   for (let n = 0; n < aantal; n++) {
     const wereld = n % 5,
       gevaar = 1 + ((n * 3) % 7);

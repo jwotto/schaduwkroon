@@ -146,7 +146,7 @@ zijn, hij vraagt het aan de lijst. Bovenaan elk bestand in `js/inhoud/` staat we
 | `luchtschip.js`, `erfstuk.js`, `slothulp.js` | de stappen van het luchtschip, het wapen dat meegroeit, en wat elke bewoner doet in het laatste gevecht |
 | `gebouwen.js`, `pronkstukken.js`, `ambachten.js`, `bewegingen.js` | gebouwen, beelden en versiering, ambachten met recepten, bewegingen van Meester Do |
 | `sterren.js` | de sterren die je na level 30 kiest |
-| `bottotakken.js`, `bottogedrag.js`, `bottowensen.js`, `bottozinnen.js` | Botto: zijn skilltree, gedrag, wensen, zinnen per kamer, geheugen en logboek |
+| `vondsten.js` | wat er op een bonusplek ligt |
 | `geluiden/`, `niveaus.js` | alle geluidjes, en hoe alles meegroeit met je level |
 
 | Motor (`js/`) | Wat |
@@ -159,9 +159,12 @@ zijn, hij vraagt het aan de lijst. Bovenaan elk bestand in `js/inhoud/` staat we
 | `vijanden/` | `verloop` (elk beeldje, één functie per stand), `denken`, `lopen`, `aanvallen`, `maken`, `beeld`, `raakbeeld` (waar een schot het plaatje raakt: kop, lijf of ernaast), `stem`, `buit` en meer; `trekjes.js` en `route.js` (de weg naar de speler) |
 | `expeditie/` | `missies`, `plan` (welke kamers), `bouw` (ze aan elkaar zetten), `kamer`, `opkomst` (het volgende eiland komt omhoog), `keuze` (het kruispunt), `luchtspul` (de lucht eromheen), `thema`, `vrijleggen`, `verloop`, `rapen`, `puin`, `zegens`, `afloop`; `stand` is de lopende expeditie, `index` de voordeur |
 | `stad.js`, `dorp.js`, `dorpelingen.js`, `stadbouw.js`, `pronk.js`, `schip.js`, `erfstuk.js`, `feest.js`, `ambachten.js`, `schildpad.js` | de stad, de straten, praten, bouwen, boeren tot smeden, en de schildpad met zijn vlotten |
-| `botto.js`, `botto/`, `maat.js`, `maatje.js` | Botto in het spel, zijn ballonnetje en gesprekken, zijn groei, en het bevrijde monster dat meevecht |
+| `onderdelen.js` | stukken van het spel die eruit kunnen, zie hieronder |
+| `botto/` | het onderdeel Botto: alles van hem, ook zijn skills, zinnen, scherm en kamers (`index.js` zegt wat waar staat) |
+| `samen.js` | de plek waar samen spelen straks in past, zie hieronder |
+| `server.js`, `maatje.js` | de eigen server thuis; het bevrijde monster dat meevecht |
 | `ui/`, `ui/schermen/`, `bladen.js` | balken, tas, boom, kaart, gesprek en controller; elk scherm van de stad en de expeditie; bladeren met LT en RT (nooit in een vak met class `geenblad`) |
-| `poppetjes/`, `buitplaatjes.js`, `stadplaatjes.js` | mensen en Botto tekenen; platte plaatjes voor buit en voorwerpen; tekeningen voor de stad |
+| `poppetjes/`, `buitplaatjes.js`, `stadplaatjes.js` | mensen tekenen; platte plaatjes voor buit en voorwerpen; tekeningen voor de stad |
 | `dingen.js`, `oefenkamer.js`, `geluid.js`, `geluid/klank.js` | dingen die je kunt gebruiken, de oefenkamer, geluid afspelen |
 | `botto/` (buiten `js/`) | wie Botto in het spel is en de spelgids voor het taalmodel |
 | `tools/` | voorbeeldpagina's (onder meer `kapsels-test.html`) en testscripts |
@@ -206,7 +209,9 @@ Schrijf één blok, draai de test, klaar. `await inhoudTest()` (in `tools/test/i
 | Thema of wereld | `WERELDEN` in `werelden.js` | een nieuwe wereld heeft ook een baas, een handlanger met een plan, twee arena's en een set nodig, de test zegt het |
 | Hekje | `HEKKEN` in `hekken.js` | hoort bij een `platstijl`, onder de 1,3 meter blijven |
 | Pronkstuk | `PRONKSTUKKEN` in `pronkstukken.js` | een beeld van een monster hoef je niet te tekenen, zet `beeld: 'naam'` |
-| Skill of tak van Botto | `bottotakken.js` | met zijn eigen momenten, die staan bovenaan dat bestand |
+| Skill of tak van Botto | `botto/takken.js` | met zijn eigen momenten, die staan bovenaan dat bestand |
+| Onderdeel | een map met `index.js`, en één regel in `onderdelen.js` | zie Onderdelen hieronder |
+| Vondst op een bonusplek | `VONDSTEN` in `vondsten.js` | een soort uit `rapers.js`, met een kans |
 | Geluidje | een bestand in `geluiden/` | afspelen met `sfx('naam')` |
 | Scherm | een bestand in `ui/schermen/` | en één regel in `ui/index.js` |
 
@@ -272,6 +277,31 @@ reuzenslijm: {
    het bij elke commit. Zet het pas over als de hele testreeks goed is.
 7. **Verbouw je zonder iets te willen veranderen**, laat dan oud en nieuw hetzelfde doen met dezelfde knoppen en hetzelfde
    toeval, en vergelijk. Zo is op 22 december 2026 de hele code opgesplitst.
+
+## Onderdelen: stukken die eruit kunnen
+
+Botto is een onderdeel. Het spel zelf kent hem niet: het laadt de map `js/botto/` alleen als hij aan staat. Uitzetten kan bij pauze
+(**Botto gaat mee**), en om te testen met `?zonder=botto` achter het adres. Wat hij geleerd heeft en wat er voor hem in je tas zit blijft bewaard.
+
+- **Voorgoed weghalen:** gooi `js/botto/` weg en haal zijn regel uit `ONDERDELEN` in `js/onderdelen.js`.
+- **Een onderdeel haalt alles uit het spel, het spel haalt niets uit een onderdeel.** `codeTest()` kijkt dat na.
+- **Zo hangt een onderdeel zich aan het spel:** blokken in een lijst zetten (`zetErbij`), luisteren naar berichten (`op`), en melden wat het heeft:
+  `meldBoom` (een skilltree), `meldActie` (een knop), `meldTab` en `meldScherm`, `meldMenuknop`, `bronnen` (iets wat aan je werkt), `koepels`,
+  `onderDoel` (een regel onder het doel).
+- **Wie er met je meeloopt heet in de motor `G.makker`**, en die mag er niet zijn (`null`). De berichten die hij krijgt staan boven in `js/botto/index.js`.
+- **Wat over Botto als stichter van de stad gaat blijft altijd staan** (het verhaal, een standbeeld). Wat gaat over dat hij meeloopt staat in `js/botto/erbij.js`.
+- Draai na een wijziging de testreeks twee keer: gewoon, en met `?zonder=botto`.
+
+## Klaar om samen te spelen
+
+Samen spelen kan nog niet, maar de motor is er klaar voor. Hoe het werk verdeeld is en welke berichten er zijn staat boven in `js/samen.js`.
+
+- **Eén speler is de gastheer.** Die beslist over de monsters. Ieder rekent zelf aan zijn eigen lijf: vallen, stekels, lava, leven, buit.
+- **`G.speler` ben jij, `G.anderen` zijn de anderen.** Doet een monster iets met een speler, gebruik dan `prooi(v)`, `helden()` en `raakHeld(h, ...)`, nooit
+  `G.speler` of `schadeSpeler`. Een val of een plas die iedereen bij zichzelf nakijkt mag dat wel.
+- **Een kerker komt uit een recept** (`maakRecept` in `expeditie/plan.js`). Wie een kamer bouwt gebruikt alleen `c`: `c.r()` voor toeval en `c.kan('dubbel')`
+  voor wat je kunt, nooit `S`, `Math.random` of `kan()`. Anders krijgt iedereen een andere kerker. De testreeks kijkt dat na.
+- **Stilzetten gaat met `pauzeer()`**, want samen kan de wereld niet stil.
 
 ## Kamers zijn eilanden
 
@@ -354,7 +384,7 @@ missiebord) en `expeditie()` (de lopende expeditie met haar kamers). De modules 
 
 - **Knoppen in een menu**: zolang een menu open is wist `wisSpelknoppen()` (invoer.js) elke spelknop, zodat LT en RT daar alleen
   bladeren en nooit een aanval worden. Een nieuwe actie hoeft daar niet bij: alles telt als spelknop, behalve de lijst `BLIJFT`.
-- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 72 tests): bewegen, vechten, klassen,
+- **`tools/test/alles.js` is de testreeks voor alle onderdelen** (`await testAlles()`, 74 tests): bewegen, vechten, klassen,
   knoppen, expedities en alle doelen, kerkers, de stad, ambachten, Botto, uitrusting, huis, opslaan, geluid en
   alle schermen. Elke test zegt wat er mis is. Draai hem na elke wijziging; alles moet slagen.
 - **`tools/test/inhoud.js` zegt wat je vergeten bent** (`await inhoudTest()`) en of bestanden in een kring van elkaar afhangen

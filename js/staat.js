@@ -56,6 +56,7 @@ export const G = {
   modus: 'start',
   pauze: false,
   speler: null, // jijzelf
+  anderen: [], // wie er samen met jou spelen (samen.js), leeg als je alleen bent
   makker: null, // wie er met je meeloopt (een onderdeel zet hem hier neer, zoals Botto), of niemand: { naam, pos, neer, hp, maxHp }
   vijanden: [],
   npcs: [],
@@ -64,6 +65,10 @@ export const G = {
   richt: { punt: null, vijand: null, grond: null },
   kerker: null,
   baas: null,
+};
+// het spel stilzetten voor een menu of een gesprek. Speel je samen, dan loopt de wereld door en sta alleen jij stil
+export const pauzeer = aan => {
+  G.pauze = aan && !G.anderen.length;
 };
 export let S = null;
 export function nieuwSpel(o = {}) {

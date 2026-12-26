@@ -355,7 +355,10 @@ window.testAlles = async function (alleen) {
   });
 
   await T('bewegen: knipperkamer over te steken (knipperbot)', async () => {
-    if (!window.knipperBot) (0, eval)((await (await fetch('tools/test/klimbot.js')).text()).replaceAll('../../js/', new URL('js/', location.href).href));
+    if (!window.knipperBot)
+      (0, eval)(
+        (await (await fetch('tools/test/klimbot.js')).text()).replaceAll('../../js/', new URL('js/', location.href).href),
+      );
     S().moves = {};
     S().vrij = { 0: 2 };
     let n = 0,
@@ -376,7 +379,10 @@ window.testAlles = async function (alleen) {
     return [n === 3 && ok === 3, ok + ' van ' + n + ' gehaald'];
   });
   await T('vechten: de eerste expeditie is te halen voor een gemiddelde speler (vechtbot)', async () => {
-    if (!window.vechtBot) (0, eval)((await (await fetch('tools/test/vechtbot.js')).text()).replaceAll('../../js/', new URL('js/', location.href).href));
+    if (!window.vechtBot)
+      (0, eval)(
+        (await (await fetch('tools/test/vechtbot.js')).text()).replaceAll('../../js/', new URL('js/', location.href).href),
+      );
     const naam = S().naam;
     let gehaald = 0;
     const r = [];
@@ -687,7 +693,18 @@ window.testAlles = async function (alleen) {
       fout ? 'FOUT ' + fout : mist.length ? 'mist ' + mist : 'alle 11 soorten, niets achtergebleven',
     ];
   });
-  for (const doel of ['kristal', 'jacht', 'zegel', 'red', 'handlanger', 'baas', 'lift', 'bewaak', 'ontsnap', 'sleutel'])
+  for (const doel of [
+    'kristal',
+    'jacht',
+    'zegel',
+    'red',
+    'handlanger',
+    'baas',
+    'lift',
+    ...(metBotto ? ['bewaak'] : []),
+    'ontsnap',
+    'sleutel',
+  ])
     await T('expedities: doel "' + doel + '" is te halen', () => {
       S().vrij = { 0: 4 };
       S().vlaggen.baasweg_0 = false;
@@ -1304,7 +1321,7 @@ window.testAlles = async function (alleen) {
       ['niet de zee in', nietInZee],
     );
   });
-  await T('stad: alle twaalf gebouwen tot niveau 5, met de juiste eisen en bonussen', async () => {
+  await T('stad: alle gebouwen tot niveau 5, met de juiste eisen en bonussen', async () => {
     rijk();
     S().stad.gebouwen = {};
     S().stad.bewoners = {};
@@ -1323,7 +1340,7 @@ window.testAlles = async function (alleen) {
     return alles(
       ['smederij pas na de smid', zonder === false],
       ['eerst het stadhuis (grens ' + grens0 + ')', grens0 === 1],
-      ['alle 12 op 5', lv.length === 12 && lv.every(x => x === 5)],
+      ['alle ' + lv.length + ' op 5', lv.length === (metBotto ? 12 : 11) && lv.every(x => x === 5)],
       ['oefenveld: schade ' + s0.toFixed(2) + ' naar ' + sp().stats.schade.toFixed(2), sp().stats.schade > s0 * 1.15],
     );
   });
@@ -2115,6 +2132,80 @@ window.testAlles = async function (alleen) {
     const regel = [...document.querySelectorAll('#chatlog p')].find(p => p.textContent.includes('Proefzin')),
       r = regel?.getBoundingClientRect();
     return alles(['staat er', !!regel], ['links', r?.left < innerWidth * 0.2], ['onder', r?.top > innerHeight * 0.4]);
+  });
+  // ------------------------------------------------------------------ klaar om samen te spelen (js/samen.js). Er is nog geen verbinding, dit kijkt of de naden er zitten
+  await T('samen: hetzelfde recept geeft overal dezelfde kerker, wat je zelf ook kunt', async () => {
+    const { maakRecept } = await m('expeditie/plan'),
+      foto = () => {
+        const E = ex.expeditie();
+        return JSON.stringify([
+          E.kamers.map(k => [k.type, k.minX, k.minZ, k.y, k.wacht.map(w => [w[0], w[1], w[2]])]),
+          E.rapers.map(r => [r.x, r.y, r.z]),
+          E.dingen.map(o => [o.x, o.y, o.z]),
+        ]);
+      },
+      anders = [];
+    S().vrij = { 0: 5, 1: 5 };
+    for (let zaad = 1; zaad <= 6; zaad++) {
+      S().missieZaad = zaad;
+      const mis = ex.maakMissies()[zaad % 3];
+      S().moves = { dubbel: 1, sprint: 1, muur: 1 };
+      S().expedities = 9;
+      const recept = JSON.parse(JSON.stringify(maakRecept(mis))); // zoals het over een lijn zou gaan
+      ex.startExpeditie(mis, recept);
+      const gastheer = foto();
+      ex.sluitExpeditie();
+      S().moves = {};
+      S().expedities = 0;
+      ex.startExpeditie(recept.m, recept);
+      if (foto() !== gastheer) anders.push(zaad);
+      ex.sluitExpeditie();
+      S().run = null;
+      await wacht(20);
+    }
+    return [!anders.length, anders.length ? 'anders bij zaad ' + anders.join(', ') : '6 kerkers gelijk'];
+  });
+  await T('samen: monsters zien een tweede speler, en klappen gaan als bericht', async () => {
+    const sm = await m('samen'),
+      post = [],
+      stuur = (wat, data, naar) => post.push({ wat, data: JSON.parse(JSON.stringify(data)), naar });
+    try {
+      oefen();
+      vij.wisVijanden();
+      sm.verbind({ gastheer: true, stuur });
+      const h = sm.komErbij({ id: 'vriend', naam: 'Vriend' });
+      h.pos.set(sp().pos.x + 9, sp().pos.y, sp().pos.z);
+      const v = s.vijand('goblin', 5);
+      v.pos.set(h.pos.x + 2, h.pos.y, h.pos.z);
+      v.staat = 'jaag';
+      v.hp = v.maxHp = 1e6;
+      v.spelerRaakte = true; // anders kan hij op Botto letten, als die hem beschiet
+      G.lok = null;
+      const ziet = sm.prooi(v) === h;
+      for (let i = 0; i < 12 && !post.length; i++) s.sim(0.5);
+      const raak = post.find(p => p.wat === 'raak');
+      // en andersom: een gast meldt zijn klap, de gastheer haalt het leven eraf
+      const hp = v.hp;
+      sm.ontvang('klap', { nr: v.nr, d: 1 }, h);
+      const eraf = hp - v.hp;
+      sm.verbind({ gastheer: false, stuur });
+      const hp2 = v.hp;
+      sp_.schadeVijand(v, 5);
+      const gemeld = post.at(-1).wat === 'klap' && post.at(-1).data.nr === v.nr && v.hp === hp2;
+      st_.pauzeer(true);
+      const looptDoor = !G.pauze;
+      return alles(
+        ['kiest de dichtstbijzijnde', ziet],
+        ['klap gaat naar hem: ' + JSON.stringify(raak?.data), raak?.naar === 'vriend' && raak.data.n > 0],
+        ['klap van een gast telt', eraf === 1],
+        ['te gast: melden, niet zelf afhalen', gemeld],
+        ['een menu zet de wereld niet stil', looptDoor],
+      );
+    } finally {
+      sm.gaWeg('vriend');
+      sm.verbind({ gastheer: true, stuur() {} });
+      vij.wisVijanden();
+    }
   });
   await T('poppetjes: de zolen staan op de vloer', async () => {
     const { tekenMens, ZOOL } = await import('../../js/poppetjes/mens.js'),

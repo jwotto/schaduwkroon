@@ -1,5 +1,4 @@
 // Platformkamers waar je zelf je weg zoekt: springen, klimmen, bukken en op tijd zijn.
-import { kan } from '../../spel/held.js';
 import { schadeSpeler } from '../../spel/schade.js';
 import { stoot, v3 } from '../../spel/effecten.js';
 import { G } from '../../staat.js';
@@ -95,12 +94,12 @@ export const SPRINGEN = {
           const eind = U(w - 3) - 2,
             wMin = U(1.5),
             wMax = U(h - 2.5),
-            lang = kan('dubbel') && c.gevaar >= 2,
-            ver = kan('sprint') && kan('dubbel'); // wat je hebt geleerd maakt de kamers lastiger: bredere gaten met de dubbele sprong, nog bredere met de luchtsprint
+            lang = c.kan('dubbel') && c.gevaar >= 2,
+            ver = c.kan('sprint') && c.kan('dubbel'); // wat je hebt geleerd maakt de kamers lastiger: bredere gaten met de dubbele sprong, nog bredere met de luchtsprint
           k.pad = [{ p: k.m(U(2) + 2, U(4)), y: 0, s: 4, vast: true }];
           const eil = []; // eerst alles uitzetten, dan pas bouwen: zo weet elk bewegend eiland hoeveel ruimte het heeft
           for (let n = 0; n < 12; n++) {
-            const licht = !kan('dubbel'),
+            const licht = !c.kan('dubbel'),
               sprintGat = ver && n > 0 && c.r() < 0.3,
               stap = sprintGat ? c.rr(14, 15.5) : c.rr(lang ? 6.2 : 5.2, lang ? 9 : licht ? 6.1 : 6.8);
             if (u + stap > eind - 2.5) break; // zonder dubbele sprong blijven de gaten klein en de treden laag
@@ -163,7 +162,7 @@ export const SPRINGEN = {
     kans: 1,
     maak(c) {
       const n = 3 + (c.gevaar >= 2 ? 1 : 0),
-        stapH = kan('dubbel') ? 3.7 : 2.75,
+        stapH = c.kan('dubbel') ? 3.7 : 2.75,
         w = 5 + n * 2,
         h = 9; // met de dubbele sprong zijn de treden hoger: springen, nog eens springen, vastpakken
       return {
@@ -203,7 +202,7 @@ export const SPRINGEN = {
     },
   },
   schacht: {
-    kans: () => (kan('muur') ? 2 : 0),
+    kans: c => (c.kan('muur') ? 2 : 0),
     maak(c) {
       return {
         w: 8,
@@ -309,7 +308,7 @@ export const SPRINGEN = {
             ww = U(4),
             n = 0;
           const eind = U(w - 3) - 2,
-            tempo = c.rr(0.34, 0.46) * (1 + 0.12 * ['dubbel', 'sprint', 'muur'].filter(kan).length);
+            tempo = c.rr(0.34, 0.46) * (1 + 0.12 * ['dubbel', 'sprint', 'muur'].filter(c.kan).length);
           k.knip = [];
           const baan = [U(4) - c.rr(1.9, 2.5), U(4) + c.rr(1.9, 2.5)];
           if (c.r() < 0.5) baan.reverse();
@@ -358,7 +357,7 @@ export const SPRINGEN = {
     },
   },
   toren: {
-    kans: m => (m.gevaar >= 2 && kan('dubbel') ? 2 : 0),
+    kans: c => (c.gevaar >= 2 && c.kan('dubbel') ? 2 : 0),
     maak(c) {
       const n = 5,
         stapH = 2.7,

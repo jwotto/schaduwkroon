@@ -9,6 +9,8 @@ import { stoot, getal, ring, flits, v3, zuil, koepel, streep } from './effecten.
 import { REACTIES } from '../inhoud/reacties.js';
 import { vijandSchade } from '../inhoud/niveaus.js';
 import { herreken, voorSpeler, buff, heeftBuff } from './held.js';
+import { botst } from '../wereld/botsing.js';
+import { isGastheer, bericht, opBericht } from '../samen.js';
 
 export function genees(n, bron) {
   const sp = G.speler;
@@ -126,7 +128,7 @@ export function schadeVijand(v, basis, o = {}) {
   let prik = 0;
   if (v.def.reactie) [d, prik] = reageer(v, o, d);
   d = Math.max(1, Math.round(d));
-  v.hp -= d;
+  neemLeven(v, d);
   v.pijnT = 0.22;
   v.geraaktDoor = o.makker ? 'makker' : 'speler';
   if (!o.makker) {
@@ -165,13 +167,57 @@ export function schadeVijand(v, basis, o = {}) {
   stoot(tmp2.set(v.pos.x, v.pos.y + v.def.hoog * 0.6, v.pos.z), krit ? 7 : 3, krit ? [K.ZON, K.CREAM] : K.CREAM, 3, 3, 0.7);
   moment('raak', { v, o, d, krit });
   if (prik) schadeSpeler(vijandSchade(v.lvl) * v.def.dmg * prik, { van: v, lvl: v.lvl, ver: true });
-  if (v.hp <= 0) {
+  if (!isGastheer()) bericht('klap', { nr: v.nr, d });
+  else if (v.hp <= 0) {
     v.hp = 0;
     stuur('vijandDood', v, o);
     moment('dood', { v, o });
   } else stuur('vijandGeraakt', v);
   return d;
 }
+// alleen de gastheer haalt leven van een monster af. Een gast rekent zijn klap zelf uit (zijn wapen, zijn skills) en meldt hem
+function neemLeven(v, d) {
+  if (isGastheer()) v.hp -= d;
+}
+opBericht('klap', ({ nr, d }, held) => {
+  const v = G.vijanden.find(w => w.nr === nr);
+  if (!v || v.dood || v.weg) return;
+  v.hp -= d;
+  v.pijnT = 0.22;
+  v.geraaktDoor = 'speler';
+  v.prooi = held;
+  if (v.hp > 0) return stuur('vijandGeraakt', v);
+  v.hp = 0;
+  stuur('vijandDood', v, { held });
+});
+// Een monster raakt een speler: jou, of iemand die meespeelt (dan rekent zijn eigen spel uit wat het doet). Alles wat een monster doet gaat hierlangs.
+// gevolg, als de klap doorkomt: { gif (schade per tel), vast (zoveel tellen), roep (tekst erbij) }
+export function raakHeld(h, n, o = {}, gevolg = null) {
+  if (h !== G.speler) {
+    bericht('raak', { n, o: { ...o, van: o.van?.nr }, gevolg }, h.id);
+    return true;
+  }
+  const raak = schadeSpeler(n, o);
+  if (raak && gevolg) {
+    if (gevolg.gif) {
+      h.gifT = 4;
+      h.gifDps = gevolg.gif;
+    }
+    if (gevolg.vast) h.vast = gevolg.vast;
+    if (gevolg.roep) getal(h.pos, gevolg.roep, 'mis');
+  }
+  return raak;
+}
+opBericht('raak', ({ n, o, gevolg }) => raakHeld(G.speler, n, { ...o, van: G.vijanden.find(v => v.nr === o.van) }, gevolg));
+// een speler een stukje verschuiven, als daar plek is
+export function verschuif(h, dx, dz) {
+  if (h !== G.speler) return bericht('trek', { dx, dz }, h.id);
+  const { pos } = h;
+  if (botst(pos.x + dx, pos.z + dz, pos.y)) return;
+  pos.x += dx;
+  pos.z += dz;
+}
+opBericht('trek', ({ dx, dz }) => verschuif(G.speler, dx, dz));
 export function schadeSpeler(n, o = {}) {
   const sp = G.speler;
   if (sp.dood || G.modus !== 'spel') return false;

@@ -6,7 +6,8 @@ import { G, S } from '../staat.js';
 import { vijandSchade } from '../inhoud/niveaus.js';
 import { projectielen } from '../spel/projectielen.js';
 import { inGevaar } from '../spel/gevaar.js';
-import { schadeSpeler } from '../spel/schade.js';
+import { raakHeld } from '../spel/schade.js';
+import { helden, prooi } from '../samen.js';
 import { stoot, getal, v3 } from '../spel/effecten.js';
 import { sfx } from '../geluid.js';
 
@@ -18,7 +19,7 @@ export const WANHOOP = { t: 'cirkel', naam: 'wanhoop', cd: 15, bereik: [0, 99], 
 const isVlug = v => !G.domAI && !v.def.baas && !v.def.pop && v.def.snel >= 4 && v.def.r <= 1.05 && !v.kampioen;
 export function ontwijk(v, dd) {
   if (!isVlug(v) || G.tijd < (v.ontwijkNa || 0) || v.traag > 0) return false;
-  const sp = G.speler,
+  const sp = prooi(v),
     sl = slimheidVan(v),
     dt = G.dt || 1 / 60;
   let vx = 0,
@@ -71,13 +72,12 @@ op('lokschaduw', pos => {
 });
 const gelokt = v => G.lok && G.lok.tot > G.tijd && !v.def.baas && !v.kampioen && v.pos.distanceTo(G.lok.pos) < 14;
 export const doelVan = v =>
-  gelokt(v) ? G.lok : (v.doelMakker || v.lokT > G.tijd) && G.makker && !G.makker.neer ? G.makker : G.speler;
+  gelokt(v) ? G.lok : (v.doelMakker || v.lokT > G.tijd) && G.makker && !G.makker.neer ? G.makker : prooi(v);
 export const naarDoel = v => {
   const d = doelVan(v);
   return Math.atan2(d.pos.x - v.pos.x, d.pos.z - v.pos.z);
 };
 export const schadeVan = (v, a) => vijandSchade(v.lvl) * v.def.dmg * (a.f || 1) * (v.fase ? 1 + 0.12 * v.fase : 1);
-// raak de speler (en zijn makker) als die in het gevaar staat
 // zit er een muur of een zuil tussen de aanval en het doel? Dan raakt hij niet. Een bom of een gravend monster telt vanaf de plek van de klap, de rest vanaf het monster
 function dekking(g, v, a, p) {
   if (!G.kerker) return false;
@@ -85,34 +85,29 @@ function dekking(g, v, a, p) {
     y = g.y0 ?? v.pos.y - (v.def.vlieg || 0);
   return !zichtlijn(los ? g.x : v.pos.x, (los ? y : v.pos.y) + 1.2, los ? g.z : v.pos.z, p.x, p.y + 1.2, p.z);
 }
+// raak iedereen die in het gevaar staat
 export function raakIn(g, v, a, f = 1) {
-  const sp = G.speler,
-    b = G.makker;
+  const b = G.makker,
+    basis = g.y0 ?? v.pos.y - (v.def.vlieg || 0),
+    n = schadeVan(v, a);
   let raak = false;
-  if (inGevaar(g, sp.pos.x, sp.pos.z, 0.25) && dekking(g, v, a, sp.pos)) {
-    if (G.tijd > (sp.dekT || 0)) {
-      sp.dekT = G.tijd + 0.8;
-      getal(sp.pos, 'dekking', 'mis');
-      sfx('dekking', { vol: 0.5 });
-    }
-  } else if (inGevaar(g, sp.pos.x, sp.pos.z, 0.25) && Math.abs(sp.pos.y - (g.y0 ?? v.pos.y - (v.def.vlieg || 0))) < 3.2) {
-    raak = schadeSpeler(schadeVan(v, a) * f, { van: v, lvl: v.lvl });
-    if (raak) {
-      if (a.gif) {
-        sp.gifT = 4;
-        sp.gifDps = schadeVan(v, a) * 0.12;
+  for (const h of helden()) {
+    if (h.dood || !inGevaar(g, h.pos.x, h.pos.z, 0.25)) continue;
+    if (dekking(g, v, a, h.pos)) {
+      if (h === G.speler && G.tijd > (h.dekT || 0)) {
+        h.dekT = G.tijd + 0.8;
+        getal(h.pos, 'dekking', 'mis');
+        sfx('dekking', { vol: 0.5 });
       }
-      if (a.vast) sp.vast = a.vast;
-    }
+    } else if (Math.abs(h.pos.y - basis) < 3.2)
+      raak = raakHeld(h, n * f, { van: v, lvl: v.lvl }, { gif: a.gif && n * 0.12, vast: a.vast }) || raak;
   }
-  if (b && !b.neer && inGevaar(g, b.pos.x, b.pos.z) && !dekking(g, v, a, b.pos))
-    stuur('makkerPijn', schadeVan(v, a) * f * 0.5, v);
+  if (b && !b.neer && inGevaar(g, b.pos.x, b.pos.z) && !dekking(g, v, a, b.pos)) stuur('makkerPijn', n * f * 0.5, v);
   return raak;
 }
 // waar is de speler over t tellen? Loopt hij een bocht (rondjes om een monster), dan rekent dit de bocht mee. f = hoe goed het monster dat doorheeft (0 tot 1)
-export function voorspel(t, f = 1, bochtF = 1) {
-  const sp = G.speler,
-    vx = sp.vx || 0,
+export function voorspel(sp, t, f = 1, bochtF = 1) {
+  const vx = sp.vx || 0,
     vz = sp.vz || 0,
     sn = Math.hypot(vx, vz),
     w = (sp.bocht || 0) * bochtF;
@@ -142,23 +137,20 @@ export const slimheidVan = v => {
   const g = (S.run?.m?.gevaar || 1) - 1;
   return Math.min(1, 0.35 + g * 0.17 + (v.def.elite || v.kampioen ? 0.2 : 0));
 };
-// hoe snel en in welke bocht jij loopt, zodat een slim monster kan voorspellen waar je straks bent
-let vorigePos = null,
-  vorigeKoers = null;
+// hoe snel en in welke bocht iedereen loopt, zodat een slim monster kan voorspellen waar je straks bent
 export function meetVaart(dt) {
-  const sp = G.speler;
-  if (vorigePos && dt > 0) {
-    sp.vx = lerp(sp.vx || 0, (sp.pos.x - vorigePos.x) / dt, 0.3);
-    sp.vz = lerp(sp.vz || 0, (sp.pos.z - vorigePos.z) / dt, 0.3);
-  }
-  vorigePos = (vorigePos || v3()).copy(sp.pos);
-  {
-    const sn = Math.hypot(sp.vx || 0, sp.vz || 0),
-      h = Math.atan2(sp.vx || 0, sp.vz || 0);
-    sp.bocht =
-      sn > 2 && dt > 0 && vorigeKoers !== null
-        ? lerp(sp.bocht || 0, klem(hoekVerschil(vorigeKoers, h) / dt, -4, 4), 0.15)
-        : (sp.bocht || 0) * 0.8;
-    vorigeKoers = sn > 2 ? h : null;
+  for (const h of helden()) {
+    if (h.vorigePos && dt > 0) {
+      h.vx = lerp(h.vx || 0, (h.pos.x - h.vorigePos.x) / dt, 0.3);
+      h.vz = lerp(h.vz || 0, (h.pos.z - h.vorigePos.z) / dt, 0.3);
+    }
+    h.vorigePos = (h.vorigePos || v3()).copy(h.pos);
+    const sn = Math.hypot(h.vx || 0, h.vz || 0),
+      koers = Math.atan2(h.vx || 0, h.vz || 0);
+    h.bocht =
+      sn > 2 && dt > 0 && h.koers !== null && h.koers !== undefined
+        ? lerp(h.bocht || 0, klem(hoekVerschil(h.koers, koers) / dt, -4, 4), 0.15)
+        : (h.bocht || 0) * 0.8;
+    h.koers = sn > 2 ? koers : null;
   }
 }

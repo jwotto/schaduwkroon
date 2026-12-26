@@ -10,9 +10,9 @@ import { stuur, op } from './basis.js';
 import { bouwHoogte, hoogte } from './wereld/land.js';
 import { werkWereld, maakVijvers } from './wereld/lucht.js';
 import { P } from './plekken.js';
-import { zetVoorBewaar } from './staat.js';
+import { zetVoorBewaar, pauzeer } from './staat.js';
 import { G, S, nieuwSpel, laad, bewaar, heeftSpel, wisSpel } from './staat.js';
-import { initInvoer, leesInvoer, wisKijk, wisSpelknoppen, nam, vraagVast, heeftTouch, tril } from './invoer.js';
+import { I, initInvoer, leesInvoer, wisKijk, wisSpelknoppen, nam, vraagVast, heeftTouch, tril } from './invoer.js';
 import { maakSpeler, zetSpeler } from './spel/held.js';
 import { werkSpel, werkEffecten } from './spel/beeldje.js';
 import { initPlekken, plekkenStand, zetPlekkenStand } from './vijanden/maken.js';
@@ -264,7 +264,7 @@ function lus() {
     if (nam('menu')) {
       if (!$('chatvorm').classList.contains('verborgen')) {
         $('chatvorm').classList.add('verborgen');
-        if (!schermOpen()) G.pauze = false;
+        if (!schermOpen()) pauzeer(false);
       } else openScherm('menu');
     }
     if (nam('praat') && !schermOpen()) chatOpen();
@@ -275,6 +275,7 @@ function lus() {
   if (schermOpen()) {
     padMenu(dt);
     wisSpelknoppen();
+    I.x = I.z = 0;
   }
   if (!G.pauze) tik(dt);
   else werkEffecten(0);

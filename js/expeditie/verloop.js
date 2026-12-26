@@ -180,16 +180,16 @@ function maakSchoon(k) {
   toonTot(k.nr);
 }
 
+// in welke kamer staat dit punt? -1 is nergens. De deurtegels horen er niet bij: je bent pas binnen als je met je hele lijf voorbij de deur bent,
+// anders valt die om je heen dicht en zit je klem
+const kamerVan = p => E.kamers.findIndex(k => k.binnen(p.x, p.z, k.soort === 'gang' ? TG * 0.4 : 1.25 * TG) && p.y > k.y - 3);
 // ------------------------------------------------------------------ elke beeldje
 werkers.push(dt => {
   if (!E || G.kerker !== 'expeditie') return;
   const sp = G.speler,
     t = G.tijd;
   // in welke kamer sta je? Een nieuwe kamer wordt wakker: vijanden verschijnen, de deuren gaan dicht tot ze verslagen zijn
-  // de deurtegels horen er niet bij: je bent pas binnen als je met je hele lijf voorbij de deur bent, anders valt die om je heen dicht en zit je klem
-  const nr = E.kamers.findIndex(
-    k => k.binnen(sp.pos.x, sp.pos.z, k.soort === 'gang' ? TG * 0.4 : 1.25 * TG) && sp.pos.y > k.y - 3,
-  );
+  const nr = kamerVan(sp.pos);
   if (nr >= 0 && nr !== E.kamerNu) {
     beoordeelOverkant(E.kamers[E.kamerNu], nr);
     E.kamerNu = nr;
@@ -197,6 +197,13 @@ werkers.push(dt => {
     const k = E.kamers[nr];
     if (!k.actief) maakWakker(k);
     toonTot(nr);
+  }
+  // wie met je meespeelt maakt ook kamers wakker
+  for (const h of G.anderen) {
+    const n = kamerVan(h.pos);
+    if (n < 0) continue;
+    kiesKamer(n);
+    if (!E.kamers[n].actief) maakWakker(E.kamers[n]);
   }
   for (const k of E.kamers) if (k.actief && k.komt?.length) werkGolf(k);
   for (const k of E.kamers)

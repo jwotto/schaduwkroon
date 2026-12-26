@@ -3,6 +3,7 @@
 import { EIGEN } from '../inhoud/eigenaardigheden.js';
 import { DOELEN } from '../inhoud/doelen.js';
 import { zaad, meng } from '../basis.js';
+import { S } from '../staat.js';
 import { KAMERS, GANGEN } from '../inhoud/kamers/index.js';
 import { zetNeer } from './tegels.js';
 import { KEUZES } from '../inhoud/keuzes.js';
@@ -14,7 +15,15 @@ export const OX = 3000,
 
 // alleen de monsterlijsten van een thema, voor zover hij ze heeft
 const pak = th => Object.fromEntries(['zwak', 'schut', 'sterk', 'vlieg'].filter(n => th[n]).map(n => [n, th[n]]));
-export function maakContext(m) {
+// Het recept van een kerker: alles wat bepaalt hoe hij eruitziet. Uit hetzelfde recept komt altijd en bij iedereen precies dezelfde kerker,
+// dus het bouwen zelf kijkt nooit in jouw spelstand (S) en gebruikt geen los toeval (Math.random), alleen c.r
+export const maakRecept = m => ({
+  m,
+  moves: { ...S.moves }, // welke bewegingen je kent maakt de kamers lastiger
+  licht: (S.expedities || 0) < 3, // je eerste drie expedities zijn een stap lichter
+});
+export function maakContext(recept) {
+  const { m } = recept;
   const r = zaad(m.zaad),
     rk = l => l[Math.floor(r() * l.length)],
     W0 = WERELDEN[m.wereld],
@@ -35,6 +44,8 @@ export function maakContext(m) {
     // de lucht om de eilanden heen: van een binnenthema een stuk lichter, zodat het ruim voelt
     kl: { ...th_, lucht: th_.buiten ? th_.lucht : meng(th_.lucht, W0.hemel, 0.72) },
     gevaar: m.gevaar,
+    licht: recept.licht,
+    kan: naam => !!recept.moves[naam], // kent de gastheer deze beweging?
     // een regel van de eigenaardigheden van deze missie, zoals 'extraVijanden' (of niets)
     regel: r => EIGEN[m.eigen]?.[r] ?? EIGEN[m.eigen2]?.[r],
     jacht: m.soort || null, // op dit monster wordt gejaagd: het komt vaker voor,
@@ -49,15 +60,15 @@ const tweeUit = (l, r) => {
   return [a, l[Math.floor(r() * l.length)]];
 };
 // elke kamer of gang zit zo vaak in de lijst als zijn kans
-const trekking = (kamers, m) =>
+const trekking = (kamers, c) =>
   Object.keys(kamers).flatMap(naam => {
     const { kans = 0 } = kamers[naam];
-    return Array(typeof kans === 'function' ? kans(m) : kans).fill(naam);
+    return Array(typeof kans === 'function' ? kans(c) : kans).fill(naam);
   });
 // welke kamers, in welke volgorde: vechten en platformstukken wisselen elkaar af maar niet meer strikt om en om, met halverwege een rustplek en ergens een schatkamer
 export function kiesRij(c, m) {
   if (DOELEN[m.doel].rij) return [...DOELEN[m.doel].rij];
-  const platforms = trekking(KAMERS, m);
+  const platforms = trekking(KAMERS, c);
   const rij = ['start'],
     n = m.kamers,
     rustOp = DOELEN[m.doel].vuur ? n - 1 : Math.round(n * 0.55),
@@ -139,7 +150,7 @@ export function planKerker(c, rij) {
             }
         }
         if (!gedaan && c.r() < 0.5) {
-          const naam = c.rk(trekking(GANGEN, c.m)),
+          const naam = c.rk(trekking(GANGEN, c)),
             g = GANGEN[naam].maak(c);
           if (past(g, def)) zet(naam, g);
         }

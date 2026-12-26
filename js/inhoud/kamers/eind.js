@@ -1,6 +1,5 @@
 // De laatste kamer. Wat erin staat hoort bij het doel van de missie (inhoud/doelen.js).
 import { DOELEN } from '../doelen.js';
-import { S } from '../../staat.js';
 import { BAASARENA } from '../baasarenas.js';
 
 export const EIND = {
@@ -38,7 +37,7 @@ export const EIND = {
         eigenDingen: ar ? ar.dingen(w, h, mid) : null,
         bouw(k) {
           // je eerste drie expedities zijn een stap lichter, en gevaar 1 ook nog een beetje
-          const groen = c.gevaar < 2 && (S.expedities || 0) < 3,
+          const groen = c.gevaar < 2 && c.licht,
             licht = groen ? 2 : c.gevaar < 2 ? 1 : 0;
           doel.bouw(k, {
             c,

@@ -14,7 +14,8 @@ import { grond, botstMuur, zichtlijn } from '../wereld/botsing.js';
 import { G } from '../staat.js';
 import { projectiel } from '../spel/projectielen.js';
 import { golf } from '../spel/gevaar.js';
-import { schadeSpeler } from '../spel/schade.js';
+import { raakHeld } from '../spel/schade.js';
+import { helden, isHeld } from '../samen.js';
 import { stoot, getal, v3, ring } from '../spel/effecten.js';
 import { sfx } from '../geluid.js';
 import { maakVijand } from '../vijanden/maken.js';
@@ -57,7 +58,7 @@ export const AANVALLEN = {
         d_ = doelVan(v),
         rest = a.wind - A.t;
       if (A.t < a.wind * volg) {
-        const [lx, lz] = d_ === G.speler ? voorspel(rest, sl, sl) : [0, 0],
+        const [lx, lz] = isHeld(d_) ? voorspel(d_, rest, sl, sl) : [0, 0],
           tx = d_.pos.x + lx,
           tz = d_.pos.z + lz;
         v.richting = naarHoek(v.richting, Math.atan2(tx - v.pos.x, tz - v.pos.z), dt * (0.4 + 5.5 * sl ** 1.5));
@@ -109,7 +110,7 @@ export const AANVALLEN = {
   storm: {
     begin(v, a, { eigenY, h, waarschuw }) {
       v.aanval.klaar = a.wind + 0.45 + 0.6;
-      v.aanval.geraakt = false;
+      v.aanval.geraakt = new Set();
       waarschuw({ vorm: 'lijn', x: v.pos.x, z: v.pos.z, y: eigenY, richting: h, lang: a.lang, breed: a.breed, wind: a.wind });
       sfx('lading', { vol: 0.4 });
     },
@@ -137,14 +138,14 @@ export const AANVALLEN = {
         }
         A.t = a.wind + 0.45;
       }
-      const sp = G.speler;
-      if (
-        !A.geraakt &&
-        Math.hypot(sp.pos.x - v.pos.x, sp.pos.z - v.pos.z) < a.breed / 2 + 0.6 &&
-        Math.abs(sp.pos.y - v.pos.y) < 3
-      ) {
-        A.geraakt = schadeSpeler(schadeVan(v, a), { van: v, lvl: v.lvl });
-      }
+      for (const h of helden())
+        if (
+          !A.geraakt.has(h) &&
+          Math.hypot(h.pos.x - v.pos.x, h.pos.z - v.pos.z) < a.breed / 2 + 0.6 &&
+          Math.abs(h.pos.y - v.pos.y) < 3 &&
+          raakHeld(h, schadeVan(v, a), { van: v, lvl: v.lvl })
+        )
+          A.geraakt.add(h);
       stoot(v.pos, 1, K.CREAM, 2, 1, 0.7);
     },
   },
@@ -160,7 +161,7 @@ export const AANVALLEN = {
         d = van.distanceTo(sp),
         sl_ = slimheidVan(v),
         vooruit = (d / snel) * (G.domAI ? 0.55 : 0.55 + 0.45 * sl_ + rnd(-0.25, 0.25) * (1.2 - sl_));
-      const [lx, lz] = doel === G.speler ? voorspel(vooruit, 1, G.domAI ? 0 : sl_) : [0, 0],
+      const [lx, lz] = isHeld(doel) ? voorspel(doel, vooruit, 1, G.domAI ? 0 : sl_) : [0, 0],
         naar = v3(sp.x + lx, sp.y + 1.2, sp.z + lz)
           .sub(van)
           .normalize();
@@ -175,19 +176,15 @@ export const AANVALLEN = {
           r: 0.42,
           bereik: 45,
           spoor: a.soort === 'vuur' ? 0xff9a3c : null,
-          raak: () => {
-            const raak = schadeSpeler(schadeVan(v, a), { van: v, lvl: v.lvl, ver: true });
-            if (raak) {
-              const s = G.speler;
-              if (a.soort === 'web' || a.vast) {
-                s.vast = a.vast || 1.6;
-                getal(s.pos, 'vast!', 'mis');
-              }
-              if (a.soort === 'gif') {
-                s.gifT = 4;
-                s.gifDps = schadeVan(v, a) * 0.15;
-              }
-            }
+          raak: (p, h) => {
+            const n = schadeVan(v, a),
+              vast = a.vast || (a.soort === 'web' && 1.6);
+            raakHeld(
+              h,
+              n,
+              { van: v, lvl: v.lvl, ver: true },
+              { vast, roep: vast && 'vast!', gif: a.soort === 'gif' && n * 0.15 },
+            );
           },
         });
       }
@@ -271,16 +268,18 @@ export const AANVALLEN = {
           golf(v.pos.x, v.pos.z, v.pos.y - (v.def.vlieg || 0), {
             max: a.max,
             raak: (w, oud) => {
-              const s = G.speler,
-                d = Math.hypot(s.pos.x - w.x, s.pos.z - w.z);
-              if (
-                d > oud &&
-                d <= w.r &&
-                (!G.kerker || zichtlijn(w.x, w.y + 1.2, w.z, s.pos.x, s.pos.y + 1.2, s.pos.z)) &&
-                s.pos.y - grond(s.pos.x, s.pos.z, s.pos.y + 0.3, 0.5).y < 0.75 &&
-                Math.abs(s.pos.y - w.y) < 4
-              )
-                schadeSpeler(schadeVan(v, a), { van: v, lvl: v.lvl, ver: true });
+              for (const h of helden()) {
+                const { x, y, z } = h.pos,
+                  d = Math.hypot(x - w.x, z - w.z);
+                if (
+                  d > oud &&
+                  d <= w.r &&
+                  (!G.kerker || zichtlijn(w.x, w.y + 1.2, w.z, x, y + 1.2, z)) &&
+                  y - grond(x, z, y + 0.3, 0.5).y < 0.75 &&
+                  Math.abs(y - w.y) < 4
+                )
+                  raakHeld(h, schadeVan(v, a), { van: v, lvl: v.lvl, ver: true });
+              }
             },
           });
         }, k * 700);
